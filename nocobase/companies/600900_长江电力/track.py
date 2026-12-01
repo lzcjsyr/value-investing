@@ -15,7 +15,7 @@ SRC = ('跟踪脚本 companies/600900_长江电力/track.py：新浪财报（aks
 
 
 def m(name, category, basis, frequency, source, notes):
-    return dict(name=name, unit='%', category=category, source_kind='手工整理', basis=basis, frequency=frequency, measure='时期',
+    return dict(name=name, unit='%', category=category, source_kind='手工整理', display_basis=basis, frequency=frequency,
                 source_name=source, notes=notes)
 
 

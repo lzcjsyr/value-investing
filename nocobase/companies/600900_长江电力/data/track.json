@@ -6,9 +6,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "单季",
+"display_basis": "单季",
 "frequency": "季",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；毛利率＝1 − 营业成本÷营业收入",
 "notes": "与长江电力同口径。水电成本以折旧为主，毛利率差主要来自电价与利用小时。"
 },
@@ -17,9 +16,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "全年",
+"display_basis": "全年",
 "frequency": "年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；ROE＝归母净利÷年初年末平均归母权益",
 "notes": "长江电力的同口径 ROE 见“归母ROE（同业口径）”。"
 },
@@ -28,9 +26,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "全年",
+"display_basis": "全年",
 "frequency": "年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；负债合计÷资产总计（年末）",
 "notes": null
 },
@@ -39,9 +36,8 @@
 "unit": "%",
 "category": "财务",
 "source_kind": "手工整理",
-"basis": "全年",
+"display_basis": "全年",
 "frequency": "年",
-"measure": "时期",
 "source_name": "跟踪脚本：归母净利 ÷ 年初年末平均归母权益（新浪财报，与同业同口径）",
 "notes": "与公司公告的加权平均 ROE 略有差异。"
 },
@@ -50,9 +46,8 @@
 "unit": "%",
 "category": "财务",
 "source_kind": "手工整理",
-"basis": "全年",
+"display_basis": "全年",
 "frequency": "年",
-"measure": "时期",
 "source_name": "跟踪脚本：负债合计 ÷ 资产总计（年末，新浪财报）",
 "notes": null
 }

@@ -21,14 +21,14 @@ COMPANY_MENU = [  # (二级分组, 图标, [(code, 页面标题)])
     # 商业模式：纯分析（每个观点只写一处）
     ('商业模式', 'SafetyOutlined', [('biz_model', '商业模式拆解'), ('value_chain', '产业链与五力'), ('competitor', '竞争对手'),
                                    ('moat', '竞争壁垒'), ('risk', '风险分析'), ('fit_score', '价投适配度'), ('thesis', '核心论点')]),
-    # 经营与财务：财务报表（定制页 build_finstmt.py，不在此生成）、定量指标（这家公司的全部指标）、定性事实（文字）、来源文档（出处，垫底）
+    # 经营与财务：财务报表（定制页 build_finstmt.py，不在此生成）、定量指标（这家公司的全部指标）、定性事实（文字）、数据来源（出处，垫底）
     ('经营与财务', 'DatabaseOutlined', [('observation', '定量指标'), ('fact', '定性事实')]),
     # 预测与估值：Greenwald 五个页面（build_greenwald.py，按「估值地基」的分层）＋假设依据
     ('预测与估值', 'CalculatorOutlined', [('judgment', '假设依据')]),
     # 研究维护：维护这套研究本身（模型与数据检查、待办、改动记录），不是对公司的分析
-    ('研究维护', 'ToolOutlined', [('source', '来源文档'), ('check', '质量自检'), ('issue', '待办清单'), ('change_log', '变更日志')]),
+    ('研究维护', 'ToolOutlined', [('source', '数据来源'), ('check', '质量自检'), ('issue', '待办清单'), ('change_log', '变更日志')]),
 ]
-# 宏观数据：独立项目（顶层菜单），利率、汇率、商品等不属于任何公司的指标，各公司按需使用（估值参数、重点跟踪、订阅）
+# 宏观数据：独立项目（顶层菜单），利率、汇率、商品等不属于任何公司的指标，各公司按需使用（股价及汇率设置、显式订阅）
 MACRO = ('宏观数据', 'GlobalOutlined', [('metric', '指标'), ('observation', '高频数据'), ('collector', '采集配置')])
 MACRO_SCOPE = {'metric': 'scope', 'observation': 'metric.scope', 'collector': 'metric.scope'}   # 归属＝宏观
 REPLACED_BY_CHAINMAP = ('value_chain', 'competitor')   # 有可视化产业链页面（build_chainmap.py）的公司不再单独生成这两个表格页
@@ -64,10 +64,9 @@ COLUMNS = {
     'moat': ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'check_result', 'debate_count', 'debate_winner'],
     'fit_score': ['dimension', 'score', 'rationale', 'theses'],
     'risk': ['code', 'title', 'category', 'probability', 'impact', 'level', 'treatment', 'status', 'thesis_verdicts'],
-    'metric': ['name', 'category', 'measure', 'unit', 'basis', 'latest_value', 'latest_period', 'state', 'tracked_by', 'source_kind', 'formula', 'source_name'],
+    'metric': ['name', 'category', 'unit', 'display_basis', 'latest_value', 'latest_period', 'state', 'source_kind', 'formula', 'source_name'],
     # 经营与财务 / 定量指标：每个指标一行，“趋势”小折线由 trend_column.py 补在指标名称后面；逐期数据在指标详情里看和录入；
-    # “模型字段”“重点跟踪”说明这个数被财务模型、假设依据或风险用到
-    'metric_series': ['name', 'measure', 'basis', 'latest_period', 'latest_value', 'unit', 'obs_count', 'state', 'model_field', 'tracked_by',
+    'metric_series': ['name', 'display_basis', 'latest_period', 'latest_value', 'unit', 'obs_count', 'state',
                       'source_kind', 'source_name'],
     'observation': ['metric', 'obs_date', 'value', 'unit', 'is_current', 'is_valid', 'collected_at', 'doc', 'raw_capture'],
     'issue': ['code', 'title', 'severity', 'status', 'impact', 'progress'],
@@ -520,7 +519,7 @@ def rebuild(code, company_code=None):
 
 
 COMPANY_TOP = ['驾驶舱'] + [g for g, _, _ in COMPANY_MENU]
-SHARED_ORDER = ['估值地基：Greenwald 三层价值', '使用说明', '数据结构', '模型公式'] + [t for _, t in SHARED_MENU] + [SHARED_SUB[0]]
+SHARED_ORDER = ['估值理论', '使用说明', '数据结构', '模型公式'] + [t for _, t in SHARED_MENU] + [SHARED_SUB[0]]
 
 
 def sort_menu(company_codes=None):

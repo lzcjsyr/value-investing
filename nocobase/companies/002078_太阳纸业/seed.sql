@@ -10322,12 +10322,10 @@ UPDATE vi_fact_base SET notes = NULL WHERE company_id = (SELECT id FROM vi_compa
 
 UPDATE vi_fact_base SET notes = '原“数值”字段：-5 亿元（2019—2025），为正文数字的推算或合计' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND title = '2019—2025 年经营现金流≈资本开支';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '浆纸销量（纸＋外销浆）', '万吨', '经营', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '浆纸销量（纸＋外销浆）' AND unit IS NOT DISTINCT FROM '万吨');
-
-UPDATE vi_metric_base SET model_field = 'volume' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '浆纸销量（纸＋外销浆）' AND unit IS NOT DISTINCT FROM '万吨' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '浆纸销量（纸＋外销浆）' AND unit IS NOT DISTINCT FROM '万吨' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2016';
 
@@ -10365,74 +10363,60 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '浆纸销量（纸＋外销浆）' AND unit IS NOT DISTINCT FROM '万吨' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 929, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '营业收入', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：营业收入', '年', '营业收入'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'revenue' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 319.97, '历史年度原值（报表算出 321.5916，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '营业成本', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：营业成本', '年', '营业成本'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'cost_of_sales' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 264.38, '历史年度原值（报表算出 266.3165，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '利润总额', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：利润总额', '年', '利润总额'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'pretax_profit' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 33.79, '历史年度原值（报表算出 33.4805，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '所得税', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：所得税费用', '年', '所得税费用'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'income_tax' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 4.12, '历史年度原值（报表算出 4.0881，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '归母净利润', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：归属于母公司所有者的净利润', '年', '归属于母公司所有者的净利润'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'np_parent' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 29.57, '历史年度原值（报表算出 29.2940，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '少数股东损益', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：少数股东损益', '年', '少数股东损益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '少数股东损益' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'minority_profit' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '少数股东损益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '折旧摊销', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'da' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2014';
 
@@ -10482,33 +10466,25 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 24.98, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '财务费用', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：财务费用', '年', '财务费用'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '财务费用' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'finance_cost' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '财务费用' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '投资收益', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：投资收益', '年', '投资收益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'invest_income' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '权益法投资收益', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：对联营企业和合营企业的投资收益', '年', '对联营企业和合营企业的投资收益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'equity_income' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '经营活动现金流量净额', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：经营活动产生的现金流量净额', '年', '经营活动产生的现金流量净额'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'cfo' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2017';
 
@@ -10518,41 +10494,33 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 49.29, '历史年度原值（报表算出 48.9846，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '资本开支', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：购建固定资产、无形资产和其他长期资产所支付的现金', '年', '购建固定资产、无形资产和其他长期资产所支付的现金'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'capex' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2021';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2021-12-31', '2021', '全年', 72.49, '历史年度原值（报表算出 72.1812，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '收到投资分红', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：取得投资收益收到的现金', '年', '取得投资收益收到的现金'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '收到投资分红' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'investee_cash_div' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '收到投资分红' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '净借款', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：取得借款收到的现金 − 偿还债务支付的现金', '年', '取得借款收到的现金 − 偿还债务支付的现金'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'net_borrowing' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2022';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2022-12-31', '2022', '全年', 24.9, '历史年度原值（报表算出 24.9063，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '带息负债', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：短期借款 + 一年内到期的非流动负债 + 长期借款 + 应付债券 + 租赁负债', '年', '短期借款 + 一年内到期的非流动负债 + 长期借款 + 应付债券 + 租赁负债'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '带息负债' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'interest_debt' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '带息负债' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '带息负债' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '时点' AND period = '2014Q4';
 
@@ -10566,19 +10534,15 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '带息负债' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2020-12-31', '2020Q4', '时点', 132.19, '历史年度原值（报表算出 132.1197，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '货币资金', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：货币资金', '年', '货币资金'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'cash' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '归母净资产', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：归属于母公司股东权益合计', '年', '归属于母公司股东权益合计'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'equity_parent' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '时点' AND period = '2021Q4';
 
@@ -10588,12 +10552,10 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2022-12-31', '2022Q4', '时点', 230.84, '历史年度原值（报表算出 230.8499，差异为追溯调整或口径不同）；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '现金分红总额', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'dividend_total' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2014';
 
@@ -10643,12 +10605,10 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 8.38, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '每股股息', '元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元');
-
-UPDATE vi_metric_base SET model_field = 'dps' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2014';
 
@@ -10698,71 +10658,67 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 0.3, '历史年度原值；口径：合并口径', now());
 
-UPDATE vi_metric_base SET measure = '时点' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name IN ('太阳纸业收盘价', '带息负债', '归母净资产', '货币资金');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT 'SP.SHFE.SINA', '纸浆期货最新价（新浪 SP0 连续）', '元/吨', '商品', '自动采集', '时点', NULL, '新浪期货 SP0 连续（采集工作流）；2026-10-22 以前为跟踪脚本补的日收盘价（akshare futures_main_sina）', '交易日', '上期所纸浆期货交割品是漂白针叶浆，只代表针叶浆价格方向；太阳纸业外购浆以阔叶浆为主、自制浆六成以上。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆期货最新价（新浪 SP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET measure = '时期' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND measure IS NULL;
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT 'SP.SHFE.SINA', '纸浆期货最新价（新浪 SP0 连续）', '元/吨', '商品', '自动采集', '时点', NULL, '新浪期货 SP0 连续（采集工作流）；2026-10-22 以前为跟踪脚本补的日收盘价（akshare futures_main_sina）', '交易日', '时点', '上期所纸浆期货交割品是漂白针叶浆，只代表针叶浆价格方向；太阳纸业外购浆以阔叶浆为主、自制浆六成以上。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆期货最新价（新浪 SP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨');
-
-UPDATE vi_metric_base SET category = '商品', basis = '时点', source_name = '新浪期货 SP0 连续（采集工作流）；2026-10-22 以前为跟踪脚本补的日收盘价（akshare futures_main_sina）', frequency = '交易日', measure = '时点', notes = '上期所纸浆期货交割品是漂白针叶浆，只代表针叶浆价格方向；太阳纸业外购浆以阔叶浆为主、自制浆六成以上。' WHERE company_id IS NULL AND name = '纸浆期货最新价（新浪 SP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '商品', display_basis = '时点', source_name = '新浪期货 SP0 连续（采集工作流）；2026-10-22 以前为跟踪脚本补的日收盘价（akshare futures_main_sina）', frequency = '交易日', notes = '上期所纸浆期货交割品是漂白针叶浆，只代表针叶浆价格方向；太阳纸业外购浆以阔叶浆为主、自制浆六成以上。' WHERE company_id IS NULL AND name = '纸浆期货最新价（新浪 SP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨';
 
 INSERT INTO vi_lnk_company_macro_metrics (company_id, metric_id, "createdAt", "updatedAt") SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), id, now(), now() FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆期货最新价（新浪 SP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨' ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT 'OP.SHFE.SINA', '胶版印刷纸期货（新浪 OP0 连续）', '元/吨', '商品', '自动采集', '时点', NULL, '新浪期货 OP0 连续（采集工作流）；历史为跟踪脚本补的日收盘价（akshare futures_main_sina）', '交易日', '时点', '上期所胶版印刷纸期货（2025-09-10 上市），交割品为双胶纸（胶版印刷纸），是文化纸价格的公开日度参照；看“纸价 − 浆价”的价差，不只看纸价。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '胶版印刷纸期货（新浪 OP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT 'OP.SHFE.SINA', '胶版印刷纸期货（新浪 OP0 连续）', '元/吨', '商品', '自动采集', '时点', NULL, '新浪期货 OP0 连续（采集工作流）；历史为跟踪脚本补的日收盘价（akshare futures_main_sina）', '交易日', '上期所胶版印刷纸期货（2025-09-10 上市），交割品为双胶纸（胶版印刷纸），是文化纸价格的公开日度参照；看“纸价 − 浆价”的价差，不只看纸价。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '胶版印刷纸期货（新浪 OP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET category = '商品', basis = '时点', source_name = '新浪期货 OP0 连续（采集工作流）；历史为跟踪脚本补的日收盘价（akshare futures_main_sina）', frequency = '交易日', measure = '时点', notes = '上期所胶版印刷纸期货（2025-09-10 上市），交割品为双胶纸（胶版印刷纸），是文化纸价格的公开日度参照；看“纸价 − 浆价”的价差，不只看纸价。' WHERE company_id IS NULL AND name = '胶版印刷纸期货（新浪 OP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '商品', display_basis = '时点', source_name = '新浪期货 OP0 连续（采集工作流）；历史为跟踪脚本补的日收盘价（akshare futures_main_sina）', frequency = '交易日', notes = '上期所胶版印刷纸期货（2025-09-10 上市），交割品为双胶纸（胶版印刷纸），是文化纸价格的公开日度参照；看“纸价 − 浆价”的价差，不只看纸价。' WHERE company_id IS NULL AND name = '胶版印刷纸期货（新浪 OP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨';
 
 INSERT INTO vi_lnk_company_macro_metrics (company_id, metric_id, "createdAt", "updatedAt") SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), id, now(), now() FROM vi_metric_base WHERE company_id IS NULL AND name = '胶版印刷纸期货（新浪 OP0 连续）' AND unit IS NOT DISTINCT FROM '元/吨' ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT 'SP.SPOT.100PPI', '纸浆现货价（生意社，漂白针叶浆）', '元/吨', '商品', '手工整理', '时点', NULL, '跟踪脚本：生意社期现表纸浆现货价（akshare futures_spot_price_daily），山东地区漂白针叶浆', '交易日', '时点', '与期货价之差＝基差：现货升水说明现货紧、期货偏低。只代表针叶浆。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆现货价（生意社，漂白针叶浆）' AND unit IS NOT DISTINCT FROM '元/吨');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT 'SP.SPOT.100PPI', '纸浆现货价（生意社，漂白针叶浆）', '元/吨', '商品', '手工整理', '时点', NULL, '跟踪脚本：生意社期现表纸浆现货价（akshare futures_spot_price_daily），山东地区漂白针叶浆', '交易日', '与期货价之差＝基差：现货升水说明现货紧、期货偏低。只代表针叶浆。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆现货价（生意社，漂白针叶浆）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET category = '商品', basis = '时点', source_name = '跟踪脚本：生意社期现表纸浆现货价（akshare futures_spot_price_daily），山东地区漂白针叶浆', frequency = '交易日', measure = '时点', notes = '与期货价之差＝基差：现货升水说明现货紧、期货偏低。只代表针叶浆。' WHERE company_id IS NULL AND name = '纸浆现货价（生意社，漂白针叶浆）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '商品', display_basis = '时点', source_name = '跟踪脚本：生意社期现表纸浆现货价（akshare futures_spot_price_daily），山东地区漂白针叶浆', frequency = '交易日', notes = '与期货价之差＝基差：现货升水说明现货紧、期货偏低。只代表针叶浆。' WHERE company_id IS NULL AND name = '纸浆现货价（生意社，漂白针叶浆）' AND unit IS NOT DISTINCT FROM '元/吨';
 
 INSERT INTO vi_lnk_company_macro_metrics (company_id, metric_id, "createdAt", "updatedAt") SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), id, now(), now() FROM vi_metric_base WHERE company_id IS NULL AND name = '纸浆现货价（生意社，漂白针叶浆）' AND unit IS NOT DISTINCT FROM '元/吨' ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：山鹰国际', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600567' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：山鹰国际' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：山鹰国际', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600567' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：山鹰国际' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600567' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：山鹰国际' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600567' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：山鹰国际' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：博汇纸业', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600966' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：博汇纸业' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：博汇纸业', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600966' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：博汇纸业' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600966' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：博汇纸业' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600966' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：博汇纸业' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：晨鸣纸业', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。000488' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：晨鸣纸业' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：晨鸣纸业', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。000488' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：晨鸣纸业' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。000488' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：晨鸣纸业' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。000488' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：晨鸣纸业' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：华泰股份', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600308' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：华泰股份' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：华泰股份', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600308' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：华泰股份' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600308' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：华泰股份' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600308' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：华泰股份' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：岳阳林纸', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600963' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：岳阳林纸' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：岳阳林纸', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600963' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：岳阳林纸' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600963' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：岳阳林纸' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。600963' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：岳阳林纸' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：仙鹤股份', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。603733' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：仙鹤股份' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：仙鹤股份', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。603733' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：仙鹤股份' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。603733' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：仙鹤股份' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。603733' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：仙鹤股份' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：五洲特纸', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '时期', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。605007' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：五洲特纸' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '同业毛利率：五洲特纸', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', '季', '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。605007' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：五洲特纸' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', measure = '时期', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。605007' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：五洲特纸' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入', frequency = '季', notes = '与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。605007' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '同业毛利率：五洲特纸' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '毛利率领先同业中位数', '百分点', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入；七家同业：山鹰国际、博汇纸业、晨鸣纸业、华泰股份、岳阳林纸、仙鹤股份、五洲特纸', '季', '时期', '太阳纸业毛利率 − 七家 A 股造纸同业毛利率的中位数（同一报告期、同一口径）。成本优势的直接度量：持续为正且不收窄，说明自制浆、能源、林地的成本优势在兑现。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '毛利率领先同业中位数' AND unit IS NOT DISTINCT FROM '百分点');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '毛利率领先同业中位数', '百分点', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入；七家同业：山鹰国际、博汇纸业、晨鸣纸业、华泰股份、岳阳林纸、仙鹤股份、五洲特纸', '季', '太阳纸业毛利率 − 七家 A 股造纸同业毛利率的中位数（同一报告期、同一口径）。成本优势的直接度量：持续为正且不收窄，说明自制浆、能源、林地的成本优势在兑现。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '毛利率领先同业中位数' AND unit IS NOT DISTINCT FROM '百分点');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入；七家同业：山鹰国际、博汇纸业、晨鸣纸业、华泰股份、岳阳林纸、仙鹤股份、五洲特纸', frequency = '季', measure = '时期', notes = '太阳纸业毛利率 − 七家 A 股造纸同业毛利率的中位数（同一报告期、同一口径）。成本优势的直接度量：持续为正且不收窄，说明自制浆、能源、林地的成本优势在兑现。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '毛利率领先同业中位数' AND unit IS NOT DISTINCT FROM '百分点';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利润表（akshare stock_financial_report_sina），毛利率＝1 − 营业成本 ÷ 营业收入；七家同业：山鹰国际、博汇纸业、晨鸣纸业、华泰股份、岳阳林纸、仙鹤股份、五洲特纸', frequency = '季', notes = '太阳纸业毛利率 − 七家 A 股造纸同业毛利率的中位数（同一报告期、同一口径）。成本优势的直接度量：持续为正且不收窄，说明自制浆、能源、林地的成本优势在兑现。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '毛利率领先同业中位数' AND unit IS NOT DISTINCT FROM '百分点';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨收入（营业收入 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：营业收入（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', '年', '时期', '收入含少量电汽、化工等其他业务，按全部收入计。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨收入（营业收入 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨收入（营业收入 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：营业收入（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', '年', '收入含少量电汽、化工等其他业务，按全部收入计。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨收入（营业收入 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET category = '经营', basis = '全年', source_name = '跟踪脚本：营业收入（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', measure = '时期', notes = '收入含少量电汽、化工等其他业务，按全部收入计。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨收入（营业收入 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '经营', display_basis = '全年', source_name = '跟踪脚本：营业收入（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', notes = '收入含少量电汽、化工等其他业务，按全部收入计。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨收入（营业收入 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨营业成本（营业成本 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：营业成本（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', '年', '时期', '吨成本的走势与浆价（纸浆期货）对照：自制浆比例越高，吨成本随浆价波动越小。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨营业成本（营业成本 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨营业成本（营业成本 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：营业成本（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', '年', '吨成本的走势与浆价（纸浆期货）对照：自制浆比例越高，吨成本随浆价波动越小。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨营业成本（营业成本 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET category = '经营', basis = '全年', source_name = '跟踪脚本：营业成本（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', measure = '时期', notes = '吨成本的走势与浆价（纸浆期货）对照：自制浆比例越高，吨成本随浆价波动越小。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨营业成本（营业成本 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '经营', display_basis = '全年', source_name = '跟踪脚本：营业成本（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', notes = '吨成本的走势与浆价（纸浆期货）对照：自制浆比例越高，吨成本随浆价波动越小。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨营业成本（营业成本 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨毛利（毛利 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：（营业收入 − 营业成本）÷ 浆纸销量（纸＋外销浆，年报）', '年', '时期', NULL WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨毛利（毛利 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')), '吨毛利（毛利 ÷ 浆纸销量）', '元/吨', '经营', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '跟踪脚本：（营业收入 − 营业成本）÷ 浆纸销量（纸＋外销浆，年报）', '年', NULL WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨毛利（毛利 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨');
 
-UPDATE vi_metric_base SET category = '经营', basis = '全年', source_name = '跟踪脚本：（营业收入 − 营业成本）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', measure = '时期', notes = NULL WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨毛利（毛利 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
+UPDATE vi_metric_base SET category = '经营', display_basis = '全年', source_name = '跟踪脚本：（营业收入 − 营业成本）÷ 浆纸销量（纸＋外销浆，年报）', frequency = '年', notes = NULL WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND name = '吨毛利（毛利 ÷ 浆纸销量）' AND unit IS NOT DISTINCT FROM '元/吨';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, basis, value, collected_at, summary)
 SELECT m.id, v.d, '时点', v.x, now(), '跟踪脚本补历史（akshare），之后由采集工作流或跟踪脚本每天更新' FROM (VALUES
@@ -14007,7 +13963,7 @@ FROM vi_company_base c WHERE c.code = '002078.SZ' AND NOT EXISTS (SELECT 1 FROM 
 -- 太阳纸业：重要事实 → 定性事实，并按“事项 → 侧面”两层组织（2026-11-05，规则与腾讯音乐 2026-11-04 相同）。
 -- 按名称定位，可重复执行（新旧标题都认）；种子在最后执行本文件（研究增强之后）。
 -- 1. 引用了“数字事实”的上层判断，改为（或另外）关联对应的“依据指标”
--- 2. 精简 5 条（只留定性部分）；删除 4 条数字已在指标里的事实；11 条年度口径备注并入一条来源文档，其中的基地投产事件合成一条定性事实
+-- 2. 精简 5 条（只留定性部分）；删除 4 条数字已在指标里的事实；11 条年度口径备注并入一条数据来源，其中的基地投产事件合成一条定性事实
 -- 3. 卖方预测、估值参照、同业对比与市场份额这类外部参照保留
 -- 4. 建 11 个事项，每条定性事实改成短的侧面名称挂到事项下（“销售模式”不挂事项）
 
@@ -14061,7 +14017,7 @@ WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') A
 UPDATE vi_fact_base SET statement = statement || '有效税率逐年上升（所得税、利润总额见依据指标）；上半年有效税率历年偏低，四季度补提（2026 年上半年 11.3%）。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND title IN ('税收优惠到期时间表', '税收优惠陆续到期') AND statement NOT LIKE '%四季度补提%';
 
--- 2c. 年度口径备注：通用口径并入来源文档；基地投产事件合成一条定性事实
+-- 2c. 年度口径备注：通用口径并入数据来源；基地投产事件合成一条定性事实
 INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
 SELECT c.id, '太阳纸业历史年度数据口径（2014—2025）', '数据库取数', 'Wind、年报产销量表、岗底斯知识库', '三级·第三方数据', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',

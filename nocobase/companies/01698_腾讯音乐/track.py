@@ -13,18 +13,22 @@ SRC_HK = '跟踪脚本 companies/01698_腾讯音乐/track.py：东方财富港�
 SRC_US = '跟踪脚本：东方财富美股报表（akshare stock_financial_us_report_em，单季），毛利率＝毛利÷营业收入，营业利润率＝营业利润÷营业收入'
 
 
-def m(name, basis, frequency, source, notes):
-    return dict(name=name, unit='%', category='其他', source_kind='手工整理', basis=basis, frequency=frequency, measure='时期',
-                source_name=source, notes=notes)
+def m(name, basis, frequency, source, source_title, notes):
+    return dict(name=name, unit='%', category='经营', source_kind='手工整理', display_basis=basis, frequency=frequency,
+                source_name=source, source_title=source_title, notes=notes)
+
+
+CLOUD_SOURCE = '网易云音乐 09899 利润表及利润率计算'
+SPOTIFY_SOURCE = 'Spotify SPOT 单季损益表及利润率计算'
 
 
 METRICS = [
-    m('同业毛利率：网易云音乐', '半年累计', '半年', SRC_HK,
+    m('同业毛利率：网易云音乐', '半年累计', '半年', SRC_HK, CLOUD_SOURCE,
       '国内第二大在线音乐平台；说明里写同期腾讯音乐官方报表的同口径毛利率。'),
-    m('同业经营利润率：网易云音乐', '半年累计', '半年', SRC_HK,
+    m('同业经营利润率：网易云音乐', '半年累计', '半年', SRC_HK, CLOUD_SOURCE,
       '说明里写同期腾讯音乐官方报表的同口径经营利润率。'),
-    m('同业毛利率：Spotify', '单季', '季', SRC_US, '全球订阅音乐龙头；版权方分成比例与腾讯音乐不同，看趋势。'),
-    m('同业营业利润率：Spotify', '单季', '季', SRC_US, None),
+    m('同业毛利率：Spotify', '单季', '季', SRC_US, SPOTIFY_SOURCE, '全球订阅音乐龙头；版权方分成比例与腾讯音乐不同，看趋势。'),
+    m('同业营业利润率：Spotify', '单季', '季', SRC_US, SPOTIFY_SOURCE, None),
 ]
 
 

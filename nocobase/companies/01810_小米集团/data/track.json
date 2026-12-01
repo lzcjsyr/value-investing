@@ -6,9 +6,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "半年累计",
+"display_basis": "半年累计",
 "frequency": "半年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额",
 "notes": "与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。"
 },
@@ -17,9 +16,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "半年累计",
+"display_basis": "半年累计",
 "frequency": "半年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额",
 "notes": "与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。"
 },
@@ -28,9 +26,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "半年累计",
+"display_basis": "半年累计",
 "frequency": "半年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额",
 "notes": "与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。"
 },
@@ -39,9 +36,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "全年",
+"display_basis": "全年",
 "frequency": "年",
-"measure": "时期",
 "source_name": "跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额",
 "notes": "与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。"
 },
@@ -50,9 +46,8 @@
 "unit": "%",
 "category": "其他",
 "source_kind": "手工整理",
-"basis": "单季",
+"display_basis": "单季",
 "frequency": "季",
-"measure": "时期",
 "source_name": "跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入",
 "notes": "新兴市场手机龙头；与小米“智能手机毛利率”对照。"
 }

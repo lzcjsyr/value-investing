@@ -5,105 +5,105 @@
    "name": "借款",
    "unit": "亿元",
    "formula": "短期贷款 + 长期贷款",
-   "basis": "时点"
+   "display_basis": "时点"
   },
   {
    "name": "营业收入",
    "unit": "亿元",
    "formula": "营业额",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "毛利率",
    "unit": "%",
    "formula": "毛利 ÷ 营业额",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "研发开支",
    "unit": "亿元",
    "formula": "研发费用",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "期间利润（国际财务报告准则）",
    "unit": "亿元",
    "formula": "除税后溢利",
-   "basis": "单季"
+   "display_basis": "单季"
   }
  ],
- "main_basis": [
+ "display_basis": [
   {
    "name": "智能手机毛利率",
    "unit": "%",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "IoT毛利率",
    "unit": "%",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "汽车及AI分部经营损益",
    "unit": "亿元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "互联网服务收入",
    "unit": "亿元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "回购（港元）",
    "unit": "亿港元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "现金储备",
    "unit": "亿元",
-   "basis": "时点"
+   "display_basis": "时点"
   },
   {
    "name": "智能手机出货量",
    "unit": "百万台",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "汽车交付量",
    "unit": "辆",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "智能手机收入",
    "unit": "亿元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "IoT与生活消费产品收入",
    "unit": "亿元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "互联网服务毛利率",
    "unit": "%",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "生态经营利润（推算）",
    "unit": "亿元",
-   "basis": "单季"
+   "display_basis": "单季"
   },
   {
    "name": "生态经营利润率（推算）",
    "unit": "%",
-   "basis": "单季"
+   "display_basis": "单季"
   }
  ],
  "basis_fix": [
   {
    "name": "现金储备",
    "unit": "亿元",
-   "basis": "时点"
+   "display_basis": "时点"
   }
  ],
  "metric_updates": [
@@ -1140,18 +1140,5 @@
    },
    "factor": 1
   }
- ],
- "measure": {
-  "时点": [
-   "AIoT平台连接设备数（不含手机和平板）",
-   "借款",
-   "小米集团港股收盘价",
-   "少数股东权益",
-   "归母净资产",
-   "拥有五件及以上AIoT设备的用户数",
-   "现金储备",
-   "货币资金"
-  ],
-  "时期": "其余"
- }
+ ]
 }

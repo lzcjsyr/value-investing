@@ -1,12 +1,12 @@
 -- 腾讯音乐：重要事实 → 定性事实（2026-11-04）。按名称、编号定位，可重复执行；种子（seed.py）在最后执行本文件。
 -- 1. 补两个报表计算指标：经营费用率、销售费用率（与原事实里的数字逐年一致）
 -- 2. 引用了“数字事实”的上层判断，改为（或另外）关联对应的“依据指标”
--- 3. 精简 12 条（只留定性部分）；删除数字已在指标里的 10 条；9 条年度口径备注并入一条来源文档，其中的资本运作事件合成一条定性事实
+-- 3. 精简 12 条（只留定性部分）；删除数字已在指标里的 10 条；9 条年度口径备注并入一条数据来源，其中的资本运作事件合成一条定性事实
 -- 4. 卖方预测、倍数参照、同业对比这类外部参照保留为定性事实
 
 -- 1. 报表计算指标
-INSERT INTO vi_metric_base (code, name, unit, category, measure, source_kind, basis, company_id, source_name, frequency, formula, notes)
-SELECT v.code, v.name, '%', '财务', '时期', '报表计算', '单季', c.id, '财务数据（三大报表）：' || v.formula, '季', v.formula, v.notes
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula, notes)
+SELECT v.code, v.name, '%', '财务', '报表计算', '单季', c.id, '财务数据（三大报表）：' || v.formula, '季', v.formula, v.notes
 FROM vi_company_base c, (VALUES
   ('01698.HK.OPEX_RATIO', '经营费用率（销售＋管理）', '（销售及分销费用 + 行政开支）÷ 营业额',
    '销售及市场推广开支与一般及行政开支合计占收入的比例；2026 年二季度起含喜马拉雅并表与收购摊销的影响。'),
@@ -96,7 +96,7 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND 
 UPDATE vi_judgment_base SET fact_layer = fact_layer || '股权激励费用 2024、2025 年各约 6.8 亿元，2026 年上半年 3.39 亿元，作为真实成本不加回。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'J-FIN' AND fact_layer NOT LIKE '%作为真实成本不加回%';
 
--- 3c. 年度口径备注：通用口径并入来源文档；年份里的资本运作事件合成一条定性事实
+-- 3c. 年度口径备注：通用口径并入数据来源；年份里的资本运作事件合成一条定性事实
 INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
 SELECT c.id, '腾讯音乐历史年度数据口径（2017—2025）', '数据库取数', '东方财富（akshare）、20-F', '三级·第三方数据', '数值已核对',
   '历史年度数据及补充指标的来源与口径。',

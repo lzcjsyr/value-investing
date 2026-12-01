@@ -1,4 +1,4 @@
-"""「框架与后台 / 估值地基：Greenwald 三层价值」——理论基础，以及据此设计的估值看板与底层数据结构（2026-11-09；11-10 重排 UI；11-11 加入框架章节与已实现的数据结构）。
+"""「框架与后台 / 估值理论」——理论基础，以及据此设计的估值看板与底层数据结构（2026-11-09；11-10 重排 UI；11-11 加入框架章节与已实现的数据结构）。
 
   python3 framework/greenwald_doc.py     # 新建或原地更新页面（地址不变）
 
@@ -7,7 +7,7 @@
 import build_overview as overview
 import build_pages as bp
 
-KEY, TITLE, ICON = 'doc_greenwald', '估值地基：Greenwald 三层价值', 'BankOutlined'
+KEY, TITLE, ICON = 'doc_greenwald', '估值理论', 'BankOutlined'
 
 JS = r"""const { React } = ctx.libs;
 const { Card, Row, Col, Tag, Typography, Table, Space, theme } = ctx.libs.antd;

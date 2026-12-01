@@ -523,9 +523,9 @@ INSERT INTO vi_lnk_fit_score_theses (fit_score_id, thesis_id, "createdAt", "upda
 SELECT x.id, y.id, now(), now() FROM (VALUES ('长坡', 'T3'), ('厚雪', 'T1'), ('厚雪', 'T2'), ('慢变', 'T2'), ('慢变', 'T4'), ('护城河', 'T1'), ('再投资', 'T3'), ('再投资', 'T4'), ('财务质量', 'T5'), ('财务质量', 'T6'), ('财务质量', 'T7'), ('治理配置', 'T8'), ('治理配置', 'T4'), ('可估值性', 'T2'), ('可估值性', 'T3'), ('可估值性', 'T4'), ('可估值性', 'T9')) v(k1, k2)
 JOIN vi_fit_score_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.dimension = v.k1 JOIN vi_thesis_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND y.code = v.k2;
 
-INSERT INTO vi_metric_base (code,name,unit,category,source_kind,basis,company_id,source_name,frequency,valid_min) VALUES ('01810.HK.OP.AIOT_DEVICES','AIoT平台连接设备数（不含手机和平板）','百万台','经营','公司披露','时点',(SELECT id FROM vi_company_base WHERE code = '01810.HK'),'2026 年第二季度及中期业绩公告（2026-08-18）','季',0) ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',basis='时点';
+INSERT INTO vi_metric_base (code,name,unit,category,source_kind,display_basis,company_id,source_name,frequency,valid_min) VALUES ('01810.HK.OP.AIOT_DEVICES','AIoT平台连接设备数（不含手机和平板）','百万台','经营','公司披露','时点',(SELECT id FROM vi_company_base WHERE code = '01810.HK'),'2026 年第二季度及中期业绩公告（2026-08-18）','季',0) ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',display_basis='时点';
 
-INSERT INTO vi_metric_base (code,name,unit,category,source_kind,basis,company_id,source_name,frequency,valid_min) VALUES ('01810.HK.OP.AIOT_MULTI_USERS','拥有五件及以上AIoT设备的用户数','百万人','经营','公司披露','时点',(SELECT id FROM vi_company_base WHERE code = '01810.HK'),'2026 年第二季度及中期业绩公告（2026-08-18）','季',0) ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',basis='时点';
+INSERT INTO vi_metric_base (code,name,unit,category,source_kind,display_basis,company_id,source_name,frequency,valid_min) VALUES ('01810.HK.OP.AIOT_MULTI_USERS','拥有五件及以上AIoT设备的用户数','百万人','经营','公司披露','时点',(SELECT id FROM vi_company_base WHERE code = '01810.HK'),'2026 年第二季度及中期业绩公告（2026-08-18）','季',0) ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',display_basis='时点';
 
 SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '01810.HK'), 'AIoT平台连接设备数（不含手机和平板）', '时点', '百万台', '2026Q2', '2026-06-30', 1160.8, 0.174, '截至 2026 年 6 月底 AIoT 平台连接设备（不含手机、平板）1,160.8 百万台（+17.4%），拥有五件及以上设备的用户 24.6 百万（+20.2%）。', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND title = '2026 年第二季度及中期业绩公告（2026-08-18）' LIMIT 1));
 
@@ -4886,35 +4886,35 @@ SELECT vi_metric_to_stmt((SELECT id FROM vi_company_base WHERE code = '01810.HK'
 
 SELECT vi_metric_to_stmt((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '期间利润（国际财务报告准则）', '亿元', '除税后溢利', '单季');
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = 'IoT毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = 'IoT毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '汽车及AI分部经营损益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '汽车及AI分部经营损益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '互联网服务收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '互联网服务收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '回购（港元）' AND unit IS NOT DISTINCT FROM '亿港元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '回购（港元）' AND unit IS NOT DISTINCT FROM '亿港元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '时点' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金储备' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '时点' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金储备' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机出货量' AND unit IS NOT DISTINCT FROM '百万台' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机出货量' AND unit IS NOT DISTINCT FROM '百万台' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '汽车交付量' AND unit IS NOT DISTINCT FROM '辆' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '汽车交付量' AND unit IS NOT DISTINCT FROM '辆' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '智能手机收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = 'IoT与生活消费产品收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = 'IoT与生活消费产品收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '互联网服务毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '互联网服务毛利率' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '生态经营利润（推算）' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '生态经营利润（推算）' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '生态经营利润率（推算）' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '单季' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '生态经营利润率（推算）' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1);
 
 UPDATE vi_observation_base SET basis = '时点' WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金储备' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
-UPDATE vi_metric_base SET basis = '时点' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金储备' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
+UPDATE vi_metric_base SET display_basis = '时点' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金储备' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 INSERT INTO vi_lnk_judgment_metrics (judgment_id, metric_id, "createdAt", "updatedAt") SELECT x.id, (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '小米集团港股收盘价' AND unit IS NOT DISTINCT FROM '港元' ORDER BY id LIMIT 1), now(), now() FROM vi_judgment_base x WHERE x.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.code = 'J-AI' AND (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '小米集团港股收盘价' AND unit IS NOT DISTINCT FROM '港元' ORDER BY id LIMIT 1) IS NOT NULL ON CONFLICT DO NOTHING;
 
@@ -5039,17 +5039,15 @@ UPDATE vi_fact_base SET notes = '原“数值”字段：68.95 亿元（2026H1�
 UPDATE vi_fact_base SET notes = '卖方估值没有扣除 AI 投入的长期成本，也没有扣除股权激励。
 原“数值”字段：9300 亿元（2026-08），为正文数字的推算或合计' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND title = '申万宏源（2026-08）：主业 334 亿元×25 倍＋汽车及 AI 0.7 倍市销率，目标市值 9,000 亿元以上';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '少数股东权益', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：少数股东权益', '季', '少数股东权益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '少数股东权益' AND unit IS NOT DISTINCT FROM '亿元');
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '全球月活跃用户', '百万人', '经营', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '全球月活跃用户' AND unit IS NOT DISTINCT FROM '百万人');
-
-UPDATE vi_metric_base SET model_field = 'volume' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '全球月活跃用户' AND unit IS NOT DISTINCT FROM '百万人' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '全球月活跃用户' AND unit IS NOT DISTINCT FROM '百万人' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2018';
 
@@ -5083,68 +5081,50 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '全球月活跃用户' AND unit IS NOT DISTINCT FROM '百万人' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 754.1, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '营业收入', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：营业额', '年', '营业额'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'revenue' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '营业收入' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '营业成本', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：销售成本', '年', '销售成本'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'cost_of_sales' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '营业成本' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '利润总额', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：除税前溢利', '年', '除税前溢利'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'pretax_profit' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '利润总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '所得税', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：税项', '年', '税项'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'income_tax' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '所得税' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '归母净利润', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：股东应占溢利', '年', '股东应占溢利'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'np_parent' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '归母净利润' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '少数股东损益', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：少数股东损益', '年', '少数股东损益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '少数股东损益' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'minority_profit' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '少数股东损益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '折旧摊销', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：加:折旧及摊销', '年', '加:折旧及摊销'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'da' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '折旧摊销' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '财务费用', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：融资成本', '年', '融资成本'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '财务费用' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'finance_cost' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '财务费用' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '投资收益', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'invest_income' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2018';
 
@@ -5178,12 +5158,10 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 163.58, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '权益法投资收益', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'equity_income' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2024';
 
@@ -5193,33 +5171,25 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '权益法投资收益' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 3.26, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '经营活动现金流量净额', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：经营业务现金净额', '年', '经营业务现金净额'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'cfo' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '经营活动现金流量净额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '资本开支', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：购建固定资产 + 购建无形资产及其他资产', '年', '购建固定资产 + 购建无形资产及其他资产'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'capex' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '资本开支' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '收到投资分红', '亿元', '财务', '报表计算', '全年', c.id, '财务数据（三大报表）：已收股息(投资)', '年', '已收股息(投资)'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '收到投资分红' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'investee_cash_div' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '收到投资分红' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '净借款', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'net_borrowing' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2018';
 
@@ -5253,19 +5223,15 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '净借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 52.97, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '借款', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：短期贷款 + 长期贷款', '年', '短期贷款 + 长期贷款'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '借款' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'interest_debt' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '借款' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '货币资金', '亿元', '财务', '年报', '时点', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'cash' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '时点' AND period = '2018Q4';
 
@@ -5299,19 +5265,15 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '货币资金' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025Q4', '时点', 1748.47, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '归母净资产', '亿元', '财务', '报表计算', '时点', c.id, '财务数据（三大报表）：股东权益', '年', '股东权益'
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元');
 
-UPDATE vi_metric_base SET model_field = 'equity_parent' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '归母净资产' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
-
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '现金分红总额', '亿元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元');
-
-UPDATE vi_metric_base SET model_field = 'dividend_total' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2018';
 
@@ -5345,12 +5307,10 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '现金分红总额' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 61.73, '历史年度原值；口径：合并口径', now());
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\.D(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
        '每股股息', '元', '财务', '年报', '全年', c.id, '年报', '年', NULL
 FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元');
-
-UPDATE vi_metric_base SET model_field = 'dps' WHERE id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1);
 
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2018';
 
@@ -5383,10 +5343,6 @@ INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summ
 DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1) AND basis = '全年' AND period = '2025';
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 0, '历史年度原值；口径：合并口径', now());
-
-UPDATE vi_metric_base SET measure = '时点' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name IN ('AIoT平台连接设备数（不含手机和平板）', '借款', '小米集团港股收盘价', '少数股东权益', '归母净资产', '拥有五件及以上AIoT设备的用户数', '现金储备', '货币资金');
-
-UPDATE vi_metric_base SET measure = '时期' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND measure IS NULL;
 
 INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),'S1','智能手机','手机硬件销售；互联网服务收入和利润归 S3，自研芯片等创新业务归 S5。','经营设备、品牌与渠道对盈利的贡献包含在业务价值中；经营所需现金由 C5 集团统一扣除，集团现金及投资不放进分部价值。',1) ON CONFLICT (company_id,code) DO NOTHING;
 
@@ -5504,25 +5460,25 @@ SELECT (SELECT id FROM vi_company_base WHERE code='01810.HK'),'2026-10-26','打�
 '隔离迁移与空库重建通过；原三情景估值不变；独立固定资产、情景覆盖、缺失金额与重复计价边界已验证。'
 WHERE NOT EXISTS(SELECT 1 FROM vi_change_log_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND title='打通多业务商业模式与业务／资产估值');
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：理想汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '时期', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：理想汽车' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：理想汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：理想汽车' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', measure = '时期', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：理想汽车' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：理想汽车' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：小鹏汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '时期', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：小鹏汽车' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：小鹏汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：小鹏汽车' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', measure = '时期', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：小鹏汽车' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：小鹏汽车' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：零跑汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '时期', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：零跑汽车' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：零跑汽车', '%', '其他', '手工整理', '半年累计', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '半年', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：零跑汽车' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', measure = '时期', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：零跑汽车' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '半年累计', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '半年', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：零跑汽车' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：蔚来', '%', '其他', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '年', '时期', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：蔚来' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：蔚来', '%', '其他', '手工整理', '全年', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', '年', '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：蔚来' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '全年', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '年', measure = '时期', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：蔚来' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '全年', source_name = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额', frequency = '年', notes = '与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：蔚来' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：传音控股', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入', '季', '时期', '新兴市场手机龙头；与小米“智能手机毛利率”对照。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：传音控股' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')), '同业毛利率：传音控股', '%', '其他', '手工整理', '单季', (SELECT id FROM vi_company_base WHERE code = '01810.HK'), '跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入', '季', '新兴市场手机龙头；与小米“智能手机毛利率”对照。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：传音控股' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', basis = '单季', source_name = '跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入', frequency = '季', measure = '时期', notes = '新兴市场手机龙头；与小米“智能手机毛利率”对照。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：传音控股' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入', frequency = '季', notes = '新兴市场手机龙头；与小米“智能手机毛利率”对照。' WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND name = '同业毛利率：传音控股' AND unit IS NOT DISTINCT FROM '%';
 
 SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '同业毛利率：理想汽车', '单季', '%', '2023Q1', '2023-03-31', 20.39, NULL, NULL, NULL);
 
@@ -5669,7 +5625,7 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND 
 -- 小米集团：重要事实 → 定性事实，并按“事项 → 侧面”两层组织（2026-11-05，规则与腾讯音乐 2026-11-04 相同）。
 -- 按名称定位，可重复执行（新旧标题都认）；种子在最后执行本文件（研究增强之后）。
 -- 1. 引用了“数字事实”的上层判断，改为（或另外）关联对应的“依据指标”
--- 2. 精简 13 条（只留定性部分）；删除 12 条数字已在指标里的事实；8 条年度口径备注并入一条来源文档，其中的资本运作事件合成一条定性事实
+-- 2. 精简 13 条（只留定性部分）；删除 12 条数字已在指标里的事实；8 条年度口径备注并入一条数据来源，其中的资本运作事件合成一条定性事实
 -- 3. 卖方观点、AI 公司估值、整车同业这类外部参照保留
 -- 4. 建 15 个事项，每条定性事实改成短的侧面名称挂到事项下（“实际税率”“资本开支分部”不挂事项）
 
@@ -5752,7 +5708,7 @@ UPDATE vi_fact_base f SET title = x.new_title, statement = x.statement
 FROM xm_fact_text x
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title = x.title;
 
--- 2b. 年度口径备注：通用口径并入来源文档；资本运作事件合成一条定性事实
+-- 2b. 年度口径备注：通用口径并入数据来源；资本运作事件合成一条定性事实
 INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
 SELECT c.id, '小米集团历史年度数据口径（2018—2025）', '数据库取数', '东方财富港股报表、业绩公告', '三级·第三方数据', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',

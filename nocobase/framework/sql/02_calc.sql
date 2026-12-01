@@ -87,7 +87,7 @@ END $$;
 -- 数据（每期数值）。口径记在每一行上；同一指标、同一口径、同一日期多次采集时取最后一次为当前版本
 ---------------------------------------------------------------------------
 CREATE VIEW vi_observation_calc AS
-SELECT o.id, m.unit, m.measure, m.source_kind,
+SELECT o.id, m.unit, m.source_kind,
        row_number() OVER (PARTITION BY o.metric_id, o.basis, o.obs_date ORDER BY o.collected_at DESC NULLS LAST, o.id DESC) = 1 AS is_current,
        (o.value IS NOT NULL
         AND o.value >= coalesce(m.valid_min, '-infinity'::float8)
@@ -230,44 +230,43 @@ SELECT CASE WHEN x.observation_id IS NOT NULL THEN x.observation_id
             ELSE -(x.metric_id * 1000000 + abs(hashtext(x.basis || '|' || x.period)) % 1000000) END AS id,
        x.metric_id, m.company_id, x.period, x.basis, x.obs_date, x.value, x.yoy, m.unit,
        CASE WHEN x.observation_id IS NULL THEN '报表计算' ELSE '录入' END AS origin,
-       o.summary, o.doc_id, d.title AS doc_title
+       o.summary, o.doc_id, d.title AS doc_title, d.source_number, d.url AS source_url, d.publisher AS source_publisher
 FROM vi_series x JOIN vi_metric_base m ON m.id = x.metric_id
 LEFT JOIN vi_observation_base o ON o.id = x.observation_id
 LEFT JOIN vi_source_base d ON d.id = o.doc_id;
 
--- 指标性质与口径一致：时点指标（存量）每期口径只能是“时点”，时期指标（流量）不能用“时点”；指标性质留空的不检查
-CREATE OR REPLACE FUNCTION vi_measure_basis_guard() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE ms text; nm text; bad text;
+-- 逐期统计口径与展示口径须同为时点或同为时期，事务结束时检查。
+CREATE OR REPLACE FUNCTION vi_display_basis_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE preferred text; actual text; metric_name text;
 BEGIN
   IF TG_TABLE_NAME = 'vi_observation_base' THEN
-    SELECT measure, name INTO ms, nm FROM vi_metric_base WHERE id = NEW.metric_id;
-    IF ms = '时点' AND NEW.basis IS DISTINCT FROM '时点' THEN
-      RAISE EXCEPTION '指标“%”是时点指标（存量），每期口径只能是“时点”，这一期写的是“%”', nm, NEW.basis;
-    ELSIF ms = '时期' AND NEW.basis = '时点' THEN
-      RAISE EXCEPTION '指标“%”是时期指标（流量），口径不能是“时点”，请选单季、全年等', nm;
+    SELECT m.display_basis, o.basis, m.name INTO preferred, actual, metric_name
+    FROM vi_observation_base o JOIN vi_metric_base m ON m.id = o.metric_id
+    WHERE o.id = NEW.id FOR SHARE OF m;
+    IF FOUND AND ((actual IS NOT DISTINCT FROM '时点') <> (preferred = '时点')) THEN
+      RAISE EXCEPTION '指标“%”的展示口径为“%”，逐期口径“%”的时点或时期类型与之不符', metric_name, preferred, actual;
     END IF;
   ELSE
-    IF NEW.measure = '时点' AND NEW.basis IS DISTINCT FROM '时点' THEN
-      RAISE EXCEPTION '指标“%”是时点指标，主口径只能是“时点”', NEW.name;
-    ELSIF NEW.measure = '时期' AND NEW.basis = '时点' THEN
-      RAISE EXCEPTION '指标“%”是时期指标，主口径不能是“时点”，请选单季、全年等', NEW.name;
-    END IF;
-    IF NEW.measure IS NOT NULL THEN
-      SELECT string_agg(DISTINCT o.basis, '、') INTO bad FROM vi_observation_base o
-       WHERE o.metric_id = NEW.id AND ((NEW.measure = '时点' AND o.basis IS DISTINCT FROM '时点') OR (NEW.measure = '时期' AND o.basis = '时点'));
-      IF bad IS NOT NULL THEN
-        RAISE EXCEPTION '指标“%”已有口径为“%”的数据，与“%指标”不符；先改这些数据的口径', NEW.name, bad, NEW.measure;
-      END IF;
+    SELECT m.display_basis, o.basis, m.name INTO preferred, actual, metric_name
+    FROM vi_metric_base m JOIN vi_observation_base o ON o.metric_id = m.id
+    WHERE m.id = NEW.id AND ((o.basis IS NOT DISTINCT FROM '时点') <> (m.display_basis = '时点'))
+    LIMIT 1;
+    IF FOUND THEN
+      RAISE EXCEPTION '指标“%”已有口径为“%”的数据，与展示口径“%”的时点或时期类型不符', metric_name, actual, preferred;
     END IF;
   END IF;
-  RETURN NEW;
+  RETURN NULL;
 END $$;
-DROP TRIGGER IF EXISTS vi_observation_measure_guard ON vi_observation_base;
-CREATE TRIGGER vi_observation_measure_guard BEFORE INSERT OR UPDATE OF metric_id, basis ON vi_observation_base
-  FOR EACH ROW EXECUTE FUNCTION vi_measure_basis_guard();
-DROP TRIGGER IF EXISTS vi_metric_measure_guard ON vi_metric_base;
-CREATE TRIGGER vi_metric_measure_guard BEFORE INSERT OR UPDATE OF measure, basis ON vi_metric_base
-  FOR EACH ROW EXECUTE FUNCTION vi_measure_basis_guard();
+
+DROP TRIGGER IF EXISTS vi_observation_display_basis_guard ON vi_observation_base;
+CREATE CONSTRAINT TRIGGER vi_observation_display_basis_guard
+  AFTER INSERT OR UPDATE OF metric_id, basis ON vi_observation_base DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION vi_display_basis_guard();
+DROP TRIGGER IF EXISTS vi_metric_display_basis_guard ON vi_metric_base;
+CREATE CONSTRAINT TRIGGER vi_metric_display_basis_guard
+  AFTER UPDATE OF display_basis ON vi_metric_base DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW WHEN ((OLD.display_basis = '时点') <> (NEW.display_basis = '时点'))
+  EXECUTE FUNCTION vi_display_basis_guard();
 
 -- 写入一条公司披露的数据：按 公司×项目×口径×单位 找指标，没有就新建（代码＝公司代码.D001 起顺序编号）；
 -- 同一指标同一期间已有的数据先删掉再写，可重复执行。种子脚本和迁移都用它，规则只写一处。
@@ -293,7 +292,7 @@ BEGIN
   IF mid IS NULL THEN
     SELECT code INTO ccode FROM vi_company_base WHERE id = p_company;
     SELECT coalesce(max(substring(code FROM '\.D(\d+)$')::int), 0) + 1 INTO n FROM vi_metric_base WHERE code LIKE ccode || '.D%';
-    INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency)
+    INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency)
     VALUES (ccode || '.D' || lpad(n::text, 3, '0'), p_item, p_unit, vi_disclosed_category(p_item), '公司披露', p_basis, p_company, '公司披露',
             CASE p_basis WHEN '单季' THEN '季' WHEN '时点' THEN '季' WHEN '半年累计' THEN '半年' WHEN '前三季度累计' THEN '年' WHEN '全年' THEN '年' END)
     RETURNING id INTO mid;
@@ -312,7 +311,7 @@ DECLARE mid bigint;
 BEGIN
   SELECT id INTO mid FROM vi_metric_base WHERE company_id = p_company AND name = p_name AND unit IS NOT DISTINCT FROM p_unit ORDER BY id LIMIT 1;
   IF mid IS NULL THEN RETURN NULL; END IF;
-  UPDATE vi_metric_base SET source_kind = '报表计算', formula = p_formula, basis = p_basis, source_name = '财务数据（三大报表）：' || p_formula
+  UPDATE vi_metric_base SET source_kind = '报表计算', formula = p_formula, display_basis = p_basis, source_name = '财务数据（三大报表）：' || p_formula
    WHERE id = mid;
   DELETE FROM vi_observation_base WHERE metric_id = mid;
   RETURN mid;
@@ -340,7 +339,7 @@ BEGIN
   RETURN n;
 END $$;
 
--- 每家公司用到哪些指标、做什么用（唯一来源，不另存）：自有指标、股价、股价汇率、重点跟踪（假设依据、风险关联的指标）、订阅的宏观数据。
+-- 每家公司用到哪些指标、做什么用（唯一来源，不另存）：自有指标、股价、股价汇率、订阅的宏观数据。
 -- 指标的“使用公司”、公司的“用到的宏观数据”、一键采集的范围都从这里读。
 CREATE VIEW vi_company_metric AS
 SELECT company_id, metric_id, string_agg(DISTINCT usage, '、' ORDER BY usage) AS usages
@@ -348,13 +347,11 @@ FROM (
   SELECT company_id, id AS metric_id, '自有' AS usage FROM vi_metric_base WHERE company_id IS NOT NULL
   UNION ALL SELECT id, price_metric_id, '股价' FROM vi_company_base WHERE price_metric_id IS NOT NULL
   UNION ALL SELECT id, price_fx_metric_id, '汇率折算' FROM vi_company_base WHERE price_fx_metric_id IS NOT NULL
-  UNION ALL SELECT j.company_id, l.metric_id, '重点跟踪' FROM vi_lnk_judgment_metrics l JOIN vi_judgment_base j ON j.id = l.judgment_id WHERE j.company_id IS NOT NULL
-  UNION ALL SELECT r.company_id, l.metric_id, '重点跟踪' FROM vi_lnk_risk_metrics l JOIN vi_risk_base r ON r.id = l.risk_id WHERE r.company_id IS NOT NULL
   UNION ALL SELECT company_id, metric_id, '订阅' FROM vi_lnk_company_macro_metrics
 ) u
 GROUP BY company_id, metric_id;
 
--- 指标的最新值按“主口径”取（没有主口径的数据时取最新一期）；状态只看数据是否到期：最新一期日期＋频率对应的披露间隔
+-- 指标的最新值按“展示口径”取（没有展示口径的数据时取最新一期）；状态只看数据是否到期：最新一期日期＋频率对应的披露间隔
 CREATE VIEW vi_metric_calc AS
 SELECT m.id,
        (SELECT count(*) FROM vi_series x WHERE x.metric_id = m.id)::int AS obs_count,
@@ -362,16 +359,15 @@ SELECT m.id,
        CASE WHEN m.company_id IS NULL THEN '宏观' ELSE '公司' END AS scope,
        u.used_by, u.used_by_codes,
        CASE WHEN l.obs_date IS NULL THEN '未记录' WHEN d.due < vi_today() THEN '待更新' ELSE '已更新' END AS state,
-       d.due AS next_due, t.tracked_by, t.tracked_codes, tr.trend,
-       array_position(ARRAY['volume', 'revenue', 'cost_of_sales', 'pretax_profit', 'income_tax', 'np_parent', 'minority_profit', 'da', 'finance_cost', 'invest_income', 'equity_income', 'cfo', 'capex', 'investee_cash_div', 'net_borrowing', 'interest_debt', 'cash', 'equity_parent', 'dividend_total', 'dps'], m.model_field) AS model_order
+       d.due AS next_due, tr.trend
 FROM vi_metric_base m
 LEFT JOIN LATERAL (SELECT value, period, obs_date FROM vi_series x WHERE x.metric_id = m.id
-                   ORDER BY (x.basis IS NOT DISTINCT FROM m.basis) DESC, obs_date DESC LIMIT 1) l ON true
--- 趋势（表格里的小折线）：主口径最近 12 期，日度数据取最近 60 个交易日；按时间先后，[[统计时间, 数值], …]
--- 主口径不足两期时改用数据最多的口径（如累计口径只有今年一期、全年数有多年），折线下方的起止统计时间能看出口径
+                   ORDER BY (x.basis IS NOT DISTINCT FROM m.display_basis) DESC, obs_date DESC LIMIT 1) l ON true
+-- 趋势（表格里的小折线）：展示口径最近 12 期，日度数据取最近 60 个交易日；按时间先后，[[统计时间, 数值], …]
+-- 展示口径不足两期时改用数据最多的口径（如累计口径只有今年一期、全年数有多年），折线下方的起止统计时间能看出口径
 LEFT JOIN LATERAL (
   SELECT x.basis AS basis FROM vi_series x WHERE x.metric_id = m.id AND x.value IS NOT NULL GROUP BY x.basis
-  ORDER BY (x.basis IS NOT DISTINCT FROM m.basis AND count(*) >= 2) DESC, count(*) DESC, max(x.obs_date) DESC LIMIT 1
+  ORDER BY (x.basis IS NOT DISTINCT FROM m.display_basis AND count(*) >= 2) DESC, count(*) DESC, max(x.obs_date) DESC LIMIT 1
 ) tb ON true
 LEFT JOIN LATERAL (
   SELECT json_agg(json_build_array(coalesce(z.period, z.obs_date::text), round(z.value::numeric, 4)) ORDER BY z.obs_date)::text AS trend
@@ -385,13 +381,6 @@ CROSS JOIN LATERAL (
           WHEN m.frequency IN ('月', '月度') THEN interval '55 days' WHEN m.frequency IN ('季', '季度') THEN interval '4 months'
           WHEN m.frequency = '半年' THEN interval '10 months' WHEN m.frequency = '年' THEN interval '16 months' END)::date AS due
 ) d
-LEFT JOIN LATERAL (
-  SELECT string_agg(z.txt, '；' ORDER BY z.cid) AS tracked_by, ',' || string_agg(z.code, ',' ORDER BY z.cid) || ',' AS tracked_codes
-  FROM (SELECT c.id AS cid, c.code, CASE WHEN m.company_id IS NULL THEN c.name || ' ' ELSE '' END || string_agg(DISTINCT u.code, '、' ORDER BY u.code) AS txt
-        FROM (SELECT j.company_id, j.code FROM vi_lnk_judgment_metrics l JOIN vi_judgment_base j ON j.id = l.judgment_id WHERE l.metric_id = m.id
-              UNION ALL SELECT r.company_id, r.code FROM vi_lnk_risk_metrics l JOIN vi_risk_base r ON r.id = l.risk_id WHERE l.metric_id = m.id) u
-        JOIN vi_company_base c ON c.id = u.company_id GROUP BY c.id, c.code, c.name) z
-) t ON true
 LEFT JOIN LATERAL (SELECT string_agg(c.name || '（' || cm.usages || '）', '；' ORDER BY c.id) AS used_by,
                           ',' || string_agg(c.code, ',' ORDER BY c.id) || ',' AS used_by_codes
                    FROM vi_company_metric cm JOIN vi_company_base c ON c.id = cm.company_id
@@ -522,7 +511,7 @@ FROM vi_collect_run_base b LEFT JOIN r ON r.run_id = b.id;
 ---------------------------------------------------------------------------
 -- 采集工作流调用的函数（逻辑放在 SQL 里，改逻辑不用改工作流）
 --   vi_collect_targets(run) ④ 手动采集：本次要采的数据源。运行有公司时＝这家公司用到的指标（vi_company_metric：
---                           自有、股价、汇率折算、无风险利率、重点跟踪、订阅的宏观数据）；没有公司时＝全部启用的数据源
+--                           自有、股价、汇率折算、订阅的宏观数据）；没有公司时＝全部启用的数据源
 --   vi_ingest()    ② 入库：“待入库”的原始记录按入库判断写入高频数据，并回写处理状态
 --   vi_selfcheck() ③ 自检：回写每个启用数据源的最近自检时间与结果
 ---------------------------------------------------------------------------
@@ -571,8 +560,8 @@ $fn$;
 ---------------------------------------------------------------------------
 -- 年度关键项派生指标 & 论点自动证伪检查（同比只在口径相同的相邻年份之间计算，并表/重组年份为空）
 ---------------------------------------------------------------------------
--- 历史年度：数值全部来自指标（指标的“模型字段”说明它是哪一列）。期间数取“全年”，余额取四季度“时点”；本表只存口径说明与来源
--- 单位换算：模型字段要的单位与指标的单位不同时（如业务量要“亿人”、指标存“百万人”）
+-- 历史年度：数值来自历史财务计算选定的指标。期间数取“全年”，余额取四季度“时点”；本表只存口径说明与来源
+-- 单位换算：历史财务列使用的单位与指标的单位不同时（如业务量要“亿人”、指标存“百万人”）
 CREATE OR REPLACE FUNCTION vi_unit_factor(p_from text, p_to text) RETURNS double precision LANGUAGE sql IMMUTABLE AS $$
 SELECT CASE WHEN p_from IS NOT DISTINCT FROM p_to OR p_to IS NULL THEN 1
             WHEN p_from = '百万人' AND p_to = '亿人' THEN 0.01 WHEN p_from = '亿人' AND p_to = '百万人' THEN 100
@@ -581,38 +570,149 @@ SELECT CASE WHEN p_from IS NOT DISTINCT FROM p_to OR p_to IS NULL THEN 1
             WHEN p_from = '万吨' AND p_to = '亿吨' THEN 0.0001 ELSE 1 END
 $$;
 
--- 历史年度（只读，不存数）：模型字段指标的年度值透视成“年份 × 字段”，给财务模型、自动检查和图表用。
+-- 历史年度（只读，不存数）：历史财务输入指标的年度值透视成“年份 × 字段”，给财务模型、自动检查和图表用。
 -- 期间数取“全年”，余额取四季度“时点”；业务量换算成公司表的业务量单位；年份＝有数据的年度里最近 12 年。
+-- 历史财务计算的输入，由公司、指标名称及单位定位。
+CREATE OR REPLACE VIEW vi_fin_history_inputs AS
+SELECT c.id AS company_id, x.history_column, m.id AS metric_id, m.unit, c.volume_unit
+FROM (VALUES
+    ('002078.SZ', 'capex', '资本开支', '亿元'),
+    ('002078.SZ', 'cash', '货币资金', '亿元'),
+    ('002078.SZ', 'cfo', '经营活动现金流量净额', '亿元'),
+    ('002078.SZ', 'cost_of_sales', '营业成本', '亿元'),
+    ('002078.SZ', 'da', '折旧摊销', '亿元'),
+    ('002078.SZ', 'dividend_total', '现金分红总额', '亿元'),
+    ('002078.SZ', 'dps', '每股股息', '元'),
+    ('002078.SZ', 'equity_income', '权益法投资收益', '亿元'),
+    ('002078.SZ', 'equity_parent', '归母净资产', '亿元'),
+    ('002078.SZ', 'finance_cost', '财务费用', '亿元'),
+    ('002078.SZ', 'income_tax', '所得税', '亿元'),
+    ('002078.SZ', 'interest_debt', '带息负债', '亿元'),
+    ('002078.SZ', 'invest_income', '投资收益', '亿元'),
+    ('002078.SZ', 'investee_cash_div', '收到投资分红', '亿元'),
+    ('002078.SZ', 'minority_profit', '少数股东损益', '亿元'),
+    ('002078.SZ', 'net_borrowing', '净借款', '亿元'),
+    ('002078.SZ', 'np_parent', '归母净利润', '亿元'),
+    ('002078.SZ', 'pretax_profit', '利润总额', '亿元'),
+    ('002078.SZ', 'revenue', '营业收入', '亿元'),
+    ('002078.SZ', 'volume', '浆纸销量（纸＋外销浆）', '万吨'),
+    ('01698.HK', 'capex', '资本开支', '亿元'),
+    ('01698.HK', 'cash', '货币资金', '亿元'),
+    ('01698.HK', 'cfo', '经营活动现金流量净额', '亿元'),
+    ('01698.HK', 'cost_of_sales', '营业成本', '亿元'),
+    ('01698.HK', 'da', '折旧摊销', '亿元'),
+    ('01698.HK', 'dividend_total', '股东现金回报总额（实付股息＋回购）', '亿元'),
+    ('01698.HK', 'dps', '每股股息', '元'),
+    ('01698.HK', 'equity_income', '权益法投资收益', '亿元'),
+    ('01698.HK', 'equity_parent', '归母净资产', '亿元'),
+    ('01698.HK', 'finance_cost', '财务费用', '亿元'),
+    ('01698.HK', 'income_tax', '所得税', '亿元'),
+    ('01698.HK', 'interest_debt', '带息负债（借款＋票据＋租赁）', '亿元'),
+    ('01698.HK', 'invest_income', '投资收益', '亿元'),
+    ('01698.HK', 'investee_cash_div', '收到投资分红', '亿元'),
+    ('01698.HK', 'minority_profit', '少数股东损益', '亿元'),
+    ('01698.HK', 'net_borrowing', '净借款', '亿元'),
+    ('01698.HK', 'np_parent', '归母净利润', '亿元'),
+    ('01698.HK', 'pretax_profit', '利润总额', '亿元'),
+    ('01698.HK', 'revenue', '营业收入', '亿元'),
+    ('01698.HK', 'volume', '在线音乐付费用户', '百万人'),
+    ('01810.HK', 'capex', '资本开支', '亿元'),
+    ('01810.HK', 'cash', '货币资金', '亿元'),
+    ('01810.HK', 'cfo', '经营活动现金流量净额', '亿元'),
+    ('01810.HK', 'cost_of_sales', '营业成本', '亿元'),
+    ('01810.HK', 'da', '折旧摊销', '亿元'),
+    ('01810.HK', 'dividend_total', '现金分红总额', '亿元'),
+    ('01810.HK', 'dps', '每股股息', '元'),
+    ('01810.HK', 'equity_income', '权益法投资收益', '亿元'),
+    ('01810.HK', 'equity_parent', '归母净资产', '亿元'),
+    ('01810.HK', 'finance_cost', '财务费用', '亿元'),
+    ('01810.HK', 'income_tax', '所得税', '亿元'),
+    ('01810.HK', 'interest_debt', '借款', '亿元'),
+    ('01810.HK', 'invest_income', '投资收益', '亿元'),
+    ('01810.HK', 'investee_cash_div', '收到投资分红', '亿元'),
+    ('01810.HK', 'minority_profit', '少数股东损益', '亿元'),
+    ('01810.HK', 'net_borrowing', '净借款', '亿元'),
+    ('01810.HK', 'np_parent', '归母净利润', '亿元'),
+    ('01810.HK', 'pretax_profit', '利润总额', '亿元'),
+    ('01810.HK', 'revenue', '营业收入', '亿元'),
+    ('01810.HK', 'volume', '全球月活跃用户', '百万人'),
+    ('600900.SH', 'capex', '资本开支', '亿元'),
+    ('600900.SH', 'cash', '货币资金', '亿元'),
+    ('600900.SH', 'cfo', '经营活动现金流量净额', '亿元'),
+    ('600900.SH', 'cost_of_sales', '营业成本', '亿元'),
+    ('600900.SH', 'da', '折旧摊销', '亿元'),
+    ('600900.SH', 'dividend_total', '现金分红总额', '亿元'),
+    ('600900.SH', 'dps', '每股股息', '元'),
+    ('600900.SH', 'equity_income', '权益法投资收益', '亿元'),
+    ('600900.SH', 'equity_parent', '归母净资产', '亿元'),
+    ('600900.SH', 'finance_cost', '财务费用', '亿元'),
+    ('600900.SH', 'income_tax', '所得税', '亿元'),
+    ('600900.SH', 'interest_debt', '带息负债', '亿元'),
+    ('600900.SH', 'invest_income', '投资收益', '亿元'),
+    ('600900.SH', 'investee_cash_div', '收到投资分红', '亿元'),
+    ('600900.SH', 'minority_profit', '少数股东损益', '亿元'),
+    ('600900.SH', 'net_borrowing', '净借款', '亿元'),
+    ('600900.SH', 'np_parent', '归母净利润', '亿元'),
+    ('600900.SH', 'pretax_profit', '利润总额', '亿元'),
+    ('600900.SH', 'revenue', '营业收入', '亿元'),
+    ('600900.SH', 'volume', '发电量', '亿千瓦时'),
+    ('601668.SH', 'capex', '资本开支', '亿元'),
+    ('601668.SH', 'cash', '货币资金', '亿元'),
+    ('601668.SH', 'cfo', '经营活动现金流量净额', '亿元'),
+    ('601668.SH', 'cost_of_sales', '营业成本', '亿元'),
+    ('601668.SH', 'da', '折旧摊销', '亿元'),
+    ('601668.SH', 'dividend_total', '现金分红总额', '亿元'),
+    ('601668.SH', 'dps', '每股现金分红', '元'),
+    ('601668.SH', 'equity_income', '权益法投资收益', '亿元'),
+    ('601668.SH', 'equity_parent', '归母净资产', '亿元'),
+    ('601668.SH', 'finance_cost', '财务费用', '亿元'),
+    ('601668.SH', 'income_tax', '所得税', '亿元'),
+    ('601668.SH', 'interest_debt', '带息负债', '亿元'),
+    ('601668.SH', 'invest_income', '投资收益', '亿元'),
+    ('601668.SH', 'investee_cash_div', '收到投资分红', '亿元'),
+    ('601668.SH', 'minority_profit', '少数股东损益', '亿元'),
+    ('601668.SH', 'net_borrowing', '净借款', '亿元'),
+    ('601668.SH', 'np_parent', '归母净利润', '亿元'),
+    ('601668.SH', 'pretax_profit', '利润总额', '亿元'),
+    ('601668.SH', 'revenue', '营业收入', '亿元'),
+    ('601668.SH', 'volume', '新签合同总额', '亿元')
+) x(company_code, history_column, metric_name, unit)
+JOIN vi_company_base c ON c.code = x.company_code
+JOIN LATERAL (
+  SELECT id, unit FROM vi_metric_base
+  WHERE company_id = c.id AND name = x.metric_name AND unit IS NOT DISTINCT FROM x.unit
+  ORDER BY id LIMIT 1
+) m ON true;
+
 CREATE MATERIALIZED VIEW vi_fin_history_cache AS
 WITH a AS (
-  SELECT m.company_id, m.model_field,
-         x.value * vi_unit_factor(m.unit, CASE WHEN m.model_field = 'volume' THEN c.volume_unit ELSE m.unit END) AS value,
+  SELECT m.company_id, m.history_column,
+         x.value * vi_unit_factor(m.unit, CASE WHEN m.history_column = 'volume' THEN m.volume_unit ELSE m.unit END) AS value,
          CASE WHEN x.basis = '全年' AND x.period ~ '^\d{4}$' THEN x.period::int
               WHEN x.basis = '时点' AND x.period ~ '^\d{4}Q4$' THEN left(x.period, 4)::int END AS year
-  FROM vi_metric_base m JOIN vi_company_base c ON c.id = m.company_id JOIN vi_series x ON x.metric_id = m.id
-  WHERE m.model_field IS NOT NULL
+  FROM vi_fin_history_inputs m JOIN vi_series x ON x.metric_id = m.metric_id
 ), p AS (
   SELECT a.company_id, a.year,
-         max(a.value) FILTER (WHERE a.model_field = 'volume') AS volume,
-         max(a.value) FILTER (WHERE a.model_field = 'revenue') AS revenue,
-         max(a.value) FILTER (WHERE a.model_field = 'cost_of_sales') AS cost_of_sales,
-         max(a.value) FILTER (WHERE a.model_field = 'pretax_profit') AS pretax_profit,
-         max(a.value) FILTER (WHERE a.model_field = 'income_tax') AS income_tax,
-         max(a.value) FILTER (WHERE a.model_field = 'np_parent') AS np_parent,
-         max(a.value) FILTER (WHERE a.model_field = 'minority_profit') AS minority_profit,
-         max(a.value) FILTER (WHERE a.model_field = 'da') AS da,
-         max(a.value) FILTER (WHERE a.model_field = 'finance_cost') AS finance_cost,
-         max(a.value) FILTER (WHERE a.model_field = 'invest_income') AS invest_income,
-         max(a.value) FILTER (WHERE a.model_field = 'equity_income') AS equity_income,
-         max(a.value) FILTER (WHERE a.model_field = 'cfo') AS cfo,
-         max(a.value) FILTER (WHERE a.model_field = 'capex') AS capex,
-         max(a.value) FILTER (WHERE a.model_field = 'investee_cash_div') AS investee_cash_div,
-         max(a.value) FILTER (WHERE a.model_field = 'net_borrowing') AS net_borrowing,
-         max(a.value) FILTER (WHERE a.model_field = 'interest_debt') AS interest_debt,
-         max(a.value) FILTER (WHERE a.model_field = 'cash') AS cash,
-         max(a.value) FILTER (WHERE a.model_field = 'equity_parent') AS equity_parent,
-         max(a.value) FILTER (WHERE a.model_field = 'dividend_total') AS dividend_total,
-         max(a.value) FILTER (WHERE a.model_field = 'dps') AS dps
+         max(a.value) FILTER (WHERE a.history_column = 'volume') AS volume,
+         max(a.value) FILTER (WHERE a.history_column = 'revenue') AS revenue,
+         max(a.value) FILTER (WHERE a.history_column = 'cost_of_sales') AS cost_of_sales,
+         max(a.value) FILTER (WHERE a.history_column = 'pretax_profit') AS pretax_profit,
+         max(a.value) FILTER (WHERE a.history_column = 'income_tax') AS income_tax,
+         max(a.value) FILTER (WHERE a.history_column = 'np_parent') AS np_parent,
+         max(a.value) FILTER (WHERE a.history_column = 'minority_profit') AS minority_profit,
+         max(a.value) FILTER (WHERE a.history_column = 'da') AS da,
+         max(a.value) FILTER (WHERE a.history_column = 'finance_cost') AS finance_cost,
+         max(a.value) FILTER (WHERE a.history_column = 'invest_income') AS invest_income,
+         max(a.value) FILTER (WHERE a.history_column = 'equity_income') AS equity_income,
+         max(a.value) FILTER (WHERE a.history_column = 'cfo') AS cfo,
+         max(a.value) FILTER (WHERE a.history_column = 'capex') AS capex,
+         max(a.value) FILTER (WHERE a.history_column = 'investee_cash_div') AS investee_cash_div,
+         max(a.value) FILTER (WHERE a.history_column = 'net_borrowing') AS net_borrowing,
+         max(a.value) FILTER (WHERE a.history_column = 'interest_debt') AS interest_debt,
+         max(a.value) FILTER (WHERE a.history_column = 'cash') AS cash,
+         max(a.value) FILTER (WHERE a.history_column = 'equity_parent') AS equity_parent,
+         max(a.value) FILTER (WHERE a.history_column = 'dividend_total') AS dividend_total,
+         max(a.value) FILTER (WHERE a.history_column = 'dps') AS dps
   FROM a WHERE a.year IS NOT NULL
   GROUP BY a.company_id, a.year
 ), k AS (
@@ -623,17 +723,17 @@ FROM k WHERE year BETWEEN last_year - 11 AND last_year;
 CREATE UNIQUE INDEX ON vi_fin_history_cache (id);
 CREATE INDEX ON vi_fin_history_cache (company_id, year);
 
--- 刷新时机：模型字段改了；模型字段指标的数据变了（只看这次改到的行，其他数据不触发）
+-- 历史财务输入或其逐期值变化时刷新缓存。
 CREATE OR REPLACE FUNCTION vi_refresh_fin_history() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_TABLE_NAME = 'vi_observation_base' THEN       -- 每种操作只引用它自己有的转换表（INSERT 只有 nt，DELETE 只有 ot）
     IF TG_OP = 'INSERT' THEN
-      IF NOT EXISTS (SELECT 1 FROM nt JOIN vi_metric_base m ON m.id = nt.metric_id WHERE m.model_field IS NOT NULL) THEN RETURN NULL; END IF;
+      IF NOT EXISTS (SELECT 1 FROM nt JOIN vi_fin_history_inputs m USING (metric_id)) THEN RETURN NULL; END IF;
     ELSIF TG_OP = 'DELETE' THEN
-      IF NOT EXISTS (SELECT 1 FROM ot JOIN vi_metric_base m ON m.id = ot.metric_id WHERE m.model_field IS NOT NULL) THEN RETURN NULL; END IF;
+      IF NOT EXISTS (SELECT 1 FROM ot JOIN vi_fin_history_inputs m USING (metric_id)) THEN RETURN NULL; END IF;
     ELSE
-      IF NOT EXISTS (SELECT 1 FROM nt JOIN vi_metric_base m ON m.id = nt.metric_id WHERE m.model_field IS NOT NULL)
-         AND NOT EXISTS (SELECT 1 FROM ot JOIN vi_metric_base m ON m.id = ot.metric_id WHERE m.model_field IS NOT NULL) THEN RETURN NULL; END IF;
+      IF NOT EXISTS (SELECT 1 FROM nt JOIN vi_fin_history_inputs m USING (metric_id))
+         AND NOT EXISTS (SELECT 1 FROM ot JOIN vi_fin_history_inputs m USING (metric_id)) THEN RETURN NULL; END IF;
     END IF;
   END IF;
   REFRESH MATERIALIZED VIEW vi_fin_history_cache;
@@ -646,10 +746,11 @@ CREATE TRIGGER vi_obs_hist_upd AFTER UPDATE ON vi_observation_base REFERENCING N
 DROP TRIGGER IF EXISTS vi_obs_hist_del ON vi_observation_base;
 CREATE TRIGGER vi_obs_hist_del AFTER DELETE ON vi_observation_base REFERENCING OLD TABLE AS ot FOR EACH STATEMENT EXECUTE FUNCTION vi_refresh_fin_history();
 DROP TRIGGER IF EXISTS vi_metric_hist ON vi_metric_base;
-CREATE TRIGGER vi_metric_hist AFTER UPDATE ON vi_metric_base FOR EACH ROW WHEN (OLD.model_field IS DISTINCT FROM NEW.model_field)
+CREATE TRIGGER vi_metric_hist AFTER UPDATE OF name, unit, company_id ON vi_metric_base FOR EACH ROW
+WHEN ((OLD.name, OLD.unit, OLD.company_id) IS DISTINCT FROM (NEW.name, NEW.unit, NEW.company_id))
   EXECUTE FUNCTION vi_refresh_fin_history();
 DROP TRIGGER IF EXISTS vi_metric_hist_del ON vi_metric_base;
-CREATE TRIGGER vi_metric_hist_del AFTER DELETE ON vi_metric_base FOR EACH ROW WHEN (OLD.model_field IS NOT NULL)
+CREATE TRIGGER vi_metric_hist_del AFTER DELETE ON vi_metric_base FOR EACH ROW
   EXECUTE FUNCTION vi_refresh_fin_history();
 
 CREATE VIEW vi_fin_history AS

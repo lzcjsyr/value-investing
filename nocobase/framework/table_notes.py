@@ -148,14 +148,14 @@ def obj(name):
 # 自动计算列从哪张表格算来（对照 sql/02_calc.sql 各 _calc 视图逐列核对；只列读了别的表格的列）
 CALC_FROM = {
     'company': [(['最新股价（元）', '最新股价（原币）', '最新股价日期', '折算汇率'], ['metric']),
-                (['用到的宏观数据'], ['metric', 'judgment', 'risk'])],
+                (['用到的宏观数据'], ['metric'])],
     'event': [(['侧面数', '最近日期'], ['fact'])],
     'moat': [(['最近年度', '最近值', '自动检查结果'], ['@history']), (['已辩论的论点数', '论点裁决'], ['thesis'])],
     'thesis': [(['最近年度', '最近值', '自动检查结果'], ['@history']), (['假设依据（状态）'], ['judgment'])],
     'risk': [(['相关论点裁决'], ['thesis'])],
     'metric': [(['最新值', '最新统计时间', '趋势', '数据条数', '状态'], ['@own', '@stmt']),
-               (['重点跟踪'], ['judgment', 'risk']), (['使用公司'], ['company', 'judgment', 'risk'])],
-    'observation': [(['单位', '指标性质', '来源方式'], ['metric'])],
+               (['使用公司'], ['company'])],
+    'observation': [(['单位', '来源方式'], ['metric'])],
     'bs_item': [(['截至日', '账面金额（亿元）', '重估金额（亿元）', '账面计入值（亿元）', '重估计入值（亿元）', '用途'], ['company', '@stmt'])],
     'collector': [(['最近采集', '最近观察日', '健康状态'], ['raw_capture', 'observation'])],
     'collect_run': [(['数据源数', '新入库', '结果'], ['raw_capture'])],
@@ -233,13 +233,13 @@ class Notes:
 
         # ③④ 用浏览器里看得到的名字写：哪一列 → 哪个页面；只列本公司菜单或共用菜单里有的表格，图表与数据库对象不列
         if code == 'company':
-            lines += ['③ 这张表格引用了哪些表格：'] + self.refs_out(code, top)
-            lines.append('④ 哪些表格引用了这张表格：所有研究表格都有「公司」列，记录按公司归属到这里（不逐一列出）')
+            lines += ['③ 引用来源：'] + self.refs_out(code, top)
+            lines.append('④ 被引用情况：所有研究表格都有「公司」列，记录按公司归属到这里（不逐一列出）')
             return '\n'.join(lines)
         out, inn = self.refs_out(code, top), self.refs_in(code, top)
-        lines.append('③ 这张表格引用了哪些表格：' + ('' if out else '无'))
+        lines.append('③ 引用来源：' + ('' if out else '无'))
         lines += out
-        lines.append('④ 哪些表格引用了这张表格：' + ('' if inn else '无'))
+        lines.append('④ 被引用情况：' + ('' if inn else '无'))
         lines += inn
         return '\n'.join(lines)
 
@@ -297,7 +297,7 @@ class Notes:
         role = (T.get(code) or next(r for r in spec.REPORTS if r['code'] == code))['role'].rstrip('。')
         m = self.metrics.get(top, {})
         listed = lambda k: '、'.join(m[k]) if len(m.get(k, [])) <= 8 else f"{len(m[k])} 个，如 {'、'.join(m[k][:5])} 等"
-        each = '每个指标一行，“趋势”是主口径最近 12 期的小折线（主口径不足两期时用数据最多的口径）；点“查看”看逐期数据并录入新一期。'
+        each = '每个指标一行，“趋势”是展示口径最近 12 期的小折线（展示口径不足两期时用数据最多的口径）；点“查看”看逐期数据并录入新一期。'
         if code == 'metric':
             if key == 'disclosed':
                 return ((f"本公司按期披露的经营指标（量、价、订单、用户等），现有 {listed('disclosed')}。" if m.get('disclosed') else
@@ -309,7 +309,7 @@ class Notes:
             if key == 'finance':
                 return (f"本公司的全部财务指标，共 {len(m.get('finance', []))} 个：报表里有的科目与比率（收入、利润、现金流、毛利率等）"
                         "按报表公式从财务报表实时算，不另存；报表里没有的（分部收入、公司口径的现金与调整后利润、股息回购等）在这里录入。"
-                        + each + '“模型字段”有值的进财务模型，“重点跟踪”列出盯着它的假设依据和风险。')
+                        + each)
             if key == 'market':
                 return (f"本公司用到的宏观与市场数据，现有 {listed('market')}，多为自动采集。" + each
                         + '宏观指标各公司共用，新建与采集配置在“宏观数据”。')

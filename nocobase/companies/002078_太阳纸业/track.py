@@ -24,30 +24,30 @@ SRC_FS = '跟踪脚本 companies/002078_太阳纸业/track.py：新浪财报利�
 DAILY_NOTE = '跟踪脚本补历史（akshare），之后由采集工作流或跟踪脚本每天更新'
 
 MACRO = [
-    dict(name='纸浆期货最新价（新浪 SP0 连续）', unit='元/吨', code='SP.SHFE.SINA', category='商品', source_kind='自动采集', basis='时点',
-         frequency='交易日', measure='时点', macro=True,
+    dict(name='纸浆期货最新价（新浪 SP0 连续）', unit='元/吨', code='SP.SHFE.SINA', category='商品', source_kind='自动采集', display_basis='时点',
+         frequency='交易日', macro=True,
          source_name='新浪期货 SP0 连续（采集工作流）；2026-10-22 以前为跟踪脚本补的日收盘价（akshare futures_main_sina）',
          notes='上期所纸浆期货交割品是漂白针叶浆，只代表针叶浆价格方向；太阳纸业外购浆以阔叶浆为主、自制浆六成以上。'),
-    dict(name='胶版印刷纸期货（新浪 OP0 连续）', unit='元/吨', code='OP.SHFE.SINA', category='商品', source_kind='自动采集', basis='时点',
-         frequency='交易日', measure='时点', macro=True,
+    dict(name='胶版印刷纸期货（新浪 OP0 连续）', unit='元/吨', code='OP.SHFE.SINA', category='商品', source_kind='自动采集', display_basis='时点',
+         frequency='交易日', macro=True,
          source_name='新浪期货 OP0 连续（采集工作流）；历史为跟踪脚本补的日收盘价（akshare futures_main_sina）',
          notes='上期所胶版印刷纸期货（2025-09-10 上市），交割品为双胶纸（胶版印刷纸），是文化纸价格的公开日度参照；看“纸价 − 浆价”的价差，不只看纸价。'),
-    dict(name='纸浆现货价（生意社，漂白针叶浆）', unit='元/吨', code='SP.SPOT.100PPI', category='商品', source_kind='手工整理', basis='时点',
-         frequency='交易日', measure='时点', macro=True,
+    dict(name='纸浆现货价（生意社，漂白针叶浆）', unit='元/吨', code='SP.SPOT.100PPI', category='商品', source_kind='手工整理', display_basis='时点',
+         frequency='交易日', macro=True,
          source_name='跟踪脚本：生意社期现表纸浆现货价（akshare futures_spot_price_daily），山东地区漂白针叶浆',
          notes='与期货价之差＝基差：现货升水说明现货紧、期货偏低。只代表针叶浆。'),
 ]
-COMPANY = [dict(name=f'同业毛利率：{n}', unit='%', category='其他', source_kind='手工整理', basis='单季', frequency='季', measure='时期',
+COMPANY = [dict(name=f'同业毛利率：{n}', unit='%', category='其他', source_kind='手工整理', display_basis='单季', frequency='季',
                 source_name=SRC_FS, notes=f'与太阳纸业同口径的毛利率，用于测算成本优势（壁垒 M1—M3）。{c[2:]}')
            for c, n in PEERS] + [
-    dict(name='毛利率领先同业中位数', unit='百分点', category='其他', source_kind='手工整理', basis='单季', frequency='季', measure='时期',
+    dict(name='毛利率领先同业中位数', unit='百分点', category='其他', source_kind='手工整理', display_basis='单季', frequency='季',
          source_name=SRC_FS + '；七家同业：' + '、'.join(n for _, n in PEERS),
          notes='太阳纸业毛利率 − 七家 A 股造纸同业毛利率的中位数（同一报告期、同一口径）。成本优势的直接度量：持续为正且不收窄，说明自制浆、能源、林地的成本优势在兑现。'),
-    dict(name='吨收入（营业收入 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', basis='全年', frequency='年', measure='时期',
+    dict(name='吨收入（营业收入 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', display_basis='全年', frequency='年',
          source_name='跟踪脚本：营业收入（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', notes='收入含少量电汽、化工等其他业务，按全部收入计。'),
-    dict(name='吨营业成本（营业成本 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', basis='全年', frequency='年', measure='时期',
+    dict(name='吨营业成本（营业成本 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', display_basis='全年', frequency='年',
          source_name='跟踪脚本：营业成本（新浪财报）÷ 浆纸销量（纸＋外销浆，年报）', notes='吨成本的走势与浆价（纸浆期货）对照：自制浆比例越高，吨成本随浆价波动越小。'),
-    dict(name='吨毛利（毛利 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', basis='全年', frequency='年', measure='时期',
+    dict(name='吨毛利（毛利 ÷ 浆纸销量）', unit='元/吨', category='经营', source_kind='手工整理', display_basis='全年', frequency='年',
          source_name='跟踪脚本：（营业收入 − 营业成本）÷ 浆纸销量（纸＋外销浆，年报）', notes=None),
 ]
 METRICS = MACRO + COMPANY

@@ -8,7 +8,7 @@
   · 指标按 名称＋单位＋归属 定位，没有才建；宏观指标同时登记为这家公司“订阅的宏观数据”。
   · 公司指标的每期数据走 vi_put_disclosed（同期间同口径先删后写）；宏观日度行情只补库里没有的日期。
 公司 track.py 的约定：
-  METRICS：[{name, unit, category, source_kind, basis, frequency, measure, source_name, notes, macro?, code?(宏观必填)}]
+  METRICS：[{name, unit, category, source_kind, display_basis, frequency, source_name, notes, macro?, code?(宏观必填)}]
   fetch(db) → [{name, unit, period, basis, obs_date, value, yoy?, summary?}]；db(sql) 读本库，返回行列表（'|' 分隔的字段）
   DAILY_NOTE（可选）：宏观日度行情补数的说明，写在每期数据的“说明”里
 """

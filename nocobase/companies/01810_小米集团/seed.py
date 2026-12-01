@@ -115,14 +115,14 @@ KLINE_DOC = f"(SELECT id FROM vi_source_base WHERE company_id = {CO} AND title =
 
 
 def kline_source():
-    """K 线历史补数的来源文档（数据关联它，不逐行抄地址和说明）。"""
+    """K 线历史补数的数据来源（数据关联它，不逐行抄地址和说明）。"""
     return (f"INSERT INTO vi_source_base (company_id, title, source_type, url, reliability, verify_status, summary, limitations) "
             f"SELECT {CO}, {lit(KLINE_TITLE)}, '数据库取数', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01810,day（不复权日线）', '三级·第三方数据', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
             f"WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id = {CO} AND title = {lit(KLINE_TITLE)});")
 
 def observations():
     """历史行情只补缺：同一指标同一天已有观察就跳过（自动采集来的数据优先）。"""
-    OUT.append(kline_source())          # 出处只记一处：来源文档
+    OUT.append(kline_source())          # 出处只记一处：数据来源
     for fname, key, code, url, note in [
         ('tencent_kline_hk01810.json', 'hk01810', PRICE_METRIC, 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01810,day（不复权日线）',
          '历史补数：腾讯 K 线收盘价（港元，不复权）'),
@@ -152,7 +152,7 @@ DELETE FROM vi_observation_base WHERE metric_id IN (SELECT id FROM vi_metric_bas
 DELETE FROM vi_source_base WHERE company_id = {CO};""")
 
 
-# ================================================================ 来源文档
+# ================================================================ 数据来源
 HKEX = 'https://www.hkexnews.hk/'
 GT = '经岗底斯取得港交所公告原文（PDF 转文本后逐项读取）。'
 QA3 = '由岗底斯整理的纪要或第三方研报，是转述口径；关键数字需以公告核对。'
@@ -1175,9 +1175,9 @@ def period_data():
         ('01810.HK.OP.AIOT_MULTI_USERS', '拥有五件及以上AIoT设备的用户数', '百万人', 24.6, 0.202),
     ]
     for code, name, unit, value, yoy in aiot:
-        OUT.append(f"INSERT INTO vi_metric_base (code,name,unit,category,source_kind,basis,company_id,source_name,frequency,valid_min) "
+        OUT.append(f"INSERT INTO vi_metric_base (code,name,unit,category,source_kind,display_basis,company_id,source_name,frequency,valid_min) "
                    f"VALUES ({lit(code)},{lit(name)},{lit(unit)},'经营','公司披露','时点',{CO},{lit(S_Q226)},'季',0) "
-                   "ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',basis='时点';")
+                   "ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',display_basis='时点';")
         out.append(dict(company_id=Raw(CO), period='2026Q2', period_end='2026-06-30', period_kind='时点', line_item=name,
                         value=value, unit=unit, yoy=yoy, assessment=None, impact='待判断', status='无需入模', source_id=src(S_Q226),
                         summary='截至 2026 年 6 月底 AIoT 平台连接设备（不含手机、平板）1,160.8 百万台（+17.4%），拥有五件及以上设备的用户 24.6 百万（+20.2%）。'))
@@ -1462,7 +1462,7 @@ if __name__ == '__main__':
     OUT.append('BEGIN;')
     company_and_metrics()
     reset()
-    observations()          # 在 reset 之后：reset 会清空本公司的来源文档
+    observations()          # 在 reset 之后：reset 会清空本公司的数据来源
     OUT.append(f"UPDATE vi_observation_base SET doc_id = {KLINE_DOC} WHERE doc_id IS NULL AND raw_capture_id IS NULL "
                f"AND metric_id = (SELECT price_metric_id FROM vi_company_base WHERE code = '{CODE}');")
     sources(); facts(); theses(); judgments(); business()

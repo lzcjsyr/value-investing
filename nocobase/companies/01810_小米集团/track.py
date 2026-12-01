@@ -10,10 +10,10 @@ import peer_stats
 EV = [('02015', '理想汽车'), ('09868', '小鹏汽车'), ('09863', '零跑汽车'), ('09866', '蔚来')]
 SRC_HK = '跟踪脚本 companies/01810_小米集团/track.py：东方财富港股报表（akshare stock_financial_hk_report_em），毛利率＝毛利÷营业额'
 SRC_A = '跟踪脚本：新浪财报（akshare stock_financial_report_sina），毛利率＝1 − 营业成本÷营业收入'
-METRICS = [dict(name=f'同业毛利率：{n}', unit='%', category='其他', source_kind='手工整理', basis='全年' if n == '蔚来' else '半年累计',
-                frequency='年' if n == '蔚来' else '半年', measure='时期',
+METRICS = [dict(name=f'同业毛利率：{n}', unit='%', category='其他', source_kind='手工整理', display_basis='全年' if n == '蔚来' else '半年累计',
+                frequency='年' if n == '蔚来' else '半年',
                 source_name=SRC_HK, notes='与小米“汽车及AI分部毛利率”对照（说明里写同期小米的值）。') for _, n in EV] + [
-    dict(name='同业毛利率：传音控股', unit='%', category='其他', source_kind='手工整理', basis='单季', frequency='季', measure='时期',
+    dict(name='同业毛利率：传音控股', unit='%', category='其他', source_kind='手工整理', display_basis='单季', frequency='季',
          source_name=SRC_A, notes='新兴市场手机龙头；与小米“智能手机毛利率”对照。')]
 
 

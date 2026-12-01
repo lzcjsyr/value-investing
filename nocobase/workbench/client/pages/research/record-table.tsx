@@ -1,0 +1,346 @@
+import { useApiClient, type ApiClient } from '@nocobase/app-client';
+import { Alert, Button, Card, Checkbox, Descriptions, Form, Input, InputNumber, Modal, Segmented, Select, Space, Table, Tag, type TableColumnsType } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { ScriptBlock } from './blocks.js';
+import { catalog, failure, list, remove, save, type Field, type Row, type TableBlock } from './model.js';
+
+import { TableNotes } from './table-notes.js';
+import type { tableNote } from './table-notes-data.js';
+
+type Dialog = { mode: 'view' | 'edit' | 'add'; row?: Row };
+type Choice = { field: string; value: string };
+type EnumOption = { label: string; value: string | number };
+
+function valueLabel(value: unknown, field?: Field, long = false): React.ReactNode {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? '是' : '否';
+  if (Array.isArray(value)) {
+    return value.length ? <Space wrap>{value.map((item, i) => <Tag key={i}>{valueLabel(item, field)}</Tag>)}</Space> : '—';
+  }
+  if (typeof value === 'object') {
+    const row = value as Row;
+    if (field?.relation?.target === 'vi_source' && typeof row.source_number === 'string') {
+      const title = [row.title, row.publisher].filter(Boolean).join(' · ');
+      const tag = <Tag color="blue" title={title}>{row.source_number}</Tag>;
+      return typeof row.url === 'string' && /^https?:\/\//i.test(row.url)
+        ? <a href={row.url} target="_blank" rel="noreferrer">{tag}</a> : tag;
+    }
+    const label = row[field?.relation?.label ?? 'name'] ?? row.title ?? row.code ?? row.id;
+    return label == null ? JSON.stringify(row) : String(label);
+  }
+  if (field?.kind === 'percent' && Number.isFinite(Number(value))) return (Number(value) * 100).toLocaleString('zh-CN', { maximumFractionDigits: 4 }) + '%';
+  const option = field?.options?.find((item) => item.value === value);
+  if (option) return <Tag color={option.color}>{option.label}</Tag>;
+  if (field?.decimals !== undefined && (typeof value === 'number' || typeof value === 'string')
+    && Number.isFinite(Number(value))) {
+    return Number(value).toLocaleString('zh-CN', {
+      minimumFractionDigits: field.decimals,
+      maximumFractionDigits: field.decimals,
+    });
+  }
+  const text = String(value);
+  if (field?.kind === 'url' && /^https?:\/\//i.test(text)) {
+    return <a href={text} target="_blank" rel="noreferrer">打开来源</a>;
+  }
+  return long ? <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</span> : text;
+}
+
+function groupedValue(block: TableBlock, field: string, value: unknown) {
+  const options = block.filters?.find((filter) => filter.field === field)?.options;
+  return typeof value === 'string' ? options?.find((option) => option.values.includes(value))?.value ?? value : value;
+}
+
+function companyCode(scope?: Row): string | undefined {
+  if (!scope) return undefined;
+  const candidate = (scope.value as Row | undefined)?.companyCode;
+  if (typeof candidate === 'string') return candidate;
+  for (const node of (scope.items as Row[] | undefined) ?? []) {
+    const code = companyCode(node);
+    if (code) return code;
+  }
+  return undefined;
+}
+
+function RelationSelect({ api, field, owner, value, onChange, id }: {
+  api: ApiClient; field: Field; owner: unknown; value?: unknown; onChange?: (value: unknown) => void; id?: string;
+}) {
+  const relation = field.relation!;
+  const target = catalog[relation.target];
+  const [options, setOptions] = useState<EnumOption[]>([]);
+  const [error, setError] = useState<unknown>();
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      const conditions: Row[] = [];
+      if (owner != null && target.writable.includes('company_id')) {
+        conditions.push(relation.target === 'vi_metric'
+          ? { $or: [{ company_id: owner }, { company_id: null }] }
+          : { company_id: owner });
+      }
+      const label = relation.label;
+      if (search.trim() && target.fields[label] && !target.fields[label].relation) {
+        conditions.push({ [label]: { $includes: search.trim() } });
+      }
+      void list(api, relation.target, { filter: { $and: conditions }, pageSize: 200, sort: label in target.fields ? label : 'id' })
+        .then(({ data }) => {
+          if (!active) return;
+          const fetched = data.map((row) => ({ value: Number(row.id), label: String(row[label] ?? row[target.label] ?? row.id) }));
+          setOptions((previous) => {
+            const merge = new Map(previous.map((item) => [item.value, item]));
+            for (const item of fetched) merge.set(item.value, item);
+            return search.trim() ? fetched : [...merge.values()];
+          });
+          setError(undefined);
+        })
+        .catch((error: unknown) => { if (active) setError(error); });
+    }, search ? 200 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [api, owner, relation, search, target]);
+
+  const values = Array.isArray(value) ? value : value == null ? [] : [value];
+  const missing = values.filter((item) => !options.some((option) => option.value === item));
+  return <Select
+    id={id}
+    allowClear
+    showSearch
+    status={error ? 'error' : undefined}
+    notFoundContent={error ? failure(error) : '无可选记录'}
+    filterOption={false}
+    onSearch={setSearch}
+    mode={relation.type === 'belongsToMany' ? 'multiple' : undefined}
+    value={value}
+    onChange={onChange}
+    options={[...options, ...missing.map((item) => ({ value: Number(item), label: String(item) }))]}
+  />;
+}
+
+function InputField({ api, field, owner, value, onChange, id }: {
+  api: ApiClient; field: Field; owner: unknown; value?: unknown; onChange?: (value: unknown) => void; id?: string;
+}) {
+  if (field.relation) return <RelationSelect {...{ api, field, owner, value, onChange, id }} />;
+  if (field.options?.length) {
+    const { options, commonOptions } = field;
+    const choices = commonOptions ? [
+      { label: '常用', options: options.filter((option) => commonOptions.includes(option.value)) },
+      { label: '其他', options: options.filter((option) => !commonOptions.includes(option.value)) },
+    ] : options;
+    return <Select<unknown> id={id} allowClear options={choices} value={value} onChange={onChange}
+      listHeight={commonOptions ? 320 : undefined} />;
+  }
+  if (field.kind === 'checkbox') return <Checkbox id={id} checked={Boolean(value)} onChange={(e) => onChange?.(e.target.checked)} />;
+  if (['integer','number','percent','inputNumber'].includes(field.kind)) {
+    const percent = field.kind === 'percent';
+    return <InputNumber id={id} style={{ width: '100%' }} value={value == null ? null : Number(value) * (percent ? 100 : 1)}
+      step={field.kind === 'integer' ? 1 : 0.01} suffix={percent ? '%' : undefined}
+      onChange={(n) => onChange?.(n == null ? null : n / (percent ? 100 : 1))} />;
+  }
+  if (field.kind === 'textarea') return <Input.TextArea id={id} rows={3} value={value == null ? '' : String(value)} onChange={(e) => onChange?.(e.target.value)} />;
+  return <Input id={id} value={value == null ? '' : String(value)}
+    type={field.kind === 'date' ? 'date' : undefined} onChange={(e) => onChange?.(e.target.value)} />;
+}
+
+function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
+  block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; onClose: () => void; onSaved: () => void;
+}) {
+  const api = useApiClient();
+  const [form] = Form.useForm<Row>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const collection = catalog[block.collection];
+  const isView = dialog.mode === 'view';
+  const raw = block.actions[dialog.mode] ?? [];
+  const names = (raw.length ? raw : isView ? Object.keys(collection.fields) : collection.writable)
+    .filter((name) => {
+      const field = collection.fields[name];
+      const relation = field?.relation;
+      return field && (isView || collection.writable.includes(relation?.foreignKey ?? name)
+        || relation?.type === 'belongsToMany');
+    });
+  const row = useMemo(() => dialog.row ?? {}, [dialog.row]);
+  const owner = Form.useWatch('company', form) ?? row.company_id;
+  useEffect(() => {
+    if (dialog.mode !== 'add') return;
+    const code = companyCode(block.scope);
+    if (code && names.includes('company')) {
+      let active = true;
+      void list(api, 'vi_company', { filter: { code }, pageSize: 1 })
+        .then(({ data }) => { if (active && data[0] && form.getFieldValue('company') == null) form.setFieldValue('company', data[0].id); })
+        .catch((err: unknown) => { if (active) setError(err); });
+      return () => { active = false; };
+    }
+  }, [api, block.scope, dialog.mode, form, names.join(',')]);
+
+  const initialValues = Object.fromEntries(names.map((name) => {
+    const rel = collection.fields[name].relation;
+    if (rel?.type === 'belongsTo') return [name, row[rel.foreignKey]];
+    if (rel?.type === 'belongsToMany') return [name, Array.isArray(row[name]) ? (row[name] as Row[]).map((item) => item.id) : undefined];
+    return [name, row[name]];
+  }));
+
+  const submit = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const values = await form.validateFields();
+      if (dialog.mode === 'edit') {
+        for (const name of Object.keys(values)) {
+          if (!form.isFieldTouched(name) || (block.filters?.some((filter) => filter.field === name && filter.options)
+            && values[name] === groupedValue(block, name, row[name]))) delete values[name];
+        }
+      }
+      for (const name of Object.keys(values)) {
+        const field = collection.fields[name];
+        if (values[name] === undefined && form.isFieldTouched(name)) values[name] = field.relation?.type === 'belongsToMany' ? [] : null;
+      }
+      await save(api, block.collection, values, dialog.mode === 'edit' ? row.id : undefined);
+      onSaved();
+    } catch (error) {
+      if (!error || typeof error !== 'object' || !('errorFields' in error)) setError(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const title = (isView ? '查看' : dialog.mode === 'add' ? '新增' : '编辑') + ' · ' + collection.title;
+  return <Modal open title={title} onCancel={onClose} width="min(960px, 96vw)" footer={isView ? null : undefined}
+    onOk={() => void submit()} confirmLoading={busy} okText="保存" cancelText="取消">
+    {error ? <Alert type="error" message={failure(error)} /> : null}
+    {isView ? <>
+      {detailNote && <TableNotes note={detailNote} />}
+      {block.detail ? <ScriptBlock script={block.detail} record={row} companyCode={block.detailCompanyCode} /> : null}
+      {!!names.length && <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small" items={names.map((name) => ({
+        key: name, label: collection.fields[name].title, children: valueLabel(groupedValue(block, name, row[name]), collection.fields[name], true),
+      }))} />}
+    </> : <Form form={form} initialValues={initialValues} layout="vertical" className="research-form">
+      {names.map((name) => {
+        const field = collection.fields[name];
+        const groups = block.filters?.find((filter) => filter.field === name)?.options;
+        return <Form.Item key={name} name={name} label={field.title}
+          getValueProps={groups ? (value: unknown) => ({ value: groupedValue(block, name, value) }) : undefined}
+          tooltip={groups ? undefined : field.description || undefined} className={field.kind === 'textarea' ? 'research-long-field' : undefined}
+          rules={collection.required.includes(field.relation?.foreignKey ?? name) ? [{ required: true, message: '请填写' + field.title }] : undefined}>
+          <InputField api={api} field={groups ? { ...field, options: groups } : field} owner={owner} />
+        </Form.Item>;
+      })}
+    </Form>}
+  </Modal>;
+}
+
+export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnType<typeof tableNote> }) {
+  const api = useApiClient();
+  const [modal, contextHolder] = Modal.useModal();
+  const [dialog, setDialog] = useState<Dialog>();
+  const [page, setPage] = useState(1);
+  const [revision, refresh] = useState(0);
+  const [selected, setSelected] = useState<React.Key[]>([]);
+  const [input, setInput] = useState('');
+  const [choice, setChoice] = useState<Choice>();
+  const [filterValues, setFilterValues] = useState<Record<string, string | undefined>>({});
+  const [state, setState] = useState<{ rows: Row[]; total: number; error?: unknown; loading: boolean }>({ rows: [], total: 0, loading: true });
+  const coll = catalog[block.collection];
+  const appends = useMemo(() => [...new Set([
+    ...block.columns.map((column) => column.field),
+    ...(block.actions.view ?? []), ...(block.actions.edit ?? []),
+  ].filter((name): name is string => Boolean(name && coll.fields[name]?.relation)))], [block, coll]);
+  const searchFields = block.columns.filter(({ field }) => field && coll.fields[field] && !coll.fields[field].relation
+    && !block.filters?.some((filter) => filter.field === field && filter.options)).map(({ field }) => field!);
+  const pageSize = 50;
+  const canModify = (row: Row) => !block.viewOnly || row[block.viewOnly.field] !== block.viewOnly.value;
+
+  useEffect(() => {
+    let active = true;
+    setState((prev) => ({ ...prev, loading: true, error: undefined }));
+    const activeFilters = (block.filters ?? []).flatMap(({ field, options }) => {
+      const value = filterValues[field];
+      if (value === undefined) return [];
+      return [{ [field]: options?.find((option) => option.value === value)?.values ?? value }];
+    });
+    const filter = { $and: [block.scope ?? {}, ...activeFilters, ...(choice ? [{ [choice.field]: { $includes: choice.value } }] : [])] };
+    void list(api, block.collection, { filter, appends, relationLabelsOnly: true, sort: block.sort, count: true, page, pageSize })
+      .then(({ data, total }) => { if (active) setState({ rows: data, total: total ?? data.length, loading: false }); })
+      .catch((error: unknown) => { if (active) setState({ rows: [], total: 0, error, loading: false }); });
+    return () => { active = false; };
+  }, [api, appends, block, page, revision, choice, filterValues]);
+
+  const deleteRecords = (ids: React.Key[]) => {
+    modal.confirm({
+      title: `删除 ${ids.length} 条记录？`,
+      content: '数据库会同时处理这些记录的关联关系。',
+      okText: '删除',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      async onOk() {
+        try {
+          await remove(api, block.collection, ids);
+          setSelected([]);
+          setPage(1);
+          refresh((n) => n + 1);
+        } catch (error) {
+          setState((prev) => ({ ...prev, error }));
+        }
+      },
+    });
+  };
+  const setTableFilter = (field: string, value: string | undefined) => {
+    setPage(1);
+    setSelected([]);
+    setFilterValues((current) => ({ ...current, [field]: value }));
+  };
+  const columns: TableColumnsType<Row> = block.columns.filter((c) => c.script || (c.field && coll.fields[c.field])).map((c) => ({
+    title: c.title ?? coll.fields[c.field!]?.title ?? c.field,
+    key: c.field ?? c.script,
+    dataIndex: c.field,
+    width: c.width ?? 140,
+    render: (value: unknown, row) => c.script ? <ScriptBlock script={c.script} record={row} inline /> : valueLabel(groupedValue(block, c.field!, value), coll.fields[c.field!]),
+  }));
+  if (block.actions.view || block.actions.edit || block.actions.delete) {
+    columns.push({ title: '操作', key: 'actions', width: 146, render: (_, row) => <Space size={4}>
+      {block.actions.view && <Button type="link" size="small" onClick={() => setDialog({ mode: 'view', row })}>查看</Button>}
+      {block.actions.edit && canModify(row) && <Button type="link" size="small" onClick={() => setDialog({ mode: 'edit', row })}>编辑</Button>}
+      {block.actions.delete && canModify(row) && <Button type="link" size="small" danger onClick={() => deleteRecords([String(row.id)])}>删除</Button>}
+    </Space> });
+  }
+  const [filterField, setFilterField] = useState(searchFields[0]);
+  return <Card size="small">
+    {contextHolder}
+    {note ? <TableNotes note={note} /> : block.description && <details className="research-record-description"><summary>表格说明</summary>{block.description}</details>}
+    <div className="research-record-toolbar">
+      {block.actions.add && <Button type="primary" onClick={() => setDialog({ mode: 'add' })}>新增</Button>}
+      {block.filters?.map(({ field, options }) => {
+        const definition = coll.fields[field];
+        if (options) {
+          return <Segmented key={field} aria-label={definition.title}
+            options={[{ label: '全部', value: '' }, ...options.map(({ label, value }) => ({ label, value }))]}
+            value={filterValues[field] ?? ''} onChange={(value) => setTableFilter(field, value || undefined)} />;
+        }
+        return <Select key={field} aria-label={definition.title} placeholder={definition.title} allowClear
+          value={filterValues[field]} style={{ minWidth: 140 }}
+          options={definition.options?.map((option) => ({ label: option.label, value: String(option.value) }))}
+          onChange={(value: string | undefined) => setTableFilter(field, value)} />;
+      })}
+      {searchFields.length > 0 && <>
+        <Select style={{ minWidth: 115 }} value={filterField} onChange={setFilterField}
+          options={searchFields.map((name) => ({ value: name, label: coll.fields[name].title }))} />
+        <Input.Search placeholder="筛选当前列表" allowClear value={input} style={{ width: 215 }}
+          onChange={(e) => setInput(e.target.value)} onSearch={(value) => {
+            setPage(1);
+            setSelected([]);
+            setChoice(value.trim() && filterField ? { field: filterField, value: value.trim() } : undefined);
+          }} />
+      </>}
+      <Button onClick={() => refresh((n) => n + 1)}>刷新</Button>
+      {block.actions.bulkDelete && selected.length > 0 && <Button danger onClick={() => deleteRecords(selected)}>删除所选 ({selected.length})</Button>}
+    </div>
+    {state.error ? <Alert type="error" showIcon message={failure(state.error)} /> : null}
+    <Table size="small" rowKey={(row) => String(row.id)} columns={columns} dataSource={state.rows} loading={state.loading}
+      scroll={{ x: 'max-content' }} rowSelection={block.actions.bulkDelete ? {
+        selectedRowKeys: selected, onChange: setSelected, getCheckboxProps: (row) => ({ disabled: !canModify(row) }),
+      } : undefined}
+      pagination={{ current: page, pageSize, total: state.total, showSizeChanger: false, showTotal: (total) => `共 ${total} 条`,
+        onChange: (n) => { setPage(n); setSelected([]); } }} />
+    {dialog && <RecordDialog block={block} dialog={dialog} detailNote={note?.detail} onClose={() => setDialog(undefined)}
+      onSaved={() => { setDialog(undefined); refresh((n) => n + 1); }} />}
+  </Card>;
+}

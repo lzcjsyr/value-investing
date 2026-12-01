@@ -3,7 +3,7 @@
 data_layer.json 记录 2026-10-26 几次重构的结果，由 framework/migrate_*.py 写入（数据底稿四样东西、指标与数据、历史年度与资产项目）：
   new_metrics       数据里还没有、要先建的指标
   stmt_metrics      与三大报表重复的指标：改为报表计算（写公式、删掉另存的数）
-  main_basis        合并后的主口径；basis_fix  口径记错的指标（连同每期数据一起改）
+  display_basis        指标的展示口径；basis_fix  口径记错的指标（连同每期数据一起改）
   metric_updates    指标的跟踪用途（说明）、数据来源、频率
   judgment_metrics  假设依据 → 跟踪指标        risk_metrics  风险 → 预警指标
   text              研究正文的改写（原跟踪事项编号换成名称、补写的“持续跟踪：…”），整段覆盖
@@ -12,9 +12,8 @@ data_layer.json 记录 2026-10-26 几次重构的结果，由 framework/migrate_
   history           历史年度每列对应的指标（报表公式或披露）与需要录入的年份值（追溯调整值、报表外的数；值为空＝该年明确不取报表值）
   assets            资产估值与调整：引用指标的项目（按编号＋情景）
   merge_metrics     同一序列被拆成两个指标的：并入保留的那个（按系数换算单位）后删除
-  year_notes        原历史年度的年度备注，写成定性事实（“<年> 年度数据口径与说明”；腾讯音乐已并入来源文档）
+  year_notes        原历史年度的年度备注，写成定性事实（“<年> 年度数据口径与说明”；腾讯音乐已并入数据来源）
   company           公司表补充字段（如口径变化年份）
-  measure           指标性质：{"时点": [指标名称…], "时期": "其余"}——列出的是时点指标，其余为时期指标；最后执行（口径都写完之后，口径须与性质一致）
 报表原值（data/fin_stmt.json）由 fin_stmt_statements() 写入，放在最前。
 指标按 名称＋单位＋归属（公司或宏观）定位（一个指标一行，口径记在每期数据上）。放在种子最后执行（指标、假设依据、事实都写完之后）。
 """
@@ -52,16 +51,16 @@ def track_statements(co, path):
     out = []
     for m in d.get('metrics', []):
         owner = 'company_id IS NULL' if m.get('macro') else f'company_id = {co}'
-        cols = 'code, name, unit, category, source_kind, basis, company_id, source_name, frequency, measure, notes'
+        cols = 'code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes'
         code = lit(m['code']) if m.get('macro') else (
             f"(SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\\.T(\\d+)$')::int) FROM vi_metric_base x "
             f"WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = {co})")
         out.append(f"INSERT INTO vi_metric_base ({cols}) SELECT {code}, {lit(m['name'])}, {lit(m['unit'])}, {lit(m['category'])}, "
-                   f"{lit(m['source_kind'])}, {lit(m['basis'])}, {'NULL' if m.get('macro') else co}, {lit(m['source_name'])}, "
-                   f"{lit(m['frequency'])}, {lit(m['measure'])}, {lit(m.get('notes'))} "
+                   f"{lit(m['source_kind'])}, {lit(m['display_basis'])}, {'NULL' if m.get('macro') else co}, {lit(m['source_name'])}, "
+                   f"{lit(m['frequency'])}, {lit(m.get('notes'))} "
                    f"WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE {owner} AND name = {lit(m['name'])} AND unit IS NOT DISTINCT FROM {lit(m['unit'])});")
-        out.append(f"UPDATE vi_metric_base SET category = {lit(m['category'])}, basis = {lit(m['basis'])}, source_name = {lit(m['source_name'])}, "
-                   f"frequency = {lit(m['frequency'])}, measure = {lit(m['measure'])}, notes = {lit(m.get('notes'))} "
+        out.append(f"UPDATE vi_metric_base SET category = {lit(m['category'])}, display_basis = {lit(m['display_basis'])}, source_name = {lit(m['source_name'])}, "
+                   f"frequency = {lit(m['frequency'])}, notes = {lit(m.get('notes'))} "
                    f"WHERE {owner} AND name = {lit(m['name'])} AND unit IS NOT DISTINCT FROM {lit(m['unit'])};")
         if m.get('macro'):
             out.append(f"INSERT INTO vi_lnk_company_macro_metrics (company_id, metric_id, \"createdAt\", \"updatedAt\") "
@@ -88,12 +87,17 @@ def track_statements(co, path):
                        f"SELECT m.id, v.d, '时点', v.x, now(), {lit(d.get('daily_note'))} FROM (VALUES\n{vals}) v(d, x)\n"
                        f"JOIN vi_metric_base m ON m.company_id IS NULL AND m.name = {lit(name)} AND m.unit IS NOT DISTINCT FROM {lit(unit)}\n"
                        f"WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = m.id AND o.obs_date = v.d);")
+    source_titles = {(m['name'], m['unit']): m.get('source_title') for m in d.get('metrics', [])}
     for o in d.get('observations', []):
-        if (o['name'], o['unit']) in macro:
+        key = (o['name'], o['unit'])
+        if key in macro:
             continue
+        title = source_titles.get(key)
+        doc = (f"(SELECT id FROM vi_source_base WHERE company_id = {co} "
+               f"AND title = {lit(title)} ORDER BY id LIMIT 1)") if title else 'NULL'
         yoy = 'NULL' if o.get('yoy') is None else repr(o['yoy'])
         out.append(f"SELECT vi_put_disclosed({co}, {lit(o['name'])}, {lit(o['basis'])}, {lit(o['unit'])}, {lit(o['period'])}, "
-                   f"{lit(o['obs_date'])}, {repr(o['value'])}, {yoy}, {lit(o.get('summary'))}, NULL);")
+                   f"{lit(o['obs_date'])}, {repr(o['value'])}, {yoy}, {lit(o.get('summary'))}, {doc});")
     return out
 
 def statements(co, path):
@@ -101,9 +105,9 @@ def statements(co, path):
     d = json.loads(path.read_text())
     out = []
     for m in d.get('new_metrics', []):
-        out.append(f"""INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency)
+        out.append(f"""INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency)
 SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\\.D(\\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),
-       {lit(m['name'])}, {lit(m['unit'])}, {lit(m['category'])}, {lit(m['source_kind'])}, {lit(m['basis'])}, c.id, {lit(m['source_name'])}, {lit(m['frequency'])}
+       {lit(m['name'])}, {lit(m['unit'])}, {lit(m['category'])}, {lit(m['source_kind'])}, {lit(m['display_basis'])}, c.id, {lit(m['source_name'])}, {lit(m['frequency'])}
 FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = {lit(m['name'])});""")
     out.append(f'SELECT vi_merge_company_metrics({co});')
     for g in d.get('merge_metrics', []):
@@ -123,12 +127,12 @@ FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric
         sets = ', '.join(f'{k} = {lit(m[k])}' for k in ('notes', 'source_name', 'frequency') if k in m)
         out.append(f"UPDATE vi_metric_base SET {sets} WHERE id = {metric(co, m)};")
     for m in d.get('stmt_metrics', []):
-        out.append(f"SELECT vi_metric_to_stmt({co}, {lit(m['name'])}, {lit(m['unit'])}, {lit(m['formula'])}, {lit(m['basis'])});")
-    for m in d.get('main_basis', []):
-        out.append(f"UPDATE vi_metric_base SET basis = {lit(m['basis'])} WHERE id = {metric(co, m)};")
+        out.append(f"SELECT vi_metric_to_stmt({co}, {lit(m['name'])}, {lit(m['unit'])}, {lit(m['formula'])}, {lit(m['display_basis'])});")
+    for m in d.get('display_basis', []):
+        out.append(f"UPDATE vi_metric_base SET display_basis = {lit(m['display_basis'])} WHERE id = {metric(co, m)};")
     for m in d.get('basis_fix', []):
-        out.append(f"UPDATE vi_observation_base SET basis = {lit(m['basis'])} WHERE metric_id = {metric(co, m)};")
-        out.append(f"UPDATE vi_metric_base SET basis = {lit(m['basis'])} WHERE id = {metric(co, m)};")
+        out.append(f"UPDATE vi_observation_base SET basis = {lit(m['display_basis'])} WHERE metric_id = {metric(co, m)};")
+        out.append(f"UPDATE vi_metric_base SET display_basis = {lit(m['display_basis'])} WHERE id = {metric(co, m)};")
     for t, key in (('judgment', 'judgment_metrics'), ('risk', 'risk_metrics')):
         for code, m in d.get(key, []):
             out.append(f"INSERT INTO vi_lnk_{t}_metrics ({t}_id, metric_id, \"createdAt\", \"updatedAt\") SELECT x.id, {metric(co, m)}, now(), now() FROM vi_{t}_base x "
@@ -143,24 +147,18 @@ FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric
         m, f = e['metric'], e['formula']
         out.append(new_metric(co, m['name'], m['unit'], '经营' if e['field'] == 'volume' else '财务', '报表计算' if f else '年报',
                               '时点' if e['balance'] else '全年', '年', f))
-        out.append(f"UPDATE vi_metric_base SET model_field = {lit(e['field'])} WHERE id = {metric(co, m)};")
         for v in e['values']:
             basis, period = ('时点', f"{v['year']}Q4") if e['balance'] else ('全年', str(v['year']))
             out.append(f"DELETE FROM vi_observation_base WHERE metric_id = {metric(co, m)} AND basis = {lit(basis)} AND period = {lit(period)};")
             out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES "
                        f"({metric(co, m)}, '{v['year']}-12-31', {lit(period)}, {lit(basis)}, {repr(v['value']) if v['value'] is not None else 'NULL'}, {lit(v['summary'])}, now());")
-    meas = d.get('measure')
-    if meas:
-        out.append(f"UPDATE vi_metric_base SET measure = '时点' WHERE company_id = {co} AND name IN ({', '.join(lit(n) for n in meas['时点'])});")
-        if meas.get('时期') == '其余':
-            out.append(f"UPDATE vi_metric_base SET measure = '时期' WHERE company_id = {co} AND measure IS NULL;")
     return out
 
 
 def new_metric(co, name, unit, category, kind, basis, frequency, formula):
     """没有同名同单位的指标才新建（代码＝公司代码.D 顺序号）。"""
     source = ('财务数据（三大报表）：' + formula) if formula else '年报'
-    return (f"INSERT INTO vi_metric_base (code, name, unit, category, source_kind, basis, company_id, source_name, frequency, formula)\n"
+    return (f"INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, formula)\n"
             f"SELECT c.code || '.D' || lpad((coalesce((SELECT max(substring(x.code FROM '\\.D(\\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.D%'), 0) + 1)::text, 3, '0'),\n"
             f"       {lit(name)}, {lit(unit)}, {lit(category)}, {lit(kind)}, {lit(basis)}, c.id, {lit(source)}, {lit(frequency)}, {lit(formula)}\n"
             f"FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = c.id AND name = {lit(name)} "

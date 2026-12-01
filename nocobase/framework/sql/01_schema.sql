@@ -101,10 +101,11 @@ CREATE TABLE vi_source_base (
   limitations text,
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  source_number text UNIQUE
 );
 
-COMMENT ON TABLE vi_source_base IS '来源文档：所有数据和事实的出处；被【定性事实】【竞争对手】【数据】【指标数值】引用。原始出处：年报、公告、数据库取数、官网。定性事实、每期数据都关联它；一份文档可以支撑多条事实和数据。';
+COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【竞争对手】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
 
 COMMENT ON COLUMN vi_source_base.title IS '标题';
 
@@ -174,7 +175,7 @@ CREATE TABLE vi_fact_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【来源文档】【事项】；被【商业模式拆解】【产业链与五力】【竞争对手】【竞争壁垒】【核心论点】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【产业链与五力】【竞争对手】【竞争壁垒】【核心论点】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
@@ -194,7 +195,7 @@ COMMENT ON COLUMN vi_fact_base.company_id IS '公司（关联 公司）';
 
 COMMENT ON COLUMN vi_fact_base.event_id IS '所属事项（关联 事项）';
 
-COMMENT ON COLUMN vi_fact_base.source_id IS '来源文档（关联 来源文档）';
+COMMENT ON COLUMN vi_fact_base.source_id IS '数据来源（关联 数据来源）';
 
 CREATE TRIGGER vi_fact_base_touch BEFORE UPDATE ON vi_fact_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -333,7 +334,7 @@ CREATE TABLE vi_competitor_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【来源文档】【定性事实】；被【产业链与五力】引用。直接对手、替代品、潜在进入者与海外对标。关键数字写明截至日期；第三方估算在来源里注明。';
+COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【数据来源】【定性事实】；被【产业链与五力】引用。直接对手、替代品、潜在进入者与海外对标。关键数字写明截至日期；第三方估算在来源里注明。';
 
 COMMENT ON COLUMN vi_competitor_base.name IS '对手';
 
@@ -369,7 +370,7 @@ COMMENT ON COLUMN vi_competitor_base.trend IS '势头（可选：上升、稳定
 
 COMMENT ON COLUMN vi_competitor_base.company_id IS '公司（关联 公司）';
 
-COMMENT ON COLUMN vi_competitor_base.source_id IS '来源文档（关联 来源文档）';
+COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源（关联 数据来源）';
 
 CREATE TRIGGER vi_competitor_base_touch BEFORE UPDATE ON vi_competitor_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -673,10 +674,9 @@ CREATE TABLE vi_metric_base (
   name text,
   unit text,
   category text,
-  measure text,
   source_kind text DEFAULT '自动采集',
-  basis text DEFAULT '时点',
-  model_field text,
+  display_basis text NOT NULL DEFAULT '时点'
+    CONSTRAINT vi_metric_display_basis_check CHECK (display_basis IN ('时点', '单季', '半年累计', '前三季度累计', '全年', '年初至今累计', '滚动四季度')),
   formula text,
   source_name text,
   frequency text,
@@ -698,17 +698,15 @@ COMMENT ON COLUMN vi_metric_base.unit IS '单位：利率类直接存百分数�
 
 COMMENT ON COLUMN vi_metric_base.category IS '类别：业务驱动选经营，收入/利润/现金及分部财务选财务；合同额、合约销售额仍是业务。（可选：行情、利率、汇率、商品、宏观、水文、经营、财务、其他）';
 
-COMMENT ON COLUMN vi_metric_base.measure IS '指标性质：时期指标（流量）＝一段时间内累计发生的量，如营业收入、利润、现金流、销量、回购金额；由它们算出的比率（毛利率、ARPPU）也是时期指标，同类时期可以相加（四个单季≈全年）。时点指标（存量）＝某一时刻的状态或规模，如现金、负债、净资产、负债率、股价、零售价、用户数；不能跨期相加，按季度平均的用户数也算时点。时点指标每期的口径只能是“时点”，时期指标不能用“时点”。留空＝还没判定（可选：时期、时点）';
 
 COMMENT ON COLUMN vi_metric_base.source_kind IS '来源方式：报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数（可选：自动采集、公司披露、年报、手工整理、报表计算）';
 
-COMMENT ON COLUMN vi_metric_base.basis IS '主口径：最新值、趋势和重点跟踪按这个口径取；每期数据自己的口径记在「数据」上。时点指标只能选“时点”（可选：时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度）';
+COMMENT ON COLUMN vi_metric_base.display_basis IS '展示口径：优先用于指标最新值与趋势。逐期记录另有统计口径，其时点或时期类型须与展示口径一致。';
 
-COMMENT ON COLUMN vi_metric_base.model_field IS '模型字段：这个指标是财务模型历史一侧的哪一列（每家公司每列一个指标）；在「数据底稿 / 定量指标」的“模型字段”列标明（可选：volume、revenue、cost_of_sales、pretax_profit、income_tax、np_parent、minority_profit、da、finance_cost、invest_income、equity_income、cfo、capex、investee_cash_div、net_borrowing、interest_debt、cash、equity_parent、dividend_total、dps）';
 
 COMMENT ON COLUMN vi_metric_base.formula IS '报表公式：报表计算的指标填：科目相加减，如“应收账款 + 合同资产”；比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致';
 
-COMMENT ON COLUMN vi_metric_base.source_name IS '数据来源：必填：这条序列从哪里来（公告名称、报表科目、网址或采集源）；每期的来源文档关联在“数据”上';
+COMMENT ON COLUMN vi_metric_base.source_name IS '数据来源：必填：这条序列从哪里来（公告名称、报表科目、网址或采集源）；每期的数据来源关联在“数据”上';
 
 COMMENT ON COLUMN vi_metric_base.frequency IS '频率';
 
@@ -738,7 +736,7 @@ CREATE TABLE vi_observation_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_observation_base IS '数据：每个指标每一期的数：统计时间、口径、数值、同比、来源文档和说明；引用【来源文档】【指标】【原始采集记录】；被【历史年度】【指标数值】【质量自检】引用。一行＝某个指标在某一期、某个口径下的一个数：自动采集的按天（股价、利率、水位），公司披露的按期（发电量、销量、新签合同额）。同一指标、同一口径、同一日期多次采集时取最后一次为“当前版本”；超出合理范围的为无效。报表计算的指标不在这里存数。出处只记一处：公司披露和历史补数关联“来源文档”，自动采集关联“原始采集记录”（只做解析与范围校验，不是财务核验）。';
+COMMENT ON TABLE vi_observation_base IS '数据：每个指标每一期的数：统计时间、口径、数值、同比、数据来源和说明；引用【数据来源】【指标】【原始采集记录】；被【历史年度】【指标数值】【质量自检】引用。一行＝某个指标在某一期、某个口径下的一个数：自动采集的按天（股价、利率、水位），公司披露的按期（发电量、销量、新签合同额）。同一指标、同一口径、同一日期多次采集时取最后一次为“当前版本”；超出合理范围的为无效。报表计算的指标不在这里存数。出处只记一处：公司披露和历史补数关联“数据来源”，自动采集关联“原始采集记录”（只做解析与范围校验，不是财务核验）。';
 
 COMMENT ON COLUMN vi_observation_base.obs_date IS '对应日期：精确到日：时期指标填这段时期的最后一天（2026Q2 → 2026-06-30）；时点指标填观察当天（股价、水位为交易日，期末余额为期末日）';
 
@@ -756,7 +754,7 @@ COMMENT ON COLUMN vi_observation_base.collected_at IS '采集时间';
 
 COMMENT ON COLUMN vi_observation_base.metric_id IS '指标（关联 指标）';
 
-COMMENT ON COLUMN vi_observation_base.doc_id IS '来源文档（关联 来源文档）';
+COMMENT ON COLUMN vi_observation_base.doc_id IS '数据来源（关联 数据来源）';
 
 COMMENT ON COLUMN vi_observation_base.raw_capture_id IS '原始采集记录（关联 原始采集记录）';
 
@@ -887,7 +885,7 @@ CREATE TABLE vi_issue_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_issue_base IS '待办清单：做完即关的研究与工程待办：数据源、核验、模型缺口、待定的策略选择；不放对公司的判断。人工维护、做完即关的待办：数据源待接通、数值待核验、模型缺口、来源待核对，以及等你拍板的策略选择（如安全边际取哪一档）。对公司的判断（问题与结论）一律写在“核心论点”，缺的证据写在论点的“决定胜负的证据”，这里不重复；持续盯的数据在「指标」的“重点跟踪”标签（假设依据、风险关联的指标），数据能自动判断的在“质量自检”。';
+COMMENT ON TABLE vi_issue_base IS '待办清单：做完即关的研究与工程待办：数据源、核验、模型缺口、待定的策略选择；不放对公司的判断。人工维护、做完即关的待办：数据源待接通、数值待核验、模型缺口、来源待核对，以及等你拍板的策略选择（如安全边际取哪一档）。对公司的判断（问题与结论）一律写在“核心论点”，缺的证据写在论点的“决定胜负的证据”，这里不重复；持续盯的数据在假设依据的「跟踪指标」和风险分析的「预警指标」，数据能自动判断的在“质量自检”。';
 
 COMMENT ON COLUMN vi_issue_base.code IS '编号';
 
@@ -1525,7 +1523,6 @@ CREATE TRIGGER vi_setting_keep BEFORE DELETE ON vi_setting_base FOR EACH ROW EXE
 
 ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_source_required CHECK (nullif(btrim(source_name), '') IS NOT NULL);
 CREATE INDEX IF NOT EXISTS vi_fin_stmt_item_idx ON vi_fin_stmt_base (company_id, item);
-CREATE UNIQUE INDEX IF NOT EXISTS vi_metric_model_field_uniq ON vi_metric_base (company_id, model_field) WHERE model_field IS NOT NULL;
 CREATE INDEX IF NOT EXISTS vi_observation_mbp_idx ON vi_observation_base (metric_id, basis, period);
 CREATE INDEX IF NOT EXISTS vi_observation_mbd_idx ON vi_observation_base (metric_id, obs_date, basis);
 

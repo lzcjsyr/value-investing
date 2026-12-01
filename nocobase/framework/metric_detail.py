@@ -1,5 +1,5 @@
 """指标详情弹窗：点开任何一个指标（「经营与财务 / 定量指标」「宏观数据 / 指标」）都看到同一个弹窗。
-上：趋势图（按口径切换，默认主口径、最近 5 年）；中：逐期数据（录入的＋报表算的，标明取值来源）；下：录入新一期。
+上：趋势图（按口径切换，默认展示口径、最近 5 年）；中：逐期数据（录入的＋报表算的，标明取值来源）；下：录入新一期。
 数据只读 vi_metric_value（存的数＋报表计算），录入写 vi_observation。弹窗用 ctx.popup.record 取打开它的那一行。
 """
 
@@ -7,13 +7,9 @@ JS = r"""const { React } = ctx.libs;
 const { useState } = React;
 const { Segmented, Table, Button, Input, InputNumber, Select, Space, Alert, Empty, Tag, theme, message } = ctx.libs.antd;
 const BASES = ['时点', '单季', '半年累计', '前三季度累计', '全年', '年初至今累计', '滚动四季度'];
-// 指标性质决定能用的口径：时点指标（存量）只有“时点”，时期指标（流量）不能用“时点”；未判定的都可选
+// 展示口径同时决定可录入的时点或时期口径。
 const FLOW_BASES = BASES.filter((b) => b !== '时点');
-const allowedBases = (measure) => (measure === '时点' ? ['时点'] : measure === '时期' ? FLOW_BASES : BASES);
-const MEASURE_NOTE = {
-  时期: '时期指标（流量）：一段时间内发生的量，同类时期可以相加',
-  时点: '时点指标（存量）：某一时刻的规模或状态，不能跨期相加',
-};
+const allowedBases = (displayBasis) => displayBasis === '时点' ? ['时点'] : FLOW_BASES;
 
 async function listRows(name, filter, pageSize = 2000) {
   const resource = ctx.makeResource('MultiRecordResource');
@@ -75,10 +71,10 @@ function Chart({ points, unit, token }) {
 function Panel({ metric, rows, reload }) {
   const { token } = theme.useToken();
   const bases = BASES.filter((b) => rows.some((r) => r.basis === b));
-  const [basis, setBasis] = useState(bases.includes(metric.basis) ? metric.basis : bases[0]);
+  const [basis, setBasis] = useState(bases.includes(metric.display_basis) ? metric.display_basis : bases[0]);
   const [range, setRange] = useState('近 5 年');
-  const allowed = allowedBases(metric.measure);
-  const [form, setForm] = useState({ basis: allowed.includes(metric.basis) ? metric.basis : allowed[0] });
+  const allowed = allowedBases(metric.display_basis);
+  const [form, setForm] = useState({ basis: allowed.includes(metric.display_basis) ? metric.display_basis : allowed[0] });
   const [saving, setSaving] = useState(false);
   const cut = new Date(); cut.setFullYear(cut.getFullYear() - 5);
   const series = rows.filter((r) => r.basis === basis).sort((a, b) => String(a.obs_date).localeCompare(String(b.obs_date)));
@@ -108,7 +104,6 @@ function Panel({ metric, rows, reload }) {
         {latest ? <span style={{ color: token.colorTextSecondary }}>最新 {latest.period}：<b style={{ color: token.colorText }}>{num(latest.value, d)}</b> {metric.unit || ''}
           {latest.yoy !== null && latest.yoy !== undefined ? `（同比 ${num(latest.yoy * 100, 1)}%）` : ''}</span> : null}
         {metric.source_kind === '报表计算' ? <Tag>报表计算：{metric.formula}</Tag> : <Tag>{metric.source_kind}</Tag>}
-        {metric.measure ? <Tag color={metric.measure === '时点' ? 'purple' : 'blue'}>{MEASURE_NOTE[metric.measure]}</Tag> : <Tag>指标性质未判定</Tag>}
       </div>
       {rows.length === 0 ? <Empty description="还没有数据：在下面录入第一期" /> : (
         <>
@@ -125,7 +120,7 @@ function Panel({ metric, rows, reload }) {
               { title: '同比', dataIndex: 'yoy', align: 'right', width: 90, render: (v) => (v === null || v === undefined ? '—' : `${num(v * 100, 1)}%`) },
               { title: '取值', dataIndex: 'origin', width: 90, render: (v) => <Tag color={v === '录入' ? 'blue' : 'default'}>{v}</Tag> },
               { title: '说明', dataIndex: 'summary', ellipsis: true },
-              { title: '来源文档', dataIndex: 'doc_title', ellipsis: true, width: 200 },
+              { title: '数据来源', dataIndex: 'doc_title', ellipsis: true, width: 200 },
             ]} />
         </>
       )}
@@ -135,7 +130,7 @@ function Panel({ metric, rows, reload }) {
             录入一期{metric.source_kind === '报表计算' ? '（报表计算的指标：录入的数会覆盖报表算出的同期数，用于追溯调整或口径不同的年份）' : ''}
           </div>
           <Space wrap>
-            <Input style={{ width: 170 }} placeholder={metric.measure === '时点' ? '统计时间，如 2026Q3（季末）' : '统计时间，如 2026Q3'}
+            <Input style={{ width: 170 }} placeholder={metric.display_basis === '时点' ? '统计时间，如 2026Q3（季末）' : '统计时间，如 2026Q3'}
               value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} />
             <Select style={{ width: 130 }} options={allowed.map((b) => ({ value: b, label: b }))} value={form.basis} onChange={(v) => setForm({ ...form, basis: v })} />
             <InputNumber style={{ width: 140 }} placeholder={`数值（${metric.unit || ''}）`} value={form.value} onChange={(v) => setForm({ ...form, value: v })} />
@@ -167,7 +162,7 @@ try {
 }
 """
 
-DETAIL_FIELDS = ['name', 'category', 'measure', 'unit', 'basis', 'source_kind', 'formula', 'model_field', 'frequency', 'source_name', 'tracked_by', 'notes']
+DETAIL_FIELDS = ['name', 'category', 'unit', 'display_basis', 'source_kind', 'formula', 'frequency', 'source_name', 'notes']
 
 
 def view_action(page_title):

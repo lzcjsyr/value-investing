@@ -1,0 +1,6095 @@
+{
+  "vi_risk": {
+    "title": "风险分析",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "title",
+      "category",
+      "mechanism",
+      "probability",
+      "impact",
+      "horizon",
+      "trend",
+      "impact_estimate",
+      "mitigants",
+      "treatment",
+      "early_warning",
+      "response",
+      "status",
+      "company_id",
+      "level",
+      "thesis_verdicts",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "title",
+      "category",
+      "mechanism",
+      "probability",
+      "impact",
+      "horizon",
+      "trend",
+      "impact_estimate",
+      "mitigants",
+      "treatment",
+      "early_warning",
+      "response",
+      "status",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": "如 R1"
+      },
+      "title": {
+        "title": "风险",
+        "kind": "input",
+        "description": "写成会发生的不利事件，如“连续枯水：年发电量两年以上低于 2,700 亿千瓦时”"
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "行业与竞争",
+            "label": "行业与竞争",
+            "color": "blue"
+          },
+          {
+            "value": "技术与替代",
+            "label": "技术与替代",
+            "color": "green"
+          },
+          {
+            "value": "经营与执行",
+            "label": "经营与执行",
+            "color": "orange"
+          },
+          {
+            "value": "财务与资产质量",
+            "label": "财务与资产质量",
+            "color": "purple"
+          },
+          {
+            "value": "政策与监管",
+            "label": "政策与监管",
+            "color": "cyan"
+          },
+          {
+            "value": "治理与资本配置",
+            "label": "治理与资本配置",
+            "color": "gold"
+          },
+          {
+            "value": "宏观与环境",
+            "label": "宏观与环境",
+            "color": "magenta"
+          },
+          {
+            "value": "估值与市场",
+            "label": "估值与市场",
+            "color": "geekblue"
+          }
+        ]
+      },
+      "mechanism": {
+        "title": "传导路径",
+        "kind": "textarea",
+        "description": "从事件到收入、利润、现金、估值的路径"
+      },
+      "probability": {
+        "title": "可能性",
+        "kind": "select",
+        "description": "未来三年内发生的可能性",
+        "options": [
+          {
+            "value": "高",
+            "label": "高",
+            "color": "red"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "低",
+            "label": "低",
+            "color": "default"
+          }
+        ]
+      },
+      "impact": {
+        "title": "冲击",
+        "kind": "select",
+        "description": "发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内",
+        "options": [
+          {
+            "value": "高",
+            "label": "高",
+            "color": "red"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "低",
+            "label": "低",
+            "color": "default"
+          }
+        ]
+      },
+      "horizon": {
+        "title": "时间窗口",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "1 年内",
+            "label": "1 年内",
+            "color": "blue"
+          },
+          {
+            "value": "1—3 年",
+            "label": "1—3 年",
+            "color": "green"
+          },
+          {
+            "value": "3 年以上",
+            "label": "3 年以上",
+            "color": "orange"
+          }
+        ]
+      },
+      "trend": {
+        "title": "趋势",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "上升",
+            "label": "上升",
+            "color": "blue"
+          },
+          {
+            "value": "稳定",
+            "label": "稳定",
+            "color": "green"
+          },
+          {
+            "value": "下降",
+            "label": "下降",
+            "color": "orange"
+          }
+        ]
+      },
+      "impact_estimate": {
+        "title": "影响测算",
+        "kind": "textarea",
+        "description": "能量化的写数：对利润、现金或每股价值的影响"
+      },
+      "mitigants": {
+        "title": "缓冲因素",
+        "kind": "textarea",
+        "description": "什么能限制损失"
+      },
+      "treatment": {
+        "title": "估值处理",
+        "kind": "select",
+        "description": "这项风险在估值里怎么体现；未计入的要在影响测算里说明为什么",
+        "options": [
+          {
+            "value": "已计入估值输入",
+            "label": "已计入估值输入",
+            "color": "blue"
+          },
+          {
+            "value": "体现在主估值层或门槛",
+            "label": "体现在主估值层或门槛",
+            "color": "green"
+          },
+          {
+            "value": "未计入估值",
+            "label": "未计入估值",
+            "color": "orange"
+          }
+        ]
+      },
+      "early_warning": {
+        "title": "预警信号",
+        "kind": "textarea",
+        "description": "看什么、到什么程度算预警；能用数据看的，把指标关联到“预警指标”；没有指标的定性事项写成“持续跟踪：…”"
+      },
+      "response": {
+        "title": "触发后应对",
+        "kind": "textarea",
+        "description": "复核哪条论点或假设依据、要不要改参数（研究预警，不是交易指令）"
+      },
+      "status": {
+        "title": "状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "监控中",
+            "label": "监控中",
+            "color": "blue"
+          },
+          {
+            "value": "已部分发生",
+            "label": "已部分发生",
+            "color": "orange"
+          },
+          {
+            "value": "已发生",
+            "label": "已发生",
+            "color": "red"
+          },
+          {
+            "value": "已缓解",
+            "label": "已缓解",
+            "color": "green"
+          },
+          {
+            "value": "已解除",
+            "label": "已解除",
+            "color": "default"
+          }
+        ]
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "level": {
+        "title": "风险等级",
+        "kind": "select",
+        "description": "可能性×冲击（高 3、中 2、低 1）：乘积 6—9 重大，3—4 重要，1—2 一般",
+        "options": [
+          {
+            "value": "重大",
+            "label": "重大",
+            "color": "red"
+          },
+          {
+            "value": "重要",
+            "label": "重要",
+            "color": "orange"
+          },
+          {
+            "value": "一般",
+            "label": "一般",
+            "color": "default"
+          }
+        ]
+      },
+      "thesis_verdicts": {
+        "title": "相关论点裁决",
+        "kind": "input",
+        "description": "关联的论点及其当前裁决（按编号，如“T2 观察；T3 成立”）"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "theses": {
+        "title": "会削弱的论点",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_thesis",
+          "foreignKey": "risk_id",
+          "through": "vi_lnk_risk_theses",
+          "otherKey": "thesis_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "judgments": {
+        "title": "估值对应的假设依据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_judgment",
+          "foreignKey": "risk_id",
+          "through": "vi_lnk_risk_judgments",
+          "otherKey": "judgment_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "metrics": {
+        "title": "预警指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "risk_id",
+          "through": "vi_lnk_risk_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "risk_id",
+          "through": "vi_lnk_risk_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      }
+    }
+  },
+  "vi_company": {
+    "title": "公司",
+    "label": "name",
+    "columns": [
+      "id",
+      "code",
+      "name",
+      "exchange",
+      "industry",
+      "currency",
+      "volume_label",
+      "volume_unit",
+      "price_label",
+      "price_unit",
+      "is_default",
+      "scope_breaks",
+      "pe_ttm",
+      "pb",
+      "pe_pb_date",
+      "shares",
+      "as_of",
+      "value_layer",
+      "layer_reason",
+      "av_basis",
+      "repro_cost",
+      "profile",
+      "notes",
+      "price_metric_id",
+      "price_fx_metric_id",
+      "latest_price",
+      "latest_price_date",
+      "latest_price_raw",
+      "latest_fx",
+      "macro_used",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "name",
+      "exchange",
+      "industry",
+      "currency",
+      "volume_label",
+      "volume_unit",
+      "price_label",
+      "price_unit",
+      "is_default",
+      "profile",
+      "notes",
+      "price_metric_id",
+      "price_fx_metric_id",
+      "scope_breaks",
+      "pe_ttm",
+      "pb",
+      "pe_pb_date",
+      "shares",
+      "as_of",
+      "value_layer",
+      "layer_reason",
+      "av_basis",
+      "repro_cost"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "证券代码",
+        "kind": "input",
+        "description": "如 600900.SH"
+      },
+      "name": {
+        "title": "公司名称",
+        "kind": "input",
+        "description": ""
+      },
+      "exchange": {
+        "title": "交易所",
+        "kind": "input",
+        "description": ""
+      },
+      "industry": {
+        "title": "行业",
+        "kind": "input",
+        "description": ""
+      },
+      "currency": {
+        "title": "记账币种",
+        "kind": "input",
+        "description": "金额统一为该币种亿元"
+      },
+      "volume_label": {
+        "title": "业务量名称",
+        "kind": "input",
+        "description": "收入驱动的“量”，如发电量、销量"
+      },
+      "volume_unit": {
+        "title": "业务量单位",
+        "kind": "input",
+        "description": "如 亿千瓦时"
+      },
+      "price_label": {
+        "title": "单价名称",
+        "kind": "input",
+        "description": "收入驱动的“价”，如综合电价"
+      },
+      "price_unit": {
+        "title": "单价单位",
+        "kind": "input",
+        "description": "如 元/千瓦时；业务量×单价应等于收入（亿元）"
+      },
+      "is_default": {
+        "title": "驾驶舱默认展示",
+        "kind": "checkbox",
+        "description": "已不再使用：每家公司在自己的菜单下都有驾驶舱"
+      },
+      "scope_breaks": {
+        "title": "口径变化年份",
+        "kind": "input",
+        "description": "并表范围或披露口径变化的年份（如 2016、2023），历史年度里这些年与上一年不算同比"
+      },
+      "pe_ttm": {
+        "title": "市盈率TTM",
+        "kind": "number",
+        "description": "市场口径（A 股东方财富、港股百度股市通），由 tools/pe_pb.py 经 akshare 写入；驾驶舱顶部显示"
+      },
+      "pb": {
+        "title": "市净率",
+        "kind": "number",
+        "description": "同上，市场口径的最新市净率"
+      },
+      "pe_pb_date": {
+        "title": "市盈率/市净率日期",
+        "kind": "dateOnly",
+        "description": "上面两个数对应的交易日"
+      },
+      "shares": {
+        "title": "股本（亿股）",
+        "kind": "number",
+        "description": "估值用的普通股股数"
+      },
+      "as_of": {
+        "title": "估值截至日",
+        "kind": "dateOnly",
+        "description": "资产负债重估取这一天的资产负债表；价值算到这一天，再按门槛滚到今天"
+      },
+      "value_layer": {
+        "title": "主估值层",
+        "kind": "select",
+        "description": "以哪一层作结论（每股价值、隐含回报）；另两层做交叉检验",
+        "options": [
+          {
+            "value": "资产价值",
+            "label": "资产价值",
+            "color": "blue"
+          },
+          {
+            "value": "盈利能力价值",
+            "label": "盈利能力价值",
+            "color": "green"
+          },
+          {
+            "value": "含增长价值",
+            "label": "含增长价值",
+            "color": "orange"
+          }
+        ]
+      },
+      "layer_reason": {
+        "title": "主估值层依据",
+        "kind": "textarea",
+        "description": "为什么选这一层"
+      },
+      "profile": {
+        "title": "公司简介",
+        "kind": "textarea",
+        "description": ""
+      },
+      "notes": {
+        "title": "备注",
+        "kind": "textarea",
+        "description": ""
+      },
+      "price_metric_id": {
+        "title": "股价指标（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "price_fx_metric_id": {
+        "title": "股价汇率指标（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "latest_price": {
+        "title": "最新股价（元）",
+        "kind": "number",
+        "description": "股价指标最近一个有效观察值；填了汇率指标时已折成记账币种"
+      },
+      "latest_price_date": {
+        "title": "最新股价日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "latest_price_raw": {
+        "title": "最新股价（原币）",
+        "kind": "number",
+        "description": "股价指标的原始值（未换算）"
+      },
+      "latest_fx": {
+        "title": "折算汇率",
+        "kind": "number",
+        "description": "股价日或之前最近一个有效汇率；不需换算时为空"
+      },
+      "macro_used": {
+        "title": "用到的宏观数据",
+        "kind": "textarea",
+        "description": "自动汇总：股价、折算汇率和订阅用到的宏观指标，括号里是用途"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "price_metric": {
+        "title": "股价指标",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "price_metric_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "price_fx_metric": {
+        "title": "股价汇率指标",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "price_fx_metric_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "macro_metrics": {
+        "title": "订阅的宏观数据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "company_id",
+          "through": "vi_lnk_company_macro_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "av_basis": {
+        "title": "资产价值口径",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "调整后净资产",
+            "label": "调整后净资产",
+            "color": "blue"
+          },
+          {
+            "value": "重建成本",
+            "label": "重建成本",
+            "color": "green"
+          },
+          {
+            "value": "不适用",
+            "label": "不适用",
+            "color": "orange"
+          }
+        ]
+      },
+      "repro_cost": {
+        "title": "重建成本（亿元）",
+        "kind": "number",
+        "description": ""
+      }
+    }
+  },
+  "vi_source": {
+    "title": "数据来源",
+    "label": "title",
+    "columns": [
+      "id",
+      "title",
+      "classification",
+      "material_type",
+      "publisher",
+      "publish_date",
+      "url",
+      "source_category",
+      "reliability_grade",
+      "verify_status",
+      "retrieved_on",
+      "summary",
+      "limitations",
+      "company_id",
+      "updated_at",
+      "source_number"
+    ],
+    "writable": [
+      "title",
+      "classification",
+      "material_type",
+      "publisher",
+      "publish_date",
+      "url",
+      "source_category",
+      "reliability_grade",
+      "verify_status",
+      "retrieved_on",
+      "summary",
+      "limitations",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "title": {
+        "title": "资料名称",
+        "kind": "input",
+        "description": ""
+      },
+      "publisher": {
+        "title": "发布方",
+        "kind": "input",
+        "description": ""
+      },
+      "publish_date": {
+        "title": "发布日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "url": {
+        "title": "原文链接",
+        "kind": "url",
+        "description": ""
+      },
+      "verify_status": {
+        "title": "核验情况",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "已读原文",
+            "label": "已读原文",
+            "color": "blue"
+          },
+          {
+            "value": "数值已核对",
+            "label": "数值已核对",
+            "color": "green"
+          },
+          {
+            "value": "待核验",
+            "label": "待核验",
+            "color": "orange"
+          },
+          {
+            "value": "仅定位入口",
+            "label": "仅定位入口",
+            "color": "purple"
+          }
+        ]
+      },
+      "retrieved_on": {
+        "title": "获取日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "summary": {
+        "title": "内容摘要",
+        "kind": "textarea",
+        "description": ""
+      },
+      "limitations": {
+        "title": "口径与局限",
+        "kind": "textarea",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "source_category": {
+        "title": "发布方类别",
+        "kind": "select",
+        "description": "按对材料负责的发布方归类",
+        "options": [
+          {
+            "value": "公司发布",
+            "label": "公司发布",
+            "color": "blue"
+          },
+          {
+            "value": "公共机构发布",
+            "label": "公共机构发布",
+            "color": "cyan"
+          },
+          {
+            "value": "第三方发布",
+            "label": "第三方发布",
+            "color": "purple"
+          }
+        ]
+      },
+      "reliability_grade": {
+        "title": "可靠性",
+        "kind": "select",
+        "description": "根据发布责任、采集方法、口径和事实支撑程度分级",
+        "options": [
+          {
+            "value": "一级·高可信",
+            "label": "一级·高可信",
+            "color": "green"
+          },
+          {
+            "value": "二级·有条件采信",
+            "label": "二级·有条件采信",
+            "color": "blue"
+          },
+          {
+            "value": "三级·参考线索",
+            "label": "三级·参考线索",
+            "color": "orange"
+          }
+        ]
+      },
+      "material_type": {
+        "title": "资料类型",
+        "kind": "select",
+        "description": "按材料本身归类",
+        "options": [
+          {
+            "value": "财报",
+            "label": "财报",
+            "color": "blue"
+          },
+          {
+            "value": "公告",
+            "label": "公告",
+            "color": "blue"
+          },
+          {
+            "value": "电话会回放",
+            "label": "电话会回放",
+            "color": "blue"
+          },
+          {
+            "value": "会议纪要",
+            "label": "会议纪要",
+            "color": "blue"
+          },
+          {
+            "value": "研究报告",
+            "label": "研究报告",
+            "color": "blue"
+          },
+          {
+            "value": "统计数据",
+            "label": "统计数据",
+            "color": "blue"
+          },
+          {
+            "value": "行情数据",
+            "label": "行情数据",
+            "color": "blue"
+          },
+          {
+            "value": "方法文献",
+            "label": "方法文献",
+            "color": "blue"
+          },
+          {
+            "value": "其他资料",
+            "label": "其他资料",
+            "color": "blue"
+          }
+        ]
+      },
+      "classification": {
+        "title": "分类",
+        "kind": "select",
+        "description": "按资料用途选择一个分类",
+        "options": [
+          {
+            "value": "财报",
+            "label": "财报",
+            "color": "blue"
+          },
+          {
+            "value": "行情",
+            "label": "行情",
+            "color": "cyan"
+          },
+          {
+            "value": "公司公告",
+            "label": "公司公告",
+            "color": "geekblue"
+          },
+          {
+            "value": "业绩交流",
+            "label": "业绩交流",
+            "color": "purple"
+          },
+          {
+            "value": "监管文件",
+            "label": "监管文件",
+            "color": "red"
+          },
+          {
+            "value": "行业资料",
+            "label": "行业资料",
+            "color": "green"
+          },
+          {
+            "value": "外部研究",
+            "label": "外部研究",
+            "color": "gold"
+          }
+        ]
+      },
+      "source_number": {
+        "title": "来源编号",
+        "kind": "text",
+        "description": ""
+      }
+    }
+  },
+  "vi_judgment": {
+    "title": "假设依据",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "title",
+      "fact_layer",
+      "judgment",
+      "transmission",
+      "parameter",
+      "change_threshold",
+      "no_change_condition",
+      "counter_evidence",
+      "status",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "title",
+      "fact_layer",
+      "judgment",
+      "transmission",
+      "parameter",
+      "change_threshold",
+      "no_change_condition",
+      "counter_evidence",
+      "status",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": ""
+      },
+      "title": {
+        "title": "判断主题",
+        "kind": "input",
+        "description": ""
+      },
+      "fact_layer": {
+        "title": "事实层",
+        "kind": "textarea",
+        "description": ""
+      },
+      "judgment": {
+        "title": "判断",
+        "kind": "textarea",
+        "description": ""
+      },
+      "transmission": {
+        "title": "数学传导",
+        "kind": "textarea",
+        "description": ""
+      },
+      "parameter": {
+        "title": "影响参数",
+        "kind": "input",
+        "description": ""
+      },
+      "change_threshold": {
+        "title": "修改门槛",
+        "kind": "textarea",
+        "description": ""
+      },
+      "no_change_condition": {
+        "title": "不改模型的情况",
+        "kind": "textarea",
+        "description": ""
+      },
+      "counter_evidence": {
+        "title": "反证或替代解释",
+        "kind": "textarea",
+        "description": ""
+      },
+      "status": {
+        "title": "状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "研究规则",
+            "label": "研究规则",
+            "color": "blue"
+          },
+          {
+            "value": "已形成建议",
+            "label": "已形成建议",
+            "color": "green"
+          },
+          {
+            "value": "已采纳",
+            "label": "已采纳",
+            "color": "orange"
+          },
+          {
+            "value": "已否决",
+            "label": "已否决",
+            "color": "purple"
+          }
+        ]
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "judgment_id",
+          "through": "vi_lnk_judgment_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "basis_metrics": {
+        "title": "依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "judgment_id",
+          "through": "vi_lnk_judgment_basis_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "theses": {
+        "title": "相关论点",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_thesis",
+          "foreignKey": "judgment_id",
+          "through": "vi_lnk_judgment_theses",
+          "otherKey": "thesis_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "metrics": {
+        "title": "跟踪指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "judgment_id",
+          "through": "vi_lnk_judgment_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "risks": {
+        "title": "相关风险",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_risk",
+          "foreignKey": "judgment_id",
+          "through": "vi_lnk_risk_judgments",
+          "otherKey": "risk_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "id"
+        }
+      }
+    }
+  },
+  "vi_collector": {
+    "title": "采集配置",
+    "label": "name",
+    "columns": [
+      "id",
+      "name",
+      "url",
+      "parser",
+      "parser_param",
+      "enabled",
+      "max_lag_days",
+      "last_selfcheck",
+      "selfcheck_result",
+      "notes",
+      "metric_id",
+      "last_collected",
+      "last_obs_date",
+      "last_result",
+      "health",
+      "needs_alert",
+      "updated_at"
+    ],
+    "writable": [
+      "name",
+      "url",
+      "parser",
+      "parser_param",
+      "enabled",
+      "max_lag_days",
+      "last_selfcheck",
+      "selfcheck_result",
+      "notes",
+      "metric_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "metric_id": {
+        "title": "写入指标（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "name": {
+        "title": "名称",
+        "kind": "input",
+        "description": ""
+      },
+      "url": {
+        "title": "采集地址",
+        "kind": "url",
+        "description": ""
+      },
+      "parser": {
+        "title": "解析器",
+        "kind": "select",
+        "description": "tencent_quote＝腾讯行情（A 股、港股）；tencent_fx＝腾讯外汇行情；chinabond_curve＝中债收益率曲线；cjh_reservoir＝长江水文网水情；sina_future＝新浪期货行情",
+        "options": [
+          {
+            "value": "tencent_quote",
+            "label": "tencent_quote",
+            "color": "blue"
+          },
+          {
+            "value": "tencent_fx",
+            "label": "tencent_fx",
+            "color": "green"
+          },
+          {
+            "value": "chinabond_curve",
+            "label": "chinabond_curve",
+            "color": "orange"
+          },
+          {
+            "value": "cjh_reservoir",
+            "label": "cjh_reservoir",
+            "color": "purple"
+          },
+          {
+            "value": "sina_future",
+            "label": "sina_future",
+            "color": "cyan"
+          }
+        ]
+      },
+      "parser_param": {
+        "title": "解析参数",
+        "kind": "input",
+        "description": "腾讯：股票代码如 sh600900、hk01698；腾讯外汇：货币对如 whHKDCNY；中债：期限如 10年；水文：站码:字段，如 60106980:z（z＝水位）；新浪期货：合约如 SP0（纸浆连续）"
+      },
+      "enabled": {
+        "title": "启用",
+        "kind": "checkbox",
+        "description": ""
+      },
+      "max_lag_days": {
+        "title": "允许观察滞后（天）",
+        "kind": "integer",
+        "description": ""
+      },
+      "last_selfcheck": {
+        "title": "最近自检",
+        "kind": "datetime",
+        "description": ""
+      },
+      "selfcheck_result": {
+        "title": "自检结果",
+        "kind": "input",
+        "description": ""
+      },
+      "notes": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "last_collected": {
+        "title": "最近采集",
+        "kind": "datetime",
+        "description": ""
+      },
+      "last_obs_date": {
+        "title": "最近观察日",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "last_result": {
+        "title": "最近运行结果",
+        "kind": "input",
+        "description": ""
+      },
+      "health": {
+        "title": "健康状态",
+        "kind": "input",
+        "description": ""
+      },
+      "needs_alert": {
+        "title": "需要处理",
+        "kind": "checkbox",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "metric": {
+        "title": "写入指标",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "metric_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_check": {
+    "title": "质量自检",
+    "label": "name",
+    "columns": [
+      "id",
+      "company_id",
+      "company_name",
+      "code",
+      "name",
+      "result",
+      "detail"
+    ],
+    "writable": [],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_name": {
+        "title": "公司",
+        "kind": "input",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": ""
+      },
+      "name": {
+        "title": "检查项",
+        "kind": "input",
+        "description": ""
+      },
+      "result": {
+        "title": "结果",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "通过",
+            "label": "通过",
+            "color": "green"
+          },
+          {
+            "value": "提示",
+            "label": "提示",
+            "color": "gold"
+          },
+          {
+            "value": "阻断",
+            "label": "阻断",
+            "color": "red"
+          }
+        ]
+      },
+      "detail": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司ID",
+        "kind": "integer",
+        "description": ""
+      }
+    }
+  },
+  "vi_change_log": {
+    "title": "变更日志",
+    "label": "title",
+    "columns": [
+      "id",
+      "change_date",
+      "title",
+      "target",
+      "old_value",
+      "new_value",
+      "reason",
+      "basis",
+      "verification",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "change_date",
+      "title",
+      "target",
+      "old_value",
+      "new_value",
+      "reason",
+      "basis",
+      "verification",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "change_date": {
+        "title": "日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "title": {
+        "title": "变更",
+        "kind": "input",
+        "description": ""
+      },
+      "target": {
+        "title": "对象",
+        "kind": "input",
+        "description": ""
+      },
+      "old_value": {
+        "title": "旧值",
+        "kind": "textarea",
+        "description": ""
+      },
+      "new_value": {
+        "title": "新值",
+        "kind": "textarea",
+        "description": ""
+      },
+      "reason": {
+        "title": "理由",
+        "kind": "textarea",
+        "description": ""
+      },
+      "basis": {
+        "title": "依据",
+        "kind": "textarea",
+        "description": ""
+      },
+      "verification": {
+        "title": "验证",
+        "kind": "textarea",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_biz_model": {
+    "title": "商业模式拆解",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "element",
+      "title",
+      "content",
+      "metric",
+      "trend",
+      "company_id",
+      "business_id",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "element",
+      "title",
+      "content",
+      "metric",
+      "trend",
+      "company_id",
+      "business_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": "B1—B9，按画布顺序；在公司和所属业务内唯一"
+      },
+      "business_id": {
+        "title": "所属业务（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "element": {
+        "title": "要素",
+        "kind": "select",
+        "description": "客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环",
+        "options": [
+          {
+            "value": "客户细分",
+            "label": "客户细分",
+            "color": "blue"
+          },
+          {
+            "value": "价值主张",
+            "label": "价值主张",
+            "color": "green"
+          },
+          {
+            "value": "渠道通路",
+            "label": "渠道通路",
+            "color": "orange"
+          },
+          {
+            "value": "客户关系",
+            "label": "客户关系",
+            "color": "purple"
+          },
+          {
+            "value": "收入来源",
+            "label": "收入来源",
+            "color": "cyan"
+          },
+          {
+            "value": "核心资源",
+            "label": "核心资源",
+            "color": "gold"
+          },
+          {
+            "value": "关键业务",
+            "label": "关键业务",
+            "color": "magenta"
+          },
+          {
+            "value": "重要合作",
+            "label": "重要合作",
+            "color": "geekblue"
+          },
+          {
+            "value": "成本结构",
+            "label": "成本结构",
+            "color": "lime"
+          }
+        ]
+      },
+      "title": {
+        "title": "要点",
+        "kind": "input",
+        "description": ""
+      },
+      "content": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "metric": {
+        "title": "关键数字",
+        "kind": "input",
+        "description": "如 毛利率 44%；ARPPU 11.9 元"
+      },
+      "trend": {
+        "title": "变化与风险",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "biz_model_id",
+          "through": "vi_lnk_biz_model_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "business": {
+        "title": "所属业务",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_business",
+          "foreignKey": "business_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "basis_metrics": {
+        "title": "依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "biz_model_id",
+          "through": "vi_lnk_biz_model_basis_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_collect_run": {
+    "title": "采集运行",
+    "label": "label",
+    "columns": [
+      "id",
+      "label",
+      "trigger_source",
+      "status",
+      "company_id",
+      "requested_at",
+      "finished_at",
+      "seconds",
+      "raw_count",
+      "ingested",
+      "duplicates",
+      "fetch_failed",
+      "invalid",
+      "summary",
+      "updated_at"
+    ],
+    "writable": [
+      "label",
+      "trigger_source",
+      "status",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "label": {
+        "title": "运行",
+        "kind": "input",
+        "description": "例如：手动｜2026-10-21 23:50"
+      },
+      "trigger_source": {
+        "title": "发起方式",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "手动",
+            "label": "手动",
+            "color": "blue"
+          },
+          {
+            "value": "定时",
+            "label": "定时",
+            "color": "green"
+          }
+        ]
+      },
+      "status": {
+        "title": "状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "排队",
+            "label": "排队",
+            "color": "blue"
+          },
+          {
+            "value": "运行中",
+            "label": "运行中",
+            "color": "green"
+          },
+          {
+            "value": "完成",
+            "label": "完成",
+            "color": "orange"
+          }
+        ]
+      },
+      "requested_at": {
+        "title": "发起时间",
+        "kind": "datetime",
+        "description": ""
+      },
+      "finished_at": {
+        "title": "结束时间",
+        "kind": "datetime",
+        "description": ""
+      },
+      "seconds": {
+        "title": "用时（秒）",
+        "kind": "integer",
+        "description": ""
+      },
+      "raw_count": {
+        "title": "数据源数",
+        "kind": "integer",
+        "description": ""
+      },
+      "ingested": {
+        "title": "新入库",
+        "kind": "integer",
+        "description": ""
+      },
+      "duplicates": {
+        "title": "重复未入库",
+        "kind": "integer",
+        "description": "已有同一天、同一数值的观察"
+      },
+      "fetch_failed": {
+        "title": "抓取失败",
+        "kind": "integer",
+        "description": "连不上网站：网络、代理或网站拒绝"
+      },
+      "invalid": {
+        "title": "校验失败",
+        "kind": "integer",
+        "description": "拿到了响应，但解析不出日期/数值或超出合理范围"
+      },
+      "summary": {
+        "title": "结果",
+        "kind": "input",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_moat": {
+    "title": "竞争壁垒",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "title",
+      "moat_type",
+      "verdict",
+      "strength",
+      "trend",
+      "mechanism",
+      "financial_link",
+      "evidence",
+      "counter",
+      "replication",
+      "threats",
+      "check_metric",
+      "check_op",
+      "check_threshold",
+      "check_years",
+      "company_id",
+      "check_latest_year",
+      "check_latest_value",
+      "check_result",
+      "debate_count",
+      "debate_winner",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "title",
+      "moat_type",
+      "verdict",
+      "strength",
+      "trend",
+      "mechanism",
+      "financial_link",
+      "evidence",
+      "counter",
+      "replication",
+      "threats",
+      "check_metric",
+      "check_op",
+      "check_threshold",
+      "check_years",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": "如 M1"
+      },
+      "title": {
+        "title": "壁垒",
+        "kind": "input",
+        "description": ""
+      },
+      "moat_type": {
+        "title": "类型",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "成本优势",
+            "label": "成本优势",
+            "color": "blue"
+          },
+          {
+            "value": "品牌与定价权",
+            "label": "品牌与定价权",
+            "color": "green"
+          },
+          {
+            "value": "转换成本",
+            "label": "转换成本",
+            "color": "orange"
+          },
+          {
+            "value": "网络效应",
+            "label": "网络效应",
+            "color": "purple"
+          },
+          {
+            "value": "规模经济",
+            "label": "规模经济",
+            "color": "cyan"
+          },
+          {
+            "value": "牌照与资源",
+            "label": "牌照与资源",
+            "color": "gold"
+          },
+          {
+            "value": "工艺与组织",
+            "label": "工艺与组织",
+            "color": "magenta"
+          },
+          {
+            "value": "数据与算法",
+            "label": "数据与算法",
+            "color": "geekblue"
+          },
+          {
+            "value": "生态与渠道",
+            "label": "生态与渠道",
+            "color": "lime"
+          }
+        ]
+      },
+      "verdict": {
+        "title": "判定",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "真实壁垒",
+            "label": "真实壁垒",
+            "color": "blue"
+          },
+          {
+            "value": "局部优势",
+            "label": "局部优势",
+            "color": "green"
+          },
+          {
+            "value": "伪壁垒",
+            "label": "伪壁垒",
+            "color": "orange"
+          },
+          {
+            "value": "待验证",
+            "label": "待验证",
+            "color": "purple"
+          }
+        ]
+      },
+      "strength": {
+        "title": "强度",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "强",
+            "label": "强",
+            "color": "blue"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "弱",
+            "label": "弱",
+            "color": "orange"
+          },
+          {
+            "value": "无",
+            "label": "无",
+            "color": "purple"
+          }
+        ]
+      },
+      "trend": {
+        "title": "趋势",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "增强",
+            "label": "增强",
+            "color": "blue"
+          },
+          {
+            "value": "稳定",
+            "label": "稳定",
+            "color": "green"
+          },
+          {
+            "value": "削弱",
+            "label": "削弱",
+            "color": "orange"
+          }
+        ]
+      },
+      "mechanism": {
+        "title": "机制",
+        "kind": "textarea",
+        "description": "为什么能带来超额回报"
+      },
+      "financial_link": {
+        "title": "财务体现",
+        "kind": "textarea",
+        "description": "体现在哪个指标：更高 ROIC 或毛利率、更高留存、更低获客成本、更稳定的现金流"
+      },
+      "evidence": {
+        "title": "证据",
+        "kind": "textarea",
+        "description": ""
+      },
+      "counter": {
+        "title": "反证",
+        "kind": "textarea",
+        "description": ""
+      },
+      "replication": {
+        "title": "复制难度",
+        "kind": "textarea",
+        "description": "竞争者复制需要多少时间、资本、组织能力和客户验证"
+      },
+      "threats": {
+        "title": "削弱因素",
+        "kind": "textarea",
+        "description": "新技术、监管、竞争者行为"
+      },
+      "check_metric": {
+        "title": "自动检查·指标",
+        "kind": "select",
+        "description": "从历史年度取值；留空表示不做自动检查",
+        "options": [
+          {
+            "value": "业务量",
+            "label": "业务量",
+            "color": "blue"
+          },
+          {
+            "value": "单价",
+            "label": "单价",
+            "color": "green"
+          },
+          {
+            "value": "营业收入",
+            "label": "营业收入",
+            "color": "orange"
+          },
+          {
+            "value": "归母净利润",
+            "label": "归母净利润",
+            "color": "purple"
+          },
+          {
+            "value": "派息率",
+            "label": "派息率",
+            "color": "cyan"
+          },
+          {
+            "value": "财务费用",
+            "label": "财务费用",
+            "color": "gold"
+          },
+          {
+            "value": "业务量同比",
+            "label": "业务量同比",
+            "color": "magenta"
+          },
+          {
+            "value": "单价同比",
+            "label": "单价同比",
+            "color": "geekblue"
+          },
+          {
+            "value": "营业收入同比",
+            "label": "营业收入同比",
+            "color": "lime"
+          },
+          {
+            "value": "财务费用同比",
+            "label": "财务费用同比",
+            "color": "volcano"
+          },
+          {
+            "value": "毛利率",
+            "label": "毛利率",
+            "color": "red"
+          },
+          {
+            "value": "ROE",
+            "label": "ROE",
+            "color": "default"
+          },
+          {
+            "value": "经营现金流÷归母净利润",
+            "label": "经营现金流÷归母净利润",
+            "color": "blue"
+          },
+          {
+            "value": "资本开支÷经营现金流",
+            "label": "资本开支÷经营现金流",
+            "color": "green"
+          },
+          {
+            "value": "净负债",
+            "label": "净负债",
+            "color": "orange"
+          },
+          {
+            "value": "净负债÷EBITDA",
+            "label": "净负债÷EBITDA",
+            "color": "purple"
+          }
+        ]
+      },
+      "check_op": {
+        "title": "自动检查·条件",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "<",
+            "label": "<",
+            "color": "blue"
+          },
+          {
+            "value": "<=",
+            "label": "<=",
+            "color": "green"
+          },
+          {
+            "value": ">",
+            "label": ">",
+            "color": "orange"
+          },
+          {
+            "value": ">=",
+            "label": ">=",
+            "color": "purple"
+          }
+        ]
+      },
+      "check_threshold": {
+        "title": "自动检查·阈值",
+        "kind": "number",
+        "description": "比率类填小数：-0.03 表示 -3%"
+      },
+      "check_years": {
+        "title": "自动检查·连续年数",
+        "kind": "integer",
+        "description": "最近连续几年都满足条件才算触发"
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "check_latest_year": {
+        "title": "最近年度",
+        "kind": "integer",
+        "description": ""
+      },
+      "check_latest_value": {
+        "title": "最近值",
+        "kind": "number",
+        "description": ""
+      },
+      "check_result": {
+        "title": "自动检查结果",
+        "kind": "input",
+        "description": "未设置 / 数据不足 / 未触发 / 已触发"
+      },
+      "debate_count": {
+        "title": "已辩论的论点数",
+        "kind": "integer",
+        "description": "关联到这项壁垒、且填了辩论日期的论点条数"
+      },
+      "debate_winner": {
+        "title": "论点裁决",
+        "kind": "input",
+        "description": "关联到这项壁垒、填了辩论日期的论点及其裁决（按编号，如“T1 成立；T4 观察”）"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "moat_id",
+          "through": "vi_lnk_moat_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "theses": {
+        "title": "相关论点",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_thesis",
+          "foreignKey": "moat_id",
+          "through": "vi_lnk_moat_theses",
+          "otherKey": "thesis_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "basis_metrics": {
+        "title": "依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "moat_id",
+          "through": "vi_lnk_moat_basis_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_value_chain": {
+    "title": "产业链与五力",
+    "label": "participant",
+    "columns": [
+      "id",
+      "code",
+      "position",
+      "participant",
+      "role",
+      "force",
+      "power",
+      "effect",
+      "trend",
+      "profit_share",
+      "analysis",
+      "counter",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "position",
+      "participant",
+      "role",
+      "force",
+      "power",
+      "effect",
+      "trend",
+      "profit_share",
+      "analysis",
+      "counter",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": "V1 固定是本公司环节，其余各方从 V2 起编"
+      },
+      "position": {
+        "title": "环节",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "上游供给",
+            "label": "上游供给",
+            "color": "blue"
+          },
+          {
+            "value": "本公司环节",
+            "label": "本公司环节",
+            "color": "green"
+          },
+          {
+            "value": "下游客户",
+            "label": "下游客户",
+            "color": "orange"
+          },
+          {
+            "value": "渠道与流量",
+            "label": "渠道与流量",
+            "color": "purple"
+          },
+          {
+            "value": "互补方",
+            "label": "互补方",
+            "color": "cyan"
+          },
+          {
+            "value": "替代品",
+            "label": "替代品",
+            "color": "gold"
+          },
+          {
+            "value": "潜在进入者",
+            "label": "潜在进入者",
+            "color": "magenta"
+          },
+          {
+            "value": "同业竞争",
+            "label": "同业竞争",
+            "color": "geekblue"
+          },
+          {
+            "value": "监管",
+            "label": "监管",
+            "color": "lime"
+          }
+        ]
+      },
+      "participant": {
+        "title": "参与者",
+        "kind": "input",
+        "description": ""
+      },
+      "role": {
+        "title": "提供或购买什么",
+        "kind": "textarea",
+        "description": ""
+      },
+      "force": {
+        "title": "五力归类",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "供应商议价能力",
+            "label": "供应商议价能力",
+            "color": "blue"
+          },
+          {
+            "value": "买方议价能力",
+            "label": "买方议价能力",
+            "color": "green"
+          },
+          {
+            "value": "新进入者威胁",
+            "label": "新进入者威胁",
+            "color": "orange"
+          },
+          {
+            "value": "替代品威胁",
+            "label": "替代品威胁",
+            "color": "purple"
+          },
+          {
+            "value": "行业内竞争",
+            "label": "行业内竞争",
+            "color": "cyan"
+          },
+          {
+            "value": "不适用",
+            "label": "不适用",
+            "color": "gold"
+          }
+        ]
+      },
+      "power": {
+        "title": "力量强弱",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "强",
+            "label": "强",
+            "color": "blue"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "弱",
+            "label": "弱",
+            "color": "orange"
+          }
+        ]
+      },
+      "effect": {
+        "title": "对公司",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "有利",
+            "label": "有利",
+            "color": "blue"
+          },
+          {
+            "value": "中性",
+            "label": "中性",
+            "color": "default"
+          },
+          {
+            "value": "不利",
+            "label": "不利",
+            "color": "orange"
+          }
+        ]
+      },
+      "trend": {
+        "title": "趋势",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "增强",
+            "label": "增强",
+            "color": "blue"
+          },
+          {
+            "value": "稳定",
+            "label": "稳定",
+            "color": "green"
+          },
+          {
+            "value": "减弱",
+            "label": "减弱",
+            "color": "orange"
+          }
+        ]
+      },
+      "profit_share": {
+        "title": "利润池或成本占比",
+        "kind": "input",
+        "description": "如 版权成本约占收入 45%—55%"
+      },
+      "analysis": {
+        "title": "分析",
+        "kind": "textarea",
+        "description": ""
+      },
+      "counter": {
+        "title": "反面证据",
+        "kind": "textarea",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "value_chain_id",
+          "through": "vi_lnk_value_chain_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "competitors": {
+        "title": "相关对手",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_competitor",
+          "foreignKey": "value_chain_id",
+          "through": "vi_lnk_value_chain_competitors",
+          "otherKey": "competitor_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "basis_metrics": {
+        "title": "依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "value_chain_id",
+          "through": "vi_lnk_value_chain_basis_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_competitor": {
+    "title": "竞争对手",
+    "label": "name",
+    "columns": [
+      "id",
+      "name",
+      "ticker",
+      "relation",
+      "segment",
+      "scale_label",
+      "scale_value",
+      "scale_unit",
+      "paying_rate",
+      "price_point",
+      "gross_margin",
+      "growth",
+      "as_of",
+      "strategy",
+      "vs_us",
+      "threat",
+      "trend",
+      "company_id",
+      "source_id",
+      "updated_at"
+    ],
+    "writable": [
+      "name",
+      "ticker",
+      "relation",
+      "segment",
+      "scale_label",
+      "scale_value",
+      "scale_unit",
+      "paying_rate",
+      "price_point",
+      "gross_margin",
+      "growth",
+      "as_of",
+      "strategy",
+      "vs_us",
+      "threat",
+      "trend",
+      "company_id",
+      "source_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "source_id": {
+        "title": "数据来源（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "name": {
+        "title": "对手",
+        "kind": "input",
+        "description": ""
+      },
+      "ticker": {
+        "title": "证券代码",
+        "kind": "input",
+        "description": "未上市留空"
+      },
+      "relation": {
+        "title": "关系",
+        "kind": "select",
+        "description": "同业对标＝同行业、不直接抢客户的对照公司（如不同流域的水电）",
+        "options": [
+          {
+            "value": "直接竞争",
+            "label": "直接竞争",
+            "color": "blue"
+          },
+          {
+            "value": "同业对标",
+            "label": "同业对标",
+            "color": "green"
+          },
+          {
+            "value": "替代品",
+            "label": "替代品",
+            "color": "orange"
+          },
+          {
+            "value": "潜在进入者",
+            "label": "潜在进入者",
+            "color": "purple"
+          },
+          {
+            "value": "海外对标",
+            "label": "海外对标",
+            "color": "cyan"
+          },
+          {
+            "value": "上游",
+            "label": "上游",
+            "color": "gold"
+          },
+          {
+            "value": "下游与渠道",
+            "label": "下游与渠道",
+            "color": "magenta"
+          }
+        ]
+      },
+      "segment": {
+        "title": "竞争领域",
+        "kind": "input",
+        "description": ""
+      },
+      "scale_label": {
+        "title": "规模指标",
+        "kind": "input",
+        "description": "如 月活"
+      },
+      "scale_value": {
+        "title": "规模数值",
+        "kind": "number",
+        "description": ""
+      },
+      "scale_unit": {
+        "title": "规模单位",
+        "kind": "input",
+        "description": ""
+      },
+      "paying_rate": {
+        "title": "付费率或渗透率",
+        "kind": "percent",
+        "description": ""
+      },
+      "price_point": {
+        "title": "价格",
+        "kind": "input",
+        "description": "如 会员 8 元/月"
+      },
+      "gross_margin": {
+        "title": "毛利率",
+        "kind": "percent",
+        "description": ""
+      },
+      "growth": {
+        "title": "收入或用户增速",
+        "kind": "percent",
+        "description": ""
+      },
+      "as_of": {
+        "title": "截至",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "strategy": {
+        "title": "打法",
+        "kind": "textarea",
+        "description": ""
+      },
+      "vs_us": {
+        "title": "相对本公司的强项与弱项",
+        "kind": "textarea",
+        "description": ""
+      },
+      "threat": {
+        "title": "威胁程度",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "高",
+            "label": "高",
+            "color": "red"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "低",
+            "label": "低",
+            "color": "default"
+          }
+        ]
+      },
+      "trend": {
+        "title": "势头",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "上升",
+            "label": "上升",
+            "color": "blue"
+          },
+          {
+            "value": "稳定",
+            "label": "稳定",
+            "color": "green"
+          },
+          {
+            "value": "下降",
+            "label": "下降",
+            "color": "orange"
+          }
+        ]
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "source": {
+        "title": "数据来源",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_source",
+          "foreignKey": "source_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "title"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "competitor_id",
+          "through": "vi_lnk_competitor_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "value_chains": {
+        "title": "产业链环节",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_value_chain",
+          "foreignKey": "competitor_id",
+          "through": "vi_lnk_value_chain_competitors",
+          "otherKey": "value_chain_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "id"
+        }
+      }
+    }
+  },
+  "vi_fin_stmt": {
+    "title": "财务报表",
+    "label": "period",
+    "columns": [
+      "id",
+      "period",
+      "period_end",
+      "stmt",
+      "item",
+      "seq",
+      "amount",
+      "company_id",
+      "updated_at",
+      "currency",
+      "unit"
+    ],
+    "writable": [
+      "period",
+      "period_end",
+      "stmt",
+      "item",
+      "seq",
+      "amount",
+      "company_id",
+      "currency",
+      "unit"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "period": {
+        "title": "报告期",
+        "kind": "input",
+        "description": "如 2025Q3；Q4 即年报口径"
+      },
+      "period_end": {
+        "title": "期末日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "stmt": {
+        "title": "报表",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "资产负债表",
+            "label": "资产负债表",
+            "color": "blue"
+          },
+          {
+            "value": "利润表",
+            "label": "利润表",
+            "color": "green"
+          },
+          {
+            "value": "现金流量表",
+            "label": "现金流量表",
+            "color": "orange"
+          }
+        ]
+      },
+      "item": {
+        "title": "科目",
+        "kind": "input",
+        "description": "报表科目中文原名"
+      },
+      "seq": {
+        "title": "行次",
+        "kind": "integer",
+        "description": "科目在报表内的顺序"
+      },
+      "amount": {
+        "title": "数值",
+        "kind": "number",
+        "description": "一般金额按亿元，每股数据按元/股"
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "currency": {
+        "title": "列报币种",
+        "kind": "input",
+        "description": "ISO 币种代码，如 CNY、USD、HKD"
+      },
+      "unit": {
+        "title": "单位",
+        "kind": "input",
+        "description": "数值实际使用的单位，如 亿元、元/股；空表示待核对"
+      }
+    }
+  },
+  "vi_fit_score": {
+    "title": "价投适配度",
+    "label": "dimension",
+    "columns": [
+      "id",
+      "dimension",
+      "score",
+      "rationale",
+      "counter",
+      "sort",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "dimension",
+      "score",
+      "rationale",
+      "counter",
+      "sort",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "dimension": {
+        "title": "维度",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "长坡",
+            "label": "长坡",
+            "color": "blue"
+          },
+          {
+            "value": "厚雪",
+            "label": "厚雪",
+            "color": "green"
+          },
+          {
+            "value": "慢变",
+            "label": "慢变",
+            "color": "orange"
+          },
+          {
+            "value": "护城河",
+            "label": "护城河",
+            "color": "purple"
+          },
+          {
+            "value": "再投资",
+            "label": "再投资",
+            "color": "cyan"
+          },
+          {
+            "value": "财务质量",
+            "label": "财务质量",
+            "color": "gold"
+          },
+          {
+            "value": "治理配置",
+            "label": "治理配置",
+            "color": "magenta"
+          },
+          {
+            "value": "可估值性",
+            "label": "可估值性",
+            "color": "geekblue"
+          }
+        ]
+      },
+      "score": {
+        "title": "评分（0—5）",
+        "kind": "integer",
+        "description": ""
+      },
+      "rationale": {
+        "title": "理由与证据",
+        "kind": "textarea",
+        "description": ""
+      },
+      "counter": {
+        "title": "反证",
+        "kind": "textarea",
+        "description": ""
+      },
+      "sort": {
+        "title": "排序",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "theses": {
+        "title": "相关论点",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_thesis",
+          "foreignKey": "fit_score_id",
+          "through": "vi_lnk_fit_score_theses",
+          "otherKey": "thesis_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      }
+    }
+  },
+  "vi_raw_capture": {
+    "title": "原始采集记录",
+    "label": "run_label",
+    "columns": [
+      "id",
+      "run_label",
+      "collected_at",
+      "status",
+      "fetch_result",
+      "raw_response",
+      "collector_id",
+      "run_id",
+      "fetch_ok",
+      "fetch_note",
+      "parsed_date",
+      "parsed_value",
+      "is_valid",
+      "already_exists",
+      "decision",
+      "updated_at"
+    ],
+    "writable": [
+      "run_label",
+      "collected_at",
+      "status",
+      "raw_response",
+      "collector_id",
+      "fetch_result",
+      "run_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "collector_id": {
+        "title": "采集配置（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "run_id": {
+        "title": "采集运行（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "run_label": {
+        "title": "运行标识",
+        "kind": "input",
+        "description": ""
+      },
+      "collected_at": {
+        "title": "采集时间",
+        "kind": "datetime",
+        "description": ""
+      },
+      "status": {
+        "title": "处理状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "采集中",
+            "label": "采集中",
+            "color": "blue"
+          },
+          {
+            "value": "待入库",
+            "label": "待入库",
+            "color": "green"
+          },
+          {
+            "value": "抓取失败",
+            "label": "抓取失败",
+            "color": "orange"
+          },
+          {
+            "value": "已入库",
+            "label": "已入库",
+            "color": "purple"
+          },
+          {
+            "value": "重复未入库",
+            "label": "重复未入库",
+            "color": "cyan"
+          },
+          {
+            "value": "校验失败",
+            "label": "校验失败",
+            "color": "gold"
+          }
+        ]
+      },
+      "raw_response": {
+        "title": "原始响应",
+        "kind": "textarea",
+        "description": ""
+      },
+      "parsed_date": {
+        "title": "解析日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "parsed_value": {
+        "title": "解析数值",
+        "kind": "number",
+        "description": ""
+      },
+      "is_valid": {
+        "title": "校验通过",
+        "kind": "checkbox",
+        "description": "日期在采集日前 0—7 天，数值在指标合理范围内"
+      },
+      "already_exists": {
+        "title": "已有相同观察",
+        "kind": "checkbox",
+        "description": ""
+      },
+      "decision": {
+        "title": "入库判断",
+        "kind": "input",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "collector": {
+        "title": "采集配置",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_collector",
+          "foreignKey": "collector_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "fetch_result": {
+        "title": "抓取结果（原文）",
+        "kind": "input",
+        "description": "采集工作流写入：HTTP 状态码，或连接错误原文"
+      },
+      "fetch_ok": {
+        "title": "抓取成功",
+        "kind": "checkbox",
+        "description": "HTTP 2xx 且响应非空；迁移来的旧记录按是否有响应判断"
+      },
+      "fetch_note": {
+        "title": "抓取情况",
+        "kind": "input",
+        "description": "成功 / 网站返回错误 / 连接失败（网络、代理或网站拒绝）"
+      },
+      "run": {
+        "title": "采集运行",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_collect_run",
+          "foreignKey": "run_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "label"
+        }
+      }
+    }
+  },
+  "vi_metric": {
+    "title": "指标",
+    "label": "name",
+    "columns": [
+      "id",
+      "code",
+      "name",
+      "unit",
+      "category",
+      "source_kind",
+      "display_basis",
+      "formula",
+      "source_name",
+      "frequency",
+      "valid_min",
+      "valid_max",
+      "notes",
+      "company_id",
+      "obs_count",
+      "latest_value",
+      "latest_period",
+      "latest_date",
+      "trend",
+      "state",
+      "next_due",
+      "scope",
+      "used_by",
+      "used_by_codes",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "name",
+      "unit",
+      "category",
+      "source_name",
+      "frequency",
+      "valid_min",
+      "valid_max",
+      "notes",
+      "company_id",
+      "source_kind",
+      "display_basis",
+      "formula"
+    ],
+    "required": [
+      "display_basis"
+    ],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "指标代码",
+        "kind": "input",
+        "description": "稳定的英文代码，如 600900.SH.PRICE"
+      },
+      "name": {
+        "title": "指标名称",
+        "kind": "input",
+        "description": ""
+      },
+      "unit": {
+        "title": "单位",
+        "kind": "input",
+        "description": "利率类直接存百分数值，如 1.65 表示 1.65%"
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "业务驱动选经营，收入/利润/现金及分部财务选财务；合同额、合约销售额仍是业务。",
+        "options": [
+          {
+            "value": "行情",
+            "label": "行情",
+            "color": "blue"
+          },
+          {
+            "value": "利率",
+            "label": "利率",
+            "color": "green"
+          },
+          {
+            "value": "汇率",
+            "label": "汇率",
+            "color": "orange"
+          },
+          {
+            "value": "商品",
+            "label": "商品",
+            "color": "purple"
+          },
+          {
+            "value": "宏观",
+            "label": "宏观",
+            "color": "cyan"
+          },
+          {
+            "value": "水文",
+            "label": "水文",
+            "color": "gold"
+          },
+          {
+            "value": "经营",
+            "label": "经营",
+            "color": "magenta"
+          },
+          {
+            "value": "财务",
+            "label": "财务",
+            "color": "geekblue"
+          },
+          {
+            "value": "其他",
+            "label": "其他",
+            "color": "lime"
+          }
+        ]
+      },
+      "source_kind": {
+        "title": "来源方式",
+        "kind": "select",
+        "description": "报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数",
+        "options": [
+          {
+            "value": "自动采集",
+            "label": "自动采集",
+            "color": "blue"
+          },
+          {
+            "value": "公司披露",
+            "label": "公司披露",
+            "color": "green"
+          },
+          {
+            "value": "年报",
+            "label": "年报",
+            "color": "orange"
+          },
+          {
+            "value": "手工整理",
+            "label": "手工整理",
+            "color": "purple"
+          },
+          {
+            "value": "报表计算",
+            "label": "报表计算",
+            "color": "cyan"
+          }
+        ]
+      },
+      "display_basis": {
+        "title": "展示口径",
+        "kind": "select",
+        "description": "优先用于最新值与趋势。逐期统计口径须与它同属时点或时期。",
+        "commonOptions": [
+          "时点",
+          "单季",
+          "全年"
+        ],
+        "options": [
+          {
+            "value": "时点",
+            "label": "时点",
+            "color": "blue"
+          },
+          {
+            "value": "单季",
+            "label": "单季",
+            "color": "green"
+          },
+          {
+            "value": "半年累计",
+            "label": "半年累计",
+            "color": "orange"
+          },
+          {
+            "value": "前三季度累计",
+            "label": "前三季度累计",
+            "color": "purple"
+          },
+          {
+            "value": "全年",
+            "label": "全年",
+            "color": "cyan"
+          },
+          {
+            "value": "年初至今累计",
+            "label": "年初至今累计",
+            "color": "gold"
+          },
+          {
+            "value": "滚动四季度",
+            "label": "滚动四季度",
+            "color": "magenta"
+          }
+        ]
+      },
+      "formula": {
+        "title": "报表公式",
+        "kind": "input",
+        "description": "报表计算的指标填：科目相加减，如“应收账款 + 合同资产”；比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致"
+      },
+      "source_name": {
+        "title": "数据来源",
+        "kind": "input",
+        "description": "必填：这条序列从哪里来（公告名称、报表科目、网址或采集源）；每期的数据来源关联在“数据”上"
+      },
+      "frequency": {
+        "title": "频率",
+        "kind": "input",
+        "description": ""
+      },
+      "valid_min": {
+        "title": "合理下限",
+        "kind": "number",
+        "description": "超出范围的观察标记为无效，不参与计算"
+      },
+      "valid_max": {
+        "title": "合理上限",
+        "kind": "number",
+        "description": ""
+      },
+      "notes": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "所属公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "obs_count": {
+        "title": "数据条数",
+        "kind": "integer",
+        "description": "存的数加上报表算出的数，各口径合计"
+      },
+      "latest_value": {
+        "title": "最新值",
+        "kind": "number",
+        "description": "按展示口径取最新一期",
+        "decimals": 2
+      },
+      "latest_period": {
+        "title": "最新统计时间",
+        "kind": "input",
+        "description": ""
+      },
+      "latest_date": {
+        "title": "最新对应日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "state": {
+        "title": "状态",
+        "kind": "select",
+        "description": "按频率推算：过了应更新日期还没有新数即“待更新”；不判断好坏",
+        "options": [
+          {
+            "value": "未记录",
+            "label": "未记录",
+            "color": "blue"
+          },
+          {
+            "value": "待更新",
+            "label": "待更新",
+            "color": "orange"
+          },
+          {
+            "value": "已更新",
+            "label": "已更新",
+            "color": "green"
+          }
+        ]
+      },
+      "next_due": {
+        "title": "下次应更新",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "scope": {
+        "title": "归属",
+        "kind": "input",
+        "description": "宏观（所属公司为空）或公司"
+      },
+      "used_by": {
+        "title": "使用公司",
+        "kind": "textarea",
+        "description": "哪些公司用到这个指标、做什么用（自有、股价、汇率折算、订阅）"
+      },
+      "used_by_codes": {
+        "title": "使用公司代码",
+        "kind": "input",
+        "description": "筛选用：如 ,600900.SH,002078.SZ,"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "所属公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "subscribers": {
+        "title": "订阅的公司",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "metric_id",
+          "through": "vi_lnk_company_macro_metrics",
+          "otherKey": "company_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "id"
+        }
+      },
+      "trend": {
+        "title": "趋势",
+        "kind": "textarea",
+        "description": "按展示口径最近 12 期的值（JSON：[[统计时间, 数值], …]，按时间先后），表格里画成小折线"
+      }
+    }
+  },
+  "vi_gw_value": {
+    "title": "三层价值·结果",
+    "label": "company_name",
+    "columns": [
+      "id",
+      "company_id",
+      "company_name",
+      "hurdle",
+      "as_of",
+      "shares",
+      "bridge",
+      "av_basis",
+      "book_capital",
+      "adj_capital",
+      "av_attrib",
+      "av_total",
+      "epv_total",
+      "full_total",
+      "av_ps",
+      "epv_ps",
+      "full_ps",
+      "value_layer",
+      "value_ps",
+      "market_price",
+      "market_date",
+      "irr_epv",
+      "irr_full",
+      "implied_irr",
+      "complete",
+      "conclusion"
+    ],
+    "writable": [],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "company_name": {
+        "title": "公司",
+        "kind": "input",
+        "description": ""
+      },
+      "hurdle": {
+        "title": "门槛",
+        "kind": "percent",
+        "description": ""
+      },
+      "as_of": {
+        "title": "截至日",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "shares": {
+        "title": "股本（亿股）",
+        "kind": "number",
+        "description": ""
+      },
+      "bridge": {
+        "title": "资产负债桥（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "av_total": {
+        "title": "资产价值合计（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "epv_total": {
+        "title": "盈利能力价值合计（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "full_total": {
+        "title": "含增长价值合计（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "av_ps": {
+        "title": "每股资产价值（元）",
+        "kind": "number",
+        "description": ""
+      },
+      "epv_ps": {
+        "title": "每股盈利能力价值（元）",
+        "kind": "number",
+        "description": ""
+      },
+      "full_ps": {
+        "title": "每股含增长价值（元）",
+        "kind": "number",
+        "description": ""
+      },
+      "value_layer": {
+        "title": "主估值层",
+        "kind": "input",
+        "description": ""
+      },
+      "value_ps": {
+        "title": "每股价值·主估值层（元）",
+        "kind": "number",
+        "description": "也是门槛下的最高买入价"
+      },
+      "market_price": {
+        "title": "市价（元，记账币种）",
+        "kind": "number",
+        "description": ""
+      },
+      "market_date": {
+        "title": "市价日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "irr_epv": {
+        "title": "隐含回报·盈利能力",
+        "kind": "percent",
+        "description": "市价买入、盈利不增长时的年化回报"
+      },
+      "irr_full": {
+        "title": "隐含回报·含增长",
+        "kind": "percent",
+        "description": ""
+      },
+      "implied_irr": {
+        "title": "隐含回报·主估值层",
+        "kind": "percent",
+        "description": ""
+      },
+      "complete": {
+        "title": "可输出价值",
+        "kind": "checkbox",
+        "description": ""
+      },
+      "conclusion": {
+        "title": "结论",
+        "kind": "textarea",
+        "description": ""
+      },
+      "av_basis": {
+        "title": "资产价值口径",
+        "kind": "input",
+        "description": ""
+      },
+      "book_capital": {
+        "title": "账面经营资本（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "adj_capital": {
+        "title": "调整后经营资本（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "av_attrib": {
+        "title": "归母比例（资产价值用）",
+        "kind": "percent",
+        "description": ""
+      }
+    }
+  },
+  "vi_observation": {
+    "title": "数据",
+    "label": "obs_date",
+    "columns": [
+      "id",
+      "obs_date",
+      "period",
+      "basis",
+      "value",
+      "yoy",
+      "summary",
+      "collected_at",
+      "metric_id",
+      "doc_id",
+      "raw_capture_id",
+      "unit",
+      "source_kind",
+      "is_current",
+      "is_valid",
+      "updated_at"
+    ],
+    "writable": [
+      "obs_date",
+      "value",
+      "collected_at",
+      "metric_id",
+      "raw_capture_id",
+      "period",
+      "yoy",
+      "summary",
+      "doc_id",
+      "basis"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "obs_date": {
+        "title": "对应日期",
+        "kind": "dateOnly",
+        "description": "精确到日：时期指标填这段时期的最后一天（2026Q2 → 2026-06-30）；时点指标填观察当天（股价、水位为交易日，期末余额为期末日）"
+      },
+      "period": {
+        "title": "统计时间",
+        "kind": "input",
+        "description": "时期指标写这段时期：2026Q2（第二季度）、2026H1（上半年）、2025（全年）、2026M07（7 月）；时点指标写时点所在的报告期：2026Q2＝二季度末、2026M07＝7 月末；日度数据可留空，以对应日期为准"
+      },
+      "basis": {
+        "title": "口径",
+        "kind": "select",
+        "description": "这一期数值覆盖的范围。时点指标只能用“时点”（某一天的值或期末余额）；时期指标用其余几种：单季、半年累计、前三季度累计、全年、年初至今累计（月度简报用）、滚动四季度（最近四个季度合计）",
+        "options": [
+          {
+            "value": "时点",
+            "label": "时点",
+            "color": "blue"
+          },
+          {
+            "value": "单季",
+            "label": "单季",
+            "color": "green"
+          },
+          {
+            "value": "半年累计",
+            "label": "半年累计",
+            "color": "orange"
+          },
+          {
+            "value": "前三季度累计",
+            "label": "前三季度累计",
+            "color": "purple"
+          },
+          {
+            "value": "全年",
+            "label": "全年",
+            "color": "cyan"
+          },
+          {
+            "value": "年初至今累计",
+            "label": "年初至今累计",
+            "color": "gold"
+          },
+          {
+            "value": "滚动四季度",
+            "label": "滚动四季度",
+            "color": "magenta"
+          }
+        ]
+      },
+      "value": {
+        "title": "数值",
+        "kind": "number",
+        "description": ""
+      },
+      "yoy": {
+        "title": "同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "summary": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": "披露原文摘要、统计范围与推算过程；需要时写一句对经营的解读"
+      },
+      "collected_at": {
+        "title": "采集时间",
+        "kind": "datetime",
+        "description": ""
+      },
+      "metric_id": {
+        "title": "指标（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "doc_id": {
+        "title": "数据来源（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "raw_capture_id": {
+        "title": "原始采集记录（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "unit": {
+        "title": "单位",
+        "kind": "input",
+        "description": "指标的单位"
+      },
+      "source_kind": {
+        "title": "来源方式",
+        "kind": "input",
+        "description": "指标的来源方式"
+      },
+      "is_current": {
+        "title": "当前版本",
+        "kind": "checkbox",
+        "description": "同指标同日期最后一次采集"
+      },
+      "is_valid": {
+        "title": "有效",
+        "kind": "checkbox",
+        "description": "有数值且在指标合理范围内"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "metric": {
+        "title": "指标",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "metric_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "doc": {
+        "title": "数据来源",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_source",
+          "foreignKey": "doc_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "title"
+        }
+      },
+      "raw_capture": {
+        "title": "原始采集记录",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_raw_capture",
+          "foreignKey": "raw_capture_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "run_label"
+        }
+      }
+    }
+  },
+  "vi_issue": {
+    "title": "待办清单",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "title",
+      "severity",
+      "impact",
+      "done_condition",
+      "status",
+      "progress",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "title",
+      "severity",
+      "impact",
+      "done_condition",
+      "status",
+      "progress",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": ""
+      },
+      "title": {
+        "title": "待办",
+        "kind": "input",
+        "description": "写成要做的一件事或要补的一个缺口，不写成对公司的判断"
+      },
+      "severity": {
+        "title": "级别",
+        "kind": "select",
+        "description": "关键＝影响估值结论；一般＝影响局部数字；策略＝等你拍板的交易纪律；数据源＝待接通或待补齐的数据",
+        "options": [
+          {
+            "value": "关键",
+            "label": "关键",
+            "color": "red"
+          },
+          {
+            "value": "一般",
+            "label": "一般",
+            "color": "default"
+          },
+          {
+            "value": "策略",
+            "label": "策略",
+            "color": "orange"
+          },
+          {
+            "value": "数据源",
+            "label": "数据源",
+            "color": "purple"
+          }
+        ]
+      },
+      "impact": {
+        "title": "影响范围",
+        "kind": "input",
+        "description": ""
+      },
+      "done_condition": {
+        "title": "完成条件",
+        "kind": "textarea",
+        "description": ""
+      },
+      "status": {
+        "title": "状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "待处理",
+            "label": "待处理",
+            "color": "orange"
+          },
+          {
+            "value": "处理中",
+            "label": "处理中",
+            "color": "blue"
+          },
+          {
+            "value": "已解决",
+            "label": "已解决",
+            "color": "green"
+          },
+          {
+            "value": "不处理",
+            "label": "不处理",
+            "color": "default"
+          }
+        ]
+      },
+      "progress": {
+        "title": "进展",
+        "kind": "textarea",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_metric_value": {
+    "title": "指标数值",
+    "label": "period",
+    "columns": [
+      "id",
+      "metric_id",
+      "company_id",
+      "period",
+      "basis",
+      "obs_date",
+      "value",
+      "yoy",
+      "unit",
+      "origin",
+      "summary",
+      "doc_id",
+      "doc_title",
+      "source_number",
+      "source_url",
+      "source_publisher",
+      "source_refs"
+    ],
+    "writable": [],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "metric_id": {
+        "title": "指标ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "period": {
+        "title": "期间",
+        "kind": "input",
+        "description": ""
+      },
+      "basis": {
+        "title": "口径",
+        "kind": "input",
+        "description": ""
+      },
+      "obs_date": {
+        "title": "日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "value": {
+        "title": "数值",
+        "kind": "number",
+        "description": ""
+      },
+      "yoy": {
+        "title": "同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "unit": {
+        "title": "单位",
+        "kind": "input",
+        "description": ""
+      },
+      "origin": {
+        "title": "取值",
+        "kind": "input",
+        "description": "录入或报表计算"
+      },
+      "summary": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "doc_id": {
+        "title": "数据来源ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "doc_title": {
+        "title": "数据来源",
+        "kind": "input",
+        "description": ""
+      },
+      "source_number": {
+        "title": "来源编号",
+        "kind": "text",
+        "description": ""
+      },
+      "source_url": {
+        "title": "原文",
+        "kind": "text",
+        "description": ""
+      },
+      "source_refs": {
+        "title": "来源编号",
+        "kind": "json",
+        "description": "报表计算所用的披露文件"
+      },
+      "source_publisher": {
+        "title": "发布方",
+        "kind": "text",
+        "description": ""
+      }
+    }
+  },
+  "vi_gw_unit": {
+    "title": "三层价值·业务",
+    "label": "business_name",
+    "columns": [
+      "id",
+      "company_id",
+      "business_id",
+      "business_code",
+      "business_name",
+      "business_sort",
+      "capital_basis",
+      "h",
+      "as_of",
+      "revenue",
+      "cost",
+      "ebit_reported",
+      "pre_adj",
+      "ebit",
+      "margin",
+      "tax",
+      "nopat",
+      "post_adj",
+      "minority",
+      "attrib",
+      "earnings",
+      "pre_minority",
+      "epv",
+      "full_value",
+      "growth_value",
+      "g",
+      "ronic",
+      "adv_years",
+      "n_post",
+      "complete",
+      "note",
+      "cash_path"
+    ],
+    "writable": [],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "business_id": {
+        "title": "业务ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "business_code": {
+        "title": "业务编号",
+        "kind": "input",
+        "description": ""
+      },
+      "business_name": {
+        "title": "业务",
+        "kind": "input",
+        "description": ""
+      },
+      "business_sort": {
+        "title": "业务排序",
+        "kind": "integer",
+        "description": ""
+      },
+      "capital_basis": {
+        "title": "口径",
+        "kind": "input",
+        "description": ""
+      },
+      "h": {
+        "title": "门槛",
+        "kind": "percent",
+        "description": ""
+      },
+      "as_of": {
+        "title": "截至日",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "revenue": {
+        "title": "正常化收入（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "margin": {
+        "title": "调整后经营利润率",
+        "kind": "percent",
+        "description": ""
+      },
+      "nopat": {
+        "title": "税后经营利润（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "earnings": {
+        "title": "可持续现金收益 E（亿元，归母）",
+        "kind": "number",
+        "description": "(税后经营利润 ± 税后调整) − 少数股东"
+      },
+      "epv": {
+        "title": "盈利能力价值（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "full_value": {
+        "title": "含增长价值（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "growth_value": {
+        "title": "增长价值（亿元）",
+        "kind": "number",
+        "description": "含增长价值−盈利能力价值"
+      },
+      "g": {
+        "title": "增长率",
+        "kind": "percent",
+        "description": ""
+      },
+      "ronic": {
+        "title": "新增投资回报率",
+        "kind": "percent",
+        "description": ""
+      },
+      "adv_years": {
+        "title": "优势年限",
+        "kind": "integer",
+        "description": ""
+      },
+      "complete": {
+        "title": "可输出价值",
+        "kind": "checkbox",
+        "description": ""
+      },
+      "note": {
+        "title": "说明",
+        "kind": "input",
+        "description": ""
+      },
+      "cost": {
+        "title": "成本费用（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "ebit_reported": {
+        "title": "报表经营利润（亿元）",
+        "kind": "number",
+        "description": "收入 − 成本费用"
+      },
+      "pre_adj": {
+        "title": "税前调整（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "ebit": {
+        "title": "调整后经营利润（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "tax": {
+        "title": "所得税（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "post_adj": {
+        "title": "税后调整（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "minority": {
+        "title": "少数股东（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "attrib": {
+        "title": "归母比例",
+        "kind": "percent",
+        "description": ""
+      }
+    }
+  },
+  "vi_fin_history": {
+    "title": "历史年度",
+    "label": "year",
+    "columns": [
+      "id",
+      "company_id",
+      "year",
+      "volume",
+      "revenue",
+      "cost_of_sales",
+      "pretax_profit",
+      "income_tax",
+      "np_parent",
+      "minority_profit",
+      "da",
+      "finance_cost",
+      "invest_income",
+      "equity_income",
+      "cfo",
+      "capex",
+      "investee_cash_div",
+      "net_borrowing",
+      "interest_debt",
+      "cash",
+      "equity_parent",
+      "dividend_total",
+      "dps",
+      "price",
+      "payout",
+      "tax_rate",
+      "minority_share",
+      "burden",
+      "fcf",
+      "volume_yoy",
+      "price_yoy",
+      "revenue_yoy",
+      "np_yoy",
+      "finance_cost_yoy",
+      "gross_margin",
+      "roe",
+      "cfo_to_np",
+      "capex_to_cfo",
+      "net_debt",
+      "net_debt_to_ebitda"
+    ],
+    "writable": [],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司ID",
+        "kind": "integer",
+        "description": ""
+      },
+      "year": {
+        "title": "年度",
+        "kind": "integer",
+        "description": ""
+      },
+      "volume": {
+        "title": "业务量",
+        "kind": "number",
+        "description": "单位见公司表（长江电力＝发电量，亿千瓦时）"
+      },
+      "revenue": {
+        "title": "营业收入（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "cost_of_sales": {
+        "title": "营业成本（亿元）",
+        "kind": "number",
+        "description": "用于毛利率；含折旧等制造成本"
+      },
+      "pretax_profit": {
+        "title": "利润总额（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "income_tax": {
+        "title": "所得税（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "np_parent": {
+        "title": "归母净利润（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "minority_profit": {
+        "title": "少数股东损益（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "da": {
+        "title": "折旧摊销（亿元）",
+        "kind": "number",
+        "description": "含使用权资产折旧（2019 年起）"
+      },
+      "finance_cost": {
+        "title": "财务费用（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "invest_income": {
+        "title": "投资收益（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "equity_income": {
+        "title": "权益法投资收益（亿元）",
+        "kind": "number",
+        "description": "对联营合营企业的投资收益，非当期现金"
+      },
+      "cfo": {
+        "title": "经营活动现金流（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "capex": {
+        "title": "资本开支（亿元）",
+        "kind": "number",
+        "description": "购建固定资产、无形资产和其他长期资产支付的现金"
+      },
+      "investee_cash_div": {
+        "title": "收到投资分红（亿元）",
+        "kind": "number",
+        "description": "取得投资收益收到的现金"
+      },
+      "net_borrowing": {
+        "title": "净借款（亿元）",
+        "kind": "number",
+        "description": "取得借款−偿还债务；负数＝净还债"
+      },
+      "interest_debt": {
+        "title": "带息负债（期末，亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "cash": {
+        "title": "货币资金（期末，亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "equity_parent": {
+        "title": "归母净资产（期末，亿元）",
+        "kind": "number",
+        "description": "用于 ROE 与市净率"
+      },
+      "dividend_total": {
+        "title": "现金分红总额（亿元）",
+        "kind": "number",
+        "description": "归属该年度的分红（含中期）"
+      },
+      "dps": {
+        "title": "每股股息（元）",
+        "kind": "number",
+        "description": "归属该年度，含中期分红"
+      },
+      "price": {
+        "title": "单价（收入÷业务量）",
+        "kind": "number",
+        "description": ""
+      },
+      "payout": {
+        "title": "派息率",
+        "kind": "percent",
+        "description": "现金分红总额÷归母净利润"
+      },
+      "tax_rate": {
+        "title": "所得税率",
+        "kind": "percent",
+        "description": "所得税÷利润总额"
+      },
+      "minority_share": {
+        "title": "少数股东占比",
+        "kind": "percent",
+        "description": "少数股东损益÷净利润"
+      },
+      "burden": {
+        "title": "综合负担率",
+        "kind": "percent",
+        "description": "1−归母净利润÷利润总额"
+      },
+      "fcf": {
+        "title": "经营现金流−资本开支（亿元）",
+        "kind": "number",
+        "description": ""
+      },
+      "volume_yoy": {
+        "title": "业务量同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "price_yoy": {
+        "title": "单价同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "revenue_yoy": {
+        "title": "营业收入同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "np_yoy": {
+        "title": "归母净利润同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "finance_cost_yoy": {
+        "title": "财务费用同比",
+        "kind": "percent",
+        "description": ""
+      },
+      "gross_margin": {
+        "title": "毛利率",
+        "kind": "percent",
+        "description": "1−营业成本÷营业收入"
+      },
+      "roe": {
+        "title": "ROE",
+        "kind": "percent",
+        "description": "归母净利润÷平均归母净资产（上年末与本年末）"
+      },
+      "cfo_to_np": {
+        "title": "经营现金流÷归母净利润",
+        "kind": "number",
+        "description": "利润的现金含量；长期低于 1 要警惕"
+      },
+      "capex_to_cfo": {
+        "title": "资本开支÷经营现金流",
+        "kind": "number",
+        "description": "大于 1＝经营现金流不够投资，需要借钱或少分红"
+      },
+      "net_debt": {
+        "title": "净负债（亿元）",
+        "kind": "number",
+        "description": "带息负债−货币资金"
+      },
+      "net_debt_to_ebitda": {
+        "title": "净负债÷EBITDA",
+        "kind": "number",
+        "description": "EBITDA 近似＝利润总额＋财务费用＋折旧摊销"
+      }
+    }
+  },
+  "vi_fact": {
+    "title": "定性事实",
+    "label": "title",
+    "columns": [
+      "id",
+      "title",
+      "category",
+      "statement",
+      "period",
+      "as_of",
+      "verify_status",
+      "notes",
+      "company_id",
+      "event_id",
+      "source_id",
+      "updated_at"
+    ],
+    "writable": [
+      "title",
+      "category",
+      "statement",
+      "period",
+      "as_of",
+      "verify_status",
+      "notes",
+      "company_id",
+      "source_id",
+      "event_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "event_id": {
+        "title": "所属事项（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "title": {
+        "title": "侧面",
+        "kind": "input",
+        "description": "短名称，说明是事项的哪个侧面，如“交易对价与商誉”"
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "经营",
+            "label": "经营",
+            "color": "blue"
+          },
+          {
+            "value": "财务",
+            "label": "财务",
+            "color": "green"
+          },
+          {
+            "value": "资本开支",
+            "label": "资本开支",
+            "color": "orange"
+          },
+          {
+            "value": "分红",
+            "label": "分红",
+            "color": "purple"
+          },
+          {
+            "value": "债务",
+            "label": "债务",
+            "color": "cyan"
+          },
+          {
+            "value": "政策",
+            "label": "政策",
+            "color": "gold"
+          },
+          {
+            "value": "治理",
+            "label": "治理",
+            "color": "magenta"
+          },
+          {
+            "value": "水文",
+            "label": "水文",
+            "color": "geekblue"
+          },
+          {
+            "value": "估值方法",
+            "label": "估值方法",
+            "color": "lime"
+          },
+          {
+            "value": "其他",
+            "label": "其他",
+            "color": "volcano"
+          }
+        ]
+      },
+      "statement": {
+        "title": "陈述",
+        "kind": "textarea",
+        "description": "写清这个侧面发生了什么、关键数字与出处"
+      },
+      "period": {
+        "title": "所属期间",
+        "kind": "input",
+        "description": "如 2025、2026Q3"
+      },
+      "as_of": {
+        "title": "截至日期",
+        "kind": "dateOnly",
+        "description": ""
+      },
+      "verify_status": {
+        "title": "核验状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "已核验",
+            "label": "已核验",
+            "color": "green"
+          },
+          {
+            "value": "待核验",
+            "label": "待核验",
+            "color": "orange"
+          },
+          {
+            "value": "建议值待核验",
+            "label": "建议值待核验",
+            "color": "gold"
+          }
+        ]
+      },
+      "notes": {
+        "title": "备注",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "source_id": {
+        "title": "数据来源（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "source": {
+        "title": "数据来源",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_source",
+          "foreignKey": "source_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "title"
+        }
+      },
+      "event": {
+        "title": "所属事项",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_event",
+          "foreignKey": "event_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_business": {
+    "title": "业务划分",
+    "label": "name",
+    "columns": [
+      "id",
+      "code",
+      "name",
+      "boundary",
+      "asset_boundary",
+      "sort",
+      "capital_basis",
+      "company_id",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "name",
+      "boundary",
+      "asset_boundary",
+      "sort",
+      "company_id",
+      "capital_basis"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "业务编号",
+        "kind": "input",
+        "description": ""
+      },
+      "name": {
+        "title": "业务名称",
+        "kind": "input",
+        "description": ""
+      },
+      "boundary": {
+        "title": "业务边界",
+        "kind": "textarea",
+        "description": ""
+      },
+      "asset_boundary": {
+        "title": "经营资产与投入边界",
+        "kind": "textarea",
+        "description": ""
+      },
+      "sort": {
+        "title": "排序",
+        "kind": "integer",
+        "description": ""
+      },
+      "capital_basis": {
+        "title": "口径",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "企业",
+            "label": "企业",
+            "color": "blue"
+          },
+          {
+            "value": "股权",
+            "label": "股权",
+            "color": "green"
+          }
+        ]
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_thesis": {
+    "title": "核心论点",
+    "label": "title",
+    "columns": [
+      "id",
+      "code",
+      "title",
+      "category",
+      "status",
+      "confidence",
+      "bull_case",
+      "bear_case",
+      "bull_rebuttal",
+      "bear_rebuttal",
+      "verdict",
+      "decisive_evidence",
+      "mind_changer",
+      "model_impact",
+      "external_view",
+      "debated_on",
+      "check_metric",
+      "check_op",
+      "check_threshold",
+      "check_years",
+      "company_id",
+      "check_latest_year",
+      "check_latest_value",
+      "check_result",
+      "judgment_status",
+      "updated_at"
+    ],
+    "writable": [
+      "code",
+      "title",
+      "category",
+      "bull_case",
+      "decisive_evidence",
+      "bear_case",
+      "verdict",
+      "status",
+      "mind_changer",
+      "check_metric",
+      "check_op",
+      "check_threshold",
+      "check_years",
+      "company_id",
+      "confidence",
+      "bull_rebuttal",
+      "bear_rebuttal",
+      "model_impact",
+      "external_view",
+      "debated_on"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "code": {
+        "title": "编号",
+        "kind": "input",
+        "description": "如 T1"
+      },
+      "title": {
+        "title": "论点",
+        "kind": "input",
+        "description": "写成一个可以被证伪的判断"
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "不利事件本身写在风险分析；这里只放有争议、决定价值的判断",
+        "options": [
+          {
+            "value": "经营",
+            "label": "经营",
+            "color": "blue"
+          },
+          {
+            "value": "财务",
+            "label": "财务",
+            "color": "green"
+          },
+          {
+            "value": "治理",
+            "label": "治理",
+            "color": "orange"
+          },
+          {
+            "value": "估值",
+            "label": "估值",
+            "color": "purple"
+          }
+        ]
+      },
+      "status": {
+        "title": "裁决",
+        "kind": "select",
+        "description": "成立＝正方占优；观察＝势均力敌或证据不足；存疑＝反方占优；证伪＝改判条件已经出现",
+        "options": [
+          {
+            "value": "成立",
+            "label": "成立",
+            "color": "green"
+          },
+          {
+            "value": "观察",
+            "label": "观察",
+            "color": "gold"
+          },
+          {
+            "value": "存疑",
+            "label": "存疑",
+            "color": "orange"
+          },
+          {
+            "value": "证伪",
+            "label": "证伪",
+            "color": "red"
+          }
+        ]
+      },
+      "confidence": {
+        "title": "把握",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "高",
+            "label": "高",
+            "color": "red"
+          },
+          {
+            "value": "中",
+            "label": "中",
+            "color": "gold"
+          },
+          {
+            "value": "低",
+            "label": "低",
+            "color": "default"
+          }
+        ]
+      },
+      "bull_case": {
+        "title": "正方立论",
+        "kind": "textarea",
+        "description": "为什么成立、怎么影响现金流，附证据"
+      },
+      "bear_case": {
+        "title": "反方立论",
+        "kind": "textarea",
+        "description": "反证与边界：什么情况下不成立或被高估"
+      },
+      "bull_rebuttal": {
+        "title": "正方反驳",
+        "kind": "textarea",
+        "description": ""
+      },
+      "bear_rebuttal": {
+        "title": "反方反驳",
+        "kind": "textarea",
+        "description": ""
+      },
+      "verdict": {
+        "title": "裁决理由",
+        "kind": "textarea",
+        "description": ""
+      },
+      "decisive_evidence": {
+        "title": "决定胜负的证据",
+        "kind": "textarea",
+        "description": "下一步要看哪些数据，包括还没取得、需要去找的证据"
+      },
+      "mind_changer": {
+        "title": "改判条件",
+        "kind": "textarea",
+        "description": "什么情况下改判；能量化的同时填下面的自动检查"
+      },
+      "model_impact": {
+        "title": "对模型的影响",
+        "kind": "textarea",
+        "description": "只写关联之外的说明（如“不改参数，只跟踪”）；对应哪条假设依据在假设依据的“相关论点”里关联，状态自动汇总在“假设依据（状态）”"
+      },
+      "external_view": {
+        "title": "外部观点",
+        "kind": "textarea",
+        "description": "卖方、外资、岗底斯观点 PK 的正反观点摘要；裁决仍由自己负责"
+      },
+      "debated_on": {
+        "title": "辩论日期",
+        "kind": "dateOnly",
+        "description": "做完正反立论与互相反驳后填写；竞争壁垒的“已辩论的论点数”按它统计"
+      },
+      "check_metric": {
+        "title": "自动检查·指标",
+        "kind": "select",
+        "description": "从历史年度取值；留空表示不做自动检查",
+        "options": [
+          {
+            "value": "业务量",
+            "label": "业务量",
+            "color": "blue"
+          },
+          {
+            "value": "单价",
+            "label": "单价",
+            "color": "green"
+          },
+          {
+            "value": "营业收入",
+            "label": "营业收入",
+            "color": "orange"
+          },
+          {
+            "value": "归母净利润",
+            "label": "归母净利润",
+            "color": "purple"
+          },
+          {
+            "value": "派息率",
+            "label": "派息率",
+            "color": "cyan"
+          },
+          {
+            "value": "财务费用",
+            "label": "财务费用",
+            "color": "gold"
+          },
+          {
+            "value": "业务量同比",
+            "label": "业务量同比",
+            "color": "magenta"
+          },
+          {
+            "value": "单价同比",
+            "label": "单价同比",
+            "color": "geekblue"
+          },
+          {
+            "value": "营业收入同比",
+            "label": "营业收入同比",
+            "color": "lime"
+          },
+          {
+            "value": "财务费用同比",
+            "label": "财务费用同比",
+            "color": "volcano"
+          },
+          {
+            "value": "毛利率",
+            "label": "毛利率",
+            "color": "red"
+          },
+          {
+            "value": "ROE",
+            "label": "ROE",
+            "color": "default"
+          },
+          {
+            "value": "经营现金流÷归母净利润",
+            "label": "经营现金流÷归母净利润",
+            "color": "blue"
+          },
+          {
+            "value": "资本开支÷经营现金流",
+            "label": "资本开支÷经营现金流",
+            "color": "green"
+          },
+          {
+            "value": "净负债",
+            "label": "净负债",
+            "color": "orange"
+          },
+          {
+            "value": "净负债÷EBITDA",
+            "label": "净负债÷EBITDA",
+            "color": "purple"
+          }
+        ]
+      },
+      "check_op": {
+        "title": "自动检查·条件",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "<",
+            "label": "<",
+            "color": "blue"
+          },
+          {
+            "value": "<=",
+            "label": "<=",
+            "color": "green"
+          },
+          {
+            "value": ">",
+            "label": ">",
+            "color": "orange"
+          },
+          {
+            "value": ">=",
+            "label": ">=",
+            "color": "purple"
+          }
+        ]
+      },
+      "check_threshold": {
+        "title": "自动检查·阈值",
+        "kind": "number",
+        "description": "比率类填小数：-0.03 表示 -3%"
+      },
+      "check_years": {
+        "title": "自动检查·连续年数",
+        "kind": "integer",
+        "description": "最近连续几年都满足条件才算触发"
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "check_latest_year": {
+        "title": "最近年度",
+        "kind": "integer",
+        "description": ""
+      },
+      "check_latest_value": {
+        "title": "最近值",
+        "kind": "number",
+        "description": ""
+      },
+      "check_result": {
+        "title": "自动检查结果",
+        "kind": "input",
+        "description": "未设置 / 数据不足 / 未触发 / 已触发"
+      },
+      "judgment_status": {
+        "title": "假设依据（状态）",
+        "kind": "input",
+        "description": "关联到这条论点的假设依据及其状态（按编号，如“J-P 已采纳；J-TV 研究规则”）"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "facts": {
+        "title": "依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "thesis_id",
+          "through": "vi_lnk_thesis_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "judgments": {
+        "title": "相关假设依据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_judgment",
+          "foreignKey": "thesis_id",
+          "through": "vi_lnk_judgment_theses",
+          "otherKey": "judgment_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "id"
+        }
+      },
+      "moats": {
+        "title": "相关壁垒",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_moat",
+          "foreignKey": "thesis_id",
+          "through": "vi_lnk_moat_theses",
+          "otherKey": "moat_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "risks": {
+        "title": "相关风险",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_risk",
+          "foreignKey": "thesis_id",
+          "through": "vi_lnk_risk_theses",
+          "otherKey": "risk_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "id"
+        }
+      },
+      "basis_metrics": {
+        "title": "依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "thesis_id",
+          "through": "vi_lnk_thesis_basis_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_event": {
+    "title": "事项",
+    "label": "name",
+    "columns": [
+      "id",
+      "name",
+      "category",
+      "status",
+      "period",
+      "summary",
+      "company_id",
+      "fact_count",
+      "latest_as_of",
+      "updated_at"
+    ],
+    "writable": [
+      "name",
+      "category",
+      "status",
+      "period",
+      "summary",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "name": {
+        "title": "事项",
+        "kind": "input",
+        "description": "短名称，不带数字，如“喜马拉雅收购”"
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "经营",
+            "label": "经营",
+            "color": "blue"
+          },
+          {
+            "value": "财务",
+            "label": "财务",
+            "color": "green"
+          },
+          {
+            "value": "资本开支",
+            "label": "资本开支",
+            "color": "orange"
+          },
+          {
+            "value": "分红",
+            "label": "分红",
+            "color": "purple"
+          },
+          {
+            "value": "债务",
+            "label": "债务",
+            "color": "cyan"
+          },
+          {
+            "value": "政策",
+            "label": "政策",
+            "color": "gold"
+          },
+          {
+            "value": "治理",
+            "label": "治理",
+            "color": "magenta"
+          },
+          {
+            "value": "竞争",
+            "label": "竞争",
+            "color": "geekblue"
+          },
+          {
+            "value": "估值方法",
+            "label": "估值方法",
+            "color": "lime"
+          },
+          {
+            "value": "其他",
+            "label": "其他",
+            "color": "volcano"
+          }
+        ]
+      },
+      "status": {
+        "title": "状态",
+        "kind": "select",
+        "description": "",
+        "options": [
+          {
+            "value": "进行中",
+            "label": "进行中",
+            "color": "blue"
+          },
+          {
+            "value": "已完成",
+            "label": "已完成",
+            "color": "green"
+          },
+          {
+            "value": "持续",
+            "label": "持续",
+            "color": "orange"
+          },
+          {
+            "value": "待观察",
+            "label": "待观察",
+            "color": "purple"
+          }
+        ]
+      },
+      "period": {
+        "title": "时间",
+        "kind": "input",
+        "description": "发生或持续的时间，如 2026、2018—2025"
+      },
+      "summary": {
+        "title": "简介",
+        "kind": "textarea",
+        "description": "三五句讲清来龙去脉、关键条款和现状；细节看下面的各个侧面"
+      },
+      "fact_count": {
+        "title": "侧面数",
+        "kind": "integer",
+        "description": "挂在这个事项下的定性事实条数"
+      },
+      "latest_as_of": {
+        "title": "最近日期",
+        "kind": "dateOnly",
+        "description": "各侧面截至日期的最大值"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      }
+    }
+  },
+  "vi_growth": {
+    "title": "增长",
+    "label": "note",
+    "columns": [
+      "id",
+      "growth",
+      "ronic",
+      "adv_years",
+      "note",
+      "company_id",
+      "business_id",
+      "updated_at",
+      "revenue_plan"
+    ],
+    "writable": [
+      "growth",
+      "ronic",
+      "adv_years",
+      "note",
+      "company_id",
+      "business_id",
+      "revenue_plan"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "growth": {
+        "title": "增长率",
+        "kind": "percent",
+        "description": "优势期内每年的增长"
+      },
+      "ronic": {
+        "title": "新增投资回报率",
+        "kind": "percent",
+        "description": "为增长新投入资本的税后回报；增长率不为 0 时必填"
+      },
+      "adv_years": {
+        "title": "优势年限",
+        "kind": "integer",
+        "description": "超额回报还能持续几年，之后增长不再创造价值；留空＝永续（要求增长率低于门槛）"
+      },
+      "note": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "business_id": {
+        "title": "业务（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "business": {
+        "title": "业务",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_business",
+          "foreignKey": "business_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "judgments": {
+        "title": "假设依据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_judgment",
+          "foreignKey": "growth_id",
+          "through": "vi_lnk_growth_judgments",
+          "otherKey": "judgment_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "revenue_plan": {
+        "title": "分项收入预测",
+        "kind": "textarea",
+        "description": "各收入行的两段增速与集团预测参数（JSON）。比率以小数表示。"
+      }
+    }
+  },
+  "vi_setting": {
+    "title": "统一设置",
+    "label": "name",
+    "columns": [
+      "id",
+      "name",
+      "hurdle",
+      "note",
+      "updated_at"
+    ],
+    "writable": [
+      "name",
+      "hurdle",
+      "note"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "name": {
+        "title": "设置",
+        "kind": "input",
+        "description": ""
+      },
+      "hurdle": {
+        "title": "投资回报率要求（门槛）",
+        "kind": "percent",
+        "description": ""
+      },
+      "note": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      }
+    }
+  },
+  "vi_bs_item": {
+    "title": "资产负债重估",
+    "label": "name",
+    "columns": [
+      "id",
+      "category",
+      "line_item",
+      "name",
+      "haircut",
+      "adjustment",
+      "basis",
+      "sort",
+      "company_id",
+      "as_of",
+      "book",
+      "revalued",
+      "book_signed",
+      "value_signed",
+      "role",
+      "updated_at"
+    ],
+    "writable": [
+      "category",
+      "line_item",
+      "name",
+      "haircut",
+      "adjustment",
+      "basis",
+      "sort",
+      "company_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "category": {
+        "title": "类别",
+        "kind": "select",
+        "description": "经营资产、现金与投资、参照估值（不自己建模、按市价交易价账面计的业务或资产）计正；经营负债、有息负债、其他索取权计负",
+        "options": [
+          {
+            "value": "经营资产",
+            "label": "经营资产",
+            "color": "blue"
+          },
+          {
+            "value": "经营负债",
+            "label": "经营负债",
+            "color": "green"
+          },
+          {
+            "value": "现金与投资",
+            "label": "现金与投资",
+            "color": "orange"
+          },
+          {
+            "value": "参照估值",
+            "label": "参照估值",
+            "color": "purple"
+          },
+          {
+            "value": "有息负债",
+            "label": "有息负债",
+            "color": "cyan"
+          },
+          {
+            "value": "其他索取权",
+            "label": "其他索取权",
+            "color": "gold"
+          }
+        ]
+      },
+      "line_item": {
+        "title": "报表科目",
+        "kind": "input",
+        "description": "与「财务报表」资产负债表的科目名完全一致；留空＝报表外的研究项目"
+      },
+      "name": {
+        "title": "项目",
+        "kind": "input",
+        "description": "显示名称；留空＝报表科目"
+      },
+      "haircut": {
+        "title": "折价",
+        "kind": "percent",
+        "description": "对账面打的折扣：对外投资的持有折价与处置税费；商誉不计入资产价值填 100%"
+      },
+      "adjustment": {
+        "title": "调整额（亿元）",
+        "kind": "number",
+        "description": "在“账面×(1−折价)”之上加减，与本行方向一致（负债行填正数＝负债更多）；研究项目的金额填这里"
+      },
+      "basis": {
+        "title": "依据",
+        "kind": "textarea",
+        "description": "为什么这样归类、调整；金额推导写清"
+      },
+      "sort": {
+        "title": "排序",
+        "kind": "integer",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "as_of": {
+        "title": "截至日",
+        "kind": "dateOnly",
+        "description": "公司的估值截至日"
+      },
+      "book": {
+        "title": "账面金额（亿元）",
+        "kind": "number",
+        "description": "报表科目在截至日的金额；研究项目为 0；科目名在报表里找不到时为空"
+      },
+      "revalued": {
+        "title": "重估金额（亿元）",
+        "kind": "number",
+        "description": "账面×(1−折价)＋调整额"
+      },
+      "book_signed": {
+        "title": "账面计入值（亿元）",
+        "kind": "number",
+        "description": "带正负号"
+      },
+      "value_signed": {
+        "title": "重估计入值（亿元）",
+        "kind": "number",
+        "description": "带正负号"
+      },
+      "role": {
+        "title": "用途",
+        "kind": "input",
+        "description": "经营资本（挂了业务）或资产负债桥"
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "judgments": {
+        "title": "假设依据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_judgment",
+          "foreignKey": "bs_item_id",
+          "through": "vi_lnk_bs_item_judgments",
+          "otherKey": "judgment_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      }
+    }
+  },
+  "vi_epv": {
+    "title": "调整后利润表",
+    "label": "name",
+    "columns": [
+      "id",
+      "sort",
+      "name",
+      "section",
+      "direction",
+      "formula",
+      "method",
+      "value",
+      "from_year",
+      "to_year",
+      "note",
+      "company_id",
+      "business_id",
+      "history",
+      "normalized",
+      "ratio",
+      "updated_at"
+    ],
+    "writable": [
+      "sort",
+      "name",
+      "section",
+      "direction",
+      "formula",
+      "method",
+      "value",
+      "from_year",
+      "to_year",
+      "note",
+      "company_id",
+      "business_id"
+    ],
+    "required": [],
+    "fields": {
+      "id": {
+        "title": "ID",
+        "kind": "id",
+        "description": ""
+      },
+      "sort": {
+        "title": "排序",
+        "kind": "integer",
+        "description": ""
+      },
+      "name": {
+        "title": "项目",
+        "kind": "input",
+        "description": ""
+      },
+      "section": {
+        "title": "段落",
+        "kind": "select",
+        "description": "收入相加、成本费用相减得报表经营利润；税前调整、税后调整按方向加减；所得税、少数股东按比率；不计入＝只作对照（如利息收入、投资收益，它们在资产负债桥里单独计价）",
+        "options": [
+          {
+            "value": "收入",
+            "label": "收入",
+            "color": "blue"
+          },
+          {
+            "value": "成本费用",
+            "label": "成本费用",
+            "color": "green"
+          },
+          {
+            "value": "税前调整",
+            "label": "税前调整",
+            "color": "orange"
+          },
+          {
+            "value": "所得税",
+            "label": "所得税",
+            "color": "purple"
+          },
+          {
+            "value": "税后调整",
+            "label": "税后调整",
+            "color": "cyan"
+          },
+          {
+            "value": "少数股东",
+            "label": "少数股东",
+            "color": "gold"
+          },
+          {
+            "value": "不计入",
+            "label": "不计入",
+            "color": "magenta"
+          }
+        ]
+      },
+      "direction": {
+        "title": "方向",
+        "kind": "select",
+        "description": "税前调整、税后调整用：加回还是扣除",
+        "options": [
+          {
+            "value": "加",
+            "label": "加",
+            "color": "blue"
+          },
+          {
+            "value": "减",
+            "label": "减",
+            "color": "green"
+          }
+        ]
+      },
+      "formula": {
+        "title": "报表公式",
+        "kind": "input",
+        "description": "历年数从「财务报表」按公式算：科目相加减，如“营运支出”“购建固定资产 + 购建无形资产及其他资产”；同名科目在多张报表时写“现金流量表：科目”。留空＝没有历史数（研究调整）"
+      },
+      "method": {
+        "title": "取值方式",
+        "kind": "select",
+        "description": "正常化值怎么取：金额＝填数（亿元）；占收入比例＝比例×正常化收入；最新年度、滚动四季度＝报表公式的最近一年或最近四个季度；历史平均＝起止年份的平均金额；历史平均占收入＝起止年份占收入比例的平均×正常化收入（周期业务的正常化）；比率＝所得税、少数股东的比率",
+        "options": [
+          {
+            "value": "金额",
+            "label": "金额",
+            "color": "blue"
+          },
+          {
+            "value": "占收入比例",
+            "label": "占收入比例",
+            "color": "green"
+          },
+          {
+            "value": "最新年度",
+            "label": "最新年度",
+            "color": "orange"
+          },
+          {
+            "value": "滚动四季度",
+            "label": "滚动四季度",
+            "color": "purple"
+          },
+          {
+            "value": "历史平均",
+            "label": "历史平均",
+            "color": "cyan"
+          },
+          {
+            "value": "历史平均占收入",
+            "label": "历史平均占收入",
+            "color": "gold"
+          },
+          {
+            "value": "比率",
+            "label": "比率",
+            "color": "magenta"
+          }
+        ]
+      },
+      "value": {
+        "title": "数值",
+        "kind": "number",
+        "description": "金额（亿元）或比例、比率（小数）"
+      },
+      "from_year": {
+        "title": "起始年",
+        "kind": "integer",
+        "description": "历史平均用"
+      },
+      "to_year": {
+        "title": "结束年",
+        "kind": "integer",
+        "description": "历史平均用"
+      },
+      "note": {
+        "title": "说明",
+        "kind": "textarea",
+        "description": ""
+      },
+      "company_id": {
+        "title": "公司（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "business_id": {
+        "title": "业务（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "history": {
+        "title": "历年数",
+        "kind": "textarea",
+        "description": "JSON：[[年份, 金额], …]，全年口径；最后一项是最近四个季度（如 2026Q2）"
+      },
+      "normalized": {
+        "title": "正常化值（亿元）",
+        "kind": "number",
+        "description": "所得税、少数股东为按比率算出的金额"
+      },
+      "ratio": {
+        "title": "占正常化收入",
+        "kind": "percent",
+        "description": ""
+      },
+      "updated_at": {
+        "title": "最后修改",
+        "kind": "datetime",
+        "description": ""
+      },
+      "company": {
+        "title": "公司",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_company",
+          "foreignKey": "company_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "business": {
+        "title": "业务",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_business",
+          "foreignKey": "business_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "judgments": {
+        "title": "假设依据",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_judgment",
+          "foreignKey": "epv_id",
+          "through": "vi_lnk_epv_judgments",
+          "otherKey": "judgment_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      }
+    }
+  }
+}

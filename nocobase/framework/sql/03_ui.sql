@@ -74,7 +74,7 @@ SELECT b.id,
        b.updated_at
 FROM vi_source_base b;
 
-COMMENT ON VIEW vi_source IS '来源文档（界面视图：输入列＋自动计算列）';
+COMMENT ON VIEW vi_source IS '数据来源（界面视图：输入列＋自动计算列）';
 
 CREATE OR REPLACE FUNCTION vi_source_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -552,10 +552,8 @@ SELECT b.id,
        b.name,
        b.unit,
        b.category,
-       b.measure,
        b.source_kind,
-       b.basis,
-       b.model_field,
+       b.display_basis,
        b.formula,
        b.source_name,
        b.frequency,
@@ -570,9 +568,6 @@ SELECT b.id,
        c.trend,
        c.state,
        c.next_due,
-       c.tracked_by,
-       c.tracked_codes,
-       c.model_order,
        c.scope,
        c.used_by,
        c.used_by_codes,
@@ -584,10 +579,10 @@ COMMENT ON VIEW vi_metric IS '指标（界面视图：输入列＋自动计算�
 CREATE OR REPLACE FUNCTION vi_metric_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_metric_base (code, name, unit, category, measure, source_kind, basis, model_field, formula, source_name, frequency, valid_min, valid_max, notes, company_id) VALUES (NEW.code, NEW.name, NEW.unit, NEW.category, NEW.measure, COALESCE(NEW.source_kind, '自动采集'), COALESCE(NEW.basis, '时点'), NEW.model_field, NEW.formula, NEW.source_name, NEW.frequency, NEW.valid_min, NEW.valid_max, NEW.notes, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, formula, source_name, frequency, valid_min, valid_max, notes, company_id) VALUES (NEW.code, NEW.name, NEW.unit, NEW.category, COALESCE(NEW.source_kind, '自动采集'), COALESCE(NEW.display_basis, '时点'), NEW.formula, NEW.source_name, NEW.frequency, NEW.valid_min, NEW.valid_max, NEW.notes, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_metric_base SET code = NEW.code, name = NEW.name, unit = NEW.unit, category = NEW.category, measure = NEW.measure, source_kind = COALESCE(NEW.source_kind, '自动采集'), basis = COALESCE(NEW.basis, '时点'), model_field = NEW.model_field, formula = NEW.formula, source_name = NEW.source_name, frequency = NEW.frequency, valid_min = NEW.valid_min, valid_max = NEW.valid_max, notes = NEW.notes, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_metric_base SET code = NEW.code, name = NEW.name, unit = NEW.unit, category = NEW.category, source_kind = COALESCE(NEW.source_kind, '自动采集'), display_basis = COALESCE(NEW.display_basis, '时点'), formula = NEW.formula, source_name = NEW.source_name, frequency = NEW.frequency, valid_min = NEW.valid_min, valid_max = NEW.valid_max, notes = NEW.notes, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_metric_base WHERE id = OLD.id;
@@ -612,7 +607,6 @@ SELECT b.id,
        b.doc_id,
        b.raw_capture_id,
        c.unit,
-       c.measure,
        c.source_kind,
        c.is_current,
        c.is_valid,

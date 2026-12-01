@@ -106,14 +106,14 @@ KLINE_DOC = f"(SELECT id FROM vi_source_base WHERE company_id = {CO} AND title =
 
 
 def kline_source():
-    """K 线历史补数的来源文档（数据关联它，不逐行抄地址和说明）。"""
+    """K 线历史补数的数据来源（数据关联它，不逐行抄地址和说明）。"""
     return (f"INSERT INTO vi_source_base (company_id, title, source_type, url, reliability, verify_status, summary, limitations) "
             f"SELECT {CO}, {lit(KLINE_TITLE)}, '数据库取数', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601668,day（不复权日线）', '三级·第三方数据', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（不复权）' "
             f"WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id = {CO} AND title = {lit(KLINE_TITLE)});")
 
 def observations():
     """历史行情只补缺：同一指标同一天已有观察就跳过（自动采集来的数据优先）。"""
-    OUT.append(kline_source())          # 出处只记一处：来源文档
+    OUT.append(kline_source())          # 出处只记一处：数据来源
     k = json.loads((DATA / 'tencent_kline_sh601668.json').read_text())['data']['sh601668']['day']
     vals = ',\n'.join(f"('{d[0]}'::date, {float(d[2])})" for d in k)          # [日期, 开, 收, 高, 低, 量]
     OUT.append(f"""INSERT INTO vi_observation_base (metric_id, obs_date, value, collected_at, doc_id)
@@ -139,7 +139,7 @@ DELETE FROM vi_observation_base WHERE metric_id IN (SELECT id FROM vi_metric_bas
 DELETE FROM vi_source_base WHERE company_id = {CO};""")
 
 
-# ================================================================ 来源文档
+# ================================================================ 数据来源
 CSCEC = 'https://www.cscec.com/tzzgxnew/dqbg_new/'
 LOCAL = '本地 PDF 与 MinerU 解析全文：nocobase/companies/601668_中国建筑/原始资料/'
 QA3 = '由岗底斯整理的问答记录，是管理层口径；关键数字需以定期报告核对。'
@@ -1010,7 +1010,7 @@ if __name__ == '__main__':
     OUT.append('BEGIN;')
     company_and_metrics()
     reset()
-    observations()          # 在 reset 之后：reset 会清空本公司的来源文档
+    observations()          # 在 reset 之后：reset 会清空本公司的数据来源
     OUT.append(f"UPDATE vi_observation_base SET doc_id = {KLINE_DOC} WHERE doc_id IS NULL AND raw_capture_id IS NULL "
                f"AND metric_id = (SELECT price_metric_id FROM vi_company_base WHERE code = '{CODE}');")
     sources(); facts(); theses(); judgments(); business()

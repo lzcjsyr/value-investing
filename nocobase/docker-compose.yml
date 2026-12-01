@@ -1,5 +1,5 @@
-# NocoBase 本机服务：价值投资工作台
-# 启动: docker compose up -d   停止: docker compose stop   访问: http://localhost:13000
+# NocoBase 3 价值投资工作台：首次部署见 workbench/MIGRATION.md
+# 启动: docker compose up -d workbench   访问: http://localhost:13000/main/
 # 项目名写死，目录挪动或改名后容器名、网络名不变
 name: nocobase
 
@@ -7,8 +7,37 @@ networks:
   nocobase:
     driver: bridge
 
+volumes:
+  workbench_state:
+
 services:
+  workbench:
+    build:
+      context: ./workbench
+      args:
+        PNPM_VERSION: 11.11.0
+    restart: unless-stopped
+    networks: [nocobase]
+    depends_on: [postgres]
+    env_file:
+      - path: ./workbench/.env.local
+        required: false
+      - path: ./storage/v3-migration/admin-login
+        required: false
+    environment:
+      VI_DB_HOST: postgres
+      VI_DB_PORT: 5432
+      APP_DEFAULT_LOCALE: zh-CN
+      APP_PUBLIC_ORIGIN: ${WORKBENCH_PUBLIC_ORIGIN:-http://localhost:13000}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./workbench/config.yml:/app/config.yml:ro
+      - workbench_state:/app/storage
+    ports:
+      - "127.0.0.1:${WORKBENCH_PORT:-13000}:13000"
+
   app:
+    profiles: [legacy]
     image: nocobase/nocobase:2.2.29
     restart: unless-stopped
     networks: [nocobase]

@@ -1,4 +1,4 @@
-"""指标表格的“指标性质”列和“趋势”列：每个指标一行，把主口径最近 12 期（日度 60 个交易日）画成小折线。
+"""指标表格的“趋势”列：每个指标一行，把展示口径最近 12 期（日度 60 个交易日）画成小折线。
 趋势数据来自指标视图的计算列 trend（02_calc.sql 的 vi_metric_calc），列本身只负责画图，不另查数据。
 
   python3 trend_column.py          # 给线上所有指标表格补上这两列（已有的跳过；趋势列的代码按本文件更新）
@@ -64,17 +64,10 @@ NAME_FIRST = tuple(k for _, k in data_domains.TABS)
 
 
 def ensure(table_uid, after=None):
-    """一个指标表格：没有“指标性质”列就加在指标名称（或类别）后；趋势列放在 after 列后（默认：最新值及紧跟的单位后），代码按本文件更新。"""
+    """一个指标表格：趋势列放在 after 列后（默认：最新值及紧跟的单位后），代码按本文件更新。"""
     cols = columns(table_uid)
     paths = [c[2] for c in cols]
     done = []
-    if 'measure' not in paths:
-        new = bp.nb_json('flow-surfaces', 'add-field', '--target', json.dumps({'uid': table_uid}), '--field-path', 'measure')['data']['uid']
-        anchor = next(c[0] for c in cols if c[2] == ('category' if 'category' in paths else 'name'))
-        move_after(new, anchor)
-        done.append('指标性质')
-        cols = columns(table_uid)
-        paths = [c[2] for c in cols]
     trend = next((c[0] for c in cols if c[1] == 'JSColumnModel' and c[3] == TITLE), None)
     if trend:
         bp.nb_json('flow-surfaces', 'configure', '--target', json.dumps({'uid': trend}),

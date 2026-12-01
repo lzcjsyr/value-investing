@@ -438,15 +438,35 @@ def load(codes):
         if code == '01698.HK' and check_tme_official(snap):
             raise ValueError('腾讯音乐官方报表核对未通过，未入库')
         rows = sorted(snap['rows'], key=lambda r: (STMTS.index(r['stmt']), r['period_end'], r['seq']))
-        sql = ['BEGIN;',
-               f"DELETE FROM vi_fin_stmt_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '{code}');"]
+        with_sources = code == '01698.HK' and subprocess.run(
+            [str(ROOT / 'psql.sh'), '-Atc', """SELECT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema='public' AND table_name='vi_fin_stmt_base' AND column_name='doc_id'
+            )"""], capture_output=True, text=True, check=True,
+        ).stdout.strip() == 't'
+        sql = ['BEGIN;']
+        if with_sources:
+            sql.append("""CREATE TEMP TABLE previous_fin_stmt_sources ON COMMIT DROP AS
+SELECT f.period, f.stmt, f.item, f.amount, f.doc_id
+FROM vi_fin_stmt_base f JOIN vi_company_base c ON c.id=f.company_id
+WHERE c.code='01698.HK' AND f.doc_id IS NOT NULL;""")
+        sql.append(f"DELETE FROM vi_fin_stmt_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '{code}');")
         for i in range(0, len(rows), 2000):
-            vals = ', '.join("('{}','{}','{}','{}',{}, {}, {}, {})".format(
-                r['period'], r['period_end'], r['stmt'].replace("'", "''"),
-                r['item'].replace("'", "''"), r['seq'], r['amount'], nullable_text(r.get('currency')), nullable_text(r.get('unit'))) for r in rows[i:i + 2000])
-            sql.append(f"""INSERT INTO vi_fin_stmt_base (company_id, period, period_end, stmt, item, seq, amount, currency, unit)
-SELECT co.id, v.period, v.period_end::date, v.stmt, v.item, v.seq, v.amount, v.currency, v.unit
-FROM (VALUES {vals}) v(period, period_end, stmt, item, seq, amount, currency, unit),
+            vals = ', '.join("(" + ', '.join((
+                nullable_text(r['period']), nullable_text(r['period_end']), nullable_text(r['stmt']),
+                nullable_text(r['item']), str(r['seq']), str(r['amount']),
+                nullable_text(r.get('currency')), nullable_text(r.get('unit')),
+                nullable_text(r.get('source_url')),
+            )) + ")" for r in rows[i:i + 2000])
+            source_column = ', doc_id' if with_sources else ''
+            source_value = """, coalesce(
+       (SELECT s.id FROM vi_source_base s WHERE s.company_id=co.id AND s.url=v.source_url ORDER BY s.id LIMIT 1),
+       (SELECT p.doc_id FROM previous_fin_stmt_sources p
+        WHERE (p.period,p.stmt,p.item)=(v.period,v.stmt,v.item) AND p.amount=v.amount::double precision)
+     )""" if with_sources else ''
+            sql.append(f"""INSERT INTO vi_fin_stmt_base (company_id, period, period_end, stmt, item, seq, amount, currency, unit{source_column})
+SELECT co.id, v.period, v.period_end::date, v.stmt, v.item, v.seq, v.amount, v.currency, v.unit{source_value}
+FROM (VALUES {vals}) v(period, period_end, stmt, item, seq, amount, currency, unit, source_url),
      vi_company_base co WHERE co.code = '{code}';""")
         sql.append('COMMIT;')
         path = ROOT / 'framework' / 'sql' / f'.fin_stmt_{code.split(".")[0]}.sql'

@@ -115,14 +115,14 @@ KLINE_DOC = f"(SELECT id FROM vi_source_base WHERE company_id = {CO} AND title =
 
 
 def kline_source():
-    """K 线历史补数的来源文档（数据关联它，不逐行抄地址和说明）。"""
+    """K 线历史补数的数据来源（数据关联它，不逐行抄地址和说明）。"""
     return (f"INSERT INTO vi_source_base (company_id, title, source_type, url, reliability, verify_status, summary, limitations) "
             f"SELECT {CO}, {lit(KLINE_TITLE)}, '数据库取数', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01698,day（不复权日线）', '三级·第三方数据', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
             f"WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id = {CO} AND title = {lit(KLINE_TITLE)});")
 
 def observations():
     """历史行情只补缺：同一指标同一天已有观察就跳过（自动采集来的数据优先）。"""
-    OUT.append(kline_source())          # 出处只记一处：来源文档
+    OUT.append(kline_source())          # 出处只记一处：数据来源
     for fname, key, code, url, note in [
         ('tencent_kline_hk01698.json', 'hk01698', PRICE_METRIC, 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01698,day（不复权日线）',
          '历史补数：腾讯 K 线收盘价（港元，不复权）'),
@@ -153,7 +153,7 @@ DELETE FROM vi_source_base WHERE company_id = {CO};
 DELETE FROM vi_lnk_risk_metrics WHERE risk_id IN (SELECT id FROM vi_risk_base WHERE company_id = {CO});  -- 风险是更新不是重建，预警指标按 data_layer.json 重写""")
 
 
-# ================================================================ 来源文档
+# ================================================================ 数据来源
 HKEX = 'https://www.hkexnews.hk/'
 GT = '经岗底斯取得港交所公告原文'
 QA3 = '由岗底斯整理的纪要或第三方研报，是转述口径；关键数字需以公告核对。'
@@ -1176,7 +1176,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id={CO} AND title={
         ('01698.HK.BUYBACK_CASH_PAID', '现金回购支出', 'buyback_rmb_million'),
     ]:
         OUT.append(f"""INSERT INTO vi_metric_base
-(code, name, unit, category, source_kind, basis, source_name, frequency, notes, company_id)
+(code, name, unit, category, source_kind, display_basis, source_name, frequency, notes, company_id)
 SELECT {lit(code)}, {lit(name)}, '亿元', '财务', '公司披露', '全年', '20-F合并现金流量表', '年',
        {lit(audit['basis'])}, {CO}
 WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id={CO} AND name={lit(name)});""")
@@ -1196,7 +1196,7 @@ if __name__ == '__main__':
     OUT.append('BEGIN;')
     company_and_metrics()
     reset()
-    observations()          # 在 reset 之后：reset 会清空本公司的来源文档
+    observations()          # 在 reset 之后：reset 会清空本公司的数据来源
     OUT.append(f"UPDATE vi_observation_base SET doc_id = {KLINE_DOC} WHERE doc_id IS NULL AND raw_capture_id IS NULL "
                f"AND metric_id = (SELECT price_metric_id FROM vi_company_base WHERE code = '{CODE}');")
     sources(); facts(); theses(); judgments(); business()
@@ -1204,11 +1204,11 @@ if __name__ == '__main__':
     OUT.extend(data_layer_seed.fin_stmt_statements(CO, HERE / 'data' / 'fin_stmt.json'))   # 三大报表原值（报表计算指标读它）
     OUT.extend(data_layer_seed.statements(CO, HERE / 'data' / 'data_layer.json'))   # 关注与数据底稿补充，放最后
     shareholder_cash_returns()
-    OUT.append(f"UPDATE vi_metric_base SET measure = '时期' WHERE company_id = {CO} AND measure IS NULL;")   # 股东回报两个指标在指标性质之后才建
     OUT.append((HERE / 'qualitative_facts_20261104.sql').read_text())   # 重要事实 → 定性事实：精简、改接依据指标（放最后）
     OUT.append((HERE / 'events_20261104.sql').read_text())   # 定性事实按“事项 → 侧面”两层组织
     OUT.extend(data_layer_seed.track_statements(CO, HERE / 'data' / 'track.json'))   # 跟踪脚本的快照（竞争对手利润率；track.py）
     OUT.append((HERE / 'research_20261105.sql').read_text())   # 研究增强：同业利润率、待办（放在跟踪数据之后）
+    OUT.append((HERE / 'supplementary_financial_metrics.sql').read_text())
     OUT.append('COMMIT;')
     (HERE / 'seed.sql').write_text('\n\n'.join(OUT) + '\n')
     print('seed.sql written,', sum(s.count('\n') for s in OUT), 'lines')
