@@ -62,7 +62,9 @@ def sql():
         out.append(f"INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort) VALUES ({CO},{lit(code)},{lit(name)},{lit(boundary)},{lit(assets)},{sort}) ON CONFLICT (company_id,code) DO NOTHING;")
         business = f"(SELECT id FROM vi_business_base WHERE company_id={CO} AND code={lit(code)})"
         for n, (title, content, metric, trend) in enumerate(CANVASES.get(code, []), 1):
-            out.append(f"INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ({CO},{business},'B{n}',{lit(ELEMENTS[n-1])},{lit(title)},{lit(content)},{lit(metric)},{lit(trend)}) ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;")
+            if metric and metric.strip() not in content:
+                content += '\n\n关键数字：' + metric.strip()
+            out.append(f"INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,trend) VALUES ({CO},{business},'B{n}',{lit(ELEMENTS[n-1])},{lit(title)},{lit(content)},{lit(trend)}) ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;")
     pairs = [(code,element,prefix) for code,items in EVIDENCE.items() for element,prefixes in items.items() for prefix in prefixes]
     values = ','.join('('+','.join(map(lit,pair))+')' for pair in pairs)
     out.append(f"""INSERT INTO vi_lnk_biz_model_facts(biz_model_id,fact_id,"createdAt","updatedAt")

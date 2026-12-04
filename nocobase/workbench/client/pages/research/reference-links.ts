@@ -46,7 +46,10 @@ for (const group of layout.menu) {
   }
 }
 
-export function companyPageId(currentPageId: string, title: '定性事实' | '定量指标'): string | undefined {
+export type AnalysisPageTitle = '商业模式' | '产业链与五力' | '竞争壁垒' | '风险分析' | '假设依据';
+export type ValuationPageTitle = '① 资产价值' | '② 盈利能力' | '③ 增长价值' | '④ 独立资产';
+
+export function companyPageId(currentPageId: string, title: '定性事实' | '定量指标' | AnalysisPageTitle | ValuationPageTitle): string | undefined {
   return pageSiblings.get(currentPageId)?.get(title);
 }
 
@@ -71,4 +74,35 @@ export function metricLink(currentPageId: string, metric: Row): string | undefin
   const key = metricDisplayCode(metric) || (metric.id != null ? String(metric.id) : '');
   if (!pageId || !key) return undefined;
   return `/research/${pageId}?focus=${encodeURIComponent(key)}`;
+}
+
+export function valuationLink(currentPageId: string, destination: ValuationPageTitle): string | undefined {
+  const pageId = companyPageId(currentPageId, destination);
+  return pageId ? `/research/${pageId}` : undefined;
+}
+
+export function analysisLink(currentPageId: string, title: AnalysisPageTitle, row: Row, business?: string | null): string | undefined {
+  const pageId = companyPageId(currentPageId, title);
+  const key = row.id ?? row.code;
+  if (!pageId || key == null) return undefined;
+  const scope = business && (title === '商业模式' || title === '产业链与五力')
+    ? `&business=${encodeURIComponent(business)}` : '';
+  return `/research/${pageId}?focus=${encodeURIComponent(String(key))}${scope}`;
+}
+
+export function factReferenceLink(currentPageId: string, code: string, relatedFacts: Row[]): string | undefined {
+  const shortCode = code.match(/^F(\d+)$/)?.[1];
+  const related = relatedFacts.find((fact) => {
+    if (typeof fact.code !== 'string') return false;
+    if (fact.code === code) return true;
+    const relatedNumber = shortRefCode(fact.code).match(/^F(\d+)$/)?.[1];
+    return shortCode != null && relatedNumber != null && Number(shortCode) === Number(relatedNumber);
+  });
+  if (related) return factLink(currentPageId, related);
+  if (!shortCode) return factLink(currentPageId, { code });
+
+  const canvasPageId = companyPageId(currentPageId, '商业模式');
+  const companyCode = canvasPageId && layout.pages[canvasPageId]?.businessAnalysis?.companyCode;
+  const canonicalCode = companyCode ? `${companyCode}-F${String(Number(shortCode)).padStart(3, '0')}` : code;
+  return factLink(currentPageId, { code: canonicalCode });
 }

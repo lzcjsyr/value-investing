@@ -1007,7 +1007,7 @@
           "sourceKey": "id",
           "targetKey": "id",
           "type": "belongsToMany",
-          "label": "id"
+          "label": "title"
         }
       },
       "moats": {
@@ -1023,6 +1023,54 @@
           "sourceKey": "id",
           "targetKey": "id",
           "label": "title"
+        }
+      },
+      "bs_items": {
+        "title": "资产价值 / 独立资产引用",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "type": "belongsToMany",
+          "target": "vi_bs_item",
+          "foreignKey": "judgment_id",
+          "otherKey": "bs_item_id",
+          "through": "vi_lnk_bs_item_judgments",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "label": "name",
+          "readOnly": true
+        }
+      },
+      "epvs": {
+        "title": "盈利能力引用",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "type": "belongsToMany",
+          "target": "vi_epv",
+          "foreignKey": "judgment_id",
+          "otherKey": "epv_id",
+          "through": "vi_lnk_epv_judgments",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "label": "name",
+          "readOnly": true
+        }
+      },
+      "growths": {
+        "title": "增长价值引用",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "type": "belongsToMany",
+          "target": "vi_growth",
+          "foreignKey": "judgment_id",
+          "otherKey": "growth_id",
+          "through": "vi_lnk_growth_judgments",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "label": "note",
+          "readOnly": true
         }
       }
     }
@@ -1365,7 +1413,6 @@
       "element",
       "title",
       "content",
-      "metric",
       "trend",
       "company_id",
       "business_id",
@@ -1376,7 +1423,6 @@
       "element",
       "title",
       "content",
-      "metric",
       "trend",
       "company_id",
       "business_id"
@@ -1401,7 +1447,7 @@
       "element": {
         "title": "要素",
         "kind": "select",
-        "description": "客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环",
+        "description": "客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环。每个业务的每项要素仅保留一条。",
         "options": [
           {
             "value": "客户细分",
@@ -1459,11 +1505,6 @@
         "title": "说明",
         "kind": "textarea",
         "description": ""
-      },
-      "metric": {
-        "title": "关键数字",
-        "kind": "input",
-        "description": "如 毛利率 44%；ARPPU 11.9 元"
       },
       "trend": {
         "title": "变化与风险",
@@ -2100,6 +2141,22 @@
           "type": "belongsToMany",
           "label": "name"
         }
+      },
+      "judgments": {
+        "title": "关联假设依据",
+        "kind": "m2m",
+        "description": "引用这条壁垒的假设依据",
+        "relation": {
+          "type": "belongsToMany",
+          "target": "vi_judgment",
+          "foreignKey": "moat_id",
+          "otherKey": "judgment_id",
+          "through": "vi_lnk_judgment_moats",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "label": "title",
+          "readOnly": true
+        }
       }
     }
   },
@@ -2158,7 +2215,7 @@
       "position": {
         "title": "环节",
         "kind": "select",
-        "description": "",
+        "description": "只填写产业链或生态位置。纯竞争角色可留空，并在五力归类中选择对应力量。",
         "options": [
           {
             "value": "上游供给",
@@ -2184,21 +2241,6 @@
             "value": "互补方",
             "label": "互补方",
             "color": "cyan"
-          },
-          {
-            "value": "替代品",
-            "label": "替代品",
-            "color": "gold"
-          },
-          {
-            "value": "潜在进入者",
-            "label": "潜在进入者",
-            "color": "magenta"
-          },
-          {
-            "value": "同业竞争",
-            "label": "同业竞争",
-            "color": "geekblue"
           },
           {
             "value": "监管",

@@ -109,7 +109,12 @@ function RelationSelect({ api, field, owner, value, onChange, id }: {
           conditions.push({ [label]: { $includes: keyword } });
         }
       }
-      void list(api, relation.target, { filter: { $and: conditions }, pageSize: 200, sort: label in target.fields ? label : 'id' })
+      void list(api, relation.target, {
+        filter: { $and: conditions },
+        pageSize: 200,
+        sort: label in target.fields ? label : 'id',
+        ...(relation.target === 'vi_metric' ? { metricOptionsOnly: true } : {}),
+      })
         .then(({ data }) => {
           if (!active) return;
           const fetched = data.map((row) => {
@@ -238,7 +243,7 @@ function FactDetail({ row, names }: { row: Row; names: string[] }) {
   </article>;
 }
 
-function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSaved }: {
+export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSaved }: {
   block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; currentPageId: string; onClose: () => void; onSaved: () => void;
 }) {
   const api = useApiClient();
@@ -253,7 +258,7 @@ function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSav
       const field = collection.fields[name];
       const relation = field?.relation;
       return field && (isView || collection.writable.includes(relation?.foreignKey ?? name)
-        || relation?.type === 'belongsToMany');
+        || (relation?.type === 'belongsToMany' && !relation.readOnly));
     });
   const row = useMemo(() => dialog.row ?? {}, [dialog.row]);
   const owner = Form.useWatch('company', form) ?? row.company_id ?? block.createValues?.company_id;
@@ -306,7 +311,7 @@ function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSav
   const title = isFactDetail && typeof row.title === 'string' && row.title
     ? row.title
     : (isView ? '查看' : dialog.mode === 'add' ? '新增' : '编辑') + ' · ' + collection.title;
-  return <Modal open rootClassName="research-modal" title={title} onCancel={onClose} width={isFactDetail ? "min(760px, 96vw)" : "min(960px, 96vw)"} footer={isView ? null : undefined}
+  return <Modal open rootClassName="research-modal" title={title} onCancel={() => { if (!busy) onClose(); }} width={isFactDetail ? "min(760px, 96vw)" : "min(960px, 96vw)"} footer={isView ? null : undefined}
     onOk={() => void submit()} confirmLoading={busy} okText="保存" cancelText="取消">
     {error ? <Alert type="error" message={failure(error)} /> : null}
     {isView ? <>

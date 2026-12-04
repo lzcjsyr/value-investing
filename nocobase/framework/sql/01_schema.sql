@@ -206,6 +206,7 @@ CREATE TABLE vi_business_base (
   sort integer,
   capital_basis text DEFAULT '企业',
   company_id bigint,
+  research_market text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -226,6 +227,8 @@ COMMENT ON COLUMN vi_business_base.capital_basis IS '口径：企业＝利息前
 
 COMMENT ON COLUMN vi_business_base.company_id IS '公司（关联 公司）';
 
+COMMENT ON COLUMN vi_business_base.research_market IS '竞争市场：填写后纳入商业模式和产业链与五力的业务切换';
+
 CREATE TRIGGER vi_business_base_touch BEFORE UPDATE ON vi_business_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_biz_model_base (
@@ -234,7 +237,6 @@ CREATE TABLE vi_biz_model_base (
   element text,
   title text,
   content text,
-  metric text,
   trend text,
   company_id bigint,
   business_id bigint,
@@ -251,8 +253,6 @@ COMMENT ON COLUMN vi_biz_model_base.element IS '要素：客户细分：卖给�
 COMMENT ON COLUMN vi_biz_model_base.title IS '要点';
 
 COMMENT ON COLUMN vi_biz_model_base.content IS '说明';
-
-COMMENT ON COLUMN vi_biz_model_base.metric IS '关键数字：如 毛利率 44%；ARPPU 11.9 元';
 
 COMMENT ON COLUMN vi_biz_model_base.trend IS '变化与风险';
 
@@ -276,6 +276,7 @@ CREATE TABLE vi_value_chain_base (
   analysis text,
   counter text,
   company_id bigint,
+  business_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -284,7 +285,7 @@ COMMENT ON TABLE vi_value_chain_base IS '产业链与五力：产业链上下游
 
 COMMENT ON COLUMN vi_value_chain_base.code IS '编号：V1 固定是本公司环节，其余各方从 V2 起编';
 
-COMMENT ON COLUMN vi_value_chain_base.position IS '环节（可选：上游供给、本公司环节、下游客户、渠道与流量、互补方、替代品、潜在进入者、同业竞争、监管）';
+COMMENT ON COLUMN vi_value_chain_base.position IS '环节：只填写产业链或生态位置；纯竞争角色可留空，由五力归类表示（可选：上游供给、本公司环节、下游客户、渠道与流量、互补方、监管）';
 
 COMMENT ON COLUMN vi_value_chain_base.participant IS '参与者';
 
@@ -305,6 +306,8 @@ COMMENT ON COLUMN vi_value_chain_base.analysis IS '分析';
 COMMENT ON COLUMN vi_value_chain_base.counter IS '反面证据';
 
 COMMENT ON COLUMN vi_value_chain_base.company_id IS '公司（关联 公司）';
+
+COMMENT ON COLUMN vi_value_chain_base.business_id IS '所属业务（关联 业务分部）';
 
 CREATE TRIGGER vi_value_chain_base_touch BEFORE UPDATE ON vi_value_chain_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -328,6 +331,7 @@ CREATE TABLE vi_competitor_base (
   trend text,
   company_id bigint,
   source_id bigint,
+  business_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -369,6 +373,8 @@ COMMENT ON COLUMN vi_competitor_base.trend IS '势头（可选：上升、稳定
 COMMENT ON COLUMN vi_competitor_base.company_id IS '公司（关联 公司）';
 
 COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源（关联 数据来源）';
+
+COMMENT ON COLUMN vi_competitor_base.business_id IS '所属业务（关联 业务分部）';
 
 CREATE TRIGGER vi_competitor_base_touch BEFORE UPDATE ON vi_competitor_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -1338,6 +1344,33 @@ CREATE TABLE vi_lnk_growth_judgments (
 COMMENT ON TABLE vi_lnk_growth_judgments IS '增长 ↔ 假设依据（多对多）';
 
 -- 业务身份的公司归属：商业模式拆解、调整后利润表、增长里的业务必须属于同一家公司。
+CREATE UNIQUE INDEX IF NOT EXISTS vi_business_company_id_uidx ON vi_business_base (company_id, id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_value_chain_business_company_fk') THEN
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_competitor_business_company_fk') THEN
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
+CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
+  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT WHERE element IS NOT NULL;
+
+ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
+  CHECK (position IN ('上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管'));
+
 CREATE OR REPLACE FUNCTION vi_business_scope_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.business_id IS NOT NULL AND NOT EXISTS

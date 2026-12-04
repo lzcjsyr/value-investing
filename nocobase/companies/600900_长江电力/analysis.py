@@ -18,6 +18,17 @@ CO = f"(SELECT id FROM vi_company_base WHERE code = '{CODE}')"
 TODAY = '2026-10-23'
 
 
+BUSINESS = f"(SELECT id FROM vi_business_base WHERE company_id = {CO} AND code = 'B1')"
+
+COMPETITIVE_ROLES = {'替代品': '替代品威胁', '潜在进入者': '新进入者威胁', '同业竞争': '行业内竞争'}
+
+
+def canvas_content(content, metric):
+    if metric and metric.strip() not in content:
+        return content + '\n\n关键数字：' + metric.strip()
+    return content
+
+
 def lit(v):
     if v is None:
         return 'NULL'
@@ -546,14 +557,14 @@ def statements(verification=None):
     out.append(_link('judgment', 'facts', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
     # 竞争壁垒
     # 商业模式、产业链、竞争对手、竞争壁垒、适配度
-    out.append(_ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=b[3], metric=b[4], trend=b[5]) for b in BIZ]))
+    out.append(_ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=canvas_content(b[3], b[4]), trend=b[5], business_id=Raw(BUSINESS)) for b in BIZ]))
     out.append(_link('biz_model', 'facts', 'fact', [(b[0], f) for b in BIZ for f in b[6]], 'code', 'title'))
-    out.append(_ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=v[1], participant=v[2], role=v[3], force=v[4], power=v[5], effect=v[6],
-                                         trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10]) for v in CHAIN]))
+    out.append(_ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=None if v[1] in COMPETITIVE_ROLES else v[1], participant=v[2], role=v[3], force=COMPETITIVE_ROLES.get(v[1], v[4]), power=v[5], effect=v[6],
+                                         trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10], business_id=Raw(BUSINESS)) for v in CHAIN]))
     out.append(_link('value_chain', 'facts', 'fact', [(v[0], f) for v in CHAIN for f in v[11]], 'code', 'title'))
     out.append(_ins('competitor', [dict(company_id=Raw(CO), name=c[0], ticker=c[1], relation=c[2], segment=c[3], scale_label=c[4], scale_value=c[5],
                                         scale_unit=c[6], paying_rate=c[7], price_point=c[8], gross_margin=c[9], growth=c[10], as_of=c[11], strategy=c[12],
-                                        vs_us=c[13], threat=c[14], trend=c[15], source_id=_src(c[16])) for c in COMPETITORS]))
+                                        vs_us=c[13], threat=c[14], trend=c[15], source_id=_src(c[16]), business_id=Raw(BUSINESS)) for c in COMPETITORS]))
     out.append(_link('competitor', 'facts', 'fact', [(c[0], f) for c in COMPETITORS for f in c[17]], 'name', 'title'))
     out.append(_link('value_chain', 'competitors', 'competitor', [(v[0], c) for v in CHAIN for c in v[12]], 'code', 'name'))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',

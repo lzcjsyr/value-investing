@@ -108,10 +108,17 @@ pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-01_remove_event_category.sql
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-01_remove_core_thesis.sql
+# The historical canvas/scope scripts still reference the old metric column and position enum.
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench <<'SQL'
+ALTER TABLE vi_biz_model_base ADD COLUMN IF NOT EXISTS metric text;
+ALTER TABLE vi_value_chain_base DROP CONSTRAINT IF EXISTS vi_value_chain_position_check;
+SQL
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-02_business_model_canvases.sql
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-02_business_research_scope.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-04_analysis_overviews.sql
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-03_fact_number.sql
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \

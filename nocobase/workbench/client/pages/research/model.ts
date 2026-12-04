@@ -9,6 +9,7 @@ export type Menu = { id: string; title: string; icon?: string; items?: Menu[] };
 export type Block =
   | { type: 'businessCanvas'; companyCode: string }
   | { type: 'chainOverview' }
+  | { type: 'moatOverview' | 'riskMatrix' | 'judgmentOverview'; companyCode: string }
   | { type: 'fitScore'; companyCode: string }
   | { type: 'script'; script: string }
   | { type: 'chart'; id: string; title?: string; script: string }

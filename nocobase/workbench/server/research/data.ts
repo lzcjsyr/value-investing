@@ -11,6 +11,7 @@ type Relation = {
   sourceKey?: string;
   targetKey?: string;
   label: string;
+  readOnly?: boolean;
 };
 export type Field = {
   title: string;
@@ -174,7 +175,11 @@ function relationSql(relation: Relation, labelsOnly: boolean): string | undefine
 }
 
 export async function findRows(name: string, input: Row, withCount = false) {
-  const coll = getCollection(name);
+  const collection = getCollection(name);
+  const metricOptionsOnly = name === 'vi_metric' && input.metricOptionsOnly === true;
+  // Relation pickers need identifiers and labels. The metric reporting view calculates
+  // observations, trends and source metadata for every row it returns.
+  const coll = metricOptionsOnly ? { ...collection, columns: ['id', 'company_id', 'code', 'name'] } : collection;
   const s = new Statement();
   const conditions = s.where(input.filter, coll);
   const sort = (Array.isArray(input.sort) ? input.sort : typeof input.sort === 'string' ? [input.sort] : [])
@@ -185,14 +190,14 @@ export async function findRows(name: string, input: Row, withCount = false) {
       return `${s.column(field, coll)} ${desc ? 'DESC' : 'ASC'} NULLS LAST`;
     });
   if (coll.columns.includes('id')) sort.push('r.id');
-  const select = ['r.*'];
-  for (const append of (Array.isArray(input.appends) ? input.appends : []).slice(0, 30)) {
+  const select = metricOptionsOnly ? coll.columns.map((column) => s.column(column, coll)) : ['r.*'];
+  for (const append of (!metricOptionsOnly && Array.isArray(input.appends) ? input.appends : []).slice(0, 30)) {
     if (typeof append !== 'string') throw new InputError('关联字段不正确');
     const rel = coll.fields[append]?.relation;
     const sql = rel && relationSql(rel, input.relationLabelsOnly === true);
     if (sql) select.push(`${sql} AS ${identifier(append)}`);
   }
-  const source = `FROM ${table(name)} r WHERE ${conditions}`;
+  const source = `FROM ${table(metricOptionsOnly ? 'vi_metric_base' : name)} r WHERE ${conditions}`;
   const count = withCount ? pool.query(`SELECT count(*) AS n ${source}`, [...s.values]) : undefined;
   const limit = Math.min(2000, Math.max(1, Math.floor(Number(input.pageSize) || 50)));
   const page = Math.min(10000, Math.max(1, Math.floor(Number(input.page) || 1)));
@@ -232,6 +237,7 @@ export async function writeRow(name: string, values: Row, key?: unknown) {
 
   for (const [field, value] of Object.entries(values)) {
     const relation = coll.fields[field]?.relation;
+    if (relation?.readOnly) throw new InputError(`${field} 不可写`);
     if (relation?.type === 'belongsToMany' && relation.through && relation.otherKey && Array.isArray(value)) {
       // A reverse relation can be displayed but is not an input on the original form.
       if (relation.through.startsWith('vi_lnk_')) links.set(relation, [...new Set(value.map(rowId))]);

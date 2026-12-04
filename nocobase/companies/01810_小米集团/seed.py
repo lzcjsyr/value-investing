@@ -25,6 +25,15 @@ SHARES = 257.0944              # 亿股：6 月末已发行 257.8537 亿股，�
 PRICE_METRIC, FX_METRIC = '01810.HK.PRICE', 'HKDCNY'   # 港元兑人民币归宏观数据项目（macro/），这里只引用
 
 
+COMPETITIVE_ROLES = {'替代品': '替代品威胁', '潜在进入者': '新进入者威胁', '同业竞争': '行业内竞争'}
+
+
+def canvas_content(content, metric):
+    if metric and metric.strip() not in content:
+        return content + '\n\n关键数字：' + metric.strip()
+    return content
+
+
 def lit(v):
     if v is None:
         return 'NULL'
@@ -867,9 +876,9 @@ FIT = [
 
 
 def business():
-    ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=b[3], metric=b[4], trend=b[5]) for b in BIZ])
+    ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=canvas_content(b[3], b[4]), trend=b[5]) for b in BIZ])
     link('biz_model', 'facts', 'fact', [(b[0], f) for b in BIZ for f in b[6]], 'code', 'title')
-    ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=v[1], participant=v[2], role=v[3], force=v[4], power=v[5], effect=v[6],
+    ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=None if v[1] in COMPETITIVE_ROLES else v[1], participant=v[2], role=v[3], force=COMPETITIVE_ROLES.get(v[1], v[4]), power=v[5], effect=v[6],
                              trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10]) for v in CHAIN])
     link('value_chain', 'facts', 'fact', [(v[0], f) for v in CHAIN for f in v[11]], 'code', 'title')
     ins('competitor', [dict(company_id=Raw(CO), name=c[0], ticker=c[1], relation=c[2], segment=c[3], scale_label=c[4], scale_value=c[5],

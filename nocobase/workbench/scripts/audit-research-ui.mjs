@@ -65,6 +65,7 @@ try {
   const canvas = entries.find((entry) => entry.documentTitle === '长江电力 · 商业模式');
   const risk = entries.find((entry) => entry.documentTitle === '长江电力 · 风险分析');
   const screen = await context.newPage();
+  await screen.setViewportSize({ width: 1440, height: 720 });
   await screen.goto(new URL('research/' + canvas.id, base).href);
   await screen.getByText('清洁、可调节的大规模电力', { exact: true }).first().waitFor();
   const scroller = screen.locator('[data-app-page-scroll]');
@@ -74,7 +75,7 @@ try {
   await screen.getByRole('link', { name: '风险分析', exact: true }).first().click();
   await screen.getByRole('heading', { name: risk.documentTitle, exact: true }).waitFor();
   assert.equal(await scroller.evaluate((el) => el.scrollTop), 0);
-  await screen.locator('.research-risk-matrix').waitFor();
+  await screen.locator('.research-risk-grid').waitFor();
   if (process.env.VI_AUDIT_ARTIFACTS)
     await screen.screenshot({ path: process.env.VI_AUDIT_ARTIFACTS + '/risk-dark.png' });
   await screen.getByRole('tab', { name: '明细（编辑）' }).click();
@@ -87,10 +88,10 @@ try {
   await dialog.waitFor({ state: 'hidden' });
   await screen.setViewportSize({ width: 390, height: 844 });
   await screen.getByRole('tab', { name: '风险矩阵' }).click();
-  const matrix = screen.locator('.research-risk-matrix');
+  const matrix = screen.locator('.research-risk-grid');
   await matrix.waitFor();
-  assert(await matrix.evaluate((el) => el.scrollWidth > el.clientWidth), '手机矩阵应能横向滚动');
-  assert(await scroller.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '手机上的横向溢出应限制在矩阵内部');
+  assert(await matrix.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '手机矩阵应适配可见宽度');
+  assert(await scroller.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), '手机页面不应出现横向溢出');
   if (process.env.VI_AUDIT_ARTIFACTS)
     await screen.screenshot({ path: process.env.VI_AUDIT_ARTIFACTS + '/risk-mobile.png' });
   console.log('深色外壳、跨页滚动归零、明细弹窗和手机风险矩阵通过。');

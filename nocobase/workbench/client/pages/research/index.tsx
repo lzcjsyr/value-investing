@@ -10,6 +10,9 @@ import { BusinessCanvas } from './business-canvas.js';
 import { BusinessScopeHeader, useBusinessScope, type ResearchBusiness } from './business-scope.js';
 import { ChainOverview } from './chain-overview.js';
 import { DataStructureView } from './data-structure.js';
+import { JudgmentOverview } from './judgment-overview.js';
+import { MoatOverview } from './moat-overview.js';
+import { RiskMatrix } from './risk-matrix.js';
 import { FitScore } from './fit-score.js';
 import { RecordTable } from './record-table.js';
 import { tableNote } from './table-notes-data.js';
@@ -19,10 +22,8 @@ import './research.css';
 type BlockNote = ReturnType<typeof tableNote>;
 const scopedCollections = new Set(['vi_biz_model', 'vi_value_chain', 'vi_competitor']);
 
-function BusinessRecordTable({ block, note, business }: { block: TableBlock; note?: BlockNote; business: ResearchBusiness }) {
-  const [all, setAll] = useState(false);
-  const isCompetitor = block.collection === 'vi_competitor';
-  const scoped = useMemo(() => ({
+function scopedTable(block: TableBlock, business: ResearchBusiness, all = false): TableBlock {
+  return {
     ...block,
     scope: { company_id: business.company_id, ...(all ? {} : { business_id: business.id }) },
     createValues: { company_id: business.company_id, business_id: business.id },
@@ -31,7 +32,13 @@ function BusinessRecordTable({ block, note, business }: { block: TableBlock; not
       add: block.actions.add?.filter((field) => field !== 'company' && field !== 'business'),
       edit: block.actions.edit?.filter((field) => field !== 'company' && (all || field !== 'business')),
     },
-  }), [all, block, business.company_id, business.id]);
+  };
+}
+
+function BusinessRecordTable({ block, note, business }: { block: TableBlock; note?: BlockNote; business: ResearchBusiness }) {
+  const [all, setAll] = useState(false);
+  const isCompetitor = block.collection === 'vi_competitor';
+  const scoped = useMemo(() => scopedTable(block, business, all), [all, block, business]);
   return <>
     {isCompetitor && <Segmented className="research-competitor-scope" aria-label="对手查看范围"
       options={['当前业务', '全公司']} value={all ? '全公司' : '当前业务'} onChange={(value) => setAll(value === '全公司')} />}
@@ -39,9 +46,9 @@ function BusinessRecordTable({ block, note, business }: { block: TableBlock; not
   </>;
 }
 
-function PageBlock({ block, note, focusBusiness, scopedPage, business, onScoreSaved, onBusinessSaved }: {
-  block: Block; note?: BlockNote; focusBusiness?: boolean; scopedPage: boolean; business?: ResearchBusiness;
-  onScoreSaved: () => void; onBusinessSaved: () => void;
+function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, competitorEditBlock, onScoreSaved, onBusinessSaved }: {
+  block: Block; note?: BlockNote; focusBusiness?: boolean; scopedPage: boolean; business?: ResearchBusiness; editBlock?: TableBlock;
+  competitorEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
 }) {
   switch (block.type) {
     case 'table': {
@@ -53,8 +60,11 @@ function PageBlock({ block, note, focusBusiness, scopedPage, business, onScoreSa
       const open = block.fold === '产业链' || block.fold === '竞争对手' || (block.fold === '业务范围' && (focusBusiness || !business));
       return block.fold ? <details className="research-table-fold" open={open || undefined}><summary>{block.fold}</summary>{table}</details> : table;
     }
-    case 'businessCanvas': return business && <BusinessCanvas business={business} />;
-    case 'chainOverview': return business && <ChainOverview business={business} />;
+    case 'businessCanvas': return business && <BusinessCanvas business={business} editBlock={editBlock} />;
+    case 'chainOverview': return business && <ChainOverview business={business} editBlock={editBlock} competitorEditBlock={competitorEditBlock} />;
+    case 'moatOverview': return <MoatOverview companyCode={block.companyCode} editBlock={editBlock} />;
+    case 'riskMatrix': return <RiskMatrix companyCode={block.companyCode} editBlock={editBlock} />;
+    case 'judgmentOverview': return <JudgmentOverview companyCode={block.companyCode} editBlock={editBlock} />;
     case 'fitScore': return <FitScore companyCode={block.companyCode} onSaved={onScoreSaved} />;
     case 'chart': return <ChartBlock {...block} />;
     case 'script': return <ScriptBlock script={block.script} />;
@@ -67,6 +77,22 @@ function PageBlock({ block, note, focusBusiness, scopedPage, business, onScoreSa
         </article>
       );
   }
+}
+
+const overviewCollections: Partial<Record<Block['type'], string>> = {
+  businessCanvas: 'vi_biz_model',
+  chainOverview: 'vi_value_chain',
+  moatOverview: 'vi_moat',
+  riskMatrix: 'vi_risk',
+  judgmentOverview: 'vi_judgment',
+};
+
+function overviewEditor(id: string, collection?: string, business?: ResearchBusiness) {
+  if (!collection) return undefined;
+  const editTab = layout.pages[id].tabs.find((tab) => tab.title === '明细（编辑）');
+  const block = editTab?.rows.flat().flatMap(({ blocks }) => blocks)
+    .find((block): block is TableBlock => block.type === 'table' && block.collection === collection);
+  return block && business && scopedCollections.has(collection) ? scopedTable(block, business) : block;
 }
 
 function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessSaved }: {
@@ -87,6 +113,8 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
           focusBusiness={focusBusiness}
           scopedPage={scopedPage}
           business={business}
+          editBlock={overviewEditor(id, overviewCollections[block.type], business)}
+          competitorEditBlock={block.type === 'chainOverview' ? overviewEditor(id, 'vi_competitor', business) : undefined}
           onBusinessSaved={onBusinessSaved}
           note={block.type === 'table' ? tableNote(id, tab.title, block.collection) : undefined}
           onScoreSaved={() => setSummaryRevision((revision) => revision + 1)}

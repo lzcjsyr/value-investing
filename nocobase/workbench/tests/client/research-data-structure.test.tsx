@@ -41,6 +41,12 @@ describe('DataStructureView', () => {
     expect(priceMetric?.kind).toBe('fk');
     expect(priceMetric?.relationTitle).toBe('指标定义');
 
+    const canvas = parsed?.tables.find(({ name }) => name === 'vi_biz_model_base');
+    expect(canvas?.fields).toHaveLength(10);
+    expect(canvas?.fields.some(({ key }) => key === 'metric')).toBe(false);
+    const position = parsed?.tables.find(({ name }) => name === 'vi_value_chain_base')?.fields.find(({ key }) => key === 'position');
+    expect(position?.options).toEqual(['上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管']);
+
     expect(parsed?.mappingSections.length).toBe(2);
     expect(parsed?.flowSteps.length).toBe(4);
     expect(parsed?.reviewGroups.length).toBe(2);

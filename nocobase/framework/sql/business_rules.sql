@@ -57,3 +57,30 @@ CREATE OR REPLACE FUNCTION vi_setting_keep() RETURNS trigger LANGUAGE plpgsql AS
 BEGIN RAISE EXCEPTION '统一设置不能删除：全部估值都读这里的门槛，改数值即可'; END $$;
 DROP TRIGGER IF EXISTS vi_setting_keep ON vi_setting_base;
 CREATE TRIGGER vi_setting_keep BEFORE DELETE ON vi_setting_base FOR EACH ROW EXECUTE FUNCTION vi_setting_keep();
+
+CREATE UNIQUE INDEX IF NOT EXISTS vi_business_company_id_uidx ON vi_business_base (company_id, id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_value_chain_business_company_fk') THEN
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_competitor_business_company_fk') THEN
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
+CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
+  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT WHERE element IS NOT NULL;
+
+ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
+  CHECK (position IN ('上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管'));

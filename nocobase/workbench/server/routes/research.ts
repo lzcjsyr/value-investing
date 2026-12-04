@@ -22,6 +22,10 @@ export default defineApiRoutes((app: Application) => {
     if (error instanceof InputError) return c.json({ message: error.message }, error.status);
     if (error instanceof SyntaxError) return c.json({ message: '请求格式不正确' }, 400);
     const code = (error as { code?: string }).code ?? '';
+    const constraint = (error as { constraint?: string }).constraint;
+    if (code === '23505' && (constraint === 'vi_biz_model_element_uidx' || constraint === 'vi_biz_model_uniq')) {
+      return c.json({ message: '该业务已使用这个要素或编号，请编辑已有记录或选择其他要素和编号。' }, 409);
+    }
     if (code.startsWith('22') || code.startsWith('23') || code === 'P0001') {
       return c.json({ message: error.message }, 400);
     }

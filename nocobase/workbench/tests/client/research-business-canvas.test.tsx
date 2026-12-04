@@ -1,8 +1,18 @@
+import { TestI18nProvider, createTestI18nRuntime } from '@nocobase/i18n/testing';
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from 'react-router';
 import { BusinessCanvas } from '../../client/pages/research/business-canvas.js';
 import { BusinessScopeHeader, useBusinessScope } from '../../client/pages/research/business-scope.js';
+
+import zhCN from '../../client/locales/zh-CN.js';
+
+const runtime = await createTestI18nRuntime({
+  locale: 'zh-CN',
+  application: { namespace: '@nocobase/app-template-default', resources: zhCN },
+});
+const I18n = ({ children }: { children: ReactNode }) => <TestI18nProvider runtime={runtime}>{children}</TestI18nProvider>;
 
 const requestMock = vi.fn();
 const apiClient = { request: requestMock };
@@ -127,7 +137,7 @@ describe('BusinessCanvas', () => {
       return { data: [] };
     });
 
-    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}><CanvasPage /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}><CanvasPage /></MemoryRouter>, { wrapper: I18n });
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: '手机 × AIoT' })).toBeTruthy();
@@ -180,7 +190,7 @@ describe('BusinessCanvas', () => {
       return { data: [] };
     });
 
-    render(<MemoryRouter><CanvasPage /></MemoryRouter>);
+    render(<MemoryRouter><CanvasPage /></MemoryRouter>, { wrapper: I18n });
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: '手机 × AIoT' })).toBeTruthy();
@@ -189,4 +199,39 @@ describe('BusinessCanvas', () => {
     expect(screen.queryByText('业务')).toBeNull();
     expect(screen.queryByRole('link', { name: '产业链与五力' })).toBeNull();
   });
+
+  it('shows all records for an element when an older server returns duplicates', async () => {
+    const first = xiaomiItems[0];
+    requestMock.mockResolvedValue({ data: [
+      first,
+      { ...first, id: 499, code: 'B10', title: '单独补充的要点', content: '第二条说明', facts: [], basis_metrics: [] },
+    ] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    expect(await screen.findByRole('button', { name: /硬件体验与跨设备协同 · 单独补充的要点/ })).toBeTruthy();
+    const panel = screen.getByRole('region', { name: '画布要素详情' });
+    expect(within(panel).getByText('第二条说明')).toBeTruthy();
+    expect(within(panel).getByText('手机靠价格、影像、性能和品牌分层竞争。')).toBeTruthy();
+  });
+
+
+  it.each(['B5', '362', '收入来源'])('selects a canvas entry from focus %s and renders references within revenue and follow-up text', async (focus) => {
+    requestMock.mockResolvedValue({ data: [xiaomiItems[0], {
+      ...xiaomiItems[1], content: '智能手机：见 V1。\nAIoT：参见 B2。', trend: '跟踪 R2。',
+    }] });
+    render(<MemoryRouter initialEntries={[`/research/7huo06w2xp0?focus=${encodeURIComponent(focus)}&business=E1`]}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const region = await screen.findByRole('region', { name: '画布要素详情' });
+    expect(within(region).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
+    expect(within(region).getByRole('link', { name: 'V1' }).getAttribute('href')).toBe('/research/9bs71o36lbi?focus=V1&business=E1');
+    expect(within(region).getByRole('link', { name: 'B2' }).getAttribute('href')).toBe('/research/7huo06w2xp0?focus=B2&business=E1');
+    expect(within(region).getByRole('link', { name: 'R2' }).getAttribute('href')).toBe('/research/tmik34w2yp2?focus=R2');
+    fireEvent.click(screen.getByRole('button', { name: /价值主张/ }));
+    expect(within(region).getByRole('heading', { name: '硬件体验与跨设备协同' })).toBeTruthy();
+  });
+
 });
