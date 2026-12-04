@@ -19,13 +19,14 @@ OPERATING_NAMES = {
 def category(name):
     if name in OPERATING_NAMES:
         return '经营'
-    return '财务' if re.search('收入|利润|毛利|费用|开支|损益|现金|负债|借款|应收|应付|减值|回购|股息|收益', name) else '其他'
+    return '财务' if re.search('收入|利润|毛利|费用|开支|损益|现金|负债|借款|应收|应付|减值|回购|股息|收益', name) else '经营'
 
 
 # 「经营与财务 / 定量指标」四个标签（这家公司的全部指标，每个指标恰好落在一个标签；每个指标一行，逐期数据在指标详情里）：
-#   定期经营＝本公司的经营指标（披露、年报、手工）；高频经营＝自动采集的经营、水文；
-#   财务指标＝本公司的财务指标（报表计算的也在这里，数仍从财务报表实时算）；宏观与市场＝利率、汇率、商品、行情及其他
-MARKET = ['宏观', '利率', '汇率', '商品', '行情', '其他']
+#   类别仅三类（2026-12-01 起）：宏观＝行情、利率、汇率、商品等；经营＝业务驱动与同业数据（含水文）；财务＝收入/利润/现金等。
+#   定期经营＝本公司的经营指标（披露、年报、手工）；高频经营＝自动采集的经营指标；
+#   财务指标＝本公司的财务指标（报表计算的也在这里，数仍从财务报表实时算）；宏观与市场＝宏观类指标
+MARKET = ['宏观']
 TABS = [('定期经营', 'disclosed'), ('高频经营', 'auto'), ('财务指标', 'finance'), ('宏观与市场', 'market')]
 
 
@@ -42,7 +43,7 @@ def tab_scope(key, company):
     items = {
         'disclosed': [_own(company), {'path': 'category', 'operator': '$eq', 'value': '经营'},
                       {'path': 'source_kind', 'operator': '$ne', 'value': '自动采集'}],
-        'auto': [_own_or_used(company), {'path': 'category', 'operator': '$in', 'value': ['经营', '水文']},
+        'auto': [_own_or_used(company), {'path': 'category', 'operator': '$in', 'value': ['经营']},
                  {'path': 'source_kind', 'operator': '$eq', 'value': '自动采集'}],
         'finance': [_own(company), {'path': 'category', 'operator': '$eq', 'value': '财务'}],
         'market': [_own_or_used(company), {'path': 'category', 'operator': '$in', 'value': MARKET}],

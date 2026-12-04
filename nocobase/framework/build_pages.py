@@ -20,7 +20,7 @@ REPORT_CODES = {r['code'] for r in spec.REPORTS}
 COMPANY_MENU = [  # (二级分组, 图标, [(code, 页面标题)])
     # 商业模式：纯分析（每个观点只写一处）
     ('商业模式', 'SafetyOutlined', [('biz_model', '商业模式拆解'), ('value_chain', '产业链与五力'), ('competitor', '竞争对手'),
-                                   ('moat', '竞争壁垒'), ('risk', '风险分析'), ('fit_score', '价投适配度'), ('thesis', '核心论点')]),
+                                   ('moat', '竞争壁垒'), ('risk', '风险分析')]),
     # 经营与财务：财务报表（定制页 build_finstmt.py，不在此生成）、定量指标（这家公司的全部指标）、定性事实（文字）、数据来源（出处，垫底）
     ('经营与财务', 'DatabaseOutlined', [('observation', '定量指标'), ('fact', '定性事实')]),
     # 预测与估值：Greenwald 五个页面（build_greenwald.py，按「估值地基」的分层）＋假设依据
@@ -41,9 +41,9 @@ SHARED_SUB = ('采集', 'CloudDownloadOutlined',
 COMPANY_ICON = {'600900.SH': 'ThunderboltOutlined', '002078.SZ': 'FileTextOutlined', '601668.SH': 'BuildOutlined',
                 '01698.HK': 'SoundOutlined', '01810.HK': 'MobileOutlined'}
 # 每张表按哪个字段过滤到“这家公司”（关联路径的末端都是整数字段，用 $eq）
-SCOPE = {'thesis': 'company_id', 'event': 'company_id', 'fact': 'company_id', 'source': 'company_id', 'judgment': 'company_id',
+SCOPE = {'event': 'company_id', 'fact': 'company_id', 'source': 'company_id', 'judgment': 'company_id',
          'business': 'company_id', 'biz_model': 'company_id', 'value_chain': 'company_id', 'competitor': 'company_id', 'moat': 'company_id',
-         'fit_score': 'company_id', 'risk': 'company_id',
+         'risk': 'company_id',
          'observation': 'metric.company_id',
          'bs_item': 'company_id', 'epv': 'company_id', 'growth': 'company_id',
          'issue': 'company_id', 'change_log': 'company_id',
@@ -52,18 +52,16 @@ SCOPE = {'thesis': 'company_id', 'event': 'company_id', 'fact': 'company_id', 's
 COLUMNS = {
     'setting': ['name', 'hurdle', 'note'],
     'company': ['code', 'name', 'industry', 'volume_label', 'volume_unit', 'price_label', 'latest_price', 'latest_price_raw', 'latest_fx', 'latest_price_date'],
-    'thesis': ['code', 'title', 'category', 'status', 'confidence', 'verdict', 'mind_changer', 'check_result', 'debated_on'],
     'source': ['title', 'source_type', 'publish_date', 'reliability', 'verify_status', 'url'],
-    'event': ['name', 'status', 'period', 'fact_count', 'latest_as_of', 'category', 'summary'],
+    'event': ['name', 'status', 'period', 'fact_count', 'latest_as_of', 'summary'],
     'fact': ['event', 'title', 'category', 'period', 'as_of', 'verify_status', 'source'],
-    'judgment': ['code', 'title', 'parameter', 'status', 'theses', 'facts'],
+    'judgment': ['code', 'title', 'parameter', 'status', 'moats', 'facts'],
     'biz_model': ['business', 'code', 'element', 'title', 'metric', 'trend'],
     'value_chain': ['code', 'position', 'participant', 'force', 'power', 'effect', 'trend', 'profit_share'],
     'competitor': ['name', 'relation', 'segment', 'scale_label', 'scale_value', 'scale_unit', 'paying_rate', 'gross_margin', 'growth',
                    'price_point', 'threat', 'trend', 'as_of'],
-    'moat': ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'check_result', 'debate_count', 'debate_winner'],
-    'fit_score': ['dimension', 'score', 'rationale', 'theses'],
-    'risk': ['code', 'title', 'category', 'probability', 'impact', 'level', 'treatment', 'status', 'thesis_verdicts'],
+    'moat': ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'check_result'],
+    'risk': ['code', 'title', 'category', 'probability', 'impact', 'level', 'treatment', 'status'],
     'metric': ['name', 'category', 'unit', 'display_basis', 'latest_value', 'latest_period', 'state', 'source_kind', 'formula', 'source_name'],
     # 经营与财务 / 定量指标：每个指标一行，“趋势”小折线由 trend_column.py 补在指标名称后面；逐期数据在指标详情里看和录入；
     'metric_series': ['name', 'display_basis', 'latest_period', 'latest_value', 'unit', 'obs_count', 'state',
@@ -81,7 +79,7 @@ COLUMNS = {
     'check': ['code', 'name', 'result', 'detail'],
 }
 SORT = {'observation': [('obs_date', 'desc')], 'raw_capture': [('collected_at', 'desc')], 'collect_run': [('id', 'desc')], 'change_log': [('change_date', 'desc')],
-'event': [('latest_as_of', 'desc')], 'fact': [('event_id', 'asc'), ('as_of', 'asc')], 'metric_series': [('name', 'asc')], 'fit_score': [('sort', 'asc')],
+'event': [('latest_as_of', 'desc')], 'fact': [('event_id', 'asc'), ('as_of', 'asc')], 'metric_series': [('name', 'asc')],
         'bs_item': [('sort', 'asc'), ('id', 'asc')], 'epv': [('business_id', 'asc'), ('sort', 'asc')],
         'growth': [('business_id', 'asc')],
          'risk': [('code', 'asc')], 'metric': [('category', 'asc'), ('name', 'asc')], 'check': [('id', 'asc')]}
@@ -309,9 +307,6 @@ def build(code, page_title, group_route, company=None, key=None, scope=None, pre
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1))
     if code in REPORT_CODES:
         strip_write_actions(key)
-    if code == 'fit_score' and company:          # 适配度页面顶部的结论看板（build_fitboard.py）
-        import build_fitboard
-        build_fitboard.add_board(company)
     print(f'{page_title}（{owner}）: OK')
     return True
 

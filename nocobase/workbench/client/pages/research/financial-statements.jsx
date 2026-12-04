@@ -18,7 +18,7 @@ const cashFlowHeadingsAfter = new Map([
 export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
 
   const React = ctx.libs.React;
-  const { Table, Segmented, Select, Space, Typography, Card, Row, Col, Empty, theme } = ctx.libs.antd;
+  const { Table, Segmented, Select, Space, Typography, Card, Row, Col, Empty, Popover, theme } = ctx.libs.antd;
   const { Text } = Typography;
   const STMTS = ['资产负债表', '利润表', '现金流量表'];
   // 合计、小计与关键利润、现金行：加粗加底色，“关键科目”只列这些
@@ -302,33 +302,16 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     if (['在线音乐服务收入', '音乐相关服务收入', '广告服务收入（附注）'].includes(row.item)) return [];
     return [row];
   });
-  const comprehensiveItems = new Map([
-    ['净利润', { seq: 0 }],
-    ['金融资产公允价值变动', { seq: 1, tone: 'valuation' }],
-    ['货币折算差额（不可重分类）', { seq: 2 }],
-    ['货币折算差额（可重分类）', { seq: 3 }],
-    ['应占联营公司其他综合收益', { seq: 4 }],
-    ['综合收益总额', { seq: 6, tone: 'total' }],
-    ['归属于母公司股东的综合收益', { seq: 7, tone: 'parent' }],
-    ['归属于非控股股东的综合收益', { seq: 8 }],
-  ]);
-  const isComprehensiveItem = (item) => item.startsWith('其他综合收益：')
-    || (item !== '净利润' && comprehensiveItems.has(item));
-  const tmeComprehensiveRows = isRows.filter((row) => isComprehensiveItem(row.item));
-  const comprehensivePeriods = new Set(tmeComprehensiveRows.map((row) => row.period));
-  const comprehensiveRows = [...tmeComprehensiveRows,
-    ...isRows.filter((row) => row.item === '净利润' && comprehensivePeriods.has(row.period)),
-  ].map((row) => {
-    const item = row.item
-      .replace(/^其他综合收益：Fair value changes on financial assets .*$/, '金融资产公允价值变动')
-      .replace(/^其他综合收益：Currency translation differences$/, '货币折算差额（不可重分类）')
-      .replace(/^其他综合收益：Share of other comprehensive .*$/, '应占联营公司其他综合收益')
-      .replace(/^其他综合收益：/, '');
-    return { ...row, item, seq: comprehensiveItems.get(item)?.seq ?? 5 };
-  });
-  const incomeRows = COMPANY === '01698.HK'
-    ? tmeIncomeRows(isRows.filter((row) => !isComprehensiveItem(row.item)))
-    : isRows;
+  const isComprehensiveItem = (item) => item.includes('综合收益');
+  const isKeyComprehensive = (item) => item === '综合收益总额'
+    || (/归属于(母公司|本公司).*综合收益/.test(item) && !item.includes('其他综合收益'));
+  const comprehensiveRank = (item) => {
+    if (item === '综合收益总额') return 2;
+    if (/归属于(母公司|本公司).*综合收益/.test(item) && !item.includes('其他综合收益')) return 3;
+    if (/归属于(少数|非控股).*综合收益/.test(item) && !item.includes('其他综合收益')) return 4;
+    return 1;
+  };
+  const incomeRows = COMPANY === '01698.HK' ? tmeIncomeRows(isRows) : isRows;
   const ROWS = { '资产负债表': bsRows, '利润表': incomeRows, '现金流量表': cfRows };
   const round6 = (v) => Math.round(v * 1e6) / 1e6;
   const fmt = (v) => {
@@ -336,12 +319,13 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     return v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
   const matrix = (rows, single) => {
-    const perDate = {}, seqOf = {}, cum = {}, metadata = {};
+    const perDate = {}, seqOf = {}, cum = {}, metadata = {}, notes = {};
     for (const r of rows) {
       perDate[r.period] = r.period_end;
       if (!(r.item in seqOf) || r.seq < seqOf[r.item]) seqOf[r.item] = r.seq;
       const key = `${r.item}|${r.period}`;
       metadata[key] = r.unit && r.currency ? `${r.currency} ${r.unit}` : r.unit;
+      if (typeof r.notes === 'string' && r.notes.trim()) notes[key] = r.notes.trim();
       if (!r.item.includes('每股') || r.unit) cum[key] = r.amount;
     }
     const periods = Object.keys(perDate).sort((a, b) => (perDate[a] < perDate[b] ? 1 : -1));
@@ -361,7 +345,7 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
       const base = cum[previousKey];
       return base == null || metadata[previousKey] !== metadata[`${item}|${p}`] ? null : round6(v - base);
     };
-    return { periods, items, perDate, value, metadata, raw: (item, p) => cum[`${item}|${p}`] };
+    return { periods, items, perDate, value, metadata, notes, raw: (item, p) => cum[`${item}|${p}`] };
   };
   const Spark = ({ vals }) => {
     const pts = vals.filter((v) => v !== null && v !== undefined);
@@ -442,12 +426,22 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     const showCashFlowSections = COMPANY === '01698.HK' && stmt === '现金流量表';
     const headingsAfter = showBalanceSections ? balanceHeadingsAfter : showCashFlowSections ? cashFlowHeadingsAfter : null;
     const headingsLocale = showCashFlowSections ? 'cashFlowStatement' : 'balanceSheet';
-    const isKey = (item) => BOLD.test(item) || (showBalanceSections && item === '总权益及总负债');
-    const statementItems = COMPANY === '01698.HK'
+    const isKey = (item) => BOLD.test(item) || isKeyComprehensive(item) || (showBalanceSections && item === '总权益及总负债');
+    const rawStatementItems = COMPANY === '01698.HK'
       ? tencentStatementOrder(stmt, ROWS[stmt], shown)
       : m.items;
-    const items = (scope === '关键科目' ? statementItems.filter((i) => (isKey(i) && !NOT_KEY.test(i)) || (COMPANY === '01698.HK' && stmt === '利润表' && TME_REVENUE_LABELS.has(i))) : statementItems)
-      .filter((i) => shown.some((p) => m.value(i, p) !== null));   // 所示各期都空的科目不列
+    const statementItems = stmt === '利润表'
+      ? [
+        ...rawStatementItems.filter((i) => !isComprehensiveItem(i)),
+        ...rawStatementItems
+          .filter((i) => isComprehensiveItem(i))
+          .sort((a, b) => comprehensiveRank(a) - comprehensiveRank(b)),
+      ]
+      : rawStatementItems;
+    const reportedDash = (item, period) => showCashFlowSections && !on
+      && m.raw(item, period) === null && m.notes[`${item}|${period}`]?.includes('原报列示：—');
+    const items = (scope === '关键科目' ? statementItems.filter((i) => (isKey(i) && !NOT_KEY.test(i) && (!isComprehensiveItem(i) || isKeyComprehensive(i))) || (COMPANY === '01698.HK' && stmt === '利润表' && TME_REVENUE_LABELS.has(i))) : statementItems)
+      .filter((i) => shown.some((p) => m.value(i, p) !== null || reportedDash(i, p)));   // 所示各期都空的科目不列
     const mats = Object.fromEntries(STMTS.map((st) => [st, st === stmt ? m : matrix(ROWS[st], freq === '季度' && single && st !== '资产负债表')]));
     const getter = (p) => (k) => {
       if (k === 'interest_debt') return ttm.interest_debt[p];
@@ -466,8 +460,8 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     const latest = shown[0];
     const disclosure = DISCLOSURES[latest]?.[stmt];
     const yoyBase = latest ? (freq === '年度' ? `${Number(latest.slice(0, 4)) - 1}Q4` : `${Number(latest.slice(0, 4)) - 1}${latest.slice(4)}`) : null;
-    const showComprehensive = COMPANY === '01698.HK' && stmt === '利润表';
-    const breakdownItems = showComprehensive && items.includes('经营费用合计')
+    const isTmeIncome = COMPANY === '01698.HK' && stmt === '利润表';
+    const breakdownItems = isTmeIncome && items.includes('经营费用合计')
       ? TME_EXPENSE_BREAKDOWN.filter((item) => items.includes(item))
       : [];
     const columns = [
@@ -480,6 +474,25 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
           color: r.kind === 'calc' ? token.colorTextSecondary : undefined,
           fontWeight: ['key', 'expense-heading'].includes(r.kind) ? 600 : 400,
         }}>{v}
+          {r.notes?.length > 0 && (
+            <Popover
+              title="科目备注（口径 / 名称变更）"
+              placement="right"
+              overlayStyle={{ maxWidth: 400 }}
+              content={(
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, lineHeight: 1.6 }}>
+                  {r.notes.map((entry) => (
+                    <div key={entry.text}>
+                      {r.notes.length > 1 && <Text type="secondary" style={{ marginRight: 6 }}>{entry.periods}：</Text>}
+                      <span>{entry.text}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            >
+              <span className="vi-item-note-badge" tabIndex={0} aria-label="查看科目备注">注</span>
+            </Popover>
+          )}
           {r.unit && <Text type="secondary" style={{ display: 'block', fontSize: 11 }}>{r.unit}</Text>}
         </span> },
       { title: '趋势', dataIndex: 'spark', width: 104, render: (v) => v && <Spark vals={v} /> },
@@ -498,7 +511,7 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
         </div>),
         dataIndex: p, align: 'right', width: 112,
         render: (v, r) => <span style={{ color: v < 0 ? '#cf1322' : r.fmt ? token.colorTextSecondary : undefined }}>
-          {r.fmt ? showCalc(v, r.fmt) : fmt(v)}
+          {r.fmt ? showCalc(v, r.fmt) : reportedDash(r.item, p) ? '—' : fmt(v)}
           {v != null && r.units?.[p] && <Text type="secondary" style={{ display: 'block', fontSize: 11 }}>{r.units[p]}</Text>}
         </span>,
       })),
@@ -516,6 +529,18 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
       const units = [...new Set(shown.map((p) => statement.metadata[`${item}|${p}`]).filter(Boolean))];
       row.units = units.length > 1 ? Object.fromEntries(shown.map((p) => [p, statement.metadata[`${item}|${p}`]])) : null;
       row.unit = units.length === 1 && units[0] !== commonUnit ? units[0] : '';
+      const noteGroups = new Map();
+      for (const p of [...shown].reverse()) {
+        const text = statement.notes?.[`${item}|${p}`];
+        if (!text) continue;
+        const list = noteGroups.get(text) ?? [];
+        list.push(label(p));
+        noteGroups.set(text, list);
+      }
+      row.notes = [...noteGroups.entries()].map(([text, ps]) => ({
+        text,
+        periods: ps.length > 2 ? `${ps[0]}—${ps[ps.length - 1]}` : ps.join('、'),
+      }));
       for (const p of shown) row[p] = statement.value(item, p);
       row.spark = row.units ? [] : [...shown].reverse().map((p) => row[p]);
       const a = latest ? statement.value(item, latest) : null;
@@ -529,9 +554,18 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     let pendingHeadings = showBalanceSections
       ? [['assets', 'balance-section'], ['nonCurrentAssets', 'balance-subsection']]
       : showCashFlowSections ? [['operating', 'balance-section']] : [];
+    let insertedComprehensiveHeading = false;
     for (const item of statementItems) {
       const showItem = keep.has(item) && !breakdownItems.includes(item);
       const anchoredCalcs = calcRows.filter((r) => r.anchor === item);
+      if (stmt === '利润表' && showItem && isComprehensiveItem(item) && !insertedComprehensiveHeading) {
+        dataSource.push({
+          key: 'income:comprehensive',
+          item: '其他综合收益与综合收益总额',
+          kind: 'balance-section',
+        });
+        insertedComprehensiveHeading = true;
+      }
       if ((showItem || anchoredCalcs.length) && pendingHeadings.length) {
         for (const [key, kind] of pendingHeadings) {
           dataSource.push({
@@ -554,14 +588,6 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
     }
     dataSource.push(...calcRows.filter((r) => !r.anchor || !statementItems.includes(r.anchor)));
 
-    const comprehensive = showComprehensive ? matrix(comprehensiveRows, on) : null;
-    const comprehensiveData = comprehensive?.items
-      .filter((item) => scope === '全部科目' || comprehensiveItems.get(item)?.tone || item === '净利润')
-      .filter((item) => shown.some((p) => comprehensive.value(item, p) != null))
-      .map((item) => {
-        const tone = comprehensiveItems.get(item)?.tone;
-        return { ...makeStatementRow(comprehensive, item, tone ? 'key' : 'item'), tone };
-      });
     return <>
       <Card size="small" title="报表明细" extra={<Space size={10}>
         {disclosure && <a href={disclosure} target="_blank" rel="noreferrer">{label(latest)} 原文</a>}
@@ -610,31 +636,33 @@ export default async function renderBlock(ctx, COMPANY, DISCLOSURES = {}) {
           .vi-fs .vi-expense-detail > td { background: #f8f5fc !important; }
           .vi-fs .vi-expense-detail:hover > td { background: #f2ecfa !important; }
           .vi-fs :is(.vi-expense-heading, .vi-expense-detail) > td:first-child { box-shadow: inset 3px 0 #b9a5d5; }
-          .vi-ci .ant-table-thead > tr > th { background: #f4f1fa; color: #344054; }
-          .vi-ci .vi-ci-valuation > td { background: #f4eefe !important; }
-          .vi-ci .vi-ci-total > td { background: #e8f6f1 !important; }
-          .vi-ci .vi-ci-parent > td { background: #edf4ff !important; }
+          .vi-fs .vi-item-note-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-inline-start: 6px;
+            padding: 0 5px;
+            height: 17px;
+            border-radius: 999px;
+            border: 1px solid #c7d7fe;
+            background: #eff4ff;
+            color: #175cd3;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1;
+            vertical-align: middle;
+            cursor: help;
+          }
+          .vi-fs .vi-item-note-badge:hover {
+            background: #dce8ff;
+            border-color: #175cd3;
+          }
         `}</style>
         <div className="vi-fs">
-          {showComprehensive && <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>合并利润表</h3>}
           <Table columns={columns} dataSource={dataSource} pagination={false} bordered size="small" scroll={{ x: 'max-content', y: 620 }}
             rowClassName={(r) => r.kind === 'key' ? 'vi-key-row' : /^(balance|expense)-/.test(r.kind) ? `vi-${r.kind}` : ''} />
         </div>
       </Card>
-      {showComprehensive && <section aria-labelledby="vi-ci-heading">
-        <Card size="small"
-          styles={{ header: { background: '#f4f1fa', color: '#344054' } }}
-          title={<h3 id="vi-ci-heading" style={{ fontWeight: 600, margin: 0 }}>合并综合收益表</h3>}
-          extra={<Text type="secondary" style={{ fontSize: 12 }}>金额单位 {commonUnit ?? '见各期单元格'}</Text>}>
-          <p style={{ fontSize: 12, color: token.colorTextSecondary, marginBottom: 8 }}>
-            净利润加其他综合收益得到综合收益总额。其他综合收益按税后口径列示。
-          </p>
-          {comprehensiveData.length ? <div className="vi-ci">
-            <Table columns={columns} dataSource={comprehensiveData} pagination={false} bordered size="small"
-              scroll={{ x: 'max-content' }} rowClassName={(row) => row.tone ? `vi-ci-${row.tone}` : ''} />
-          </div> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="所选期间无可用综合收益明细" />}
-        </Card>
-      </section>}
     </>;
   };
 

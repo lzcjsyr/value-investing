@@ -62,18 +62,6 @@ return {
 };
 """
 
-FIT = r"""const rows = ctx.data?.objects || [];
-return {
-  animation: false,
-  grid: { left: 12, right: 30, top: 16, bottom: 12, containLabel: true },
-  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  xAxis: { type: 'value', min: 0, max: 5, interval: 1, splitLine: { lineStyle: { color: '#edf0f4' } } },
-  yAxis: { type: 'category', inverse: true, data: rows.map((row) => row['维度']), axisTick: { show: false } },
-  series: [{ name: '评分', type: 'bar', barMaxWidth: 22, itemStyle: { color: '#5470c6' },
-    label: { show: true, position: 'right' }, data: rows.map((row) => Number(row['评分'])) }],
-};
-"""
-
 PAYOUT = r"""const rows = ctx.data?.objects || [];
 return {
   animation: false,
@@ -150,5 +138,4 @@ def charts(existing):
     add('price', '港股收盘价（港元/普通股，不复权）',
         {'x': 'obs_date', 'y': '股价', 'label': '港股收盘价', 'kind': 'line', 'unit': '港元', 'digits': 2},
         sql="SELECT o.obs_date,o.value AS 股价 FROM vi_obs_current o JOIN vi_company_base co ON co.price_metric_id=o.metric_id AND co.code='01698.HK' ORDER BY o.obs_date")
-    add('fit', '价值投资适配度（各项 0—5 分）', raw=FIT)
     return out

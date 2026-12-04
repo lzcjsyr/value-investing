@@ -1,5 +1,5 @@
 """三层估值的种子（2026-11-11 重构）：一家公司的估值数据（估值设置、业务口径、假设依据、资产负债重估、调整后利润表、增长）
-写成 companies/<公司>/greenwald.sql。空库重建时在该公司全部种子之后执行（要引用论点与假设依据）。
+写成 companies/<公司>/greenwald.sql。空库重建时在该公司全部种子之后执行（需要假设依据）。
 
 两种来源：
   companies/<公司>/greenwald.py 的 build(db)    研究过的公司（腾讯音乐）：数字在脚本里推导，改脚本 → 重新生成 → 执行
@@ -12,7 +12,7 @@
 build(db) 返回：
   company      公司表的估值设置（as_of、shares、value_layer、layer_reason、av_basis 资产价值口径、repro_cost 重建成本）与备注 notes
   businesses   估值用到的业务（按编号新增或更新：name、boundary、asset_boundary、sort、capital_basis 口径）
-  judgments    假设依据（按编号新增或更新；theses＝关联论点编号）；drop_judgments＝要删掉的依据编号
+  judgments    假设依据（按编号新增或更新；moats＝依据壁垒编号）；drop_judgments＝要删掉的依据编号
   bs_items     资产负债重估（全公司，不分业务）：category（经营资产/经营负债＝经营资本，其余＝资产负债桥）、line_item、name、haircut、adjustment、basis、judgments
   epv          调整后利润表：business、sort、name、section、direction、formula、method、value、from_year、to_year、note、judgments
   growth       增长：business、growth、ronic、adv_years、note、judgments（每块业务一行）
@@ -99,15 +99,15 @@ def sql(code, d):
         out.append(f"DELETE FROM vi_judgment_base WHERE company_id = {co} AND code = {lit(c)};")
     for j in d.get('judgments', []):
         j = dict(j)
-        theses = j.pop('theses', None)
+        moats = j.pop('moats', None)
         j = {k: v for k, v in j.items() if v is not None}
         out.append(f"INSERT INTO vi_judgment_base ({', '.join(['company_id'] + list(j))}) VALUES ({', '.join([co] + [lit(v) for v in j.values()])}) "
                    f"ON CONFLICT (company_id, code) DO UPDATE SET {', '.join(f'{k} = EXCLUDED.{k}' for k in j if k != 'code')};")
-        if theses is not None:
-            out.append(f"DELETE FROM vi_lnk_judgment_theses WHERE judgment_id = {jd(j['code'])};")
-            for t in theses:
-                out.append(f"""INSERT INTO vi_lnk_judgment_theses (judgment_id, thesis_id, "createdAt", "updatedAt")
-SELECT {jd(j['code'])}, t.id, now(), now() FROM vi_thesis_base t WHERE t.company_id = {co} AND t.code = {lit(t)} ON CONFLICT DO NOTHING;""")
+        if moats is not None:
+            out.append(f"DELETE FROM vi_lnk_judgment_moats WHERE judgment_id = {jd(j['code'])};")
+            for moat in moats:
+                out.append(f"""INSERT INTO vi_lnk_judgment_moats (judgment_id, moat_id, "createdAt", "updatedAt")
+SELECT {jd(j['code'])}, m.id, now(), now() FROM vi_moat_base m WHERE m.company_id = {co} AND m.code = {lit(moat)} ON CONFLICT DO NOTHING;""")
 
     def linked(insert, table, codes):
         if not codes:

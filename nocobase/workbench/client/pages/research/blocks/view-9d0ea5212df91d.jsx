@@ -33,8 +33,8 @@ function useWidth(ref) {
   return w;
 }
 const POWER = { 强: 3, 中: 2, 弱: 1 };
-const REF_KIND = { V: '产业链', M: '壁垒', T: '论点', B: '商业模式', J: '判断' };
-const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|T\d{1,2}|B\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
+const REF_KIND = { V: '产业链', M: '壁垒', B: '商业模式', J: '判断' };
+const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|B\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
 const codeNum = (c) => Number(String(c || '').replace(/\D/g, '')) || 0;
 const isNum = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
 const fmtNum = (v) => (isNum(v) ? Number(v).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '');
@@ -376,10 +376,9 @@ try {
     ctx.render(<Alert type="info" showIcon message={`公司表里没有代码为 ${COMPANY} 的公司`} />);
   } else {
     const scope = { company_id: { $eq: company.id } };
-    const [chain, moats, theses, biz, judgments] = await Promise.all([
+    const [chain, moats, biz, judgments] = await Promise.all([
       listRows('vi_value_chain', scope, ['competitors', 'facts']),
       listRows('vi_moat', scope),
-      listRows('vi_thesis', scope),
       listRows('vi_biz_model', scope),
       listRows('vi_judgment', scope),
     ]);
@@ -387,7 +386,6 @@ try {
     const refs = {};
     rows.forEach((r) => { refs[r.code] = r.participant; });
     moats.forEach((r) => { refs[r.code] = `${r.title}（${r.verdict || ''}）`; });
-    theses.forEach((r) => { refs[r.code] = `${r.title}${r.status ? '（' + r.status + '）' : ''}`; });
     biz.forEach((r) => { refs[r.code] = `${r.element}：${r.title}`; });
     judgments.forEach((r) => { refs[r.code] = r.title; });
     const by = {};

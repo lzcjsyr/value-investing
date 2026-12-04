@@ -79,7 +79,7 @@ INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,
 
 INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),(SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND code='S4'),'B9','成本结构','汽车毛利减汽车本身费用','汽车经营费用与 AI 投入按 J-EV-SPLIT 拆开；稳态价值加期间现金流，不再加汽车工厂账面价值。','估值参数 S4；拆分依据 J-EV-SPLIT','AI 拆分估计、价格战和执行风险。') ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;
 
-INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),'S5','AI、芯片与机器人','沿用现有估值分组，暂合并大模型、芯片与机器人；三者商业化路径不同，披露足够后可继续拆分。','直接估值沿用既有整体口径；未来投入及集团现金支持的重叠问题保留在 T4/J-AI，不因本次结构调整视作已解决。',5) ON CONFLICT (company_id,code) DO NOTHING;
+INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),'S5','AI、芯片与机器人','沿用现有估值分组，暂合并大模型、芯片与机器人；三者商业化路径不同，披露足够后可继续拆分。','直接估值沿用既有整体口径；未来投入及集团现金支持的重叠问题保留在 M8/J-AI，不因本次结构调整视作已解决。',5) ON CONFLICT (company_id,code) DO NOTHING;
 
 INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),(SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND code='S5'),'B1','客户细分','客户与付费场景尚待明确','大模型、芯片、机器人目前合并跟踪，不能认定三者具有同一种已验证的付费客户。',NULL,'客户、收入及对内对外使用口径待核验。') ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;
 
@@ -97,7 +97,7 @@ INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,
 
 INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),(SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND code='S5'),'B8','重要合作','研发与产业合作待持续核验','不从可比公司估值推断小米实际客户、合作条款或供应关系。',NULL,'技术生态与外部依赖变化。') ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;
 
-INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),(SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND code='S5'),'B9','成本结构','研发投入与资金口径须单列','沿用原整体直接估值，暂不新增成本扣减；可比估值自带现金而小米由集团出资的口径风险保留在 T4/J-AI。','费用与资金边界见 J-AI、J-EV-SPLIT','不能将资金口径尚待裁决解释为已经消除重复计价。') ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;
+INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,metric,trend) VALUES ((SELECT id FROM vi_company_base WHERE code='01810.HK'),(SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND code='S5'),'B9','成本结构','研发投入与资金口径须单列','沿用原整体直接估值，暂不新增成本扣减；可比估值自带现金而小米由集团出资的口径风险保留在 M8/J-AI。','费用与资金边界见 J-AI、J-EV-SPLIT','不能将资金口径尚待裁决解释为已经消除重复计价。') ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;
 
 INSERT INTO vi_lnk_biz_model_facts(biz_model_id,fact_id,"createdAt","updatedAt")
 SELECT DISTINCT canvas.id,f.id,now(),now() FROM (VALUES ('S1','B1','2026 年二季度手机出货'),('S1','B1','2026 年二季度中国大陆：'),('S1','B2','2026 年二季度手机出货'),('S1','B3','小米之家：'),('S1','B4','全球月活（12 月）'),('S1','B7','2025 年研发'),('S1','B8','存储成本：'),('S1','B9','生态营业费用率'),('S1','B9','2026 年上半年分业务：'),('S2','B1','AIoT 连接设备'),('S2','B2','AIoT 连接设备'),('S2','B3','小米之家：'),('S2','B4','AIoT 连接设备'),('S2','B5','2025 年 IoT 收入'),('S2','B5','2026 年二季度 IoT'),('S2','B6','AIoT 连接设备'),('S2','B9','生态营业费用率'),('S2','B9','2026 年上半年分业务：'),('S3','B1','全球月活 2026'),('S3','B1','2025 年广告收入'),('S3','B2','互联网服务：'),('S3','B3','全球月活（12 月）'),('S3','B4','全球月活（12 月）'),('S3','B5','互联网服务：'),('S3','B5','2025 年广告收入'),('S3','B6','全球月活 2026'),('S3','B7','互联网服务：'),('S3','B9','生态营业费用率'),('S3','B9','2026 年上半年分业务：'),('S4','B1','新一代 SU7'),('S4','B2','2025 年交付'),('S4','B3','小米之家：'),('S4','B4','新一代 SU7'),('S4','B5','2025 年交付'),('S4','B5','2026 年二季度汽车及 AI'),('S4','B6','2026 年上半年资本开支'),('S4','B7','2026 年上半年资本开支'),('S4','B9','汽车及 AI 分部经营开支：'),('S5','B2','管理层：未来三年 AI'),('S5','B2','MiMo-V2.5'),('S5','B5','MiMo-V2.5'),('S5','B6','管理层：未来三年 AI'),('S5','B6','MiMo-V2.5'),('S5','B7','管理层：未来三年 AI'),('S5','B7','2025 年研发'),('S5','B9','管理层：未来三年 AI'),('S5','B9','大模型公司按收入')) e(business_code,canvas_code,fact_prefix)
@@ -111,7 +111,7 @@ SELECT (SELECT id FROM vi_company_base WHERE code='01810.HK'),'2026-10-26','打�
 '集团九项画布与分部估值没有业务关联；固定资产只能通过其他调整表达。',
 '五块业务身份连接分业务画布和三情景估值；现金、投资与负债独立汇总；经营固定资产登记为已含业务估值，不重复加计。',
 '按用户要求区分业务估值和资产估值，并明确共享费用、经营资产与未来投入的边界。',
-'沿用已有事实与估值输入；不新增资产公允价值，也不裁决 T4／J-AI 的资金口径争议。',
+'沿用已有事实与估值输入；不新增资产公允价值，也不裁决 M8／J-AI 的资金口径争议。',
 '隔离迁移与空库重建通过；原三情景估值不变；独立固定资产、情景覆盖、缺失金额与重复计价边界已验证。'
 WHERE NOT EXISTS(SELECT 1 FROM vi_change_log_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND title='打通多业务商业模式与业务／资产估值');
 COMMIT;

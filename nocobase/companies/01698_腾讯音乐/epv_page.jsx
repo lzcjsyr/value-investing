@@ -21,14 +21,13 @@ async function list(name, filter, appends = [], pageSize = 500) {
 async function load() {
  const [co] = await list('vi_company', { code: { $eq: '01698.HK' } });
  const scope = { company_id: { $eq: co.id } };
- const [values, units, lines, judgments, stmts, moats, theses, risks, metrics, checks, settings, bsItems] = await Promise.all([
+ const [values, units, lines, judgments, stmts, moats, risks, metrics, checks, settings, bsItems] = await Promise.all([
   list('vi_gw_value', scope),
   list('vi_gw_unit', scope),
   list('vi_epv', scope, ['judgments'], 200),
-  list('vi_judgment', scope, ['theses'], 200),
+  list('vi_judgment', scope, ['moats'], 200),
   list('vi_fin_stmt', { ...scope, stmt: { $in: ['利润表', '现金流量表'] } }, [], 2000),
   list('vi_moat', scope),
-  list('vi_thesis', scope),
   list('vi_risk', scope),
   list('vi_metric', scope, [], 200),
   list('vi_check', scope),
@@ -41,7 +40,6 @@ async function load() {
   lines: lines.sort(bySort('sort')),
   judgments: new Map(judgments.map((j) => [j.code, j])),
   stmts, moats: moats.sort((a, b) => String(a.code).localeCompare(String(b.code))),
-  theses: theses.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   risks: risks.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   metrics: new Map(metrics.map((m) => [m.code, m])),
   checks: checks.sort(bySort('id')),
@@ -348,7 +346,7 @@ function MarginHistoryChart({ hist, unit, costOfRev, peerNcmOpm, peerSpotOpm, to
 
 function EpvContent({ d }) {
  const { token } = theme.useToken();
- const { co, v, unit, lines, judgments, stmts, moats, theses, risks, metrics, checks, hurdle, bsItems = [] } = d;
+ const { co, v, unit, lines, judgments, stmts, moats, risks, metrics, checks, hurdle, bsItems = [] } = d;
  const [viewMode, setViewMode] = React.useState('full');
  const [openRows, setOpenRows] = React.useState(() => new Set());
  const bridgeItems = bsItems.filter((i) => i.role === '资产负债桥');
@@ -466,7 +464,7 @@ function EpvContent({ d }) {
   ...revLines.map(toRow),
   { key: 't-rev', kind: 'sub', label: '＝ 正常化营业收入合计', norm: unit.revenue, ratio: 1, h: revH },
   { key: 's2', kind: 'sec', title: '二、功能法经营成本与费用（官方报表全历史连续，对接毛利率护城河）' },
-  ...(cogsLine ? [toRow(cogsLine), { key: 't-gp', kind: 'sub', label: '＝ 正常化毛利', norm: baseRev - baseCogs, ratio: baseGm, h: gpH }, { key: 'p-gm', kind: 'pct', label: '　毛利率（M1 真实壁垒警戒线 40% / T1 42%）', norm: baseGm, h: gmH }] : []),
+  ...(cogsLine ? [toRow(cogsLine), { key: 't-gp', kind: 'sub', label: '＝ 正常化毛利', norm: baseRev - baseCogs, ratio: baseGm, h: gpH }, { key: 'p-gm', kind: 'pct', label: '　毛利率（M1 真实壁垒警戒线 40% / M1 42%）', norm: baseGm, h: gmH }] : []),
   ...costLines.filter((l) => l !== cogsLine).map(toRow),
   { key: 't-core', kind: 'sub', label: '＝ 核心经营利润（调整前 EBIT）', norm: unit.ebit_reported, ratio: unit.ebit_reported / unit.revenue, h: coreH },
   { key: 'p-core', kind: 'pct', label: '　核心经营利润率（对比 2025 顶点 29.4% · 网易云 18.9% · Spotify 13.5%）', norm: unit.ebit_reported / unit.revenue, h: opmH },
@@ -549,7 +547,7 @@ function EpvContent({ d }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
              <Tag color="blue" style={{ marginInlineEnd: 0 }}>{j.code}</Tag>
              <b>{j.title}</b>
-             {(j.theses || []).map((t) => <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'} style={{ marginInlineEnd: 0 }}>{t.code} · {t.status}</Tag>)}
+             {(j.moats || []).map((m) => <Tag key={m.id} color={m.verdict === '真实壁垒' ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>{m.code} {m.title}</Tag>)}
              <Link href="/admin/__BASIS_UID__" style={{ fontSize: 12 }}>编辑假设依据 →</Link>
             </div>
             {j.judgment && <p style={{ color: token.colorTextSecondary }}><b>判断：</b>{j.judgment}</p>}
@@ -690,7 +688,7 @@ function EpvContent({ d }) {
         <div className="chk-desc">利息收入（2025 年 10.5 亿）、一次性投资收益（2025 年 26.3 亿）、联营损益与融资成本全部划入「不计入」，对应的 515 亿现金、186 亿股权与 221 亿有息负债在 ④ 独立计价。</div>
        </div>
        <div className="chk">
-        <div className="chk-top"><span>5. 利润含金量验真（T6 经营现金流覆盖）</span><Tag color="green" style={{ marginInlineEnd: 0 }}>真现金</Tag></div>
+        <div className="chk-top"><span>5. 利润含金量验真（J-OPCASH 经营现金流覆盖）</span><Tag color="green" style={{ marginInlineEnd: 0 }}>真现金</Tag></div>
         <div className="chk-desc">2022–2025 累计经营现金流 <b>{fmt(sum4Cfo, 1)} 亿</b>，为核心经营利润（{fmt(sum4Core, 1)} 亿）的 <b>{fmt(sum4Core > 0 ? sum4Cfo / sum4Core : null, 2)} 倍</b>；近四季 CFO 达 <b>{fmt(hist.ttmPoint.cfo, 1)} 亿</b>，远覆盖正常化 E（{fmt(unit.earnings, 1)} 亿）。</div>
        </div>
       </div>
@@ -716,7 +714,7 @@ function EpvContent({ d }) {
     {viewMode !== 'nature' ? (
      <>
       <div className="note-bar">
-       <span>蓝色列为<b>正常化年度估算</b>（实时读自 <code>vi_epv</code>）。全历史采用同一功能法口径，点击任意带「依据」行可展开测算说明、假设判断与关联论点。</span>
+       <span>蓝色列为<b>正常化年度估算</b>（实时读自 <code>vi_epv</code>）。全历史采用同一功能法口径，点击任意带「依据」行可展开测算说明、假设判断与依据壁垒。</span>
        <Link href="/admin/__BASIS_UID__" style={{ fontSize: 12.5 }}>管理全部假设依据 →</Link>
       </div>
       <div className="tbl-wrap">
@@ -906,11 +904,6 @@ function EpvContent({ d }) {
         </div>
         <div style={{ color: token.colorTextSecondary }}>{m.financial_link || m.mechanism}</div>
        </div>
-      ))}
-     </div>
-     <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${token.colorSplit}`, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-      {theses.filter((t) => ['T1', 'T2', 'T3', 'T4', 'T6'].includes(t.code)).map((t) => (
-       <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'} style={{ marginInlineEnd: 0 }}>{t.code} · {t.status}</Tag>
       ))}
      </div>
     </section>

@@ -62,7 +62,7 @@ try {
     assert.equal(tabs, selected.reduce((count, page) => count + page.tabs.length, 0));
   }
 
-  const canvas = entries.find((entry) => entry.documentTitle === '长江电力 · 商业模式拆解');
+  const canvas = entries.find((entry) => entry.documentTitle === '长江电力 · 商业模式');
   const risk = entries.find((entry) => entry.documentTitle === '长江电力 · 风险分析');
   const screen = await context.newPage();
   await screen.goto(new URL('research/' + canvas.id, base).href);

@@ -13,19 +13,18 @@ function Facets({ event, facts }) {
       <div>
         <Space wrap>
           <span style={{ fontSize: 18, fontWeight: 600 }}>{event.name}</span>
-          {event.status ? <Tag color={event.status === '已完成' ? 'default' : event.status === '待观察' ? 'gold' : 'blue'}>{event.status}</Tag> : null}
-          {event.period ? <Text type="secondary">{event.period}</Text> : null}
-          {event.category ? <Tag>{event.category}</Tag> : null}
+          {event.status ? <Tag color={event.status === '已结束' ? 'green' : 'blue'}>{event.status}</Tag> : null}
+          {event.occurred_at ? <Text type="secondary">{event.occurred_at}</Text> : null}
         </Space>
         {event.summary ? <Paragraph style={{ marginTop: 8, marginBottom: 0, lineHeight: 1.8 }}>{event.summary}</Paragraph> : null}
       </div>
       <div style={{ fontSize: 13, fontWeight: 600, borderTop: `1px solid ${token.colorSplit}`, paddingTop: 12 }}>
-        各个侧面（{facts.length} 条，按截至日期排列；新增或修改到“全部事实”标签，选“所属事项”）
+        各个侧面（{facts.length} 条，按发生时间排列；新增或修改到“全部事实”标签，选“所属事项”）
       </div>
       {facts.length === 0 ? <Empty description="还没有挂侧面" /> : (
         <Timeline items={facts.map((f) => ({
           color: VERIFY[f.verify_status] || 'gray',
-          label: <span style={{ whiteSpace: 'nowrap' }}>{f.as_of || f.period || '—'}</span>,
+          label: <span style={{ whiteSpace: 'nowrap' }}>{f.occurred_at || '—'}</span>,
           children: (
             <div>
               <Space wrap size={6}>
@@ -51,7 +50,7 @@ try {
     const get = async (url, params) => (await ctx.request({ url, params }))?.data?.data;
     const [event] = (await get('vi_event:list', { filter: JSON.stringify({ id: { $eq: id } }), pageSize: 1 })) || [rec];
     const facts = (await get('vi_fact:list', { filter: JSON.stringify({ event_id: { $eq: id } }), appends: ['source'],
-                                               sort: ['as_of', 'id'], pageSize: 500 })) || [];
+                                               sort: ['occurred_at', 'id'], pageSize: 500 })) || [];
     ctx.render(<Facets event={event || rec} facts={facts} />);
   }
 } catch (error) {

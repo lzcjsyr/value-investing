@@ -39,8 +39,8 @@ const byCode = (a, b) => codeNum(a.code) - codeNum(b.code) || String(a.code).loc
 const head = (s) => String(s || '').split(/[：:]/)[0];
 const short = (s, n = 16) => { const x = head(String(s || '').replace(/^伪壁垒[：:]\s*/, '')).replace(/（[^）]*）/g, '').trim(); return x.length > n ? x.slice(0, n) + '…' : x; };
 const clamp = (n) => ({ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: n, WebkitBoxOrient: 'vertical', wordBreak: 'normal', overflowWrap: 'anywhere' });
-const REF_KIND = { V: '产业链', M: '壁垒', T: '论点', B: '商业模式', J: '假设依据', R: '风险' };
-const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|T\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
+const REF_KIND = { V: '产业链', M: '壁垒', B: '商业模式', J: '假设依据', R: '风险' };
+const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
 
 // 设计约定：颜色只出现在圆点、色条这类标记上（表示状态），文字一律用正文色；
 // 字号三级：结论 22、卡片标题 15—16、正文 14；灰字只用于编号和辅助说明。
@@ -283,14 +283,13 @@ function Shell({ eyebrow, headline, hint, stats, notice, main, detail, sel, deta
 
 // 所有编号 → 标题（正文里的引用悬停用）
 async function loadRefs(scope) {
-  const [chain, moats, theses, biz, judgments, risks] = await Promise.all([
-    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_thesis', scope), listRows('vi_biz_model', scope),
+  const [chain, moats, biz, judgments, risks] = await Promise.all([
+    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_biz_model', scope),
     listRows('vi_judgment', scope), listRows('vi_risk', scope),
   ]);
   const refs = {};
   chain.forEach((r) => { refs[r.code] = r.participant; });
   moats.forEach((r) => { refs[r.code] = `${r.title}（${r.verdict || ''}）`; });
-  theses.forEach((r) => { refs[r.code] = `${r.title}${r.status ? '（' + r.status + '）' : ''}`; });
   biz.filter((r) => !r.business_id).forEach((r) => { refs[r.code] = `${r.element}：${r.title}`; });
   judgments.forEach((r) => { refs[r.code] = r.title; });
   risks.forEach((r) => { refs[r.code] = r.title; });
@@ -358,7 +357,6 @@ function Matrix({ rows, sel, onSelect, compact }) {
 function Detail({ r, refs }) {
   const { status, level } = useUI();
   if (!r) return <Empty description="点击矩阵里的风险查看详情" />;
-  const ts = (r.theses || []).slice().sort(byCode);
   const js = (r.judgments || []).slice().sort(byCode);
   const ms = (r.metrics || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
   return (
@@ -371,7 +369,6 @@ function Detail({ r, refs }) {
       <Section label="缓冲因素" text={r.mitigants} refs={refs} tone="pro" />
       <Section label="预警信号" text={r.early_warning} refs={refs} tone="con" />
       <Section label="触发后应对" text={r.response} refs={refs} />
-      <LinkList label="会削弱的论点" items={ts.map((x) => ({ code: x.code, title: x.title, tag: x.status || '未裁决', color: status[x.status] }))} />
       <LinkList label="估值对应的假设依据" items={js.map((j) => ({ code: j.code, title: `${j.title}${j.parameter ? '　→ ' + j.parameter : ''}` }))} />
       <LinkList label="预警指标" items={ms.map((m) => ({ code: '', title: `${m.name}${m.unit ? '（' + m.unit + '）' : ''}` }))} />
       <Facts facts={r.facts} />
@@ -380,7 +377,7 @@ function Detail({ r, refs }) {
 }
 
 boot('风险分析', async (company, scope) => {
-  const [rows, refs] = await Promise.all([listRows('vi_risk', scope, ['theses', 'judgments', 'metrics', 'facts']), loadRefs(scope)]);
+  const [rows, refs] = await Promise.all([listRows('vi_risk', scope, ['judgments', 'metrics', 'facts']), loadRefs(scope)]);
   rows.sort(byCode);
   function Page() {
     const { t, fs, level } = useUI();
@@ -408,7 +405,7 @@ boot('风险分析', async (company, scope) => {
     );
     return (
       <Shell eyebrow={`${company.name} · 风险分析`} headline={headline}
-             hint={`${top.level || ''}风险，${top.treatment || '估值处理未填'}。右上角是可能性高、冲击大的风险；点风险看传导路径和对应的论点、预警指标。`}
+             hint={`${top.level || ''}风险，${top.treatment || '估值处理未填'}。右上角是可能性高、冲击大的风险；点风险看传导路径和对应的假设依据、预警指标。`}
              stats={<Stats items={[...['重大', '重要', '一般'].map((l) => ({ label: l, value: rows.filter((r) => r.level === l).length, unit: '项', color: level[l] })),
                                    { label: '未计入估值', value: notIn.length, unit: '项' }]} />}
              notice={<Notice items={todo} />} main={main} sel={sel} detail={<Detail r={rows.find((r) => r.code === sel)} refs={refs} />} />

@@ -1,21 +1,6 @@
 -- 小米集团研究增强（2026-11-05）：汽车与手机同业毛利率接入；待办推进。
 -- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
-UPDATE vi_thesis_base SET decisive_evidence = '月度交付（四季度能否月均 5.5 万辆以上）；2027 年交付与 ASP；汽车及 AI 分部毛利率与经营损益；海外首年销量。'
-  || '同业对比（跟踪脚本，公告口径）：2025 年小米汽车及 AI 分部毛利率 24.3%，小鹏 18.9%、蔚来 15.5%、零跑 14.5%，领先明显；2026 年上半年降到 19.6%（一季度 20.1%、二季度 19.3%），已略低于小鹏（20.6%）、仍高于零跑（11.7%）——“比同业更赚钱”的优势在收窄，看三季度能否止跌。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND code = 'T3';
-
-UPDATE vi_thesis_base SET decisive_evidence = '2026 年三、四季度及 2027 年上半年的手机毛利率与 ASP、生态营业费用率；DRAM/NAND 合约价；出货份额。'
-  || '对照（跟踪脚本）：传音控股单季毛利率 2026 年一至三季度 22.0%、23.2%、22.7%，同期小米智能手机 10.1%、8.5%（三季度待公告）——存储涨价下传音毛利率反而上升，说明不是全行业同压；小米的回落更多来自自身产品与定价结构，验证“周期过后能回到 11%—12%”时要看高端机占比。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND code = 'T2';
-
-WITH co AS (SELECT id FROM vi_company_base WHERE code = '01810.HK')
-INSERT INTO vi_lnk_thesis_basis_metrics (thesis_id, metric_id, "createdAt", "updatedAt")
-SELECT t.id, m.id, now(), now() FROM vi_thesis_base t JOIN vi_metric_base m ON m.company_id = t.company_id AND
-  ((t.code = 'T3' AND m.name IN ('同业毛利率：理想汽车', '同业毛利率：小鹏汽车', '同业毛利率：零跑汽车', '同业毛利率：蔚来'))
-   OR (t.code = 'T2' AND m.name = '同业毛利率：传音控股'))
-WHERE t.company_id = (SELECT id FROM co) ON CONFLICT DO NOTHING;
-
 UPDATE vi_issue_base SET status = '处理中', progress = '2026-11-05：汽车同业（理想、小鹏、零跑、蔚来）与手机同业（传音）的毛利率改用公告口径，由跟踪脚本每期更新（track.py）；交付、份额、单车利润仍需以公司公告或年报核对。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND code = 'Q08';
 

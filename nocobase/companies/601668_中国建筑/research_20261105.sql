@@ -1,33 +1,6 @@
--- 中国建筑研究增强（2026-11-05）：行业高频（国家统计局）与六家建筑央企同口径对比接入；三季报核对；待办推进。
--- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
--- 1. 论点的决定性证据：写入已测算的读数
-UPDATE vi_thesis_base SET decisive_evidence = '建筑新签占全国的比重（中建协年度统计）；订单结构（工业、能源、住宅、海外占比）；新接项目毛利率；应收增速与收入增速之差。'
-  || '季度读数（2026-11，国家统计局）：1—9 月公司新签 +0.4%、全国建筑业总产值 −13.8%；公司房建新开工 −18.1%、全国房地产新开工 −24.9%——降幅都小于全国，份额仍在提升。10 月建筑业商务活动指数 48.0（收缩）。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'T1';
-
-UPDATE vi_thesis_base SET verdict = verdict || '（2026-11 更新：三季报前三季度收入 −14.3%、三季度单季约 −20%，比“下半年约 −8%”差；2026 年更可能在 −13% 到 −15%，基准是否下调见待办 Q02。）'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'T2' AND verdict NOT LIKE '%2026-11 更新%';
-
-UPDATE vi_thesis_base SET decisive_evidence = '年度经营现金流÷归母净利；应收＋合同资产增速与收入增速之差；政府债权回收与逾期金额；PPP 回款；应付账款变化。'
-  || '同业对比（跟踪脚本，六家建筑央企同口径，年末应收账款＋合同资产 ÷ 全年营业收入）：中国建筑 2021 年 20.9% → 2025 年 48.2%，同业中位数 33.9% → 57.3%——垫资强度低于同业约 9 个百分点，但上升速度与同业相当。'
-  || '还没取得：应收与合同资产的账龄结构、坏账准备计提比例、政府类客户占比（应收＋合同资产 2026 年中 1.18 万亿元、PPP 相关非流动资产约 4,900 亿元，是 PB 0.37 倍的核心原因）。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'T4';
-
-UPDATE vi_thesis_base SET decisive_evidence = '年度 ROE；减值是否收敛（T8）；地产利润是否企稳；留存利润的增量回报。'
-  || '同业对比（跟踪脚本，归母净利 ÷ 年初年末平均归母权益）：中国建筑 2021—2025 年 16.0%、14.0%、13.4%、10.4%、8.2%，六家建筑央企中位数 8.8%、9.3%、8.5%、7.5%、5.8%——始终高出 2.4—7 个百分点，但下降斜率与同业相同，已接近资本成本 7.6%。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'T7';
 
 -- 2. 依据指标与跟踪指标
-WITH co AS (SELECT id FROM vi_company_base WHERE code = '601668.SH')
-INSERT INTO vi_lnk_thesis_basis_metrics (thesis_id, metric_id, "createdAt", "updatedAt")
-SELECT t.id, m.id, now(), now() FROM vi_thesis_base t JOIN vi_metric_base m ON
-  (t.code = 'T1' AND ((m.company_id IS NULL AND m.code IN ('NBS.PMI.CONSTRUCTION', 'NBS.CONSTRUCTION.OUTPUT', 'NBS.RE.NEWSTART'))))
-  OR (t.code = 'T2' AND ((m.company_id IS NULL AND m.code IN ('NBS.CONSTRUCTION.OUTPUT', 'NBS.RE.INVEST', 'NBS.RE.NEWSTART'))))
-  OR (t.code = 'T4' AND m.company_id = t.company_id AND m.name IN ('（应收账款＋合同资产）÷营业收入', '同业（应收账款＋合同资产）÷营业收入中位数'))
-  OR (t.code = 'T7' AND m.company_id = t.company_id AND m.name IN ('归母ROE（同业口径）', '同业ROE中位数（六家建筑央企）'))
-  OR (t.code = 'T3' AND m.company_id = t.company_id AND m.name = '同业毛利率中位数（六家建筑央企）')
-WHERE t.company_id = (SELECT id FROM co) ON CONFLICT DO NOTHING;
 
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '601668.SH')
 INSERT INTO vi_lnk_judgment_metrics (judgment_id, metric_id, "createdAt", "updatedAt")
@@ -51,8 +24,6 @@ UPDATE vi_judgment_base SET judgment = '2026 年 0.395（全年收入约 17,930 
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'J-P';
 UPDATE vi_judgment_base SET judgment = '2026 年 34.54%（每股 0.2718 元不变：三季报后归母下调到约 325 亿元，派息率随之由 31.44% 升到 34.54%，2026-11-05），2027 年起回到 32%、每年 +1pt，2035 年 40%（2027 年派息率低于 2026 年，但每股股息仍上升到约 0.277 元）。理由：经营现金流在改善、扩张资本下降，2029 年起 FCFE 高于计划股息；终值按永续增长 1% 计，可持续派息率远高于 40%，40% 偏保守。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'J-PAYOUT';
-UPDATE vi_thesis_base SET verdict = replace(verdict, '基准是否下调见待办 Q02。）', '基准已于 2026-11-05 下调为约 17,930 亿元（−14%），见待办 Q02。）')
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'T2';
 UPDATE vi_issue_base SET status = '处理中', progress = '2026-11-05 已按三季报修正（你确认）：J-P 2026 年收入转化率 0.414 → 0.395（收入约 17,933 亿元，−13.9%），付现成本按核心利润率 6.6% 同步重算；J-PAYOUT 2026 年派息率 31.44% → 34.54%（每股股息 0.2718 元持平）。基准 2026 年归母 357.2 → 325.2 亿元；股息贴现每股价值不变（5.42 元，股息路径未变），现金支持价值降到 5.34 元。'
   || '依据：前三季度营收 13,357 亿元（−14.3%）、三季度单季 −20.0%，归母 287.1 亿元（−24.8%），减值 101.6 亿元（+27.4%）。年报出来后核验全年，2027 年 0.405 一并复核后标“已核验”。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND code = 'Q02';

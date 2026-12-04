@@ -102,7 +102,7 @@ CREATE TABLE vi_source_base (
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  source_number text UNIQUE
+  code text UNIQUE
 );
 
 COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【竞争对手】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
@@ -134,8 +134,7 @@ CREATE TRIGGER vi_source_base_touch BEFORE UPDATE ON vi_source_base FOR EACH ROW
 CREATE TABLE vi_event_base (
   id bigserial PRIMARY KEY,
   name text,
-  category text,
-  status text,
+  status text CONSTRAINT vi_event_tracking_status_check CHECK (status IN ('跟踪中', '已结束')),
   period text,
   summary text,
   company_id bigint,
@@ -147,9 +146,7 @@ COMMENT ON TABLE vi_event_base IS '事项：一件事一行（并购、监管变
 
 COMMENT ON COLUMN vi_event_base.name IS '事项：短名称，不带数字，如“喜马拉雅收购”';
 
-COMMENT ON COLUMN vi_event_base.category IS '类别（可选：经营、财务、资本开支、分红、债务、政策、治理、竞争、估值方法、其他）';
-
-COMMENT ON COLUMN vi_event_base.status IS '状态（可选：进行中、已完成、持续、待观察）';
+COMMENT ON COLUMN vi_event_base.status IS '跟踪状态（可选：跟踪中、已结束）';
 
 COMMENT ON COLUMN vi_event_base.period IS '时间：发生或持续的时间，如 2026、2018—2025';
 
@@ -172,14 +169,15 @@ CREATE TABLE vi_fact_base (
   event_id bigint,
   source_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  code text UNIQUE
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【产业链与五力】【竞争对手】【竞争壁垒】【核心论点】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【产业链与五力】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
-COMMENT ON COLUMN vi_fact_base.category IS '类别（可选：经营、财务、资本开支、分红、债务、政策、治理、水文、估值方法、其他）';
+COMMENT ON COLUMN vi_fact_base.category IS '类别（可选：宏观、经营、财务、治理与监管）';
 
 COMMENT ON COLUMN vi_fact_base.statement IS '陈述：写清这个侧面发生了什么、关键数字与出处';
 
@@ -244,7 +242,7 @@ CREATE TABLE vi_biz_model_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用商业模式画布 9 项讲清公司怎么赚钱；引用【定性事实】【业务分部】【指标】。商业模式画布 9 项，每块业务一项一行（B1—B9 按画布顺序）；所属业务留空表示集团整体或共性，不表示自动继承。投资者关心的内容放进画布：盈利公式的收入一侧、收入结构、单价、增长与周期写在“收入来源”；盈利公式的成本一侧、成本构成、单位利润、资本需求与现金循环写在“成本结构”。只写事实与机制；有争议、决定价值的判断写在核心论点里。';
+COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用商业模式画布 9 项讲清公司怎么赚钱；引用【定性事实】【业务分部】【指标】。商业模式画布 9 项，每块业务一项一行（B1—B9 按画布顺序）；所属业务留空表示集团整体或共性，不表示自动继承。投资者关心的内容放进画布：盈利公式的收入一侧、收入结构、单价、增长与周期写在“收入来源”；盈利公式的成本一侧、成本构成、单位利润、资本需求与现金循环写在“成本结构”。只写事实与机制；';
 
 COMMENT ON COLUMN vi_biz_model_base.code IS '编号：B1—B9，按画布顺序；在公司和所属业务内唯一';
 
@@ -388,6 +386,7 @@ CREATE TABLE vi_moat_base (
   counter text,
   replication text,
   threats text,
+  review_conditions text,
   check_metric text,
   check_op text,
   check_threshold double precision,
@@ -397,7 +396,7 @@ CREATE TABLE vi_moat_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_moat_base IS '竞争壁垒：公司有哪些护城河，各靠什么机制成立；引用【定性事实】【核心论点】【指标】【历史年度】；被【质量自检】引用。每一项候选壁垒：机制、财务体现、证据、反证、复制难度；看起来像壁垒其实不是的（伪壁垒）也要列出。壁垒能不能持续，在核心论点里正反论证并关联到这里。可设自动检查，读取历史年度。';
+COMMENT ON TABLE vi_moat_base IS '竞争壁垒：公司有哪些护城河，各靠什么机制成立；引用【定性事实】【指标】【历史年度】；被【假设依据】【质量自检】引用。每一项候选壁垒：机制、财务体现、证据、反证、复制难度；看起来像壁垒其实不是的（伪壁垒）也要列出。在本表判断壁垒能否持续，记录检验条件；能量化时可设年度自动检查。';
 
 COMMENT ON COLUMN vi_moat_base.code IS '编号：如 M1';
 
@@ -423,6 +422,8 @@ COMMENT ON COLUMN vi_moat_base.replication IS '复制难度：竞争者复制需
 
 COMMENT ON COLUMN vi_moat_base.threats IS '削弱因素：新技术、监管、竞争者行为';
 
+COMMENT ON COLUMN vi_moat_base.review_conditions IS '检验条件：下一步要核对的证据及改变壁垒判定的条件';
+
 COMMENT ON COLUMN vi_moat_base.check_metric IS '自动检查·指标：从历史年度取值；留空表示不做自动检查（可选：业务量、单价、营业收入、归母净利润、派息率、财务费用、业务量同比、单价同比、营业收入同比、财务费用同比、毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA）';
 
 COMMENT ON COLUMN vi_moat_base.check_op IS '自动检查·条件（可选：<、<=、>、>=）';
@@ -434,76 +435,6 @@ COMMENT ON COLUMN vi_moat_base.check_years IS '自动检查·连续年数：最�
 COMMENT ON COLUMN vi_moat_base.company_id IS '公司（关联 公司）';
 
 CREATE TRIGGER vi_moat_base_touch BEFORE UPDATE ON vi_moat_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
-
-CREATE TABLE vi_thesis_base (
-  id bigserial PRIMARY KEY,
-  code text,
-  title text,
-  category text,
-  status text,
-  confidence text,
-  bull_case text,
-  bear_case text,
-  bull_rebuttal text,
-  bear_rebuttal text,
-  verdict text,
-  decisive_evidence text,
-  mind_changer text,
-  model_impact text,
-  external_view text,
-  debated_on date,
-  check_metric text,
-  check_op text,
-  check_threshold double precision,
-  check_years integer,
-  company_id bigint,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-COMMENT ON TABLE vi_thesis_base IS '核心论点：决定公司价值的关键判断（问题与结论），每条正反辩论后下结论；引用【定性事实】【指标】【历史年度】；被【竞争壁垒】【风险分析】【价投适配度】【假设依据】【质量自检】引用。决定价值的几个关键判断，每条都正反论证：正方立论、反方立论、互相反驳，再给裁决、把握、改判条件和对模型的影响。判断只写这里：没答案的问题也写成论点，缺的证据写进“决定胜负的证据”。壁垒能否持续的论点关联到竞争壁垒（伪壁垒以外每项壁垒至少一条辩论过的论点）；能量化的改判条件设自动检查，读取历史年度。';
-
-COMMENT ON COLUMN vi_thesis_base.code IS '编号：如 T1';
-
-COMMENT ON COLUMN vi_thesis_base.title IS '论点：写成一个可以被证伪的判断';
-
-COMMENT ON COLUMN vi_thesis_base.category IS '类别：不利事件本身写在风险分析；这里只放有争议、决定价值的判断（可选：经营、财务、治理、估值）';
-
-COMMENT ON COLUMN vi_thesis_base.status IS '裁决：成立＝正方占优；观察＝势均力敌或证据不足；存疑＝反方占优；证伪＝改判条件已经出现（可选：成立、观察、存疑、证伪）';
-
-COMMENT ON COLUMN vi_thesis_base.confidence IS '把握（可选：高、中、低）';
-
-COMMENT ON COLUMN vi_thesis_base.bull_case IS '正方立论：为什么成立、怎么影响现金流，附证据';
-
-COMMENT ON COLUMN vi_thesis_base.bear_case IS '反方立论：反证与边界：什么情况下不成立或被高估';
-
-COMMENT ON COLUMN vi_thesis_base.bull_rebuttal IS '正方反驳';
-
-COMMENT ON COLUMN vi_thesis_base.bear_rebuttal IS '反方反驳';
-
-COMMENT ON COLUMN vi_thesis_base.verdict IS '裁决理由';
-
-COMMENT ON COLUMN vi_thesis_base.decisive_evidence IS '决定胜负的证据：下一步要看哪些数据，包括还没取得、需要去找的证据';
-
-COMMENT ON COLUMN vi_thesis_base.mind_changer IS '改判条件：什么情况下改判；能量化的同时填下面的自动检查';
-
-COMMENT ON COLUMN vi_thesis_base.model_impact IS '对模型的影响：只写关联之外的说明（如“不改参数，只跟踪”）；对应哪条假设依据在假设依据的“相关论点”里关联，状态自动汇总在“假设依据（状态）”';
-
-COMMENT ON COLUMN vi_thesis_base.external_view IS '外部观点：卖方、外资、岗底斯观点 PK 的正反观点摘要；裁决仍由自己负责';
-
-COMMENT ON COLUMN vi_thesis_base.debated_on IS '辩论日期：做完正反立论与互相反驳后填写；竞争壁垒的“已辩论的论点数”按它统计';
-
-COMMENT ON COLUMN vi_thesis_base.check_metric IS '自动检查·指标：从历史年度取值；留空表示不做自动检查（可选：业务量、单价、营业收入、归母净利润、派息率、财务费用、业务量同比、单价同比、营业收入同比、财务费用同比、毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA）';
-
-COMMENT ON COLUMN vi_thesis_base.check_op IS '自动检查·条件（可选：<、<=、>、>=）';
-
-COMMENT ON COLUMN vi_thesis_base.check_threshold IS '自动检查·阈值：比率类填小数：-0.03 表示 -3%';
-
-COMMENT ON COLUMN vi_thesis_base.check_years IS '自动检查·连续年数：最近连续几年都满足条件才算触发';
-
-COMMENT ON COLUMN vi_thesis_base.company_id IS '公司（关联 公司）';
-
-CREATE TRIGGER vi_thesis_base_touch BEFORE UPDATE ON vi_thesis_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_risk_base (
   id bigserial PRIMARY KEY,
@@ -526,7 +457,7 @@ CREATE TABLE vi_risk_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_risk_base IS '风险分析：可能让这笔投资亏钱的事件；引用【定性事实】【核心论点】【假设依据】【指标】；被【质量自检】引用。会让这笔投资亏钱的不利事件：传导路径、可能性×冲击（自动定级）、量化影响、缓冲因素、在估值里怎么处理、预警信号与触发后应对。风险是论点失败或外部冲击的“事件”，论证本身仍在核心论点里，这里只关联会被削弱的论点；落到参数的关联假设依据，盯哪些数关联预警指标。';
+COMMENT ON TABLE vi_risk_base IS '风险分析：可能让这笔投资亏钱的事件；引用【定性事实】【假设依据】【指标】；被【质量自检】引用。会让这笔投资亏钱的不利事件：传导路径、可能性×冲击（自动定级）、量化影响、缓冲因素、在估值里怎么处理、预警信号与触发后应对。落到参数的关联假设依据，盯哪些数关联预警指标。';
 
 COMMENT ON COLUMN vi_risk_base.code IS '编号：如 R1';
 
@@ -552,7 +483,7 @@ COMMENT ON COLUMN vi_risk_base.treatment IS '估值处理：这项风险在估�
 
 COMMENT ON COLUMN vi_risk_base.early_warning IS '预警信号：看什么、到什么程度算预警；能用数据看的，把指标关联到“预警指标”；没有指标的定性事项写成“持续跟踪：…”';
 
-COMMENT ON COLUMN vi_risk_base.response IS '触发后应对：复核哪条论点或假设依据、要不要改参数（研究预警，不是交易指令）';
+COMMENT ON COLUMN vi_risk_base.response IS '触发后应对：复核哪个风险判断或假设依据、要不要改参数（研究预警，不是交易指令）';
 
 COMMENT ON COLUMN vi_risk_base.status IS '状态（可选：监控中、已部分发生、已发生、已缓解、已解除）';
 
@@ -572,7 +503,7 @@ CREATE TABLE vi_fit_score_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fit_score_base IS '价投适配度：按八个维度打分，看公司适不适合价值投资；引用【核心论点】；被【质量自检】引用。长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性，各 0—5 分。总分 32—40 适合复利框架，22—31 合适，21 以下通常不符合价值投资标准。';
+COMMENT ON TABLE vi_fit_score_base IS '价投适配度：按八个维度打分，看公司适不适合价值投资；被【质量自检】引用。长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性，各 0—5 分。总分 32—40 适合复利框架，22—31 合适，21 以下通常不符合价值投资标准。';
 
 COMMENT ON COLUMN vi_fit_score_base.dimension IS '维度（可选：长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性）';
 
@@ -605,7 +536,7 @@ CREATE TABLE vi_judgment_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_judgment_base IS '假设依据：每个估值参数为什么这样设；引用【定性事实】【核心论点】【指标】；被【风险分析】【资产负债重估】【调整后利润表】【增长】引用。事实 → 判断 → 参数：解释事实和论点如何影响哪个估值参数、改参数的门槛、什么情况下不改。论证本身写在核心论点里，这里只写到参数的传导。';
+COMMENT ON TABLE vi_judgment_base IS '假设依据：每个估值参数为什么这样设；引用【定性事实】【竞争壁垒】【指标】；被【风险分析】【资产负债重估】【调整后利润表】【增长】引用。事实 → 判断 → 参数：解释证据如何影响估值参数、何时调整，以及什么情况下维持原假设。';
 
 COMMENT ON COLUMN vi_judgment_base.code IS '编号：如 J-Q';
 
@@ -643,7 +574,9 @@ CREATE TABLE vi_fin_stmt_base (
   unit text,
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  doc_id bigint REFERENCES vi_source_base(id) ON DELETE SET NULL,
+  notes text
 );
 
 COMMENT ON TABLE vi_fin_stmt_base IS '财务报表：公司的季度三大报表原值；被【资产负债重估】【调整后利润表】【历史年度】【指标数值】【质量自检】引用。季度完整三大报表（资产负债表、利润表、现金流量表），一行＝公司×报表×报告期×科目，金额为报表原值折亿元。合并报表科目以这里为准，由 tools/fin_stmt.py 取数检验后入库，不手录（A 股用新浪财报，小米用东方财富，均经 akshare；腾讯音乐用 SEC 文件及公司业绩公告）。空白科目＝该期未披露。资产负债表是时点余额；利润表/现金流量表是年初至报告期末的累计数。';
@@ -688,7 +621,7 @@ CREATE TABLE vi_metric_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【产业链与五力】【竞争壁垒】【核心论点】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
+COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【产业链与五力】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
 
 COMMENT ON COLUMN vi_metric_base.code IS '指标代码：稳定的英文代码，如 600900.SH.PRICE';
 
@@ -696,7 +629,7 @@ COMMENT ON COLUMN vi_metric_base.name IS '指标名称';
 
 COMMENT ON COLUMN vi_metric_base.unit IS '单位：利率类直接存百分数值，如 1.65 表示 1.65%';
 
-COMMENT ON COLUMN vi_metric_base.category IS '类别：业务驱动选经营，收入/利润/现金及分部财务选财务；合同额、合约销售额仍是业务。（可选：行情、利率、汇率、商品、宏观、水文、经营、财务、其他）';
+COMMENT ON COLUMN vi_metric_base.category IS '类别：业务驱动选经营，收入/利润/现金及分部财务选财务；合同额、合约销售额仍是业务。宏观包括行情、汇率和利率等。（仅三类：宏观、经营、财务；CHECK 见迁移 2026-12-01_metric_three_categories）';
 
 
 COMMENT ON COLUMN vi_metric_base.source_kind IS '来源方式：报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数（可选：自动采集、公司披露、年报、手工整理、报表计算）';
@@ -885,7 +818,7 @@ CREATE TABLE vi_issue_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_issue_base IS '待办清单：做完即关的研究与工程待办：数据源、核验、模型缺口、待定的策略选择；不放对公司的判断。人工维护、做完即关的待办：数据源待接通、数值待核验、模型缺口、来源待核对，以及等你拍板的策略选择（如安全边际取哪一档）。对公司的判断（问题与结论）一律写在“核心论点”，缺的证据写在论点的“决定胜负的证据”，这里不重复；持续盯的数据在假设依据的「跟踪指标」和风险分析的「预警指标」，数据能自动判断的在“质量自检”。';
+COMMENT ON TABLE vi_issue_base IS '待办清单：做完即关的研究与工程待办：数据源、核验、模型缺口、待定的策略选择；不放对公司的判断。人工维护、做完即关的待办：数据源待接通、数值待核验、模型缺口、来源待核对，以及等你拍板的策略选择（如安全边际取哪一档）。壁垒的检验条件写在竞争壁垒，模型修改门槛写在假设依据；持续盯的数据在假设依据的「跟踪指标」和风险分析的「预警指标」，数据能自动判断的在“质量自检”。';
 
 COMMENT ON COLUMN vi_issue_base.code IS '编号';
 
@@ -1110,10 +1043,6 @@ ALTER TABLE vi_moat_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base
 
 CREATE INDEX ON vi_moat_base (company_id);
 
-ALTER TABLE vi_thesis_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
-
-CREATE INDEX ON vi_thesis_base (company_id);
-
 ALTER TABLE vi_risk_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
 CREATE INDEX ON vi_risk_base (company_id);
@@ -1197,8 +1126,6 @@ ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_uniq UNIQUE (code);
 ALTER TABLE vi_setting_base ADD CONSTRAINT vi_setting_uniq UNIQUE (name);
 
 ALTER TABLE vi_fin_stmt_base ADD CONSTRAINT vi_fin_stmt_uniq UNIQUE (company_id, stmt, period_end, item);
-
-ALTER TABLE vi_thesis_base ADD CONSTRAINT vi_thesis_uniq UNIQUE (company_id, code);
 
 ALTER TABLE vi_event_base ADD CONSTRAINT vi_event_uniq UNIQUE (company_id, name);
 
@@ -1310,46 +1237,6 @@ CREATE TABLE vi_lnk_moat_basis_metrics (
 
 COMMENT ON TABLE vi_lnk_moat_basis_metrics IS '竞争壁垒 ↔ 依据指标（多对多）';
 
-CREATE TABLE vi_lnk_moat_theses (
-  moat_id bigint NOT NULL REFERENCES vi_moat_base(id) ON DELETE CASCADE,
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (moat_id, thesis_id)
-);
-
-COMMENT ON TABLE vi_lnk_moat_theses IS '竞争壁垒 ↔ 相关论点（多对多）';
-
-CREATE TABLE vi_lnk_thesis_facts (
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
-  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (thesis_id, fact_id)
-);
-
-COMMENT ON TABLE vi_lnk_thesis_facts IS '核心论点 ↔ 依据事实（多对多）';
-
-CREATE TABLE vi_lnk_thesis_basis_metrics (
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
-  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (thesis_id, metric_id)
-);
-
-COMMENT ON TABLE vi_lnk_thesis_basis_metrics IS '核心论点 ↔ 依据指标（多对多）';
-
-CREATE TABLE vi_lnk_risk_theses (
-  risk_id bigint NOT NULL REFERENCES vi_risk_base(id) ON DELETE CASCADE,
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (risk_id, thesis_id)
-);
-
-COMMENT ON TABLE vi_lnk_risk_theses IS '风险分析 ↔ 会削弱的论点（多对多）';
-
 CREATE TABLE vi_lnk_risk_judgments (
   risk_id bigint NOT NULL REFERENCES vi_risk_base(id) ON DELETE CASCADE,
   judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
@@ -1380,15 +1267,15 @@ CREATE TABLE vi_lnk_risk_facts (
 
 COMMENT ON TABLE vi_lnk_risk_facts IS '风险分析 ↔ 依据事实（多对多）';
 
-CREATE TABLE vi_lnk_fit_score_theses (
-  fit_score_id bigint NOT NULL REFERENCES vi_fit_score_base(id) ON DELETE CASCADE,
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
+CREATE TABLE vi_lnk_judgment_moats (
+  judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
+  moat_id bigint NOT NULL REFERENCES vi_moat_base(id) ON DELETE CASCADE,
   "createdAt" timestamptz NOT NULL DEFAULT now(),
   "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (fit_score_id, thesis_id)
+  PRIMARY KEY (judgment_id, moat_id)
 );
 
-COMMENT ON TABLE vi_lnk_fit_score_theses IS '价投适配度 ↔ 相关论点（多对多）';
+COMMENT ON TABLE vi_lnk_judgment_moats IS '假设依据 ↔ 依据壁垒（多对多）';
 
 CREATE TABLE vi_lnk_judgment_facts (
   judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
@@ -1409,16 +1296,6 @@ CREATE TABLE vi_lnk_judgment_basis_metrics (
 );
 
 COMMENT ON TABLE vi_lnk_judgment_basis_metrics IS '假设依据 ↔ 依据指标（多对多）';
-
-CREATE TABLE vi_lnk_judgment_theses (
-  judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
-  thesis_id bigint NOT NULL REFERENCES vi_thesis_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (judgment_id, thesis_id)
-);
-
-COMMENT ON TABLE vi_lnk_judgment_theses IS '假设依据 ↔ 相关论点（多对多）';
 
 CREATE TABLE vi_lnk_judgment_metrics (
   judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,

@@ -9,7 +9,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from research_layers import BUSINESS_TITLE, organize
+from research_layers import BUSINESS_TITLE, business_analysis_fields, fit_score_guide, organize
 
 app = Path(__file__).resolve().parents[1]
 source = Path(sys.argv[1])
@@ -94,6 +94,8 @@ def descendants(uid):
 def save_script(code, chart=False):
     # React/Vite compile legacy JSX as regular source. The application never
     # evaluates scripts read from the database or sent from the browser.
+    if not chart:
+        code = fit_score_guide(code)
     if not chart and 'title="报表明细"' in code and "'vi_fin_stmt'" in code:
         company = re.search(r"const COMPANY = '([0-9]+\.[A-Z]+)';", code)[1]
         key = 'view-financial-statements-' + company.lower().replace('.', '-')
@@ -277,10 +279,19 @@ def menu(parent=None):
 
 block_dir.mkdir(exist_ok=True)
 pages = {r['schemaUid']: page(r) for r in routes if r['type'] == 'flowPage'}
+layout = organize(menu(), pages)
+business_analysis_fields(catalog)
+blocks = [block for page in layout['pages'].values() for tab in page['tabs']
+          for row in tab['rows'] for col in row for block in col['blocks']]
+used_scripts = {script_id for block in blocks for script_id in (
+    block.get('script'), block.get('detail'), *(col.get('script') for col in block.get('columns', []))
+) if script_id}
+used_charts = {block['id'] for block in blocks if block['type'] == 'chart'}
+chart_sql = {uid: sql for uid, sql in chart_sql.items() if uid in used_charts}
 for stale in block_dir.glob('*.jsx'):
-    if stale.stem not in scripts:
+    if stale.stem not in used_scripts:
         stale.unlink()
-write(page_dir / 'layout.json', json.dumps(organize(menu(), pages), ensure_ascii=False, indent=2))
+write(page_dir / 'layout.json', json.dumps(layout, ensure_ascii=False, indent=2))
 write(app / 'server/research/catalog.json', json.dumps(catalog, ensure_ascii=False, indent=2))
 write(app / 'server/research/charts.json', json.dumps(chart_sql, ensure_ascii=False, indent=2))
-print(f'{len(pages)} pages, {len(scripts)} view/chart modules, {len(chart_sql)} chart queries, {len(catalog)} resources')
+print(f'{len(layout["pages"])} pages, {len(used_scripts)} view/chart modules, {len(chart_sql)} chart queries, {len(catalog)} resources')

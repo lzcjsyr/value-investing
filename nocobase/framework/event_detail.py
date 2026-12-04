@@ -14,9 +14,8 @@ function Facets({ event, facts }) {
       <div>
         <Space wrap>
           <span style={{ fontSize: 18, fontWeight: 600 }}>{event.name}</span>
-          {event.status ? <Tag color={event.status === '已完成' ? 'default' : event.status === '待观察' ? 'gold' : 'blue'}>{event.status}</Tag> : null}
+          {event.status ? <Tag color={event.status === '已结束' ? 'green' : 'blue'}>{event.status}</Tag> : null}
           {event.period ? <Text type="secondary">{event.period}</Text> : null}
-          {event.category ? <Tag>{event.category}</Tag> : null}
         </Space>
         {event.summary ? <Paragraph style={{ marginTop: 8, marginBottom: 0, lineHeight: 1.8 }}>{event.summary}</Paragraph> : null}
       </div>

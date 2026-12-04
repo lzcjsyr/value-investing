@@ -218,7 +218,7 @@ function GrowthPage({ d }) {
     <Space direction="vertical" style={{ width: '100%' }} size="large">
       <Intro title="第三层：增长价值——增长能多创造多少价值，可正、可零、可负">
         从第二层的 E 出发：优势年限内每年增长 g，每年要把 g ÷ 新增投资回报率 的收益再投进去；之后增长不再创造价值。新增投资回报率高于门槛 {pct(d.hurdle, 1)} 才创造价值，
-        等于门槛一分不值，低于门槛毁灭价值；高于门槛必须有壁垒支撑（G04：依据经“成立”的论点连到“真实壁垒”）。
+        等于门槛一分不值，低于门槛毁灭价值；高于门槛必须有壁垒支撑（G04：假设依据直接关联真实壁垒，且壁垒检查未触发）。
       </Intro>
       {d.units.length ? <Card size="small" title="每块业务（亿元）">
         <Table rowKey="id" size="small" pagination={false} scroll={{ x: 'max-content' }} dataSource={d.units}
@@ -291,7 +291,7 @@ function EquityPage({ d }) {
                     { title: '隐含回报（现价买入）', dataIndex: 'irr', key: 'irr', align: 'right', render: (x) => (isNum(x) ? irrCell(x, v) : '—') }]} />
         <Text type="secondary">每股价值从截至日按门槛滚到今天；门槛在「框架与后台 / 统一设置」里改，全部公司共用。主估值层依据：{d.company.layer_reason || '—'}</Text>
       </Card>
-      <Card size="small" title="估值检查（G01—G09；数据与论点的检查见「研究维护 / 质量自检」）">
+      <Card size="small" title="估值检查（G01—G09；数据与壁垒的检查见「复核与维护 / 质量自检」）">
         <Checks d={d} codes={['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09']} /></Card>
     </Space>
   );

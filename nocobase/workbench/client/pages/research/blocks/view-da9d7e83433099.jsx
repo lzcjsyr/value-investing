@@ -48,7 +48,7 @@ function PriceSummary({ price, scenarios, unit = '港元', date }) {
   </section>;
 }
 
-const CONFIG = {"code": "01810.HK", "links": [{"title": "⑤ 股权价值", "href": ctx.pagePrefix + "ni22x9i8edw"}, {"title": "② 盈利能力", "href": ctx.pagePrefix + "x5ctxkmoiur"}, {"title": "核心论点", "href": ctx.pagePrefix + "9qrhfm3nwjl"}], "focus": "经营重点：手机与生态利润、汽车交付，以及 AI 等新业务的估值假设"};
+const CONFIG = {"code": "01810.HK", "links": [{"title": "⑤ 股权价值", "href": ctx.pagePrefix + "ni22x9i8edw"}, {"title": "② 盈利能力", "href": ctx.pagePrefix + "x5ctxkmoiur"}, {"title": "竞争壁垒", "href": ctx.pagePrefix + "peu960rjvpm"}], "focus": "经营重点：手机与生态利润、汽车交付，以及 AI 等新业务的估值假设"};
 // 驾驶舱关键读数（五家公司同一份）：现价与三层价值（主估值层）、隐含回报、质量自检。只读 vi_gw_value / vi_check。
 const { Alert, Button, Col, Row, Space, Statistic, Table, Tag, Typography } = ctx.libs.antd;
 const finite = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));

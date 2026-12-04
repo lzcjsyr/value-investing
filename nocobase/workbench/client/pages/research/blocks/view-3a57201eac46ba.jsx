@@ -87,7 +87,7 @@ function Panel({ metric, rows, reload, companyCode }) {
     try {
       await ctx.request({ url: 'vi_observation:create', method: 'post', data: {
         metric_id: metric.id, period: form.period.trim(), basis: form.basis, obs_date: end, value: form.value,
-        yoy: form.yoy === undefined || form.yoy === null ? null : form.yoy / 100, summary: form.summary || null, collected_at: new Date().toISOString() } });
+        summary: form.summary || null } });
       message.success(`已录入 ${form.period} ${form.basis}`);
       setForm({ basis: form.basis });
       await reload();
@@ -144,7 +144,6 @@ function Panel({ metric, rows, reload, companyCode }) {
               value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} />
             <Select style={{ width: 130 }} options={allowed.map((b) => ({ value: b, label: b }))} value={form.basis} onChange={(v) => setForm({ ...form, basis: v })} />
             <InputNumber style={{ width: 140 }} placeholder={`数值（${metric.unit || ''}）`} value={form.value} onChange={(v) => setForm({ ...form, value: v })} />
-            <InputNumber style={{ width: 120 }} placeholder="同比 %" value={form.yoy} onChange={(v) => setForm({ ...form, yoy: v })} />
             <Input style={{ width: 260 }} placeholder="说明（可选）" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
             <Button type="primary" loading={saving} onClick={add}>录入</Button>
           </Space>
@@ -170,10 +169,10 @@ try {
           const [company] = await listRows('vi_company', { code: { $eq: companyCode } }, 1);
           if (company) {
             const sources = await listRows('vi_source', { company_id: { $eq: company.id }, url: { $in: urls } });
-            const byUrl = new Map(sources.filter((source) => source.source_number).map((source) => [source.url, source]));
+            const byUrl = new Map(sources.filter((source) => source.code).map((source) => [source.url, source]));
             for (const row of rows) {
               const source = byUrl.get(row.source_url);
-              if (source) row.source_refs = [{ number: source.source_number, title: source.title, publisher: source.publisher, url: source.url }];
+              if (source) row.source_refs = [{ number: source.code, title: source.title, publisher: source.publisher, url: source.url }];
             }
           }
         }

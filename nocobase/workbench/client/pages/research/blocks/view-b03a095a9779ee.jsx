@@ -24,14 +24,13 @@ async function list(name, filter, appends = [], pageSize = 500) {
 async function load() {
  const [co] = await list('vi_company', { code: { $eq: '01698.HK' } });
  const scope = { company_id: { $eq: co.id } };
- const [values, units, lines, judgments, stmts, moats, theses, risks, metrics, checks, settings, bsItems] = await Promise.all([
+ const [values, units, lines, judgments, stmts, moats, risks, metrics, checks, settings, bsItems] = await Promise.all([
   list('vi_gw_value', scope),
   list('vi_gw_unit', scope),
   list('vi_epv', scope, ['judgments'], 200),
-  list('vi_judgment', scope, ['theses'], 200),
+  list('vi_judgment', scope, ['moats'], 200),
   list('vi_fin_stmt', { ...scope, stmt: { $in: ['利润表', '现金流量表'] } }, [], 2000),
   list('vi_moat', scope),
-  list('vi_thesis', scope),
   list('vi_risk', scope),
   list('vi_metric', scope, [], 200),
   list('vi_check', scope),
@@ -44,7 +43,6 @@ async function load() {
   lines: lines.sort(bySort('sort')),
   judgments: new Map(judgments.map((j) => [j.code, j])),
   stmts, moats: moats.sort((a, b) => String(a.code).localeCompare(String(b.code))),
-  theses: theses.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   risks: risks.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   metrics: new Map(metrics.map((m) => [m.code, m])),
   checks: checks.sort(bySort('id')),
@@ -351,7 +349,7 @@ function MarginHistoryChart({ hist, unit, costOfRev, peerNcmOpm, peerSpotOpm, to
 
 function EpvContent({ d }) {
  const { token } = theme.useToken();
- const { co, v, unit, lines, judgments, stmts, moats, theses, risks, metrics, checks, hurdle, bsItems = [] } = d;
+ const { co, v, unit, lines, judgments, stmts, moats, risks, metrics, checks, hurdle, bsItems = [] } = d;
  const [viewMode, setViewMode] = React.useState('full');
  const [openRows, setOpenRows] = React.useState(() => new Set());
  const bridgeItems = bsItems.filter((i) => i.role === '资产负债桥');
@@ -417,8 +415,8 @@ function EpvContent({ d }) {
   return h;
  }, [stmts, lines]);
 
- const peerNcmOpm = metrics.get('01698.HK.T002')?.latest_value;
- const peerSpotOpm = metrics.get('01698.HK.T004')?.latest_value;
+ const peerNcmOpm = metrics.get('01698.HK-T002')?.latest_value;
+ const peerSpotOpm = metrics.get('01698.HK-T004')?.latest_value;
 
  const marketCap = known(v.market_price) && known(v.shares) ? Number(v.market_price) * Number(v.shares) : null;
  const impliedOps = known(marketCap) && known(v.bridge) ? marketCap - Number(v.bridge) : null;
@@ -552,7 +550,7 @@ function EpvContent({ d }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
              <Tag color="blue" style={{ marginInlineEnd: 0 }}>{j.code}</Tag>
              <b>{j.title}</b>
-             {(j.theses || []).map((t) => <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'} style={{ marginInlineEnd: 0 }}>{t.code} · {t.status}</Tag>)}
+             {(j.moats || []).map((m) => <Tag key={m.id} color={m.verdict === '真实壁垒' ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>{m.code} {m.title}</Tag>)}
              <Link href={ctx.pagePrefix + "82hxbudxolj"} style={{ fontSize: 12 }}>编辑假设依据 →</Link>
             </div>
             {j.judgment && <p style={{ color: token.colorTextSecondary }}><b>判断：</b>{j.judgment}</p>}
@@ -719,7 +717,7 @@ function EpvContent({ d }) {
     {viewMode !== 'nature' ? (
      <>
       <div className="note-bar">
-       <span>蓝色列为<b>正常化年度估算</b>（实时读自 <code>vi_epv</code>）。全历史采用同一功能法口径，点击任意带「依据」行可展开测算说明、假设判断与关联论点。</span>
+       <span>蓝色列为<b>正常化年度估算</b>（实时读自 <code>vi_epv</code>）。全历史采用同一功能法口径，点击任意带「依据」行可展开测算说明、假设判断与依据壁垒。</span>
        <Link href={ctx.pagePrefix + "82hxbudxolj"} style={{ fontSize: 12.5 }}>管理全部假设依据 →</Link>
       </div>
       <div className="tbl-wrap">
@@ -909,11 +907,6 @@ function EpvContent({ d }) {
         </div>
         <div style={{ color: token.colorTextSecondary }}>{m.financial_link || m.mechanism}</div>
        </div>
-      ))}
-     </div>
-     <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${token.colorSplit}`, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-      {theses.filter((t) => ['T1', 'T2', 'T3', 'T4', 'T6'].includes(t.code)).map((t) => (
-       <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'} style={{ marginInlineEnd: 0 }}>{t.code} · {t.status}</Tag>
       ))}
      </div>
     </section>

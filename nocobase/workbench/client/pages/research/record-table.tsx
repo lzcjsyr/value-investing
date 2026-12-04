@@ -1,8 +1,11 @@
 import { useApiClient, type ApiClient } from '@nocobase/app-client';
 import { Alert, Button, Card, Checkbox, Descriptions, Form, Input, InputNumber, Modal, Segmented, Select, Space, Table, Tag, type TableColumnsType } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ScriptBlock } from './blocks.js';
 import { catalog, failure, list, remove, save, type Field, type Row, type TableBlock } from './model.js';
+import { factLink, metricCodeFilter, metricDisplayCode, metricLink, shortRefCode } from './reference-links.js';
 
 import { TableNotes } from './table-notes.js';
 import type { tableNote } from './table-notes-data.js';
@@ -11,19 +14,35 @@ type Dialog = { mode: 'view' | 'edit' | 'add'; row?: Row };
 type Choice = { field: string; value: string };
 type EnumOption = { label: string; value: string | number };
 
-function valueLabel(value: unknown, field?: Field, long = false): React.ReactNode {
+function valueLabel(value: unknown, field?: Field, long = false, currentPageId = ''): React.ReactNode {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'boolean') return value ? '是' : '否';
   if (Array.isArray(value)) {
-    return value.length ? <Space wrap>{value.map((item, i) => <Tag key={i}>{valueLabel(item, field)}</Tag>)}</Space> : '—';
+    return value.length ? <Space wrap>{value.map((item, i) => <Tag key={i}>{valueLabel(item, field, false, currentPageId)}</Tag>)}</Space> : '—';
   }
   if (typeof value === 'object') {
     const row = value as Row;
-    if (field?.relation?.target === 'vi_source' && typeof row.source_number === 'string') {
+    if (field?.relation?.target === 'vi_source' && typeof row.code === 'string') {
       const title = [row.title, row.publisher].filter(Boolean).join(' · ');
-      const tag = <Tag color="blue" title={title}>{row.source_number}</Tag>;
+      const tag = <Tag color="blue" title={title}>{row.code}</Tag>;
       return typeof row.url === 'string' && /^https?:\/\//i.test(row.url)
         ? <a href={row.url} target="_blank" rel="noreferrer">{tag}</a> : tag;
+    }
+    if (field?.relation?.target === 'vi_fact') {
+      const label = String(row[field.relation.label] ?? row.title ?? row.code ?? row.id ?? '');
+      const factNo = typeof row.code === 'string' ? row.code : '';
+      const href = currentPageId ? factLink(currentPageId, row) : undefined;
+      const tip = [factNo, label].filter(Boolean).join(' · ');
+      const text = factNo ? `${shortRefCode(factNo)} · ${label}` : label;
+      return href ? <Link className="research-ref-link" to={href} title={tip}>{text}</Link> : <span title={tip}>{text}</span>;
+    }
+    if (field?.relation?.target === 'vi_metric') {
+      const label = String(row[field.relation.label] ?? row.name ?? row.code ?? row.id ?? '');
+      const code = metricDisplayCode(row);
+      const href = currentPageId ? metricLink(currentPageId, row) : undefined;
+      const tip = [code, label].filter(Boolean).join(' · ');
+      const text = code && row.company_id === null ? tip : label;
+      return href ? <Link className="research-ref-link" to={href} title={tip}>{text}</Link> : <span title={tip}>{text}</span>;
     }
     const label = row[field?.relation?.label ?? 'name'] ?? row.title ?? row.code ?? row.id;
     return label == null ? JSON.stringify(row) : String(label);
@@ -80,12 +99,29 @@ function RelationSelect({ api, field, owner, value, onChange, id }: {
       }
       const label = relation.label;
       if (search.trim() && target.fields[label] && !target.fields[label].relation) {
-        conditions.push({ [label]: { $includes: search.trim() } });
+        const keyword = search.trim();
+        if (relation.target === 'vi_fact' || relation.target === 'vi_metric') {
+          const codeFilter = relation.target === 'vi_metric'
+            ? metricCodeFilter(keyword)
+            : { code: { $includes: keyword } };
+          conditions.push({ $or: [{ [label]: { $includes: keyword } }, codeFilter] });
+        } else {
+          conditions.push({ [label]: { $includes: keyword } });
+        }
       }
       void list(api, relation.target, { filter: { $and: conditions }, pageSize: 200, sort: label in target.fields ? label : 'id' })
         .then(({ data }) => {
           if (!active) return;
-          const fetched = data.map((row) => ({ value: Number(row.id), label: String(row[label] ?? row[target.label] ?? row.id) }));
+          const fetched = data.map((row) => {
+            const base = String(row[label] ?? row[target.label] ?? row.id);
+            const code = relation.target === 'vi_metric' && row.company_id === null
+              ? metricDisplayCode(row)
+              : (relation.target === 'vi_fact' || relation.target === 'vi_metric') && typeof row.code === 'string'
+                ? shortRefCode(row.code)
+                : '';
+            const prefix = code ? `${code} · ` : '';
+            return { value: Number(row.id), label: `${prefix}${base}` };
+          });
           setOptions((previous) => {
             const merge = new Map(previous.map((item) => [item.value, item]));
             for (const item of fetched) merge.set(item.value, item);
@@ -140,8 +176,70 @@ function InputField({ api, field, owner, value, onChange, id }: {
     type={field.kind === 'date' ? 'date' : undefined} onChange={(e) => onChange?.(e.target.value)} />;
 }
 
-function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
-  block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; onClose: () => void; onSaved: () => void;
+function FactText({ value }: { value: string }) {
+  return value.split(/(https?:\/\/[^\s<>"，。；、（）]+)/u).map((part, index) => {
+    if (index % 2 === 0) return part;
+    let url: URL;
+    try { url = new URL(part); } catch { return part; }
+    return <a key={index} href={url.href} target="_blank" rel="noreferrer" title={url.href}>
+      {url.hostname.replace(/^www\./, '')} ↗
+    </a>;
+  });
+}
+
+function CopyCodeBadge({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }, () => {});
+  };
+  return <button type="button" className="research-ref-copy" onClick={copy} title="点击复制编号">
+    <span className="research-ref-code">{code}</span>
+    {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+    <span>{copied ? '已复制' : '复制'}</span>
+  </button>;
+}
+
+function FactDetail({ row, names }: { row: Row; names: string[] }) {
+  const fields = catalog.vi_fact.fields;
+  const factNumber = typeof row.code === 'string' ? row.code.trim() : '';
+  const metadata = ['category', 'verify_status', 'event', 'occurred_at', 'source', 'company']
+    .filter((name) => names.includes(name) && row[name] != null && row[name] !== '');
+  const updated = typeof row.updated_at === 'string' ? new Date(row.updated_at) : null;
+  return <article className="research-fact-detail">
+    {factNumber && <div className="research-fact-number-bar">
+      <span>编号</span>
+      <CopyCodeBadge code={factNumber} />
+    </div>}
+    {!!metadata.length && <dl className="research-fact-metadata">
+      {metadata.map((name) => <div key={name}>
+        <dt>{name === 'source' ? '信息来源' : fields[name].title}</dt>
+        <dd>{valueLabel(row[name], fields[name])}</dd>
+      </div>)}
+    </dl>}
+    {typeof row.statement === 'string' && row.statement && <section className="research-fact-section">
+      <h3>事实陈述</h3>
+      <p><FactText value={row.statement} /></p>
+    </section>}
+    {typeof row.notes === 'string' && row.notes && <section className="research-fact-review">
+      <h3>核验备注</h3>
+      {row.notes.split(/\n+/).filter((line) => line.trim()).map((line, index) =>
+        <p key={index}><FactText value={line} /></p>
+      )}
+    </section>}
+    {updated && Number.isFinite(updated.getTime()) && <footer>
+      更新于 <time dateTime={updated.toISOString()}>{updated.toLocaleString('zh-CN', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+      })}</time>
+    </footer>}
+  </article>;
+}
+
+function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSaved }: {
+  block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; currentPageId: string; onClose: () => void; onSaved: () => void;
 }) {
   const api = useApiClient();
   const [form] = Form.useForm<Row>();
@@ -158,7 +256,7 @@ function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
         || relation?.type === 'belongsToMany');
     });
   const row = useMemo(() => dialog.row ?? {}, [dialog.row]);
-  const owner = Form.useWatch('company', form) ?? row.company_id;
+  const owner = Form.useWatch('company', form) ?? row.company_id ?? block.createValues?.company_id;
   useEffect(() => {
     if (dialog.mode !== 'add') return;
     const code = companyCode(block.scope);
@@ -194,7 +292,8 @@ function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
         const field = collection.fields[name];
         if (values[name] === undefined && form.isFieldTouched(name)) values[name] = field.relation?.type === 'belongsToMany' ? [] : null;
       }
-      await save(api, block.collection, values, dialog.mode === 'edit' ? row.id : undefined);
+      await save(api, block.collection, dialog.mode === 'add' ? { ...values, ...block.createValues } : values,
+        dialog.mode === 'edit' ? row.id : undefined);
       onSaved();
     } catch (error) {
       if (!error || typeof error !== 'object' || !('errorFields' in error)) setError(error);
@@ -203,15 +302,22 @@ function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
     }
   };
 
-  const title = (isView ? '查看' : dialog.mode === 'add' ? '新增' : '编辑') + ' · ' + collection.title;
-  return <Modal open title={title} onCancel={onClose} width="min(960px, 96vw)" footer={isView ? null : undefined}
+  const isFactDetail = isView && block.collection === 'vi_fact';
+  const title = isFactDetail && typeof row.title === 'string' && row.title
+    ? row.title
+    : (isView ? '查看' : dialog.mode === 'add' ? '新增' : '编辑') + ' · ' + collection.title;
+  return <Modal open rootClassName="research-modal" title={title} onCancel={onClose} width={isFactDetail ? "min(760px, 96vw)" : "min(960px, 96vw)"} footer={isView ? null : undefined}
     onOk={() => void submit()} confirmLoading={busy} okText="保存" cancelText="取消">
     {error ? <Alert type="error" message={failure(error)} /> : null}
     {isView ? <>
       {detailNote && <TableNotes note={detailNote} />}
       {block.detail ? <ScriptBlock script={block.detail} record={row} companyCode={block.detailCompanyCode} /> : null}
-      {!!names.length && <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small" items={names.map((name) => ({
-        key: name, label: collection.fields[name].title, children: valueLabel(groupedValue(block, name, row[name]), collection.fields[name], true),
+      {isFactDetail ? <FactDetail row={row} names={names} /> : !!names.length && <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small" items={names.map((name) => ({
+        key: name,
+        label: collection.fields[name].title,
+        children: name === 'code' && typeof row[name] === 'string' && row[name]
+          ? <CopyCodeBadge code={block.collection === 'vi_metric' ? metricDisplayCode(row) : row[name]} />
+          : valueLabel(groupedValue(block, name, row[name]), collection.fields[name], true, currentPageId),
       }))} />}
     </> : <Form form={form} initialValues={initialValues} layout="vertical" className="research-form">
       {names.map((name) => {
@@ -228,8 +334,12 @@ function RecordDialog({ block, dialog, onClose, onSaved, detailNote }: {
   </Modal>;
 }
 
-export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnType<typeof tableNote> }) {
+export function RecordTable({ block, note, onSaved }: { block: TableBlock; note?: ReturnType<typeof tableNote>; onSaved?: () => void }) {
   const api = useApiClient();
+  const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentPageId = pathname.split('/').filter(Boolean).at(-1) ?? '';
+  const handledFocus = useRef<string | null>(null);
   const [modal, contextHolder] = Modal.useModal();
   const [dialog, setDialog] = useState<Dialog>();
   const [page, setPage] = useState(1);
@@ -237,7 +347,10 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
   const [selected, setSelected] = useState<React.Key[]>([]);
   const [input, setInput] = useState('');
   const [choice, setChoice] = useState<Choice>();
-  const [filterValues, setFilterValues] = useState<Record<string, string | undefined>>({});
+  const focusKey = searchParams.get('focus')?.trim() || '';
+  const [filterValues, setFilterValues] = useState<Record<string, string | undefined>>(() =>
+    focusKey ? {} : Object.fromEntries((block.filters ?? []).filter((f) => f.defaultValue).map((f) => [f.field, f.defaultValue])),
+  );
   const [state, setState] = useState<{ rows: Row[]; total: number; error?: unknown; loading: boolean }>({ rows: [], total: 0, loading: true });
   const coll = catalog[block.collection];
   const appends = useMemo(() => [...new Set([
@@ -250,6 +363,28 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
   const canModify = (row: Row) => !block.viewOnly || row[block.viewOnly.field] !== block.viewOnly.value;
 
   useEffect(() => {
+    if (!focusKey || handledFocus.current === focusKey) return;
+    if (block.collection !== 'vi_fact' && block.collection !== 'vi_metric') return;
+    handledFocus.current = focusKey;
+    let active = true;
+    const keyFilter = /^\d+$/.test(focusKey) ? { id: Number(focusKey) }
+      : block.collection === 'vi_metric' ? metricCodeFilter(focusKey, true) : { code: focusKey };
+    const filter = { $and: [block.scope ?? {}, keyFilter] };
+    void list(api, block.collection, { filter, appends, relationLabelsOnly: true, pageSize: 1 })
+      .then(({ data }) => {
+        if (!active) return;
+        if (data[0]) setDialog({ mode: 'view', row: data[0] });
+        setSearchParams((previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete('focus');
+          return next;
+        }, { replace: true });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [api, appends, block.collection, block.scope, focusKey, setSearchParams]);
+
+  useEffect(() => {
     let active = true;
     setState((prev) => ({ ...prev, loading: true, error: undefined }));
     const activeFilters = (block.filters ?? []).flatMap(({ field, options }) => {
@@ -257,7 +392,10 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
       if (value === undefined) return [];
       return [{ [field]: options?.find((option) => option.value === value)?.values ?? value }];
     });
-    const filter = { $and: [block.scope ?? {}, ...activeFilters, ...(choice ? [{ [choice.field]: { $includes: choice.value } }] : [])] };
+    const searchFilter = choice && (block.collection === 'vi_metric' && choice.field === 'code'
+      ? metricCodeFilter(choice.value)
+      : { [choice.field]: { $includes: choice.value } });
+    const filter = { $and: [block.scope ?? {}, ...activeFilters, ...(searchFilter ? [searchFilter] : [])] };
     void list(api, block.collection, { filter, appends, relationLabelsOnly: true, sort: block.sort, count: true, page, pageSize })
       .then(({ data, total }) => { if (active) setState({ rows: data, total: total ?? data.length, loading: false }); })
       .catch((error: unknown) => { if (active) setState({ rows: [], total: 0, error, loading: false }); });
@@ -277,6 +415,7 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
           setSelected([]);
           setPage(1);
           refresh((n) => n + 1);
+          onSaved?.();
         } catch (error) {
           setState((prev) => ({ ...prev, error }));
         }
@@ -293,7 +432,17 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
     key: c.field ?? c.script,
     dataIndex: c.field,
     width: c.width ?? 140,
-    render: (value: unknown, row) => c.script ? <ScriptBlock script={c.script} record={row} inline /> : valueLabel(groupedValue(block, c.field!, value), coll.fields[c.field!]),
+    render: (value: unknown, row) => {
+      if (c.script) return <ScriptBlock script={c.script} record={row} inline />;
+      if (c.field === 'code' && typeof value === 'string' && value) {
+        return <span className="research-ref-code">{block.collection === 'vi_metric' ? metricDisplayCode(row) : value}</span>;
+      }
+      const fieldDef = coll.fields[c.field!];
+      if (fieldDef?.kind === 'textarea' && typeof value === 'string' && value.trim()) {
+        return <span className="research-table-clamp" title={value}>{value}</span>;
+      }
+      return valueLabel(groupedValue(block, c.field!, value), fieldDef, false, currentPageId);
+    },
   }));
   if (block.actions.view || block.actions.edit || block.actions.delete) {
     columns.push({ title: '操作', key: 'actions', width: 146, render: (_, row) => <Space size={4}>
@@ -340,7 +489,7 @@ export function RecordTable({ block, note }: { block: TableBlock; note?: ReturnT
       } : undefined}
       pagination={{ current: page, pageSize, total: state.total, showSizeChanger: false, showTotal: (total) => `共 ${total} 条`,
         onChange: (n) => { setPage(n); setSelected([]); } }} />
-    {dialog && <RecordDialog block={block} dialog={dialog} detailNote={note?.detail} onClose={() => setDialog(undefined)}
-      onSaved={() => { setDialog(undefined); refresh((n) => n + 1); }} />}
+    {dialog && <RecordDialog block={block} dialog={dialog} detailNote={note?.detail} currentPageId={currentPageId} onClose={() => setDialog(undefined)}
+      onSaved={() => { setDialog(undefined); refresh((n) => n + 1); onSaved?.(); }} />}
   </Card>;
 }

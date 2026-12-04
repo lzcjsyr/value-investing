@@ -5,14 +5,8 @@
 UPDATE vi_moat_base SET
   financial_link = '毛利率 2022—2025 年 15.2%—16.0%，七家 A 股造纸同业中位数 11.5%、9.9%、9.6%、7.9%（领先 3.7、6.0、6.4、7.7 个百分点）；行业下行期仍盈利 28—33 亿元。',
   evidence = '测算（跟踪脚本，同口径新浪财报：毛利率＝1 − 营业成本÷营业收入）：太阳纸业毛利率领先七家 A 股造纸同业（山鹰、博汇、晨鸣、华泰、岳阳、仙鹤、五洲）中位数，2016—2021 年只有 0—6 个百分点（2021 年 −0.1：高浆价年份特种纸同业更赚钱），2022 年起拉开并稳定在 6—9 个百分点：2023 年 6.0、2024 年 6.4、2025 年 7.7，2026 年一至三季度单季 7.1、6.9、8.9。2026 年纸浆期货从 6,000 元/吨以上跌到 4,600 元附近，领先幅度没有收窄反而扩大：胶版纸期货（约 3,580 元/吨）已低于针叶浆期货，外购浆做文化纸亏现金，自制浆的价值更大。吨口径：吨营业成本 2022 年 4,553 元 → 2025 年 3,561 元，吨毛利 2017 年 1,366 元 → 2025 年 657 元——优势是相对同业的，绝对吨利随纸价下行。',
-  counter = '浆价低迷时外购浆的同业成本下降更快，优势理应收窄；但 2026 年的测算相反（纸价跌得比浆价多，领先幅度扩大到 8.9 个百分点）。真正的反例是：纸价回升而浆价不动时，同业修复更快，领先幅度可能回到 2016—2021 年的 0—6 个百分点。它不是定价权（论证见 T1）。'
+  counter = '浆价低迷时外购浆的同业成本下降更快，优势理应收窄；但 2026 年的测算相反（纸价跌得比浆价多，领先幅度扩大到 8.9 个百分点）。真正的反例是：纸价回升而浆价不动时，同业修复更快，领先幅度可能回到 2016—2021 年的 0—6 个百分点。它不是定价权（论证见 M1）。'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND code = 'M1';
-
--- 2. 论点 T1：改判条件改用可度量的“毛利率领先同业中位数”
-UPDATE vi_thesis_base SET
-  decisive_evidence = '“毛利率领先同业中位数”（七家 A 股同业、同口径，单季与全年）：2022 年起 6—9 个百分点；吨营业成本与浆价、胶版纸价的对照；新浆线投产后的吨浆成本（管理层说年底或明年初才有对比）。',
-  mind_changer = '改判：毛利率被同业追平——“毛利率领先同业中位数”连续两个季度低于 2 个百分点（2016—2021 年曾在 0—6 之间）。自动检查：年度毛利率连续两年低于 13%。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND code = 'T1';
 
 -- 3. 风险 R1 预警：纸价改用胶版纸期货（每日），增加领先幅度
 UPDATE vi_risk_base SET early_warning =
@@ -30,11 +24,6 @@ WITH co AS (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),
                                               OR (company_id IS NULL AND code IN ('SP.SHFE.SINA', 'OP.SHFE.SINA', 'SP.SPOT.100PPI')))
 INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt")
 SELECT x.id, m.id, now(), now() FROM vi_moat_base x, m WHERE x.company_id = (SELECT id FROM co) AND x.code = 'M1' ON CONFLICT DO NOTHING;
-
-WITH co AS (SELECT id FROM vi_company_base WHERE code = '002078.SZ')
-INSERT INTO vi_lnk_thesis_basis_metrics (thesis_id, metric_id, "createdAt", "updatedAt")
-SELECT t.id, m.id, now(), now() FROM vi_thesis_base t JOIN vi_metric_base m ON m.company_id = t.company_id AND m.name IN ('毛利率领先同业中位数', '吨营业成本（营业成本 ÷ 浆纸销量）')
-WHERE t.company_id = (SELECT id FROM co) AND t.code = 'T1' ON CONFLICT DO NOTHING;
 
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '002078.SZ')
 INSERT INTO vi_lnk_risk_metrics (risk_id, metric_id, "createdAt", "updatedAt")

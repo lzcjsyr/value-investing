@@ -328,6 +328,25 @@ def check_tme_official(snapshot):
             balance_cash = grouped.get(('资产负债表', date), {}).get('现金及现金等价物')
             if cash is None or balance_cash is None or abs(cash - balance_cash) > 0.0101:
                 failures.append(f'{date} 期末现金跨表不一致')
+    # 摘要季度只有合计；有明细的报表必须按原报行次逐段加到各自的小计。
+    subtotals = {'经营活动现金流量净额', '投资活动现金流量净额', '融资活动现金流量净额'}
+    for period in periods:
+        detail = sorted((r for r in rows if r['period'] == period and r['stmt'] == '现金流量表'),
+                        key=lambda r: r['seq'])
+        if not any(r['item'] == '经营产生的现金' for r in detail):
+            continue
+        subtotal = 0
+        for r in detail:
+            if r['item'] in subtotals:
+                if abs(subtotal - r['amount']) > 0.00001:
+                    failures.append(f"{period} {r['item']} 与段内明细不符")
+                subtotal = 0
+                if r['item'] == '融资活动现金流量净额':
+                    break
+            else:
+                subtotal += r['amount'] or 0
+            if r.get('source_display') in ('-', '–', '—') and r['amount'] is not None:
+                failures.append(f"{period} {r['item']} 原报横线被写成数值")
     for failure in failures:
         print('  [失败]', failure)
     print(f'腾讯音乐官方报表：{len(periods)} 期，{len(grouped)} 张，{len(rows)} 行')
@@ -444,29 +463,38 @@ def load(codes):
                 WHERE table_schema='public' AND table_name='vi_fin_stmt_base' AND column_name='doc_id'
             )"""], capture_output=True, text=True, check=True,
         ).stdout.strip() == 't'
+        with_notes = with_sources and subprocess.run(
+            [str(ROOT / 'psql.sh'), '-Atc', """SELECT EXISTS (SELECT FROM information_schema.columns
+                WHERE table_schema='public' AND table_name='vi_fin_stmt_base' AND column_name='notes')"""],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip() == 't'
         sql = ['BEGIN;']
         if with_sources:
             sql.append("""CREATE TEMP TABLE previous_fin_stmt_sources ON COMMIT DROP AS
-SELECT f.period, f.stmt, f.item, f.amount, f.doc_id
+SELECT f.period, f.stmt, f.item, f.amount, f.doc_id, to_jsonb(f)->>'notes' AS notes
 FROM vi_fin_stmt_base f JOIN vi_company_base c ON c.id=f.company_id
 WHERE c.code='01698.HK' AND f.doc_id IS NOT NULL;""")
         sql.append(f"DELETE FROM vi_fin_stmt_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '{code}');")
         for i in range(0, len(rows), 2000):
             vals = ', '.join("(" + ', '.join((
                 nullable_text(r['period']), nullable_text(r['period_end']), nullable_text(r['stmt']),
-                nullable_text(r['item']), str(r['seq']), str(r['amount']),
+                nullable_text(r['item']), str(r['seq']), nullable_text(r['amount']),
                 nullable_text(r.get('currency')), nullable_text(r.get('unit')),
-                nullable_text(r.get('source_url')),
+                nullable_text(r.get('source_doc_url') or r.get('source_url')), nullable_text(r.get('notes')),
             )) + ")" for r in rows[i:i + 2000])
             source_column = ', doc_id' if with_sources else ''
             source_value = """, coalesce(
        (SELECT s.id FROM vi_source_base s WHERE s.company_id=co.id AND s.url=v.source_url ORDER BY s.id LIMIT 1),
        (SELECT p.doc_id FROM previous_fin_stmt_sources p
-        WHERE (p.period,p.stmt,p.item)=(v.period,v.stmt,v.item) AND p.amount=v.amount::double precision)
+        WHERE (p.period,p.stmt,p.item)=(v.period,v.stmt,v.item) AND p.amount IS NOT DISTINCT FROM v.amount::double precision)
      )""" if with_sources else ''
+            if with_notes:
+                source_column += ', notes'
+                source_value += """, coalesce(v.notes, (SELECT p.notes FROM previous_fin_stmt_sources p
+                    WHERE (p.period,p.stmt,p.item)=(v.period,v.stmt,v.item)))"""
             sql.append(f"""INSERT INTO vi_fin_stmt_base (company_id, period, period_end, stmt, item, seq, amount, currency, unit{source_column})
-SELECT co.id, v.period, v.period_end::date, v.stmt, v.item, v.seq, v.amount, v.currency, v.unit{source_value}
-FROM (VALUES {vals}) v(period, period_end, stmt, item, seq, amount, currency, unit, source_url),
+SELECT co.id, v.period, v.period_end::date, v.stmt, v.item, v.seq, v.amount::double precision, v.currency, v.unit{source_value}
+FROM (VALUES {vals}) v(period, period_end, stmt, item, seq, amount, currency, unit, source_url, notes),
      vi_company_base co WHERE co.code = '{code}';""")
         sql.append('COMMIT;')
         path = ROOT / 'framework' / 'sql' / f'.fin_stmt_{code.split(".")[0]}.sql'

@@ -95,7 +95,7 @@ ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, exchange = EXCLUDED.excha
   currency = EXCLUDED.currency, volume_label = EXCLUDED.volume_label, volume_unit = EXCLUDED.volume_unit,
   price_label = EXCLUDED.price_label, price_unit = EXCLUDED.price_unit, profile = EXCLUDED.profile, notes = EXCLUDED.notes;""")
     OUT.append(f"""INSERT INTO vi_metric_base (code, name, unit, category, company_id, source_name, frequency, valid_min, valid_max, notes)
-VALUES ({lit(PRICE_METRIC)}, '小米集团港股收盘价', '港元', '行情', {CO}, '腾讯行情（自动采集）；2025-10-20—2026-10-22 日线由腾讯 K 线接口一次性补齐（不复权）',
+VALUES ({lit(PRICE_METRIC)}, '小米集团港股收盘价', '港元', '宏观', {CO}, '腾讯行情（自动采集）；2025-10-20—2026-10-22 日线由腾讯 K 线接口一次性补齐（不复权）',
         '交易日', 3, 200, '港元报价（港币柜台 01810）。估值比较时按“港元兑人民币”指标折成人民币。股价只进入对比层，不进入经营假设。')
 ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, unit = EXCLUDED.unit, category = EXCLUDED.category, company_id = EXCLUDED.company_id,
   source_name = EXCLUDED.source_name, frequency = EXCLUDED.frequency, valid_min = EXCLUDED.valid_min, valid_max = EXCLUDED.valid_max, notes = EXCLUDED.notes;""")
@@ -147,7 +147,6 @@ DELETE FROM vi_issue_base WHERE company_id = {CO};
 DELETE FROM vi_change_log_base WHERE company_id = {CO};
 DELETE FROM vi_judgment_base WHERE company_id = {CO};
 DELETE FROM vi_fact_base WHERE company_id = {CO};
-DELETE FROM vi_thesis_base WHERE company_id = {CO};
 DELETE FROM vi_observation_base WHERE metric_id IN (SELECT id FROM vi_metric_base WHERE company_id = {CO} AND source_kind = '公司披露');
 DELETE FROM vi_source_base WHERE company_id = {CO};""")
 
@@ -482,146 +481,7 @@ def facts():
                       verify_status=f[7], source_id=src(f[8]), notes=f[9]) for f in FACTS])
 
 
-# ================================================================ 核心论点（决定价值的关键判断，正反论证；可量化的改判条件设自动检查，读取历史财务）
-# 2026-10-23 重构：原投资论点 10 条与多空辩论 5 场合并为 9 条，每个观点只写一处；描述性内容在商业模式、产业链、竞争壁垒里，这里按编号引用。
-#   T1＝原 T1＋D1；T2＝原 T2＋D2；T3＝原 T3＋D3；T4＝原 T4＋D4；T5—T7＝原 T5—T7；T8＝原 T8＋T9；T9＝原 T10＋D5。
-THESES = [
-    dict(code='T1', title='生态用户与互联网变现是真壁垒：硬件按成本获客，互联网服务赚钱', category='经营', status='成立', confidence='中',
-         bull_case='1）硬件按接近成本卖出（综合毛利率约 20%，扣除研发、销售、行政后接近盈亏平衡），利润来自互联网：2025 年互联网服务毛利 286.4 亿元，几乎等于生态经营利润 278.4 亿元（B9）。'
-                   '2）月活连续十年增长、互联网毛利率稳定在 75%—78%（M1）：硬件卖得再便宜，只要设备在用户手里，每个用户每年就有约 50 元的高毛利收入（B9）。'
-                   '3）11.6 亿台 IoT 设备和米家、小爱的高活跃让用户难以离开。',
-         bear_case='1）这不是网络效应，是“装机量的租金”：互联网收入依赖手机出货带来的新用户与预装，用户会随换机流失到华为、苹果，高端用户正被吸走。'
-                   '2）2026 年二季度互联网收入同比 −0.6%（游戏下降），出货 −26% 会在一两年后传导到月活增速。'
-                   '3）境外变现受谷歌框架约束（V7）；AI 助手可能绕过应用商店与广告入口（V10）。',
-         bull_rebuttal='月活滞后于出货，但存量设备的生命周期 3—4 年；广告仍 +4.8%，说明变现效率在提高。AI 入口是系统级的，手机厂商比第三方更有优势。',
-         bear_rebuttal='广告增长放缓到个位数，境内月活增长主要来自平板等；若出货长期低于 1.5 亿台，月活增速会降到 2% 以下。',
-         verdict='互联网变现是小米唯一可度量的真实壁垒：毛利率与月活的长期数据都支持，但它依赖硬件出货，强度“中”。2026 年二季度月活 7.665 亿（+4.8%）、互联网毛利率 76.8%，'
-                 '出货下滑的影响要一两年后才在月活上显现。这支持把互联网单独估值、给比手机和 AIoT 更高的倍数（约 15.4 倍），但不支持卖方 20 倍以上。',
-         decisive_evidence='月活同比（设了自动检查）；互联网收入同比与毛利率；广告收入；境外互联网占比。',
-         mind_changer='改判：月活连续两年增长低于 2%，或互联网毛利率降到 70% 以下。自动检查：全球月活同比连续两年低于 2%。',
-         model_impact=None,
-         external_view='卖方（申万）给主业 25 倍历史中枢；高盛基准 16 倍、悲观 6 倍。岗底斯观点 PK 未调用。',
-         debated_on='2026-10-23', check_metric='业务量同比', check_op='<', check_threshold=0.02, check_years=2,
-         facts=[F_NET, F_AD, F_MAU, F_MAU_HIST, F_IOT_DEV, F_APPLEUSER, F_ECO_OP]),
-    dict(code='T2', title='存储涨价是周期：周期过后，手机毛利率能回到 11%—12%', category='经营', status='观察', confidence='低',
-         bull_case='1）这是典型的周期：2022 年行业萧条时手机毛利率 9.0%（生态利润率 2.9%），2023 年就回到 14.6%（7.6%）。'
-                   '2）这次的冲击来自存储（V2）：手机毛利率从 2025 年一季度 12.4% 降到 2026 年二季度 8.5%，生态经营利润率从 11.3% 降到 2025 年四季度 2.7%；IoT 与互联网的毛利率受存储影响小。'
-                   '3）小米主动控量保价：出货 −26%，ASP +26% 到 1,351 元（历史新高）；管理层称涨势三季度中途放缓。'
-                   '4）存储新产能 2027—2028 年释放，价格回落后毛利率修复（V2）。',
-         bear_case='1）这次有结构性因素：AI 手机需要更大内存，存储占低端机成本从 30% 升到 60% 以上，低端市场在萎缩。'
-                   '2）小米国内份额降到 12%、第五（V8），高端被华为、苹果挤压，低端被涨价打掉；即使周期结束，规模也回不到 1.65 亿台。',
-         bull_rebuttal='毛利率取的是 2021—2025 年收入加权 11.8%，已经包含一次萧条（2022 年 9.0%）；高端化是结构性的正面因素。',
-         bear_rebuttal='平均值包含 2023 年存储价格低谷带来的 14.6% 高点；没有那次低价存储，常态可能只有 10%—11%。',
-         verdict='方向上会修复，但幅度不确定。基准取 11.8%，悲观 10.0%、乐观 13.0%。按收入分摊费用后，手机在三个情景里都不赚钱（经营利润率 −5.0%、−2.2%、0%），'
-                 '所以手机毛利率决定的是“获客成本”有多大：每 1pt 约 0.58 元/股。',
-         decisive_evidence='2026 年三、四季度及 2027 年上半年的手机毛利率与 ASP、生态营业费用率；DRAM/NAND 合约价；出货份额。',
-         mind_changer='改判：2027 年存储价格仍在上涨，或手机毛利率连续四个季度低于 9%。自动检查：集团毛利率连续两年低于 19%。',
-         model_impact=None,
-         external_view='申万：二季度手机毛利率 8.5% 为底、明年 9.5%—10%；Omdia：小米是前五大里受存储冲击最大的。',
-         debated_on='2026-10-23', check_metric='毛利率', check_op='<', check_threshold=0.19, check_years=2,
-         facts=[F_LINE_HIST, F_ECO_HIST, F_ECO_Q, F_MEM, F_MEM_MGMT, F_PHONE, F_SHARE_CN, F_SHARE_Q3]),
-    dict(code='T3', title='汽车能成为有规模、有利润的第二曲线', category='经营', status='观察', confidence='低',
-         bull_case='1）第二年分部就盈利：2025 年交付 41.1 万辆，分部经营收益 9 亿元（四季度 11 亿元），三年累计交付超 80 万辆；剔除 AI 后汽车本身仍在盈利。'
-                   '2）SU7、YU7、澎程三条线覆盖 20—35 万元，澎程 30 天锁单 7 万台；品牌与门店（M3、M4）降低获客成本。'
-                   '3）2027 年出海，规划 2029 年海外 25—30 万台。',
-         bear_case='1）2026 年交付 46—48 万辆，低于 55 万目标；ASP 同比 −10%，分部毛利率从 26.4% 降到 19.2%。'
-                   '2）行业需求疲软、价格战（V9）：成熟车企利润率只有 5%—9%；新势力长期在 50 万辆附近徘徊就会失去规模效应。'
-                   '3）同行的规模没有变成利润：零跑卖了 66 万辆只赚约 30 亿元，理想亏损（见竞争对手）。',
-         bull_rebuttal='小米的毛利率（19%—24%）高于零跑、理想；品牌和保值率第一；海外是新增量。',
-         bear_rebuttal='汽车本身利润无法从公告验证（专家估计相差 4—5 倍）；海外建渠道、合规要多年，并面临关税。',
-         verdict='能成为一门“正常利润”的制造业生意的可能性较大，但很难成为高回报生意。9 月交付回到 4 万台以上，但订单低于公司预期。'
-                 '基准 2030 年 90 万辆、7% 经营利润率、10 倍退出倍数，价值约 1,080 亿元——远低于市场隐含的约 2,300 亿元。',
-         decisive_evidence='月度交付（四季度能否月均 5.5 万辆以上）；2027 年交付与 ASP；汽车及 AI 分部毛利率与经营损益；海外首年销量。',
-         mind_changer='2027 年交付超过 70 万辆且分部（剔除 AI）利润率高于 8%（转向乐观）；或交付低于 50 万辆（转向悲观）。自动检查：集团营业收入同比连续两年下降。',
-         model_impact=None,
-         external_view='高盛按 1.6 倍市销率（约 1,800 亿元）、申万按 0.7 倍（约 800 亿元）；专家预计 2027 年 60—70 万辆。',
-         debated_on='2026-10-23', check_metric='营业收入同比', check_op='<', check_threshold=0, check_years=2,
-         facts=[F_EV25, F_EV_Q2, F_EV_SEP, F_EV_EXP, F_EV_PROFIT, F_LEAP, F_LI, F_PEER_EV]),
-    dict(code='T4', title='AI 投入能变成回报（估值按主观判断直接计 1,000 亿元）', category='经营', status='存疑', confidence='中',
-         bull_case='1）MiMo 开源模型排名进入全球前列、OpenRouter 调用量第一（M8）。'
-                   '2）系统级 Agent（miclaw）、全屋智能、智驾、机器人都靠同一套模型；小米有十亿级设备入口，AI 回报会体现在每一类硬件的竞争力上。'
-                   '3）AI 是手机、家居、汽车体验的底座，不投入会失去竞争力；若形成新收入（token、订阅、机器人），会把成本变成资产。',
-         bear_case='1）三年 AI 投入超 600 亿元（2026 年 160 亿元，挂在汽车及 AI 分部），没有商业化 KPI；API 价格降了最高 99%，管理层说“变现不是主要诉求”。'
-                   '2）与字节、阿里、苹果、华为相比，预算并不占优；回报若只是“不掉队”，那就是成本而不是投资。'
-                   '3）2026 年上半年分部经营亏损 57 亿元，主要来自 AI；AI 收入每季度约 10 亿元（含售后），1,000 亿元的估值缺少收入支撑。',
-         bull_rebuttal='AI 是新一代操作系统，不投入的手机厂商会被边缘化；现在的亏损是为十年后的入口付费。',
-         bear_rebuttal='“不投入会被边缘化”恰好说明它是维持竞争力的成本，应该从利润里扣除。',
-         verdict='研究结论：目前更像维持竞争力的成本，回报没有收入支撑。估值按用户的主观判断，把 AI 当作一个整体直接估 1,000 亿元（参照国内大模型公司，见 J-AI 与竞争对手），'
-                 '不再单独扣除投入成本；股东回报折现仍只计成本。这是整个估值里把握最低的一项，每 100 亿元约 0.39 元/股。',
-         decisive_evidence='AI 相关收入（汽车及 AI 分部“其他相关业务”：MiMo、订阅、机器人）；分部经营损益中 AI 的占比；投入规划与口径的调整；机器人量产；可比大模型公司的估值。',
-         mind_changer='AI 收入每年超过 50 亿元且毛利为正，或手机、汽车出现由 AI 带来的可度量溢价。',
-         model_impact=None,
-         external_view='卖方普遍不单独扣 AI 成本（汽车与 AI 合并按市销率估值）；国内大模型公司按收入的几十到上百倍估值，智谱、MiniMax 市值较 7 月初回落约六到八成。粮厂研究员：年均 200 亿元 AI 预算“不是不重要，而是不宽裕”。',
-         debated_on='2026-10-23', facts=[F_AI, F_RD, F_EV_Q1, F_EV_Q2, F_MIMO, F_ZHIPU, F_MINIMAX, F_AI_PS]),
-    dict(code='T5', title='净现金与投资组合是价值的下限', category='财务', status='成立', confidence='中',
-         bull_case='6 月末现金储备 2,193 亿元、借款 393 亿元，另有对外投资 720.7 亿元（约 410 家公司）。扣除经营所需现金、租赁、基金外部出资人份额后，非经营部分约 1,680 亿元，约占市值 30%。',
-         bear_case='现金里有约 1,000 亿元以上实际上是供应商的应付账款（贸易应付 1,183 亿元），经营萎缩时会流出；对外投资多为未上市优先股，估值有水分。',
-         verdict='成立：净现金仍在 1,800 亿元左右。',
-         decisive_evidence='现金储备、借款、投资者负债；投资公允价值变动。',
-         mind_changer='自动检查：年末带息负债超过货币资金（转为净负债）。',
-         model_impact=None,
-         check_metric='净负债', check_op='>', check_threshold=0, check_years=1,
-         facts=[F_CASH, F_BS, F_INV, F_LP, F_LEASE]),
-    dict(code='T6', title='利润的现金含量：经营现金流覆盖利润', category='财务', status='观察', confidence='中',
-         bull_case='1）硬件公司靠负营运资本（先收款、后付款）运转（B9），经营现金流通常高于利润：2023—2025 年经营现金流÷归母净利 2.36、1.66、0.82。'
-                   '2）归母净利含大额投资公允价值收益（2025 年 133 亿元），比率被压低，需要看剔除后的口径。',
-         bear_case='2026 年上半年经营现金流只有 20.5 亿元（备货、预付增加）；出货下滑时负营运资本会回流（B9）。',
-         verdict='观察：2026 年现金含量明显下降。',
-         decisive_evidence='经营现金流、存货、应付账款周转。',
-         mind_changer='自动检查：经营现金流÷归母净利润连续两年低于 0.6。',
-         model_impact='股东回报折现的现金桥接见逐年假设；经营分部估值不依赖这一比率',
-         check_metric='经营现金流÷归母净利润', check_op='<', check_threshold=0.6, check_years=2,
-         facts=[F_FV, F_CASH]),
-    dict(code='T7', title='资本开支没有失控', category='财务', status='成立', confidence='中',
-         bull_case='轻资产生态＋外包制造的手机、自建工厂的汽车：2025 年资本开支 127.7 亿元、经营现金流 341.4 亿元（0.37）。',
-         bear_case='AI 基础设施与汽车新工厂会推高资本开支；若汽车与 AI 同时扩张，资本开支可能超过经营现金流的一半以上。',
-         verdict='成立：2026 年上半年资本开支 68.9 亿元。',
-         decisive_evidence='分部资本开支；工厂与算力投入。',
-         mind_changer='自动检查：资本开支÷经营现金流连续两年高于 0.6。',
-         model_impact=None,
-         check_metric='资本开支÷经营现金流', check_op='>', check_threshold=0.6, check_years=2,
-         facts=[F_CAPEX]),
-    dict(code='T8', title='治理与股东回报：创始人主导的长期投入，回购是真回报（但被股权激励部分抵消）', category='治理', status='观察', confidence='中',
-         bull_case='1）公司不派现金股息，靠回购返还：2025 年 63 亿港元，2026 年至 10 月 12 日 125 亿港元（新计划上限 200 亿港元）。'
-                   '2）长期主义：高研发（2025 年 331 亿元）与汽车投入；回购时 A 类股按比例转换，不增加投票权占比。',
-         bear_case='1）股权激励每年发股：9 月 B 类股增加约 3,550 万股；摊薄调整约 7 亿股，回购被部分抵消。'
-                   '2）回购在股价 21—39 港元区间进行，若内在价值低于回购价，回购反而损害长期股东。'
-                   '3）同股不同权：雷军通过 A 类股控制投票权，兼任董事长与 CEO；关键人风险；资本配置由个人判断主导（汽车、AI、机器人），外部股东难以约束。',
-         verdict='观察：2026 年回购约等于当年经调整净利润的一半以上；治理整体可信，但资本配置高度依赖创始人。',
-         decisive_evidence='回购金额与净股本变化；股权激励费用；关联交易、股权激励规模、投资组合与上市公司之间的利益安排。',
-         mind_changer='自动检查：回购÷归母净利润连续两年低于 10%。',
-         model_impact=None,
-         check_metric='派息率', check_op='<', check_threshold=0.10, check_years=2,
-         facts=[F_BB, F_BB25, F_SHARES9, F_SBC, F_RD]),
-    dict(code='T9', title='25.8 港元已经反映了悲观预期，现价有安全边际', category='估值', status='观察', confidence='低',
-         bull_case='1）股价从 2025 年高点 61 港元跌到 26 港元，市值约 6,650 亿港元；可用净现金约 1,370 亿元加折后投资约 500 亿元，占市值三成多；公司年内回购 125 亿港元。'
-                   '2）按经营分部估值（AI 按 1,000 亿元），基准每股约 28.6 元（约 33.6 港元），概率加权约 30.2 元；即使 AI 按 0 计也有约 24.7 元，仍比现价高约 12%。'
-                   '3）现价对应的是：其余按本模型取值时，成熟业务（手机、AIoT、互联网）约 7.8 倍正常化盈利（本模型约 15.6 倍），或者汽车业务约 −630 亿元（本模型约 1,080 亿元）——汽车一文不值还要倒贴。',
-         bear_case='1）高出现价的约 6.6 元里，约 3.9 元来自 AI 的主观估值，而可比大模型公司的市值半年内回落了六到八成。'
-                   '2）分开估值时 IoT 毛利率按结构升级后的 20%、互联网按 15.4 倍计；若费用按毛利分摊或三块用同一倍数，基准约 26.9—27.2 元。'
-                   '3）若 AI 按此前“只计成本”的口径（约 −1,011 亿元），基准约 20.8 元，低于现价。存储周期、汽车价格战都还没有见底。',
-         bull_rebuttal='即使 AI 按 0、费用按毛利分摊，价值仍约 23.0 元，高于现价；三季报若显示手机毛利率回升，市场会提前反映。',
-         bear_rebuttal='“AI 按 0”仍然偏高：AI 的投入由集团现金承担，按成本口径是负值；那时安全边际只剩约 5%。',
-         verdict='结论取决于 AI：AI 按 1,000 亿元时，现价比基准价值低约 23%，已低于 10% 安全边际的关注价（约 25.7 元、30.2 港元），但高于 30% 的关注价（约 20.0 元、23.5 港元）；'
-                 'AI 按成本口径时，现价高于价值。小米适合按“AI 值不值钱”分两种情形跟踪，而不是只看一个基准数。'
-                 '（原论点标“存疑”，与辩论裁决“势均力敌”不一致，合并后按辩论结论记为“观察”。）',
-         decisive_evidence='三季报（2026 年 11 月下旬）手机与 IoT 毛利率、生态费用率、汽车分部损益；可比大模型公司估值与小米 AI 收入；股价。',
-         mind_changer='AI 形成可度量的收入（每年 50 亿元以上），或可比公司估值再大幅回落；手机与 IoT 毛利率连续两个季度低于基准。',
-         model_impact='关注价按基准情景；C17 显示市场隐含的成熟业务倍数与汽车价值',
-         external_view='卖方目标价约 41—43 港元（高盛 2026 年 5 月 41 港元；另一家券商 5 月 43.3 港元，按主业 22 倍、汽车 2.4 倍市销率），与本模型的差异主要来自 AI、股权激励、投资收益的处理与倍数。',
-         debated_on='2026-10-23', facts=[F_PRICE, F_CASH, F_INV, F_BB, F_GS, F_SW, F_ZHIPU]),
-]
-THESIS_KEYS = ['code', 'title', 'category', 'status', 'confidence', 'bull_case', 'bear_case', 'bull_rebuttal', 'bear_rebuttal', 'verdict',
-               'decisive_evidence', 'mind_changer', 'model_impact', 'external_view', 'debated_on',
-               'check_metric', 'check_op', 'check_threshold', 'check_years']
-
-
-def theses():
-    ins('thesis', [dict(company_id=Raw(CO), **{k: t.get(k) for k in THESIS_KEYS}) for t in THESES])
-    link('thesis', 'facts', 'fact', [(t['code'], f) for t in THESES for f in t['facts']], 'code', 'title')
-
-
-# ================================================================ 判断（事实 → 判断 → 参数）
+# 假设依据
 JUDGMENTS = [
     dict(code='J-METHOD', title='估值方法：按发展阶段分部估值，股息贴现只作交叉验证', parameter='估值模型·主估值方法',
          fact_layer='小米没有现金股息，靠回购返还（2025 年回购÷归母约 15%，2026 年约一半）；集团里同时有成熟的手机×AIoT 生态（周期底部）、成长期的汽车（第三年、刚盈利又转亏）、投入期的 AI（三年 600 亿元）。'
@@ -632,7 +492,7 @@ JUDGMENTS = [
          transmission='每股价值＝(手机＋AIoT＋互联网＋汽车＋AI＋非经营部分)÷在外股本。基准：−420＋871＋3,039＋1,078＋1,000＋1,783＝7,351 亿元，每股 28.59 元。各部分的敏感性见下面各条判断。',
          change_threshold='公司开始派发稳定股息或公布回购比例政策时，股息贴现可升为主估值之一；公司披露分业务费用时改用实际口径。', no_change_condition='单季利润波动。',
          counter_evidence='卖方常用“主业经调整市盈率＋汽车市销率”：它没有扣除股权激励，也把投资收益当经营利润。分开估值后，费用分摊与倍数的选择会改变价值：三块用同一倍数时基准约 27.0 元（−1.6 元）。',
-         facts=[F_REV25, F_SEG25, F_LINE_HIST, F_AI, F_FV, F_BB, F_TAX, F_CONS], theses=['T9']),
+         facts=[F_REV25, F_SEG25, F_LINE_HIST, F_AI, F_FV, F_BB, F_TAX, F_CONS]),
     dict(code='J-PHONE', title='手机：正常化毛利率 11.8%，按收入分摊费用后微亏', parameter='经营分部 S1·收入、经营利润率',
          fact_layer='手机毛利率 2019—2025 年 7.2%、8.7%、11.9%、9.0%、14.6%、12.6%、10.9%，2021—2025 年收入加权 11.8%；2026 年上半年 9.3%（二季度 8.5%，存储涨价）。'
                     '手机收入 2021 年 2,088.7 亿元（高点）、2025 年 1,864.4 亿元，2026 年上半年 863.9 亿元（−10.1%）。按收入分摊费用后，手机 2021—2025 年经营利润率平均约 −1.3%，'
@@ -643,7 +503,7 @@ JUDGMENTS = [
          transmission='手机毛利率每 ±1pt：S1 约 ±150 亿元，每股约 ±0.58 元。基准 S1 约 −420 亿元（每股约 −1.63 元）。若手机的亏损随规模按 3% 增长，每股约 −0.34 元。',
          change_threshold='存储价格回落后，手机毛利率连续四个季度高于 13% 或低于 10%。', no_change_condition='单季新品与促销节奏。',
          counter_evidence='高端化（ASP 1,351 元，中国大陆 3,000 元以上机型占 32%）可能让毛利率高于历史平均；反过来，中国大陆份额降到 12%、第五，低端被存储涨价打掉，规模可能回不到 1.65 亿台。',
-         facts=[F_LINE_HIST, F_H1_LINES, F_PHONE, F_PHONE25, F_HWLOSS, F_SHARE_CN], theses=['T1', 'T2']),
+         facts=[F_LINE_HIST, F_H1_LINES, F_PHONE, F_PHONE25, F_HWLOSS, F_SHARE_CN]),
     dict(code='J-AIOT', title='AIoT：正常化毛利率 20%（IoT 结构升级），费用率 14%', parameter='经营分部 S2·收入、经营利润率',
          fact_layer='IoT 与生活消费产品毛利率 2019—2023 年 11.2%—16.3%，2024 年 20.3%、2025 年 23.1%（大家电、高端电视与境外拉动），2026 年上半年 22.3%；'
                     '含毛利为负的“其他相关业务”后 2024 年 18.7%、2025 年 21.3%、2026 年上半年 21.2%。收入 2025 年 1,232.0 亿元（+18.3%，国补拉动），2026 年二季度 −19.2%（国补退坡）。',
@@ -652,7 +512,7 @@ JUDGMENTS = [
          transmission='AIoT 毛利率每 ±1pt：S2 约 ±131 亿元，每股约 ±0.51 元。基准 S2 约 871 亿元（每股约 3.39 元）。',
          change_threshold='IoT 毛利率（含其他相关业务）连续四个季度低于 18% 或高于 23%。', no_change_condition='国补带来的单季收入波动。',
          counter_evidence='2025 年的高毛利率有国补拉动高端家电的成分，国补退坡后可能回到 16%—18%（悲观情景）；境外 IoT 高速增长、空调冰箱自建工厂则支持更高毛利率。',
-         facts=[F_LINE_HIST, F_H1_LINES, F_IOT, F_IOT25, F_IOT_DEV], theses=['T1']),
+         facts=[F_LINE_HIST, F_H1_LINES, F_IOT, F_IOT25, F_IOT_DEV]),
     dict(code='J-NET', title='互联网服务：2027 年 385 亿元、毛利率 76.5%，倍数约 15.4 倍', parameter='经营分部 S3·收入、经营利润率、永续增长、新增投资回报率',
          fact_layer='互联网收入 2023 年 301.1、2024 年 341.2、2025 年 374.4 亿元，2026 年上半年 185.1 亿元（约持平）；毛利率 2021—2025 年 74.1%、71.8%、74.2%、76.6%、76.5%。'
                     '广告 2025 年 285 亿元（+15.2%），境外占互联网收入 33.8%；月活 7.665 亿（+4.8%）。',
@@ -661,7 +521,7 @@ JUDGMENTS = [
          transmission='互联网永续增长 3%→2%：每股约 −1.40 元；新增投资回报率 50%→30%：约 −0.49 元；毛利率每 ±1pt：约 ±0.18 元。基准 S3 约 3,039 亿元（每股约 11.82 元），是最大的一块。',
          change_threshold='月活同比连续两年低于 2%，或互联网收入连续两季同比下降。', no_change_condition='游戏与金融科技的单季波动。',
          counter_evidence='互联网收入依赖手机出货带来的新用户（二季度出货 −26%）；按收入分摊的费用率 14% 可能低估了互联网实际占用的研发与销售资源（费用率改为 25% 时每股约 −0.43 元）。',
-         facts=[F_NET, F_AD, F_MAU, F_MAU_HIST, F_LINE_HIST], theses=['T1']),
+         facts=[F_NET, F_AD, F_MAU, F_MAU_HIST, F_LINE_HIST]),
     dict(code='J-OPEX', title='营业费用按收入分摊到三块业务（公司不拆分）', parameter='经营分部 S1—S3·经营利润率',
          fact_layer='公司只披露“手机×AIoT”分部的营业费用（集团研发、销售、行政减去汽车及 AI 分部经营开支），不拆到手机、IoT、互联网。费用率 2019—2025 年 10.2%—14.1%，2021—2025 年收入加权 13.1%；'
                     '2026 年上半年 14.5%（收入下降、费用刚性）。按收入分摊时，2026 年上半年手机经营利润 −44.7 亿元，与专家“2026 年手机硬件亏损 80—100 亿元”的估计方向一致。',
@@ -671,7 +531,7 @@ JUDGMENTS = [
          transmission='费用率每 ±0.5pt（正常化年份，三块同时）：每股约 ∓0.64 元。分摊方式（总费用不变）：互联网费用率改为 25%，每股约 −0.43 元；按毛利分摊，约 −1.67 元。三块用同一倍数时分摊方式不影响合计。',
          change_threshold='公司披露分业务的费用或经营利润；或生态费用率连续四个季度偏离 14% 超过 1.5pt。', no_change_condition='四季度费用的季节性。',
          counter_evidence='按毛利分摊会把更多费用给互联网（经营利润率约 27%），手机变成小幅盈利；哪种更接近真实，没有公开数据可以验证。',
-         facts=[F_OPEX_HIST, F_ECO_OPEX, F_H1_LINES, F_HWLOSS, F_ECO_OP, F_INNOV], theses=['T1']),
+         facts=[F_OPEX_HIST, F_ECO_OPEX, F_H1_LINES, F_HWLOSS, F_ECO_OP, F_INNOV]),
     dict(code='J-MEM', title='存储周期：2026 年下半年至 2027 年手机毛利率低于正常', parameter='经营分部 S1、S2·期间现金流',
          fact_layer='存储占低端机物料成本 60% 以上；手机毛利率 2025 年一季度 12.4% → 2026 年二季度 8.5%。管理层：三季度中途涨势放缓、四季度缓涨；TrendForce：明年 DRAM 仍偏紧。Omdia：三季度小米全球份额 12%（−2pt）。',
          judgment='过渡期：手机毛利率 2026 年下半年 8.5%、2027 年 10.5%，AIoT 20.0%、20.0%，费用率 14.5%、14.3%。税后期间现金流：手机约 −101、AIoT 约 85、互联网（只有 2026 年下半年）约 96 亿元。'
@@ -679,7 +539,7 @@ JUDGMENTS = [
          transmission='过渡期手机毛利率每 −1pt：每股约 −0.08 元；手机与 AIoT 的正常化后移一年（2029 年）：约 −0.14 元。影响远小于正常化毛利率。',
          change_threshold='三、四季度手机毛利率低于 7% 或高于 10%。', no_change_condition='单季度存储价格波动。',
          counter_evidence='若涨价持续到 2028 年以后，且低端市场永久萎缩，正常化毛利率本身要下调（见 J-PHONE）。',
-         facts=[F_MEM, F_MEM_MGMT, F_PHONE, F_PHONE25, F_SHARE_Q3], theses=['T2']),
+         facts=[F_MEM, F_MEM_MGMT, F_PHONE, F_PHONE25, F_SHARE_Q3]),
     dict(code='J-EV', title='汽车稳态：2030 年 90 万辆、经营利润率 7%', parameter='经营分部 S4',
          fact_layer='2025 年交付 41.1 万辆、ASP 25.1 万元；2026 年预计 46—48.5 万辆、ASP 约 23.5 万元；澎程 30 天锁单超 7 万台；海外 2027 年起步（规划 2028 年 10—13 万台、2029 年 25—30 万台）。'
                     '同行 2026 年上半年毛利率 9.5%—23%，零跑二季度净利率约 2%，理想经营亏损。',
@@ -688,7 +548,7 @@ JUDGMENTS = [
          transmission='稳态利润率每 ±1pt：汽车价值 ±118 亿元，每股约 ±0.46 元；销量每 ±10 万辆：约 ±91 亿元，每股约 ±0.36 元。',
          change_threshold='2027 年交付低于 55 万辆或高于 70 万辆；汽车及 AI 分部（剔除 AI 后）利润率连续两个季度低于 4%。', no_change_condition='月度交付波动。',
          counter_evidence='新势力长期徘徊在 50 万辆附近会让规模效应消失（悲观情景）；反过来，海外打开、智驾领先可能让小米成为 100 万辆以上的盈利车企（乐观情景）。',
-         facts=[F_EV25, F_EV_Q2, F_EV_SEP, F_EV_EXP, F_PEER_EV, F_LEAP, F_LI], theses=['T3']),
+         facts=[F_EV25, F_EV_Q2, F_EV_SEP, F_EV_EXP, F_PEER_EV, F_LEAP, F_LI]),
     dict(code='J-EV-SPLIT', title='汽车与 AI 的成本拆分（公司不披露）', parameter='经营分部 S4 期间现金流；股东回报折现的 AI 成本',
          fact_layer='分部经营损益：2025 年 +9 亿元（收入 1,060.7），2026 年上半年 −57 亿元（收入 447.6）。管理层：2026 年 AI 投入 160 亿元，主要由该分部承担。专家口径：汽车本身 2026 年利润 0.5—2.5 万元/辆，相差 4—5 倍。',
          judgment='假设汽车本身（含智驾研发）经营利润率 2025 年约 10%、2026 年约 7.5%，倒推 AI 等新业务成本：2025 年约 100 亿元、2026 年约 170 亿元（上半年约 88 亿元）。'
@@ -696,7 +556,7 @@ JUDGMENTS = [
          transmission='拆分影响 S4 的期间现金流和股东回报折现里的 AI 成本；AI 直接估值（S5）不受影响。',
          change_threshold='公司披露 AI 投入的实际金额或分部拆分。', no_change_condition='专家纪要的单车利润估计。',
          counter_evidence='若 160 亿元里有一部分在手机×AIoT 分部，三块业务的费用率里已含部分 AI 成本，汽车本身利润则更低、S4 价值更低。',
-         facts=[F_EV_OPEX, F_AI, F_EV_PROFIT, F_SEG25, F_EV_Q1], theses=['T3', 'T4']),
+         facts=[F_EV_OPEX, F_AI, F_EV_PROFIT, F_SEG25, F_EV_Q1]),
     dict(code='J-AI', title='AI：按主观判断直接估值 1,000 亿元（参照国内大模型公司）', parameter='经营分部 S5；股东回报折现·AI 成本',
          fact_layer='三年 AI 投入超 600 亿元（2026 年 160 亿元），2026 年上半年约 88 亿元（按 J-EV-SPLIT 推算）；MiMo-V2.5 调用量第一，但 AI 收入每季度约 10 亿元（含售后）。'
                     '国内大模型公司（2026-10-22 市值或最近一轮融资）：MiniMax 约 482 亿元、阶跃星辰约 120 亿美元、智谱约 1,912 亿元、月之暗面 350 亿美元、DeepSeek 投前约 5,000 亿元；'
@@ -706,35 +566,35 @@ JUDGMENTS = [
          transmission='AI 每 ±100 亿元，每股约 ±0.39 元；AI 按 0 计，基准约 24.7 元（−3.89 元）。资金口径：可比公司的市值里有自己的现金，小米 AI 的投入由集团现金（已在分部估值项里全额计入）承担；'
                       '若扣除剩余承诺投入的税后现值约 331 亿元，AI 约 669 亿元，每股约 −1.29 元。',
          change_threshold='可比公司估值中枢变化超过 50%；AI 收入（MiMo、订阅、机器人）每年超过 50 亿元且毛利为正；或用户调整主观判断。', no_change_condition='模型排名与调用量的短期变化。',
-         counter_evidence='小米 AI 主要服务自家设备，不是独立对外收费的模型公司；论点 T4 的裁决是“存疑”（辩论中反方占优：目前更像维持竞争力的成本）。按此前“只计成本”的口径，S5 约 −1,011 亿元，基准约 20.8 元。',
-         facts=[F_AI, F_MIMO, F_ZHIPU, F_MINIMAX, F_KIMI, F_STEP, F_DS, F_AI_PS, F_RD], theses=['T4', 'T9']),
+         counter_evidence='小米 AI 主要服务自家设备，不是独立对外收费的模型公司；论点 M8 的裁决是“存疑”（辩论中反方占优：目前更像维持竞争力的成本）。按此前“只计成本”的口径，S5 约 −1,011 亿元，基准约 20.8 元。',
+         facts=[F_AI, F_MIMO, F_ZHIPU, F_MINIMAX, F_KIMI, F_STEP, F_DS, F_AI_PS, F_RD]),
     dict(code='J-CASH', title='可用净现金：现金储备−借款−租赁−无形资产应付款−经营所需现金', parameter='分部估值项 C1—C6',
          fact_layer='现金储备 2,193 亿元（公司口径，比明细加总少 81.7 亿元）；借款 392.8 亿元；租赁负债 50.4 亿元；购买无形资产应付款 50.7 亿元。贸易应付款项 1,183 亿元、存货 849 亿元、应收 198 亿元。',
          judgment='采用较低的公司口径 2,193 亿元。经营所需现金：基准 300 亿元（约一个月营业成本），悲观 600 亿元（负营运资本大幅回流），乐观 150 亿元。',
          transmission='经营所需现金每 ±100 亿元，每股约 ∓0.39 元。',
          change_threshold='应付账款周转天数明显缩短，或现金储备口径变化。', no_change_condition='季度末的资金摆布。',
          counter_evidence='硬件公司的现金很大部分是供应商资金；但只要业务不收缩，这部分浮存是长期的（腾讯音乐同理）。',
-         facts=[F_CASH, F_BS, F_LEASE], theses=['T5']),
+         facts=[F_CASH, F_BS, F_LEASE]),
     dict(code='J-INV', title='对外投资打七折，扣除基金外部出资人份额', parameter='分部估值项 C8、C9',
          fact_layer='对外投资 720.7 亿元：权益法 66.1、普通股 185.8（上市股权约 72）、优先股 382.4、其他投资 86.3；投资者负债（合并基金的外部出资人）非流动 142.3 亿元，流动部分 2025 年末 11.3 亿元。',
          judgment='投资按 30% 折价（悲观 50%、乐观 15%）：优先股与基金份额是三级公允价值，流动性差、处置有税费。投资者负债 153.7 亿元全额扣除（不打折）。',
          transmission='折价每 ±10pt，每股约 ∓0.28 元。',
          change_threshold='上市股权市值大幅变化（季度公允价值变动超过 50 亿元）；投资退出兑现。', no_change_condition='单季公允价值波动。',
          counter_evidence='2025—2026 年投资收益为正（133 亿元、73 亿元），说明组合有价值；但同一时期也有大额减值的历史（2022 年）。',
-         facts=[F_INV, F_LP, F_FV], theses=['T5']),
+         facts=[F_INV, F_LP, F_FV]),
     dict(code='J-SHR', title='股本：6 月末在外 257.09 亿股', parameter='估值模型·股本',
          fact_layer='港交所月报表：6 月底已发行 257.85 亿股，其中 0.76 亿股已回购待注销；9 月底在外约 257.53 亿股（股权激励发股）。摊薄调整约 7 亿股。',
          judgment='用 6 月末在外股本 257.09 亿股（与现金同日）。已授出未归属的股权激励不再加到股本里：其费用已在分部利润率里扣除，再加股本会重复。',
          transmission='股本每 ±1%，每股价值约 ∓1%。若按摊薄股本（约 264 亿股），每股价值约 −2.7%。',
          change_threshold='年报或中报披露股本口径变化。', no_change_condition='月度回购与发股。',
-         counter_evidence='若股权激励费用低估了真实稀释，应改用摊薄股本。', facts=[F_SHARES, F_SHARES9, F_SBC], theses=['T8']),
+         counter_evidence='若股权激励费用低估了真实稀释，应改用摊薄股本。', facts=[F_SHARES, F_SHARES9, F_SBC]),
     dict(code='J-R', title='折现率：无风险利率 1.64%＋风险溢价 7.5%＝9.1%', parameter='估值模型·风险溢价；情景折现率',
          fact_layer='腾讯音乐风险溢价 7%；小米同时有硬件周期、汽车价格战、AI 投入与同股不同权。',
          judgment='基准 9.1%（风险溢价 7.5%），悲观 10.5%、乐观 8.1%。汽车分部另加执行风险：基准 11%、悲观 12.5%、乐观 10%。',
          transmission='折现率 +1pt（9.1%→10.1%）：三块业务的倍数都下降（手机 11.0→9.9 倍、AIoT 13.9→12.0 倍、互联网 15.4→13.2 倍），基准每股约 −2.0 元；−1pt 约 +2.8 元。'
                       '汽车用自己的折现率（11%），AI 直接估值不折现，都不随之变化。',
          change_threshold='无风险利率变化超过 50bp 并持续。', no_change_condition='单日利率波动。',
-         counter_evidence='港股流动性折价可能要求更高回报。', facts=[F_PRICE], theses=['T9']),
+         counter_evidence='港股流动性折价可能要求更高回报。', facts=[F_PRICE]),
     dict(code='J-MULT', title='三块业务的倍数按价值驱动公式：手机 11.0、AIoT 13.9、互联网 15.4 倍', parameter='情景·新增投资回报率、永续增长；经营分部 S1、S3 的专属参数',
          fact_layer='生态业务轻资产、负营运资本。手机已不再扩张（出货在 1.46—1.90 亿台之间徘徊）；IoT 有出海与大家电的增长；互联网几乎不需要资本。卖方给核心业务 16—25 倍（经调整口径）；高盛悲观 6 倍。',
          judgment='倍数＝(1−g÷新增投资回报率)÷(r−g)，r＝9.1%：手机 g＝0 → 11.0 倍；AIoT 用情景值 g＝3%、新增投资回报率 20% → 13.9 倍；互联网 g＝3%、新增投资回报率 50% → 15.4 倍。三块合计约 15.6 倍。'
@@ -742,49 +602,49 @@ JUDGMENTS = [
          transmission='三块都用 AIoT 的倍数（13.9 倍）时，基准每股约 −1.4 元；再把互联网的正常化年份也放到 2028 年，约 −1.6 元。',
          change_threshold='增长或回报率的长期证据变化。', no_change_condition='市场估值情绪。',
          counter_evidence='卖方倍数用的是经调整利润（不扣股权激励、含投资收益），与本模型口径不同。互联网的高倍数依赖月活继续增长；手机的亏损若随规模增长（g＝3%），每股约 −0.34 元。',
-         facts=[F_GS, F_SW, F_NET, F_SHIP_HIST], theses=['T1', 'T9']),
+         facts=[F_GS, F_SW, F_NET, F_SHIP_HIST]),
     dict(code='J-SUB', title='政府补助按常态部分资本化', parameter='分部估值项 C11',
          fact_layer='其他收入（以补贴为主）2019—2025 年 6—27 亿元，2026 年上半年 32.5 亿元。',
          judgment='常态补贴每年 15 亿元（悲观 5、乐观 25），税后×8 倍（悲观 6、乐观 10）资本化：基准约 100 亿元。不放进三块业务的经营利润率，避免和业务倍数混在一起。',
          transmission='每股约 +0.39 元（基准）。', change_threshold='补贴政策变化。', no_change_condition='单季补贴波动。',
-         counter_evidence='补贴与汽车、AI 投资绑定，投资放缓时会减少。', facts=[F_OTHERINC], theses=['T5']),
+         counter_evidence='补贴与汽车、AI 投资绑定，投资放缓时会减少。', facts=[F_OTHERINC]),
     dict(code='J-PROB', title='情景概率 25% / 50% / 25%', parameter='情景·情景概率',
          fact_layer='三个情景分别对应：存储周期拖长、IoT 结构升级回落、汽车停在 60 万辆（悲观）；周期正常、IoT 保住结构升级、汽车 90 万辆（基准）；手机高端化成功、IoT 出海放量、汽车 130 万辆（乐观）。AI 三个情景都按 1,000 亿元。',
          judgment='对称分布：悲观 25%、基准 50%、乐观 25%。概率加权价值只是参考，关注价仍按基准情景。',
          transmission='把悲观概率从 25% 调到 35%（基准降到 40%），加权价值约 −1.35 元（30.18 → 28.82 元）。',
          change_threshold='季度数据明显偏向某个情景。', no_change_condition='—',
-         counter_evidence='分布未必对称：汽车与 AI 的结果更像“要么成、要么不成”；AI 在三个情景里取同一个值，概率加权没有反映 AI 的不确定性。', facts=[F_EV_EXP, F_MEM_MGMT], theses=['T9']),
+         counter_evidence='分布未必对称：汽车与 AI 的结果更像“要么成、要么不成”；AI 在三个情景里取同一个值，概率加权没有反映 AI 的不确定性。', facts=[F_EV_EXP, F_MEM_MGMT]),
     dict(code='J-PAYOUT', title='股东回报率（股息贴现交叉验证用）', parameter='逐年假设·派息率（＝回购÷归母净利）',
          fact_layer='2025 年回购 61.7 亿元（归母 416.4 亿元，约 15%）；2026 年至 10 月 12 日 125 亿港元（约 106 亿元）；不派股息。',
          judgment='2026 年 77%（全年回购约 128 亿元÷预测归母约 166 亿元），2027—2030 年 50%，2031 年起 60%。',
          transmission='只影响股息贴现（交叉验证），不影响分部估值。', change_threshold='公司公布回购比例或股息政策。', no_change_condition='单月回购节奏。',
          counter_evidence='若用回购把现金长期返还，股息贴现会接近分部估值；若停止回购，少数股东拿到的现金会很少。',
-         facts=[F_BB, F_BB25], theses=['T8']),
+         facts=[F_BB, F_BB25]),
     dict(code='J-OTHER', title='逐年假设里的利息收入、补贴与投资收益', parameter='逐年假设·其他净贡献',
          fact_layer='利息收入 2025 年 53.8 亿元、2026 年上半年 25.7 亿元；补贴 2026 年上半年 32.5 亿元；投资公允价值收益波动大（2025 年 133 亿元）。',
          judgment='其他净贡献＝利息收入（2026 年 50 → 2029 年起 40 亿元）＋补贴（2026 年 47、之后 15 亿元）。不预测投资公允价值收益（分部估值里投资单列），所以预测的归母净利低于报表口径。',
          transmission='只影响股息贴现与预测计算；分部估值不读预测计算。', change_threshold='利率或现金规模大幅变化。', no_change_condition='—',
-         counter_evidence='—', facts=[F_OTHERINC, F_FV], theses=['T5']),
+         counter_evidence='—', facts=[F_OTHERINC, F_FV]),
     dict(code='J-FX', title='港元兑人民币', parameter='公司·股价汇率指标',
          fact_layer='近一年港元兑人民币从 0.9163 降到 0.8515（人民币升值约 7%）。',
          judgment='估值用人民币；市场价按股价日汇率折算，驾驶舱同时给出港元价值。', transmission='汇率每 ±1%，人民币市场价 ±1%，不改经营假设。',
-         change_threshold='—', no_change_condition='—', counter_evidence='—', facts=[F_PRICE], theses=['T9']),
+         change_threshold='—', no_change_condition='—', counter_evidence='—', facts=[F_PRICE]),
     dict(code='J-IND', title='印度冻结资金与潜在罚款', parameter='分部估值项 C7',
          fact_layer='约 35.36 亿元资金受限，案件在听证阶段，公司未计提重大拨备。',
          judgment='基准、悲观从现金里扣除 35.36 亿元（视为不可用），乐观不扣。罚款风险不单独计价。',
          transmission='每股约 −0.14 元。', change_threshold='判决或和解。', no_change_condition='程序性进展。',
-         counter_evidence='若败诉，损失可能超过冻结金额。', facts=[F_INDIA], theses=['T5']),
+         counter_evidence='若败诉，损失可能超过冻结金额。', facts=[F_INDIA]),
     dict(code='J-REPAT', title='资金汇出成本（估算）', parameter='分部估值项 C6',
          fact_layer='公司在境外有配售所得（2025 年约 425 亿港元）、美元债和海外业务利润，回购用港元支付；年报未找到中国附属公司未分派利润的预扣税附注。',
          judgment='基准扣 30 亿元（约 600 亿元境内资金按 5% 协定税率汇出），悲观 70 亿元，乐观 0。待读年报附注后更新。',
          transmission='每 10 亿元约 0.04 元/股。', change_threshold='取得未分派利润与预扣税的披露。', no_change_condition='—',
-         counter_evidence='境外现金足够回购时，汇出成本可能接近 0。', facts=[F_CASH, F_BB25], theses=['T5']),
+         counter_evidence='境外现金足够回购时，汇出成本可能接近 0。', facts=[F_CASH, F_BB25]),
     dict(code='J-MAU', title='逐年假设：月活×每月活用户年收入', parameter='逐年假设·业务量、单价',
          fact_layer='月活 2025 年末 7.541 亿、2026 年 6 月 7.665 亿；集团收入÷年末月活 2024 年 521 元、2025 年 606 元。',
          judgment='业务量＝年末全球月活：2026 年 7.75 亿，之后每年约 +2.5%（2030 年 8.55 亿），再 +2%。单价＝集团收入÷月活（汽车与 AI 收入也摊到每个用户上，反映“人车家”的单用户收入）。'
                   '收入、成本由分部假设汇总：手机＋AIoT＋互联网＋汽车（不含 AI）−AI 成本。',
          transmission='预测计算只服务于股息贴现交叉验证与资产负债滚动；分部估值直接用分部参数。', change_threshold='月活口径变化。', no_change_condition='—',
-         counter_evidence='汽车收入与手机月活关系不紧密（汽车用户约六成用苹果手机）。', facts=[F_MAU, F_MAU_HIST, F_APPLEUSER], theses=['T1']),
+         counter_evidence='汽车收入与手机月活关系不紧密（汽车用户约六成用苹果手机）。', facts=[F_MAU, F_MAU_HIST, F_APPLEUSER]),
 ]
 
 
@@ -797,16 +657,12 @@ def judgments():
                          counter_evidence=j['counter_evidence'], status='已形成建议'))
     ins('judgment', rows)
     pairs_f = [(j['code'], f) for j in JUDGMENTS for f in j['facts']]
-    pairs_t = [(j['code'], t) for j in JUDGMENTS for t in j['theses']]
     OUT.append(f"""INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt")
 SELECT j.id, f.id, now(), now() FROM (VALUES {', '.join(f'({lit(a)}, {lit(b)})' for a, b in pairs_f)}) v(jc, ft)
 JOIN vi_judgment_base j ON j.company_id = {CO} AND j.code = v.jc JOIN vi_fact_base f ON f.company_id = {CO} AND f.title = v.ft;""")
-    OUT.append(f"""INSERT INTO vi_lnk_judgment_theses (judgment_id, thesis_id, "createdAt", "updatedAt")
-SELECT j.id, t.id, now(), now() FROM (VALUES {', '.join(f'({lit(a)}, {lit(b)})' for a, b in pairs_t)}) v(jc, tc)
-JOIN vi_judgment_base j ON j.company_id = {CO} AND j.code = v.jc JOIN vi_thesis_base t ON t.company_id = {CO} AND t.code = v.tc;""")
 
 
-# ================================================================ 商业模式分析：商业模式、产业链与五力、竞争对手、竞争壁垒、适配度（核心论点在上面）
+# ================================================================ 商业模式分析：商业模式、产业链与五力、竞争对手、竞争壁垒、适配度
 BIZ = [
     # 商业模式画布 9 项（2026-10-23 晚由原来的要素表改为标准画布）：盈利公式的收入一侧、收入结构、单价、增长与周期写在“收入来源”；
     # 盈利公式的成本一侧、成本构成、单位利润、资本需求与现金循环写在“成本结构”。
@@ -856,7 +712,7 @@ BIZ = [
      '手机外包制造，资本开支低；汽车自建工厂、AI 买算力，2026 年上半年资本开支 68.9 亿元，汽车及 AI 占 56%。'
      '不派股息，回购为主。',
      '2025 年生态经营利润率 7.9%、互联网毛利 286.4 亿元；研发 331 亿元，股权激励每年约 45—50 亿元；每辆车经营损益：2025 年＋0.2 万元，2026 年二季度 −2.5 万元（含 AI）；现金储备 2,193 亿元；2025 年经营现金流 341.4 亿元',
-     '存储涨价让硬件毛利塌陷（T2），成本受全球存储周期左右、小米议价力有限；互联网毛利是利润底座（T1）；AI 每年 160—230 亿元的投入正在吃掉生态利润的一半以上（T4），研发与 AI 投入是半固定成本；汽车的单车经济取决于 ASP 和 AI 摊销，手机靠“量”，量在下滑；出货下滑时负营运资本回流（2026 年一季度经营现金流 −17.9 亿元）。', [F_SEG25, F_ECO_OP, F_NET, F_MEM, F_RD, F_SBC, F_PHONE, F_EV_Q2, F_EV25, F_CASH, F_CAPEX, F_BB]),
+     '存储涨价让硬件毛利塌陷（M2），成本受全球存储周期左右、小米议价力有限；互联网毛利是利润底座（M1）；AI 每年 160—230 亿元的投入正在吃掉生态利润的一半以上（M8），研发与 AI 投入是半固定成本；汽车的单车经济取决于 ASP 和 AI 摊销，手机靠“量”，量在下滑；出货下滑时负营运资本回流（2026 年一季度经营现金流 −17.9 亿元）。', [F_SEG25, F_ECO_OP, F_NET, F_MEM, F_RD, F_SBC, F_PHONE, F_EV_Q2, F_EV25, F_CASH, F_CAPEX, F_BB]),
 ]
 
 CHAIN = [
@@ -929,20 +785,20 @@ MOATS = [
          mechanism='小米掌握自有设备的系统层（澎湃 OS），7.67 亿月活带来应用分发、广告、游戏、金融科技收入；硬件按成本卖出后，每个用户每年约 50 元的互联网收入几乎是纯利润。用户为什么离不开，见 M6（米家家庭设备网络）。',
          financial_link='互联网毛利率 2023—2025 年 74.2%、76.6%、76.5%，2026 年二季度 76.8%；2025 年互联网毛利 286.4 亿元≈生态经营利润 278.4 亿元；月活连续多年增长。',
          evidence='月活从 2018 年 2.42 亿增到 2025 年 7.54 亿；广告 2025 年 +15%；境外互联网占三成以上。',
-         counter='互联网收入要靠持续卖出新设备补充用户，境外依赖谷歌框架（论证见 T1 反方）。',
+         counter='互联网收入要靠持续卖出新设备补充用户，境外依赖谷歌框架（论证见 M1 反方）。',
          replication='其他安卓厂商也有系统层变现，但小米的用户规模与 IoT 设备数难以短期复制；华为、苹果的封闭生态更强。',
          threats='AI 助手绕过应用入口；出货下滑传导到月活；监管限制预装与广告。',
          check_metric='业务量同比', check_op='<', check_threshold=0.02, check_years=2,
-         facts=[F_NET, F_AD, F_MAU, F_MAU_HIST], theses=['T1']),
+         facts=[F_NET, F_AD, F_MAU, F_MAU_HIST]),
     dict(code='M2', title='成本效率与“性价比”定价', moat_type='成本优势', verdict='局部优势', strength='中', trend='削弱',
          mechanism='规模采购、外包制造、低费用率，让同配置产品更便宜；用低价换份额和用户。',
          financial_link='生态营业费用率约 14%—15%（2026 年）；但硬件毛利率低（手机 8.5%—12%），存储涨价时利润率跌得最快。',
          evidence='全球出货第三、东南亚拉美中东第二；IoT 品类多个全球前二。',
-         counter='成本优势没有转化为定价权：存储涨价期间小米是前五大厂商中受影响最大的（V2、T2）；三星有自产存储，苹果有品牌溢价。',
+         counter='成本优势没有转化为定价权：存储涨价期间小米是前五大厂商中受影响最大的（V2、M2）；三星有自产存储，苹果有品牌溢价。',
          replication='OPPO、vivo、传音、荣耀同样能做到相近的成本；没有专利或资源壁垒。',
          threats='存储超级周期；低端市场萎缩。',
          check_metric='毛利率', check_op='<', check_threshold=0.19, check_years=2,
-         facts=[F_MEM, F_SHARE_GL, F_PHONE, F_ECO_OPEX], theses=['T2']),
+         facts=[F_MEM, F_SHARE_GL, F_PHONE, F_ECO_OPEX]),
     dict(code='M3', title='自有新零售渠道', moat_type='生态与渠道', verdict='局部优势', strength='中', trend='稳定',
          mechanism='1.6—1.8 万家小米之家覆盖到县城，同时卖手机、家电、汽车（477 家汽车门店），降低获客成本并把手机用户导向高客单价品类。',
          financial_link='汽车上市即形成大额订单（初代 SU7 首月锁单 8.8 万台）；大家电收入 2025 年 +23%。',
@@ -950,7 +806,7 @@ MOATS = [
          counter='门店是成本：2025 年四季度生态费用率 17.4%；国补退坡后单店产出下降。华为也有类似的门店网络。',
          replication='需要 5—10 年和大量资本，但华为、OPPO/vivo 已有同等规模渠道。',
          threats='消费疲软、门店盈利下降导致收缩。',
-         facts=[F_RETAIL, F_EV25, F_IOT25], theses=['T1', 'T3']),
+         facts=[F_RETAIL, F_EV25, F_IOT25]),
     dict(code='M4', title='品牌与创始人号召力', moat_type='品牌与定价权', verdict='局部优势', strength='中', trend='稳定',
          mechanism='雷军个人品牌与“米粉”社区带来极低的获客成本，新品首发即有大额订单；高端化（徕卡、Ultra、YU7）提升品牌溢价。',
          financial_link='手机 ASP 从 2025 年约 1,100 元升到 2026 年二季度 1,351 元；YU7 一年保值率 82.8%（行业第一）。',
@@ -958,15 +814,15 @@ MOATS = [
          counter='品牌溢价在手机上仍低于华为、苹果；汽车订单热度逐代下降（澎程订单低于公司预期）；关键人风险。',
          replication='创始人品牌不可复制，但会随争议或产品失误受损。',
          threats='安全事故与舆情；高端化失败。',
-         facts=[F_PHONE, F_EV_SEP, F_EV_EXP], theses=['T3', 'T8']),
+         facts=[F_PHONE, F_EV_SEP, F_EV_EXP]),
     dict(code='M5', title='汽车量产与供应链组织能力', moat_type='工艺与组织', verdict='待验证', strength='中', trend='稳定',
          mechanism='三年做到 80 万辆累计交付、第二年分部盈利，说明产品定义、供应链和工厂管理能力强。',
          financial_link='2025 年汽车及 AI 分部毛利率 24.3%、经营收益 9 亿元；2026 年二季度毛利率 19.2%、经营亏损 26 亿元（含 AI）。',
          evidence='2025 年交付 41.1 万辆、ASP 25.1 万元；SU7 系列累计交付突破 50 万台。',
-         counter='2026 年交付低于目标、ASP −10%；行业利润率普遍低（零跑净利率约 2%、理想亏损，见 T3 反方）；规模优势要到 100 万辆以上才稳。',
+         counter='2026 年交付低于目标、ASP −10%；行业利润率普遍低（零跑净利率约 2%、理想亏损，见 M4 反方）；规模优势要到 100 万辆以上才稳。',
          replication='比亚迪、吉利、零跑都有更大规模；新势力的组织能力差异会在价格战中显现。对照对手：鸿蒙智行（赛力斯等）。',
          threats='价格战、智驾法规与安全事故、海外关税。',
-         facts=[F_EV25, F_EV_Q2, F_PEER_EV, F_LEAP], theses=['T3']),
+         facts=[F_EV25, F_EV_Q2, F_PEER_EV, F_LEAP]),
     dict(code='M6', title='米家家庭设备网络', moat_type='转换成本', verdict='真实壁垒', strength='中', trend='增强',
          mechanism='一个家庭只适合一套管理系统：设备都接进米家后，再买新设备会优先选小米，越买越多；想换品牌就得整屋一起换。',
          financial_link='深度家庭在增加：五件以上设备用户 2,460 万（+20%），IoT 连接设备 11.6 亿台（+17%）；IoT 毛利率从 2019 年 11.2% 升到 2025 年 23.1%。',
@@ -975,38 +831,38 @@ MOATS = [
                  '锁定只在家庭内部，不延伸到汽车——新一代 SU7 锁单用户近六成用苹果手机，“人车家”整体协同不成立。',
          replication='华为鸿蒙智家、苹果 HomeKit 有同类锁定，但小米的品类数量与价格覆盖面最广，难以短期复制。',
          threats='跨品牌互联标准普及；IoT 品类同质化与价格战。',
-         facts=[F_IOT_DEV, F_MAU, F_LINE_HIST, F_APPLEUSER], theses=['T1']),
+         facts=[F_IOT_DEV, F_MAU, F_LINE_HIST, F_APPLEUSER]),
     dict(code='M7', title='全球第三的手机出货规模', moat_type='规模经济', verdict='伪壁垒', strength='弱', trend='削弱',
          mechanism='看起来规模越大采购越便宜。',
          financial_link='规模没有带来定价权：手机毛利率 2024 年 12.6% → 2026 年二季度 8.5%；出货 −26%。',
          evidence='全球第三、连续 24 个季度前三。',
          counter='手机是规模化但同质化的生意，前五大厂商都有规模；存储周期里规模小的低端品牌反而先退出，规模大的承受更大的绝对损失。',
          replication='对照对手：苹果、三星电子。', threats='—',
-         facts=[F_SHARE_GL, F_PHONE, F_PHONE25], theses=['T2']),
+         facts=[F_SHARE_GL, F_PHONE, F_PHONE25]),
     dict(code='M8', title='自研芯片与 AI 大模型', moat_type='数据与算法', verdict='待验证', strength='弱', trend='增强',
          mechanism='玄戒芯片与 MiMo 大模型若成功，可降低对高通、联发科与第三方模型的依赖，并让系统级 AI 成为差异化。',
          financial_link='目前只体现为成本：三年 AI 投入超 600 亿元；AI 收入每季度不到 10 亿元（含售后）。',
          evidence='MiMo-V2.5 开源模型综合排名靠前、OpenRouter 周调用量第一（10.5 万亿 token）；玄戒 O1 出货超百万。',
-         counter='商业化“为时尚早”，投入规模并不占优（论证见 T4 反方）。',
+         counter='商业化“为时尚早”，投入规模并不占优（论证见 M8 反方）。',
          replication='大厂都在投入，领先难以持续。对照对手：华为、苹果、智谱、MiniMax、月之暗面（Kimi）、DeepSeek。', threats='技术路线变化、算力成本。',
-         facts=[F_AI, F_RD, F_MIMO], theses=['T4']),
+         facts=[F_AI, F_RD, F_MIMO]),
     dict(code='M9', title='账上现金与投资组合', moat_type='牌照与资源', verdict='伪壁垒', strength='无', trend='稳定',
          mechanism='2,193 亿元现金储备与 720 亿元投资让公司能长期投入汽车与 AI。',
          financial_link='这是资源，不是壁垒：现金不会让产品更好卖，反而可能被低回报项目消耗。',
          evidence='—', counter='现金的价值已经在“非经营部分”单独计入，不能再给生态更高倍数。',
-         replication='—', threats='—', facts=[F_CASH, F_INV], theses=['T5', 'T9']),
+         replication='—', threats='—', facts=[F_CASH, F_INV]),
 ]
 
 FIT = [
-    # 维度, 分数, 理由, 反证, 相关论点
-    ('长坡', 3, '全球手机市场停滞，但小米在高端、IoT 出海（境外市场约为国内三倍）与汽车上有增长空间；汽车、AI 是新坡道。', '手机出货下滑、国补退坡后国内 IoT 回落；汽车坡道长但拥挤。', ['T3']),
-    ('厚雪', 2, '生态经营利润率只有 6%—8%，硬件利润薄（手机按收入分摊费用后微亏）；互联网高毛利但体量只占收入 8%。', '轻资产、负营运资本让资本回报高于利润率所显示的水平。', ['T1', 'T2']),
-    ('慢变', 1, '消费电子一年一代，汽车与 AI 技术路线快速变化，存储等上游周期剧烈。', '品牌与渠道的变化相对慢。', ['T2', 'T4']),
-    ('护城河', 2, '真实壁垒有两条：生态用户与互联网变现、米家家庭设备网络（强度均为中）；成本、渠道、品牌是局部优势；出货规模、现金是伪壁垒。', '品牌与创始人号召力在新品类上反复验证。', ['T1']),
-    ('再投资', 2, '汽车第二年盈利、第三年因 AI 与降价转亏；AI 三年 600 亿元回报未知；新零售出海回报尚可。', '若汽车做到 100 万辆以上并保持 8% 利润率，再投资回报会很好。', ['T3', 'T4']),
-    ('财务质量', 4, '净现金约 1,800 亿元，经营现金流长期高于利润；审计与分部披露完整。', '利润含大额投资公允价值收益，股权激励每年约 45—50 亿元；2026 年上半年经营现金流只有 20 亿元。', ['T5', 'T6', 'T7']),
-    ('治理配置', 3, '创始人长期主义、持续回购、按季度详细披露；回购时同比例转换 A 类股。', '同股不同权，资本配置高度依赖雷军个人判断（汽车、AI、机器人同时投入）。', ['T8', 'T4']),
-    ('可估值性', 2, '五块业务处在四个阶段，利润受存储周期、汽车价格战、AI 投入三重影响；AI 只能按主观判断估值（每股约 3.9 元）；情景区间 15.1—48.5 元，跨度三倍多。', '分部估值把不确定性拆开了，主要变量都可跟踪。', ['T2', 'T3', 'T4', 'T9']),
+    # 维度, 分数, 理由, 反证, 相关判断
+    ('长坡', 3, '全球手机市场停滞，但小米在高端、IoT 出海（境外市场约为国内三倍）与汽车上有增长空间；汽车、AI 是新坡道。', '手机出货下滑、国补退坡后国内 IoT 回落；汽车坡道长但拥挤。'),
+    ('厚雪', 2, '生态经营利润率只有 6%—8%，硬件利润薄（手机按收入分摊费用后微亏）；互联网高毛利但体量只占收入 8%。', '轻资产、负营运资本让资本回报高于利润率所显示的水平。'),
+    ('慢变', 1, '消费电子一年一代，汽车与 AI 技术路线快速变化，存储等上游周期剧烈。', '品牌与渠道的变化相对慢。'),
+    ('护城河', 2, '真实壁垒有两条：生态用户与互联网变现、米家家庭设备网络（强度均为中）；成本、渠道、品牌是局部优势；出货规模、现金是伪壁垒。', '品牌与创始人号召力在新品类上反复验证。'),
+    ('再投资', 2, '汽车第二年盈利、第三年因 AI 与降价转亏；AI 三年 600 亿元回报未知；新零售出海回报尚可。', '若汽车做到 100 万辆以上并保持 8% 利润率，再投资回报会很好。'),
+    ('财务质量', 4, '净现金约 1,800 亿元，经营现金流长期高于利润；审计与分部披露完整。', '利润含大额投资公允价值收益，股权激励每年约 45—50 亿元；2026 年上半年经营现金流只有 20 亿元。'),
+    ('治理配置', 3, '创始人长期主义、持续回购、按季度详细披露；回购时同比例转换 A 类股。', '同股不同权，资本配置高度依赖雷军个人判断（汽车、AI、机器人同时投入）。'),
+    ('可估值性', 2, '五块业务处在四个阶段，利润受存储周期、汽车价格战、AI 投入三重影响；AI 只能按主观判断估值（每股约 3.9 元）；情景区间 15.1—48.5 元，跨度三倍多。', '分部估值把不确定性拆开了，主要变量都可跟踪。'),
 ]
 
 
@@ -1025,9 +881,7 @@ def business():
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
-    link('moat', 'theses', 'thesis', [(m['code'], t) for m in MOATS for t in m['theses']], 'code', 'code')
     ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
-    link('fit_score', 'theses', 'thesis', [(f[0], t) for f in FIT for t in f[4]], 'dimension', 'code')
 
 
 def link(table, field, target, pairs, key, tkey):
@@ -1465,7 +1319,7 @@ if __name__ == '__main__':
     observations()          # 在 reset 之后：reset 会清空本公司的数据来源
     OUT.append(f"UPDATE vi_observation_base SET doc_id = {KLINE_DOC} WHERE doc_id IS NULL AND raw_capture_id IS NULL "
                f"AND metric_id = (SELECT price_metric_id FROM vi_company_base WHERE code = '{CODE}');")
-    sources(); facts(); theses(); judgments(); business()
+    sources(); facts(); judgments(); business()
     period_data(); tracking()
     OUT.extend(data_layer_seed.fin_stmt_statements(CO, HERE / 'data' / 'fin_stmt.json'))   # 三大报表原值（报表计算指标读它）
     OUT.extend(data_layer_seed.statements(CO, HERE / 'data' / 'data_layer.json'))   # 关注与数据底稿补充，放最后

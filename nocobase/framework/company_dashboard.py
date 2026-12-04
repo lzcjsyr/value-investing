@@ -7,22 +7,22 @@ PROFILES = {
     '600900.SH': {
         'focus': '经营重点：来水、发电量、电价与股东现金回报',
         'keys': ['gw_layers', 'hist_vol', 'level', 'peer_roe', 'hist_np', 'hist_cash',
-                 'hist_quality', 'debt', 'price', 'fit'],
+                 'hist_quality', 'debt', 'price'],
     },
     '002078.SZ': {
         'focus': '经营重点：浆纸销量、毛利率、扩产开支与负债',
         'keys': ['gw_layers', 'hist_vol', 'peer_gm', 'pulp', 'gm_q', 'hist_np', 'hist_cash',
-                 'debt', 'hist_quality', 'price', 'fit'],
+                 'debt', 'hist_quality', 'price'],
     },
     '601668.SH': {
         'focus': '经营重点：新签转收入、应收与合同资产、减值及现金回收',
         'keys': ['gw_layers', 'hist_vol', 'conv', 'wc', 'imp', 'peer_roe', 'peer_ar',
-                 'hist_np', 'hist_cash', 'hist_quality', 'debt', 'price', 'fit'],
+                 'hist_np', 'hist_cash', 'hist_quality', 'debt', 'price'],
     },
     '01810.HK': {
         'focus': '经营重点：手机与生态利润、汽车交付，以及 AI 等新业务的估值假设',
         'keys': ['gw_layers', 'seg_rev', 'seg_profit', 'gm_lines', 'line_op',
-                 'ship', 'asp', 'ev', 'mau', 'hist_cash', 'cash_q', 'price', 'fit'],
+                 'ship', 'asp', 'ev', 'mau', 'hist_cash', 'cash_q', 'price'],
     },
 }
 
@@ -59,7 +59,7 @@ TITLES = {
     'gw_layers': '三层价值与现价（元/股，今天）',
     'hist_np': '归母净利润与现金分红（亿元）', 'hist_cash': '经营现金流与资本开支（亿元）',
     'hist_quality': '年度毛利率与 ROE（%）', 'debt': '带息负债（亿元，年末）',
-    'fit': '价值投资适配度（各项 0—5 分）', 'level': '三峡水库水位（米）',
+    'level': '三峡水库水位（米）',
     'gm_q': '单季毛利率（%）', 'pulp': '纸浆与胶版纸价格（元/吨）', 'peer_gm': '单季毛利率：太阳纸业 vs 七家同业中位数（%）',
     'conv': '收入转化率：收入÷新签合同（%）', 'wc': '营收、应收与合同资产、应付（亿元）',
     'imp': '年度资产及信用减值损失（亿元）', 'peer_roe': 'ROE：中国建筑 vs 六家建筑央企中位数（%）',
@@ -78,7 +78,6 @@ LABELS = {
 
 
 def charts(code, existing):
-    from tencent_dashboard import FIT
     configs = {key: (title, config) for key, title, config in existing}
     out = []
     for key in PROFILES[code]['keys']:
@@ -102,20 +101,17 @@ def charts(code, existing):
             config['query']['sql'] = config['query']['sql'].replace('ORDER BY', "AND d.period_kind='单季' ORDER BY")
         if key == 'conv':
             config['query']['sql'] = config['query']['sql'].replace('h.price::numeric', '(h.price*100)::numeric')
-        if key == 'fit':
-            config['visual'] = {'mode': 'custom', 'raw': FIT}
-        else:
-            visual = config['visual']
-            mappings = visual['mappings']
-            unit = ('%' if key in ('hist_quality', 'gm_q', 'conv', 'gm_lines', 'peer_gm', 'peer_roe', 'peer_ar') else
-                    '亿元' if key in ('hist_np', 'hist_cash', 'debt', 'wc', 'imp', 'seg_rev', 'seg_profit', 'line_op', 'cash_q') else
-                    '米' if key == 'level' else '元/吨' if key == 'pulp' else
-                    '亿千瓦时' if key == 'hist_vol' and code == '600900.SH' else '万吨' if key == 'hist_vol' and code == '002078.SZ' else
-                    '亿元' if key == 'hist_vol' else '百万台' if key == 'ship' else '百万人' if key == 'mau' else
-                    '辆' if key == 'ev' else '港元/股' if key == 'price' and code == '01810.HK' else '元/股' if key in ('price', 'gw_layers') else '元')
-            chart_spec = {'x': mappings['x'], 'y': mappings['y'], 'group': mappings.get('series'),
-                          'label': title.split('（')[0], 'kind': visual['type'], 'unit': unit, 'labels': LABELS,
-                          'scale': key in ('level', 'price', 'asp', 'pulp')}
-            config['visual'] = {'mode': 'custom', 'raw': SERIES.replace('__SPEC__', json.dumps(chart_spec, ensure_ascii=False))}
+        visual = config['visual']
+        mappings = visual['mappings']
+        unit = ('%' if key in ('hist_quality', 'gm_q', 'conv', 'gm_lines', 'peer_gm', 'peer_roe', 'peer_ar') else
+                '亿元' if key in ('hist_np', 'hist_cash', 'debt', 'wc', 'imp', 'seg_rev', 'seg_profit', 'line_op', 'cash_q') else
+                '米' if key == 'level' else '元/吨' if key == 'pulp' else
+                '亿千瓦时' if key == 'hist_vol' and code == '600900.SH' else '万吨' if key == 'hist_vol' and code == '002078.SZ' else
+                '亿元' if key == 'hist_vol' else '百万台' if key == 'ship' else '百万人' if key == 'mau' else
+                '辆' if key == 'ev' else '港元/股' if key == 'price' and code == '01810.HK' else '元/股' if key in ('price', 'gw_layers') else '元')
+        chart_spec = {'x': mappings['x'], 'y': mappings['y'], 'group': mappings.get('series'),
+                      'label': title.split('（')[0], 'kind': visual['type'], 'unit': unit, 'labels': LABELS,
+                      'scale': key in ('level', 'price', 'asp', 'pulp')}
+        config['visual'] = {'mode': 'custom', 'raw': SERIES.replace('__SPEC__', json.dumps(chart_spec, ensure_ascii=False))}
         out.append((key, title, config))
     return out

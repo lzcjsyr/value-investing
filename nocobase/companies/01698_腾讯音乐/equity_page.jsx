@@ -21,20 +21,18 @@ async function list(name, filter, appends = [], pageSize = 300) {
 async function load() {
   const [co] = await list('vi_company', { code: { $eq: '01698.HK' } });
   const scope = { company_id: { $eq: co.id } };
-  const [values, units, items, checks, judgments, theses, risks] = await Promise.all([
+  const [values, units, items, checks, judgments, risks] = await Promise.all([
     list('vi_gw_value', scope),
     list('vi_gw_unit', scope),
     list('vi_bs_item', scope, [], 200),
     list('vi_check', scope),
     list('vi_judgment', scope, [], 200),
-    list('vi_thesis', scope),
     list('vi_risk', scope),
   ]);
   return {
     co, v: values[0], unit: units.find((u) => u.business_code === 'B1') || units[0],
     items, checks: checks.sort(bySort('id')),
     jLayer: judgments.find((j) => j.code === 'J-LAYER'),
-    theses: theses.sort((a, b) => String(a.code).localeCompare(String(b.code))),
     risks: risks.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   };
 }
@@ -184,7 +182,7 @@ function ThreeLayerChart({ v, fx, rollFactor, token }) {
 
 function EquityContent({ d }) {
   const { token } = theme.useToken();
-  const { co, v, unit, items, checks, jLayer, theses, risks } = d;
+  const { co, v, unit, items, checks, jLayer, risks } = d;
 
   const fx = known(co.latest_fx) && Number(co.latest_fx) > 0 ? Number(co.latest_fx) : null;
   const toHkd = (rmb) => (known(rmb) && fx ? Number(rmb) / fx : null);
@@ -216,7 +214,7 @@ function EquityContent({ d }) {
   const layers = [
     { key: '资产价值', label: '① 资产价值（挤水分重估）', biz: v.av_total, bridge: v.bridge, eq: Number(v.av_total) + Number(v.bridge), ps: v.av_ps, irr: null, note: '轻资产底线，不代表业务盈利能力' },
     { key: '盈利能力价值', label: '② 盈利能力价值（零增长）', biz: v.epv_total, bridge: v.bridge, eq: baseEqEpv, ps: v.epv_ps, irr: v.irr_epv, note: '主估值层：不依赖增长假设' },
-    { key: '含增长价值', label: '③ 含增长价值（10年优势期）', biz: v.full_total, bridge: v.bridge, eq: Number(v.full_total) + Number(v.bridge), ps: v.full_ps, irr: v.irr_full, note: '上行看涨期权，须待 T3/T4 兑现' },
+    { key: '含增长价值', label: '③ 含增长价值（10年优势期）', biz: v.full_total, bridge: v.bridge, eq: Number(v.full_total) + Number(v.bridge), ps: v.full_ps, irr: v.irr_full, note: '上行看涨期权，须待 M3/M5 兑现' },
   ];
 
   // 不同买价档位的隐含回报（以主估值层 EPV 基准）
@@ -247,7 +245,7 @@ function EquityContent({ d }) {
   const eSoda = ((baseRev * 0.95 * 0.21 + 6.3) * (1 - taxRate)) * 0.97; // 收入-5%，核心OPM压至21%
   const eSodaNoPpa = ((baseRev * 0.95 * 0.21) * (1 - taxRate)) * 0.97;
   const stressCases = [
-    { title: '组合一 · 汽水冲击（OPM 21%）＋ 净现金打 5 折（T5 担忧）', desc: '毛利率跌至 40% 红线、自由现金只按一半计价、门槛 6%', res: calcCombined(eSoda, 50, 20, 0.06) },
+    { title: '组合一 · 汽水冲击（OPM 21%）＋ 净现金打 5 折（R3 担忧）', desc: '毛利率跌至 40% 红线、自由现金只按一半计价、门槛 6%', res: calcCombined(eSoda, 50, 20, 0.06) },
     { title: '组合二 · 极保守会计（PPA 0%）＋ 外资高门槛（10%）', desc: '不加回任何收购摊销，同时要求 10% 零增长年化回报', res: calcCombined(eNoPpa, 0, 20, 0.10) },
     { title: '组合三 · 四重齐发（汽水冲击 ＋ PPA 0% ＋ 现金 5 折 ＋ 8% 门槛）', desc: '经营承压、不加回摊销、治理打折与较高回报要求同时发生', res: calcCombined(eSodaNoPpa, 50, 30, 0.08) },
   ];
@@ -457,8 +455,6 @@ function EquityContent({ d }) {
               </div>
             ))}
             <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              <b style={{ color: token.colorText }}>核心论点速览：</b>
-              {theses.map((t) => <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'}>{t.code} {t.status}</Tag>)}
               <b style={{ color: token.colorText, marginLeft: 8 }}>重大风险：</b>
               {majorRisks.map((r) => <Tag key={r.id} color="red">{r.code} {r.title}</Tag>)}
             </div>

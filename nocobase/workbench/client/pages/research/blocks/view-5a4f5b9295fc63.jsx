@@ -24,20 +24,18 @@ async function list(name, filter, appends = [], pageSize = 300) {
 async function load() {
   const [co] = await list('vi_company', { code: { $eq: '01698.HK' } });
   const scope = { company_id: { $eq: co.id } };
-  const [values, units, items, checks, judgments, theses, risks] = await Promise.all([
+  const [values, units, items, checks, judgments, risks] = await Promise.all([
     list('vi_gw_value', scope),
     list('vi_gw_unit', scope),
     list('vi_bs_item', scope, [], 200),
     list('vi_check', scope),
     list('vi_judgment', scope, [], 200),
-    list('vi_thesis', scope),
     list('vi_risk', scope),
   ]);
   return {
     co, v: values[0], unit: units.find((u) => u.business_code === 'B1') || units[0],
     items, checks: checks.sort(bySort('id')),
     jLayer: judgments.find((j) => j.code === 'J-LAYER'),
-    theses: theses.sort((a, b) => String(a.code).localeCompare(String(b.code))),
     risks: risks.sort((a, b) => String(a.code).localeCompare(String(b.code))),
   };
 }
@@ -187,7 +185,7 @@ function ThreeLayerChart({ v, fx, rollFactor, token }) {
 
 function EquityContent({ d }) {
   const { token } = theme.useToken();
-  const { co, v, unit, items, checks, jLayer, theses, risks } = d;
+  const { co, v, unit, items, checks, jLayer, risks } = d;
 
   const fx = known(co.latest_fx) && Number(co.latest_fx) > 0 ? Number(co.latest_fx) : null;
   const toHkd = (rmb) => (known(rmb) && fx ? Number(rmb) / fx : null);
@@ -460,8 +458,6 @@ function EquityContent({ d }) {
               </div>
             ))}
             <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              <b style={{ color: token.colorText }}>核心论点速览：</b>
-              {theses.map((t) => <Tag key={t.id} color={t.status === '成立' ? 'green' : t.status === '存疑' ? 'orange' : 'default'}>{t.code} {t.status}</Tag>)}
               <b style={{ color: token.colorText, marginLeft: 8 }}>重大风险：</b>
               {majorRisks.map((r) => <Tag key={r.id} color="red">{r.code} {r.title}</Tag>)}
             </div>

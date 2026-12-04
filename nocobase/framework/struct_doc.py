@@ -1,114 +1,85 @@
-"""「框架与后台 / 数据结构」的正文，以及 framework/docs/ 下的两份本地文档。
+"""生成「框架与后台 / 数据结构」和本地字段字典。
 
-设计要点手写在 database_design.md；表清单、行数、“哪个页面维护哪张表”从本地库读，不手写。
-
-  python3 struct_doc.py                # 打印 markdown
-  python3 struct_doc.py --write-local  # 写《数据结构说明》《字段字典》
-  python3 struct_doc.py --apply        # 写到线上「数据结构」页（原地更新，地址不变）
+  python3 struct_doc.py                    # 打印当前说明
+  python3 struct_doc.py --write-local      # 更新本地两份 Markdown
+  python3 struct_doc.py --write-workbench  # 更新 3.x 工作台的页面正文
+  python3 struct_doc.py --apply            # 原地更新旧版 NocoBase 的 Markdown 区块
 """
-import collections, json, pathlib, re, subprocess, sys
-import spec
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+import sys
+
 import database_documentation as documentation
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-T = {t['code']: t for t in spec.TABLES}
-TITLE = documentation.TITLE
-POPUP = ('ChildPageModel', 'ChildPageTabModel')
-COMPANY_GROUPS = ['驾驶舱', '商业模式', '预测与估值', '经营与财务', '研究维护']
+FRAMEWORK = Path(__file__).resolve().parent
+ROOT = FRAMEWORK.parent
+LAYOUT = ROOT / 'workbench/client/pages/research/layout.json'
+CATALOG = ROOT / 'workbench/server/research/catalog.json'
+FIELDS_MARKER = '<!-- 表清单与字段 -->'
 
 
 def q(sql):
-    out = subprocess.run([str(ROOT / 'psql.sh'), '-At', '-c', sql], capture_output=True, text=True, check=True).stdout.strip()
+    out = subprocess.run([str(ROOT / 'psql.sh'), '-qAt', '-c', 'BEGIN READ ONLY', '-c', sql, '-c', 'ROLLBACK'],
+                         capture_output=True, text=True, check=True).stdout.strip()
     return json.loads(out) if out else []
 
 
-class Graph:
-    def __init__(self, cat):
-        self.routes = q("""SELECT json_agg(json_build_object('id', id, 'parent', "parentId", 'title', title, 'type', type,
-                  'uid', "schemaUid", 'sort', sort) ORDER BY sort, id) FROM "desktopRoutes" """)
-        self.model = {m['uid']: m for m in q("""SELECT json_agg(json_build_object('uid', uid, 'use', options->>'use',
-                  'text', options::text)) FROM "flowModels" """)}
-        self.desc = collections.defaultdict(set)      # 祖先 → 全部后代（flowModelTreePath 完整；options.parentId 不全）
-        self.anc = collections.defaultdict(set)
-        for a, d in q("""SELECT json_agg(json_build_array(ancestor, descendant)) FROM "flowModelTreePath" WHERE depth > 0"""):
-            self.desc[a].add(d)
-            self.anc[d].add(a)
-        self.tables = [o['name'] for o in cat['objects'] if o['kind'] == 'r']
-        self.rows = {n: int(c) for n, c in (l.split('|') for l in subprocess.run(
-            [str(ROOT / 'psql.sh'), '-At', '-c', ' UNION ALL '.join(f"SELECT '{n}', count(*) FROM {n}" for n in self.tables)],
-            capture_output=True, text=True, check=True).stdout.split())}
+def render_documents(cat=None):
+    if cat is None:
+        cat = documentation.catalogue(q)
+    physical = {o['name'] for o in cat['objects'] if o['kind'] == 'r'}
+    counts = Counter(o['kind'] for o in cat['objects'])
+    base = {name for name in physical if name.endswith('_base')}
+    tables = [name for name in documentation.TABLES if name in base]
+    tables.extend(sorted(base.difference(tables)))
+    links = {name for name in physical if name.startswith('vi_lnk_')}
+    support = sorted(physical.difference(tables, links))
+    if not tables:
+        raise ValueError('当前库没有研究基础表')
+    status = (
+        f"> {documentation.today()} 核对本地 NocoBase 3 工作台研究库。"
+        f"共有 **{len(tables)} 张业务基础表**、{len(links)} 张多对多关联表、{len(support)} 张系统辅助表，"
+        f"合计 {len(physical)} 张实体表。另有 {counts['v']} 个普通视图和 {counts['m']} 个计算缓存（物化视图）。"
+    )
+    workbench_fields = json.loads(CATALOG.read_text())
+    fields = documentation.field_sections(cat, workbench_fields, tables, '###')
+    support_fields = documentation.field_sections(cat, workbench_fields, support, '###')
+    outline = (
+        '## 每张基础表的字段\n\n'
+        '每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，'
+        '通过中间表保存。最新股价、事项侧面数和每股价值由视图计算。'
+    )
+    field_page = '\n\n'.join([outline, fields, '## 系统辅助表的字段', support_fields])
+    design = (FRAMEWORK / 'database_design.md').read_text().strip()
+    if design.count(FIELDS_MARKER) != 1:
+        raise ValueError('数据结构正文需要一个字段清单占位符')
+    md = f"# 数据结构\n\n{status}\n\n" + design.replace(FIELDS_MARKER, field_page) + '\n'
+    dictionary = f"# 字段字典\n\n{status}\n\n" + field_page + '\n'
+    return md, dictionary
 
-    def page(self, route):
-        """页面本体（不含弹窗）里区块直接绑定的集合 → (录入表, 只读报表)。"""
-        roots = [route['uid']] + [r['uid'] for r in self.routes if r['parent'] == route['id'] and r['type'] == 'tabs']
-        found = set()
-        for u in (u for r in roots for u in [r, *self.desc[r]] if u in self.model):
-            m = self.model[u]
-            if (m['use'] or '').endswith('BlockModel') and not any(self.model.get(a, {}).get('use') in POPUP for a in self.anc[u]):
-                found |= set(re.findall(r'"collectionName":\s*"vi_([a-z0-9_]+)"', m['text']))
-        return {c for c in found if c in T}, {c for c in found if c not in T}
+
+def render():
+    return render_documents()[0]
 
 
-def maintains(tables, reports):
-    order = list(T)
-    if tables:
-        return '、'.join(spec.doc_name(c) for c in sorted(tables, key=order.index))
-    return '只读：' + '、'.join(TITLE.get(c, c) for c in sorted(reports)) if reports else '只看（图表、汇总）'
-
-
-def render(cat=None):
-    cat = cat or documentation.catalogue(q)
-    g = Graph(cat)
-    kinds = collections.Counter('lnk' if o['name'].startswith('vi_lnk_') else o['kind'] for o in cat['objects'])
-    out = [f"# 数据结构\n\n> {documentation.today()} 核验本地库：{kinds['r']} 张录入表、{kinds['lnk']} 张关联表、"
-           f"{kinds['v']} 个视图、{kinds['m']} 个计算缓存。每个字段的含义见《字段字典》。",
-           pathlib.Path(__file__).with_name('database_design.md').read_text().strip()]
-
-    base = [(t, f"vi_{t['code']}_base") for t in sorted(spec.TABLES, key=lambda t: t['group'])]
-    out.append('## 表清单\n\n| 分组 | 表 | 行数 | 记什么 |\n|---|---|---:|---|\n' + '\n'.join(
-        f"| {t['group'].split()[-1]} | {f'`{n}`' if t['code'] in spec.CODE_FIRST else f'{t['title']} `{n}`'} | {g.rows[n]} | {t.get('role', '')} |"
-        for t, n in base if n in g.rows))
-    out.append(f"另有 {kinds['lnk']} 张多对多关联表 `vi_lnk_<表>_<字段>`，只存两端 id（如“假设依据↔跟踪指标”），"
-               "各表有哪些写在《字段字典》每节末尾。")
-    if cat['stale_collections']:
-        out.append(f"待清理：NocoBase 集合目录里还有 {len(cat['stale_collections'])} 条失效登记（"
-                   + '、'.join(f'`{n}`' for n in cat['stale_collections']) + '），对应的表已删除。')
-
-    tops = [r for r in g.routes if r['parent'] is None]
-    companies = [r['title'] for r in tops if any(c['title'] == '驾驶舱' for c in g.routes if c['parent'] == r['id'])]
-
-    def pages_under(rid, path):
-        for r in sorted((r for r in g.routes if r['parent'] == rid), key=lambda r: (r['sort'] or 0, r['id'])):
-            if r['type'] == 'group':
-                yield from pages_under(r['id'], path + [r['title']])
-            elif r['type'] == 'flowPage':
-                yield path, r
-
-    # 公司菜单：五家结构相同，合并成一张表（某页不是五家都有时注明）
-    merged = collections.OrderedDict()
-    for top in (t for t in tops if t['title'] in companies):
-        for path, r in pages_under(top['id'], []):
-            m = merged.setdefault((path[0] if path else '驾驶舱', ' / '.join(path[1:] + [r['title']])), [[], set(), set()])
-            tables, reports = g.page(r)
-            m[0].append(top['title']); m[1] |= tables; m[2] |= reports
-    rows = []
-    for grp in COMPANY_GROUPS:
-        for (gp, title), (cos, tables, reports) in merged.items():
-            if gp == grp:
-                only = '' if len(cos) == len(companies) else f"（仅{'、'.join(cos)}）"
-                rows.append(f"| 公司 · {grp} | {title}{only} | {maintains(tables, reports)} |")
-    for top in (t for t in tops if t['title'] not in companies):
-        for path, r in pages_under(top['id'], []):
-            tables, reports = g.page(r)
-            if tables or reports:                     # 纯说明页不列
-                rows.append(f"| {top['title']} | {' / '.join(path + [r['title']])} | {maintains(tables, reports)} |")
-    out.append(f"## 哪个页面维护哪张表\n\n公司菜单五家相同（{'、'.join(companies)}）。“维护的表”指页面上原生表格直接增删改的表。"
-               "\n\n| 菜单 | 页面 | 维护的表 |\n|---|---|---|\n" + '\n'.join(rows))
-    return '\n\n'.join(out) + '\n'
+def write_workbench(md):
+    layout = json.loads(LAYOUT.read_text())
+    group = next(item for item in layout['menu'] if item['title'] == '框架与后台')
+    entry = next(item for item in group['items'] if item['title'] == '数据结构')
+    blocks = [block for tab in layout['pages'][entry['id']]['tabs']
+              for row in tab['rows'] for column in row for block in column['blocks']
+              if block['type'] == 'markdown']
+    if len(blocks) != 1:
+        raise ValueError('数据结构页面需要一个 Markdown 区块')
+    blocks[0]['content'] = md.removeprefix('# 数据结构\n\n')
+    LAYOUT.write_text(json.dumps(layout, ensure_ascii=False, indent=2) + '\n')
 
 
 def apply(md):
-    st = json.loads((pathlib.Path(__file__).parent / 'pages_state.json').read_text())
+    st = json.loads((FRAMEWORK / 'pages_state.json').read_text())
     uid = st['pages']['doc_structure']['pageSchemaUid']
     tree = json.loads(subprocess.run(['nb', 'api', 'flow-surfaces', 'get', '--page-schema-uid', uid, '-j'],
                                      capture_output=True, text=True, cwd=ROOT, check=True).stdout)['data']['tree']
@@ -134,14 +105,19 @@ def apply(md):
 
 
 if __name__ == '__main__':
-    cat = documentation.catalogue(q)
-    md = render(cat)
-    if '--write-local' in sys.argv:
-        folder = ROOT / 'framework' / 'docs'
-        folder.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--write-local', action='store_true')
+    parser.add_argument('--write-workbench', action='store_true')
+    parser.add_argument('--apply', action='store_true')
+    args = parser.parse_args()
+    md, dictionary = render_documents()
+    if args.write_local:
+        folder = FRAMEWORK / 'docs'
         (folder / '数据结构说明.md').write_text(md)
-        (folder / '字段字典.md').write_text(documentation.field_dictionary(cat))
-    if '--apply' in sys.argv:
+        (folder / '字段字典.md').write_text(dictionary)
+    if args.write_workbench:
+        write_workbench(md)
+    if args.apply:
         apply(md)
-    elif '--write-local' not in sys.argv:
-        print(md)
+    if not (args.write_local or args.write_workbench or args.apply):
+        print(md, end='')

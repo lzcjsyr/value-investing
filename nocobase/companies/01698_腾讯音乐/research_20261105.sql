@@ -1,16 +1,6 @@
 -- 腾讯音乐研究增强（2026-11-05）：竞争对手利润率（网易云音乐、Spotify）接入；待办推进。
 -- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
-UPDATE vi_thesis_base SET decisive_evidence = '单季毛利率是否守在 42%—43% 以上；版权续约条款（保底与分成比例）；演出与周边的收入占比（毛利率低）；剔除喜马拉雅后会员收入同比；字节是否拿到头部华语全曲库授权。'
-  || '同业对比（跟踪脚本，公告口径）：毛利率领先网易云音乐 2021 年 28.1 个百分点 → 2022 年 16.6 → 2023—2025 年约 8.5 → 2026 年上半年 7.3（44.5% vs 37.2%）——取消独家后对手追上来一大截，2023 年起差距基本稳住、仍在缓慢收窄；Spotify 单季毛利率约 33%。差距跌破 5 个百分点要复核 T1。'
-WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'T1';
-
-WITH co AS (SELECT id FROM vi_company_base WHERE code = '01698.HK')
-INSERT INTO vi_lnk_thesis_basis_metrics (thesis_id, metric_id, "createdAt", "updatedAt")
-SELECT t.id, m.id, now(), now() FROM vi_thesis_base t JOIN vi_metric_base m ON m.company_id = t.company_id AND
-  ((t.code = 'T1' AND m.name IN ('同业毛利率：网易云音乐', '同业毛利率：Spotify')) OR (t.code = 'T3' AND m.name IN ('同业经营利润率：网易云音乐')))
-WHERE t.company_id = (SELECT id FROM co) ON CONFLICT DO NOTHING;
-
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '01698.HK')
 INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt")
 SELECT x.id, m.id, now(), now() FROM vi_moat_base x JOIN vi_metric_base m ON m.company_id = x.company_id AND m.name = '同业毛利率：网易云音乐'

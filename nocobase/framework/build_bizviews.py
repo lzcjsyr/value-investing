@@ -1,9 +1,7 @@
 """“<公司> / 商业模式”下各页（以及情景、估值模型）改成两个标签：图（JS 可视化，只读，点任一项看全文）＋明细（编辑）（原生表格，在这里新增和修改）。
   · 商业模式拆解：商业模式画布（九格，左边怎么做、右边为谁做、中间价值主张、底部钱怎么花怎么来）；
-  · 竞争壁垒：按判定分四栏（真实壁垒、局部优势、待验证、伪壁垒），每项写明论证它的论点及裁决；
-  · 核心论点：论点卡片（裁决、把握、改判条件），并列出被哪些壁垒、风险、假设依据、适配度维度引用；
+  · 竞争壁垒：按判定分四栏（真实壁垒、局部优势、待验证、伪壁垒），每项写明依据和检验条件；
   · 风险分析：可能性×冲击矩阵；
-  · 价投适配度：评分看板（build_fitboard.JS）；
 预测与估值里的两张录入表也用同样的形式：
   · 情景：情景对比（隐含回报 vs 门槛的横条、每股股息路径、各情景的假设与结果）；
   · 估值模型：模型参数（门槛、预测区间、折现率构成、期初资产负债、门槛依据；侧栏是模型说明）。
@@ -11,12 +9,11 @@
 页面原地改写（apply-blueprint replace），地址不变；明细标签的表格与 build_pages.blueprint 生成的完全相同。数据全部来自 vi_ 表，页面不存内容。
 
   python3 build_bizviews.py 600900.SH                 # 这家公司的这些页面都改
-  python3 build_bizviews.py 600900.SH moat thesis     # 只改其中几个
+  python3 build_bizviews.py 600900.SH moat risk     # 只改其中几个
 改了下面的 JS 之后重跑即可（同样是原地改写）。
 """
 import json, sys
 import build_pages as bp
-import build_fitboard
 from build_pages import state, companies, ensure_group, company_root, COMPANY_MENU
 from build_overview import apply_page
 
@@ -60,8 +57,8 @@ const byCode = (a, b) => codeNum(a.code) - codeNum(b.code) || String(a.code).loc
 const head = (s) => String(s || '').split(/[：:]/)[0];
 const short = (s, n = 16) => { const x = head(String(s || '').replace(/^伪壁垒[：:]\s*/, '')).replace(/（[^）]*）/g, '').trim(); return x.length > n ? x.slice(0, n) + '…' : x; };
 const clamp = (n) => ({ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: n, WebkitBoxOrient: 'vertical', wordBreak: 'normal', overflowWrap: 'anywhere' });
-const REF_KIND = { V: '产业链', M: '壁垒', T: '论点', B: '商业模式', J: '假设依据', R: '风险' };
-const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|T\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
+const REF_KIND = { V: '产业链', M: '壁垒', B: '商业模式', J: '假设依据', R: '风险' };
+const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
 
 // 设计约定：颜色只出现在圆点、色条这类标记上（表示状态），文字一律用正文色；
 // 字号三级：结论 22、卡片标题 15—16、正文 14；灰字只用于编号和辅助说明。
@@ -304,14 +301,13 @@ function Shell({ eyebrow, headline, hint, stats, notice, main, detail, sel, deta
 
 // 所有编号 → 标题（正文里的引用悬停用）
 async function loadRefs(scope) {
-  const [chain, moats, theses, biz, judgments, risks] = await Promise.all([
-    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_thesis', scope), listRows('vi_biz_model', scope),
+  const [chain, moats, biz, judgments, risks] = await Promise.all([
+    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_biz_model', scope),
     listRows('vi_judgment', scope), listRows('vi_risk', scope),
   ]);
   const refs = {};
   chain.forEach((r) => { refs[r.code] = r.participant; });
   moats.forEach((r) => { refs[r.code] = `${r.title}（${r.verdict || ''}）`; });
-  theses.forEach((r) => { refs[r.code] = `${r.title}${r.status ? '（' + r.status + '）' : ''}`; });
   biz.filter((r) => !r.business_id).forEach((r) => { refs[r.code] = `${r.element}：${r.title}`; });
   judgments.forEach((r) => { refs[r.code] = r.title; });
   risks.forEach((r) => { refs[r.code] = r.title; });
@@ -458,12 +454,12 @@ boot('商业模式', async (company, scope) => {
 """
 
 MOAT = r"""
-// 竞争壁垒：按判定分四栏；每项写明论证它的论点及裁决；伪壁垒以外没有壁垒类论点的，集中列在“需要处理”
+// 竞争壁垒：按判定展示壁垒、依据及检验条件
 const COLS = [
   ['真实壁垒', '能持续带来超额回报'], ['局部优势', '有优势，但范围有限或可被追赶'], ['待验证', '证据还不够'], ['伪壁垒', '看起来像壁垒，其实不是'],
 ];
 const STRENGTH = { 强: 3, 中: 2, 弱: 1, 无: 0 };
-const unproven = (m) => m.verdict !== '伪壁垒' && !(m.theses || []).some((x) => x.category === '经营');
+const unproven = (m) => m.verdict !== '伪壁垒' && !m.evidence?.trim() && !m.facts?.length && !m.basis_metrics?.length;
 
 function Bars({ v }) {
   const { t } = useUI();
@@ -485,7 +481,6 @@ function Trend({ v }) {
 
 function MoatCard({ m, selected, onSelect }) {
   const { t, fs, status } = useUI();
-  const ts = (m.theses || []).slice().sort(byCode);
   const fake = m.verdict === '伪壁垒';
   return (
     <Card selected={selected} onClick={() => onSelect(m.code)} muted={fake} style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -496,19 +491,10 @@ function MoatCard({ m, selected, onSelect }) {
       </div>
       <div style={{ ...fs.title, color: fake ? t.colorTextSecondary : t.colorText, ...clamp(3) }}>{short(m.title, 40)}</div>
       {fake ? null : <Trend v={m.trend} />}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 8, borderTop: `1px solid ${t.colorSplit}` }}>
-        {ts.length ? ts.map((x) => (
-          <div key={x.id} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-            <Dot color={status[x.status]} size={7} />
-            <span style={{ color: t.colorText, fontWeight: 500, flex: 'none' }}>{x.code} {x.status || '未裁决'}</span>
-            <span style={{ color: t.colorTextSecondary, flex: 1, minWidth: 0, ...clamp(1) }}>{short(x.title, 30)}</span>
-          </div>
-        )) : <span style={{ ...fs.meta, color: t.colorTextTertiary }}>没有关联论点</span>}
-      </div>
-      {unproven(m) || m.check_result === '已触发' ? (
+      {unproven(m) || m.check_result?.startsWith('已触发') ? (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {unproven(m) ? <Flag>未专门论证</Flag> : null}
-          {m.check_result === '已触发' ? <Flag>自动检查已触发</Flag> : null}
+          {unproven(m) ? <Flag>缺少依据</Flag> : null}
+          {m.check_result?.startsWith('已触发') ? <Flag>自动检查已触发</Flag> : null}
         </div>
       ) : null}
     </Card>
@@ -518,29 +504,28 @@ function MoatCard({ m, selected, onSelect }) {
 function Detail({ m, refs }) {
   const { status, verdict } = useUI();
   if (!m) return <Empty description="点击任一壁垒查看分析" />;
-  const ts = (m.theses || []).slice().sort(byCode);
   const check = m.check_metric ? `${m.check_metric} ${m.check_op || ''} ${m.check_threshold ?? ''}，连续 ${m.check_years || '?'} 年 → ${m.check_result || ''}` : '';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <DetailHead meta={`${m.code}${m.moat_type ? ' · ' + m.moat_type : ''}`} title={m.title} />
       <Attrs items={[['判定', <Status label={m.verdict || '未判定'} color={verdict[m.verdict]} size={15} strong />], ['强度', m.strength], ['趋势', m.trend],
                      ['自动检查', m.check_result || '未设置']]} />
-      <LinkList label="论证它的论点" items={ts.map((x) => ({ code: x.code, title: `${x.title}（${x.category || ''}）`, tag: x.status || '未裁决', color: status[x.status] }))} />
-      {unproven(m) ? <Notice items={['没有关联经营类论点：这项壁垒能否持续，还没有专门正反辩论过。']} /> : null}
       <Section label="机制" text={m.mechanism} refs={refs} />
       <Section label="财务体现" text={m.financial_link} refs={refs} tone="key" />
       <Section label="证据" text={m.evidence} refs={refs} tone="pro" />
       <Section label="反证" text={m.counter} refs={refs} tone="con" />
       <Section label="复制难度" text={m.replication} refs={refs} />
       <Section label="削弱因素" text={m.threats} refs={refs} tone="con" />
+      <Section label="检验条件" text={m.review_conditions} refs={refs} tone="key" />
       <Section label="自动检查条件" text={check} refs={refs} />
+      <LinkList label="依据指标" items={(m.basis_metrics || []).map((metric) => ({ code: metric.code, title: metric.name }))} />
       <Facts facts={m.facts} />
     </div>
   );
 }
 
 boot('竞争壁垒', async (company, scope) => {
-  const [rows, refs] = await Promise.all([listRows('vi_moat', scope, ['theses', 'facts']), loadRefs(scope)]);
+  const [rows, refs] = await Promise.all([listRows('vi_moat', scope, ['facts', 'basis_metrics']), loadRefs(scope)]);
   rows.sort(byCode);
   function Page() {
     const { t, fs, verdict } = useUI();
@@ -550,8 +535,8 @@ boot('竞争壁垒', async (company, scope) => {
     const groups = COLS.map(([v, hint]) => [v, hint, rows.filter((m) => m.verdict === v)]);
     const other = rows.filter((m) => !COLS.some(([v]) => v === m.verdict));
     if (other.length) groups.push(['未判定', '还没有判定', other]);
-    const todo = rows.filter(unproven).map((m) => `${m.code} ${short(m.title)}：关联的 ${(m.theses || []).map((x) => x.code).join('、') || '—'} 不是经营类论点，能否持续还没专门辩论`)
-      .concat(rows.filter((m) => m.check_result === '已触发').map((m) => `${m.code} ${short(m.title)}：自动检查已触发，需要复核判定`));
+    const todo = rows.filter(unproven).map((m) => `${m.code} ${short(m.title)}：缺少依据`)
+      .concat(rows.filter((m) => m.check_result?.startsWith('已触发')).map((m) => `${m.code} ${short(m.title)}：自动检查已触发，需要复核判定`));
     const headline = real.length ? `护城河来自 ${real.map((m) => short(m.title, 20)).join('、')}` : '还没有确认的真实壁垒';
     const board = (w) => {
       const n = w >= 1080 ? groups.length : w >= 600 ? 2 : 1;
@@ -574,106 +559,10 @@ boot('竞争壁垒', async (company, scope) => {
       );
     };
     return (
-      <Shell eyebrow={`${company.name} · 竞争壁垒`} headline={headline} hint="按判定分四栏；卡片下方是论证它能否持续的论点及裁决。点卡片看全文。"
+      <Shell eyebrow={`${company.name} · 竞争壁垒`} headline={headline} hint="点击壁垒查看机制、支持与反面证据，以及检验条件。"
              stats={<Stats items={groups.map(([v, , xs]) => ({ label: v, value: xs.length, unit: '项', color: verdict[v] }))} />}
              notice={<Notice items={todo} />} main={board} sel={sel} minSide={1800}
              detail={<Detail m={rows.find((m) => m.code === sel)} refs={refs} />} />
-    );
-  }
-  ctx.render(<Page />);
-});
-"""
-
-THESIS = r"""
-// 核心论点：每条的裁决、把握、改判条件；并列出谁引用了它（壁垒、风险、假设依据、适配度维度）
-function ThesisCard({ x, used, selected, onSelect }) {
-  const { t, fs, status } = useUI();
-  const refs = [['壁垒', used.moats.map((m) => m.code)], ['风险', used.risks.map((r) => r.code)], ['依据', used.judgments.map((j) => j.code)],
-                ['适配度', used.fits.map((f) => f.dimension)]].filter(([, xs]) => xs.length);
-  return (
-    <Card selected={selected} onClick={() => onSelect(x.code)} accent={status[x.status] || t.colorBorder}
-          style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={fs.code}>{x.code}</span>
-        {x.category ? <Tag>{x.category}</Tag> : null}
-        <span style={{ flex: 1 }} />
-        <Status label={`${x.status || '未裁决'}${x.confidence ? ' · 把握' + x.confidence : ''}`} color={status[x.status]} />
-      </div>
-      <div style={{ ...fs.title, fontSize: 16 }}>{x.title}</div>
-      {usable(x.mind_changer) ? (
-        <div style={{ fontSize: 13.5, lineHeight: 1.7, color: t.colorTextSecondary, ...clamp(2) }}>
-          <span style={{ color: t.colorText, fontWeight: 600 }}>改判条件　</span>{String(x.mind_changer).replace(/^改判[：:]?\s*/, '')}
-        </div>
-      ) : null}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        {refs.length ? refs.map(([k, xs]) => <Tag key={k}>{k} {xs.join(' ')}</Tag>) : <Flag>没有被引用</Flag>}
-        {x.check_result === '已触发' ? <Flag>自动检查已触发</Flag> : null}
-      </div>
-    </Card>
-  );
-}
-
-function Detail({ x, used, refs }) {
-  const { status, level, verdict } = useUI();
-  if (!x) return <Empty description="点击任一论点查看辩论全文" />;
-  const check = x.check_metric ? `${x.check_metric} ${x.check_op || ''} ${x.check_threshold ?? ''}，连续 ${x.check_years || '?'} 年 → ${x.check_result || ''}` : '';
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <DetailHead meta={`${x.code}${x.category ? ' · ' + x.category : ''}${x.debated_on ? ' · 辩论于 ' + x.debated_on : ''}`} title={x.title} />
-      <Attrs items={[['裁决', <Status label={x.status || '未裁决'} color={status[x.status]} size={15} strong />], ['把握', x.confidence], ['自动检查', x.check_result || '未设置']]} />
-      <Section label="裁决理由" text={x.verdict} refs={refs} tone="key" />
-      <Section label="正方立论" text={x.bull_case} refs={refs} tone="pro" />
-      <Section label="反方立论" text={x.bear_case} refs={refs} tone="con" />
-      <Section label="正方反驳" text={x.bull_rebuttal} refs={refs} tone="pro" />
-      <Section label="反方反驳" text={x.bear_rebuttal} refs={refs} tone="con" />
-      <Section label="决定胜负的证据" text={x.decisive_evidence} refs={refs} />
-      <Section label="改判条件" text={x.mind_changer} refs={refs} tone="key" />
-      <Section label="对模型的影响" text={x.model_impact} refs={refs} />
-      <Section label="外部观点" text={x.external_view} refs={refs} />
-      <Section label="自动检查条件" text={check} refs={refs} />
-      <LinkList label="被这些壁垒引用" items={used.moats.map((m) => ({ code: m.code, title: m.title, tag: m.verdict, color: verdict[m.verdict] }))} />
-      <LinkList label="被这些风险削弱" items={used.risks.map((r) => ({ code: r.code, title: r.title, tag: r.level, color: level[r.level] }))} />
-      <LinkList label="落到这些估值参数（假设依据）" items={used.judgments.map((j) => ({ code: j.code, title: `${j.title}${j.parameter ? '　→ ' + j.parameter : ''}` }))} />
-      <LinkList label="支撑这些适配度评分" items={used.fits.map((f) => ({ title: `${f.dimension}　${f.score ?? '—'} 分` }))} />
-      <Facts facts={x.facts} />
-    </div>
-  );
-}
-
-boot('核心论点', async (company, scope) => {
-  const [rows, moats, risks, judgments, fits, refs] = await Promise.all([
-    listRows('vi_thesis', scope, ['facts']), listRows('vi_moat', scope, ['theses']), listRows('vi_risk', scope, ['theses']),
-    listRows('vi_judgment', scope, ['theses']), listRows('vi_fit_score', scope, ['theses']), loadRefs(scope),
-  ]);
-  rows.sort(byCode);
-  const usedBy = (x) => {
-    const has = (y) => (y.theses || []).some((z) => z.id === x.id);
-    return { moats: moats.filter(has).sort(byCode), risks: risks.filter(has).sort(byCode), judgments: judgments.filter(has).sort(byCode),
-             fits: fits.filter(has).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)) };
-  };
-  const used = Object.fromEntries(rows.map((x) => [x.code, usedBy(x)]));
-  function Page() {
-    const { status } = useUI();
-    const [sel, setSel] = useState(rows[0]?.code);
-    if (!rows.length) return <Empty description={`${company.name}还没有填写核心论点（切到“${EDIT_TAB}”标签新增）`} />;
-    const n = (s) => rows.filter((x) => x.status === s).length;
-    const open = rows.filter((x) => x.status !== '成立');
-    const headline = `${rows.length} 条论点，${n('成立')} 条成立` + (open.length ? `；${open.map((x) => `${x.code} ${short(String(x.title).split('，')[0], 20)}`).join('、')} ${open.every((x) => x.status === '观察') ? '仍在观察' : '未定'}` : '');
-    const todo = rows.filter((x) => x.check_result === '已触发').map((x) => `${x.code} ${short(x.title)}：自动检查已触发，需要复核裁决`)
-      .concat(rows.filter((x) => { const u = used[x.code]; return !u.moats.length && !u.risks.length && !u.judgments.length && !u.fits.length; })
-        .map((x) => `${x.code} ${short(x.title)}：没有被任何壁垒、风险、假设依据或适配度引用`));
-    const list = (w) => (
-      <div style={{ display: 'grid', gridTemplateColumns: w >= 900 ? 'repeat(2, minmax(0,1fr))' : '1fr', gap: 14, alignItems: 'start' }}>
-        {rows.map((x) => <ThesisCard key={x.code} x={x} used={used[x.code]} selected={x.code === sel} onSelect={setSel} />)}
-      </div>
-    );
-    const cur = rows.find((x) => x.code === sel);
-    return (
-      <Shell eyebrow={`${company.name} · 核心论点`} headline={headline}
-             hint="对公司的判断只写在这里：每条都正反辩论后下结论，还没答案的判断也写成论点，缺的证据写在“决定胜负的证据”（待办清单只放待办）。卡片底部是引用它的壁垒、风险、假设依据和适配度维度，点卡片看辩论全文。"
-             stats={<Stats items={['成立', '观察', '存疑', '证伪'].map((s) => ({ label: s, value: n(s), unit: '条', color: status[s] }))} />}
-             notice={<Notice items={todo} />} main={list} sel={sel} detailWidth={480}
-             detail={<Detail x={cur} used={cur ? used[cur.code] : null} refs={refs} />} />
     );
   }
   ctx.render(<Page />);
@@ -731,7 +620,6 @@ function Matrix({ rows, sel, onSelect, compact }) {
 function Detail({ r, refs }) {
   const { status, level } = useUI();
   if (!r) return <Empty description="点击矩阵里的风险查看详情" />;
-  const ts = (r.theses || []).slice().sort(byCode);
   const js = (r.judgments || []).slice().sort(byCode);
   const ms = (r.metrics || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
   return (
@@ -744,7 +632,6 @@ function Detail({ r, refs }) {
       <Section label="缓冲因素" text={r.mitigants} refs={refs} tone="pro" />
       <Section label="预警信号" text={r.early_warning} refs={refs} tone="con" />
       <Section label="触发后应对" text={r.response} refs={refs} />
-      <LinkList label="会削弱的论点" items={ts.map((x) => ({ code: x.code, title: x.title, tag: x.status || '未裁决', color: status[x.status] }))} />
       <LinkList label="估值对应的假设依据" items={js.map((j) => ({ code: j.code, title: `${j.title}${j.parameter ? '　→ ' + j.parameter : ''}` }))} />
       <LinkList label="预警指标" items={ms.map((m) => ({ code: '', title: `${m.name}${m.unit ? '（' + m.unit + '）' : ''}` }))} />
       <Facts facts={r.facts} />
@@ -753,7 +640,7 @@ function Detail({ r, refs }) {
 }
 
 boot('风险分析', async (company, scope) => {
-  const [rows, refs] = await Promise.all([listRows('vi_risk', scope, ['theses', 'judgments', 'metrics', 'facts']), loadRefs(scope)]);
+  const [rows, refs] = await Promise.all([listRows('vi_risk', scope, ['judgments', 'metrics', 'facts']), loadRefs(scope)]);
   rows.sort(byCode);
   function Page() {
     const { t, fs, level } = useUI();
@@ -781,7 +668,7 @@ boot('风险分析', async (company, scope) => {
     );
     return (
       <Shell eyebrow={`${company.name} · 风险分析`} headline={headline}
-             hint={`${top.level || ''}风险，${top.treatment || '估值处理未填'}。右上角是可能性高、冲击大的风险；点风险看传导路径和对应的论点、预警指标。`}
+             hint={`${top.level || ''}风险，${top.treatment || '估值处理未填'}。右上角是可能性高、冲击大的风险；点风险看传导路径和对应的假设依据、预警指标。`}
              stats={<Stats items={[...['重大', '重要', '一般'].map((l) => ({ label: l, value: rows.filter((r) => r.level === l).length, unit: '项', color: level[l] })),
                                    { label: '未计入估值', value: notIn.length, unit: '项' }]} />}
              notice={<Notice items={todo} />} main={main} sel={sel} detail={<Detail r={rows.find((r) => r.code === sel)} refs={refs} />} />
@@ -791,19 +678,15 @@ boot('风险分析', async (company, scope) => {
 });
 """
 
-# code: (图标签名, 脚本)；价投适配度沿用 build_fitboard 的看板（它自带取数，不拼 PRELUDE）
+# code: (图标签名, 脚本)
 VIEWS = {
     'biz_model': ('画布', CANVAS),
     'moat': ('壁垒图', MOAT),
-    'thesis': ('论点图', THESIS),
     'risk': ('风险矩阵', RISK),
-    'fit_score': ('评分', None),
 }
 
 
 def script(code, co):
-    if code == 'fit_score':
-        return build_fitboard.JS.replace('__COMPANY__', co['code']).replace('在下方表格里', f'在“{EDIT_TAB}”标签里')
     return (PRELUDE + VIEWS[code][1]).replace('__COMPANY__', co['code']).replace('__EDIT__', EDIT_TAB)
 
 

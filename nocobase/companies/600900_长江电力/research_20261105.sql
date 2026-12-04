@@ -1,15 +1,4 @@
--- 长江电力研究增强（2026-11-05）：四家水电同口径对比接入；三季报核对；待办推进。
--- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
--- 1. 论点 T1：“回报高于并稳于同业”改为测算读数
-UPDATE vi_thesis_base SET decisive_evidence = '毛利率与 ROE 是否保持在同业之上；受电省份电价与公司综合电价的走势；维持性资本开支的实际水平。'
-  || '同业对比（跟踪脚本，四家 A 股水电同口径）：ROE 2021—2025 年 14.9%、11.6%、12.7%、15.8%、16.0%，同业中位数 9.3%、10.6%、11.4%、11.6%、11.0%（2022 年来水偏枯时差距缩到 1 个百分点）；毛利率 2025 年 61.7%、同业中位数 52.3%；资产负债率 58.3%，与同业中位数 57.4% 相当——回报高不是靠更高的杠杆。'
-WHERE company_id = 1 AND code = 'T1';
-
-INSERT INTO vi_lnk_thesis_basis_metrics (thesis_id, metric_id, "createdAt", "updatedAt")
-SELECT t.id, m.id, now(), now() FROM vi_thesis_base t JOIN vi_metric_base m ON m.company_id = t.company_id
-  AND m.name IN ('归母ROE（同业口径）', '同业ROE中位数（四家水电）', '同业毛利率中位数（四家水电）', '资产负债率', '同业资产负债率中位数（四家水电）')
-WHERE t.company_id = 1 AND t.code = 'T1' ON CONFLICT DO NOTHING;
 
 -- 2. 待办
 UPDATE vi_issue_base SET status = '已解决', progress = '2026-11-05：库内 2025 年数值与《2025 年年度报告摘要》第 3.1 表逐项一致——营业收入 862.42 亿元（86,241,940,222.20 元）、利润总额 417.40、归母净利润 345.03、经营活动现金流量净额 605.63、总资产 5,592.08；三大报表 2010 年以来与东方财富逐期交叉核对一致（tools/fin_stmt.py check，0 项失败）。'

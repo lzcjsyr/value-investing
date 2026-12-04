@@ -21,15 +21,14 @@ async function list(name, filter, appends = [], pageSize = 500) {
 async function load() {
   const [co] = await list('vi_company', { code: { $eq: '01698.HK' } });
   const scope = { company_id: { $eq: co.id } };
-  const [values, units, items, judgments, epvLines, stmts, checks, theses, risks] = await Promise.all([
+  const [values, units, items, judgments, epvLines, stmts, checks, risks] = await Promise.all([
     list('vi_gw_value', scope),
     list('vi_gw_unit', scope),
     list('vi_bs_item', scope, ['judgments'], 200),
-    list('vi_judgment', scope, ['theses'], 200),
+    list('vi_judgment', scope, [], 200),
     list('vi_epv', scope, [], 200),
     list('vi_fin_stmt', { ...scope, stmt: { $eq: '资产负债表' }, period: { $in: ['2024Q4', '2025Q4', '2026Q2', '2026Q3'] } }, [], 500),
     list('vi_check', scope),
-    list('vi_thesis', scope),
     list('vi_risk', scope),
   ]);
   epvLines.forEach((l) => { try { l.hist = JSON.parse(l.history || '[]'); } catch { l.hist = []; } });
@@ -40,7 +39,6 @@ async function load() {
     exclEpv: epvLines.filter((l) => l.section === '不计入').sort(bySort('sort')),
     stmts,
     checks: checks.filter((c) => ['G01', 'G05', 'G07'].includes(c.code)),
-    t5: theses.find((t) => t.code === 'T5'),
     r3: risks.find((r) => r.code === 'R3'),
   };
 }
@@ -209,7 +207,7 @@ function CashDebtChart({ stmts, token }) {
 
 function BridgeContent({ d }) {
   const { token } = theme.useToken();
-  const { co, v, unit, items, judgments, exclEpv, stmts, checks, t5, r3 } = d;
+  const { co, v, unit, items, judgments, exclEpv, stmts, checks, r3 } = d;
   const [catFilter, setCatFilter] = React.useState('all');
   const [openRows, setOpenRows] = React.useState(() => new Set());
 
@@ -303,7 +301,6 @@ function BridgeContent({ d }) {
         <div className="verdict">
           <div className="verdict-head">
             <span>桥接构成与治理折价提醒（能分 ≠ 会分）</span>
-            {t5 && <Tag color="orange" style={{ marginInlineEnd: 0 }}>{t5.code} {t5.status} · 把握{t5.confidence}</Tag>}
           </div>
           {[
             ['多余现金（扣周转）', excessCash, token.colorSuccess, `+${fmt(excessCash, 1)} 亿`],
@@ -384,7 +381,7 @@ function BridgeContent({ d }) {
       <section className="sec">
         <div className="sec-head">
           <h3>治理与折价压力测试：如果净现金不归少数股东、对外投资再打折？</h3>
-          <span className="sec-sub">针对论点 T5（治理与股东回报）与风险 R3 的只读压力试算</span>
+          <span className="sec-sub">针对股东回报风险 R3 的只读压力试算</span>
         </div>
         <div className="stress">
           <div className="sliders">

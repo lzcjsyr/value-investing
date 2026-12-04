@@ -22,7 +22,11 @@ describe('Tencent Music table notes', () => {
         const tableCount = blocks.filter((block) => block.type === 'table').length;
         const isCustomTable = ['财务报表', '驾驶舱'].includes(item.title) || ['总览', '增长（编辑）'].includes(tab.title) && blocks.some((block) => block.type === 'script');
         if (!tableCount && !isCustomTable) continue;
-        expect(tableCount).toBeLessThanOrEqual(1);
+        if (tableCount > 1) {
+          for (const block of blocks) {
+            if (block.type === 'table') expect(tableNote(item.id, tab.title, block.collection)?.storage).toContain(block.collection + '_base');
+          }
+        }
         const note = tableNote(item.id, tab.title);
         expect(note?.purpose).toBeTruthy();
         expect(note?.storage).toMatch(/vi_\w+/);
@@ -31,22 +35,47 @@ describe('Tencent Music table notes', () => {
         count++;
       }
     }
-    expect(count).toBe(32);
+    expect(count).toBe(25);
     for (const company of companies.filter((menu) => menu !== pilot)) {
       for (const page of pages(company)) {
-        for (const tab of layout.pages[page.id].tabs) expect(tableNote(page.id, tab.title)).toBeUndefined();
+        for (const tab of layout.pages[page.id].tabs) {
+          if (page.title !== '驾驶舱') expect(tableNote(page.id, tab.title)).toBeUndefined();
+        }
       }
     }
   });
 
-  it('uses the same source label on every company menu and related field', () => {
+  it('documents the bottom dashboard score editor and C15 on every company', () => {
+    for (const company of companies) {
+      const items = pages(company);
+      expect(items.some(({ title }) => title === '价投适配度')).toBe(false);
+      const dashboard = items.find(({ title }) => title === '驾驶舱')!;
+      const tab = layout.pages[dashboard.id].tabs[0];
+      const score = tab.rows.at(-1)?.[0];
+      expect(score?.span).toBe(24);
+      expect(score?.blocks.map(({ type }) => type)).toEqual(['fitScore']);
+      const blocks = tab.rows.flat().flatMap(({ blocks }) => blocks);
+      expect(blocks.filter(({ type }) => type === 'fitScore')).toHaveLength(1);
+      expect(blocks.some((block) => block.type === 'chart' && block.title?.includes('适配度'))).toBe(false);
+      const note = tableNote(dashboard.id, tab.title)!;
+      expect(note.storage).toContain('vi_fit_score_base');
+      expect(note.remarks?.join(' ')).toMatch(/编辑评分.*评满八项/);
+      expect(note.incoming).toContainEqual({
+        location: { group: '复核与维护', page: '质量自检', tab: undefined },
+        fields: 'C15 价值投资适配度',
+        method: 'calculated',
+      });
+    }
+  });
+
+  it('uses the information source page on every company menu', () => {
     expect(companies).toHaveLength(5);
     for (const company of companies) {
       const group = company.items?.find((item) => item.title === '资料与事实');
-      const source = group?.items?.find((item) => item.title === '数据来源');
+      const source = group?.items?.find((item) => item.title === '信息来源');
       expect(source).toBeDefined();
-      expect(layout.pages[source!.id].title).toBe('数据来源');
-      expect(layout.pages[source!.id].documentTitle).toBe(company.title + ' · 数据来源');
+      expect(layout.pages[source!.id].title).toBe('信息来源');
+      expect(layout.pages[source!.id].documentTitle).toBe(company.title + ' · 信息来源');
     }
     expect(catalog.vi_source.title).toBe('数据来源');
     expect(catalog.vi_fact.fields.source.title).toBe('数据来源');
@@ -70,18 +99,24 @@ describe('Tencent Music table notes', () => {
       const analysis = company.items?.find(
         ({ title }) => title === '分析与假设',
       )?.items;
+      if (['小米集团', '腾讯音乐'].includes(company.title)) {
+        expect(business.map((page) => page.title)).toEqual(['商业模式']);
+        expect(analysis?.some((item) => item.title === '业务划分')).toBe(false);
+        expect(layout.pages[business[0].id].tabs[0].rows[0][0].blocks[0].type).toBe('businessCanvas');
+        continue;
+      }
       expect(business).toEqual([analysis?.[0]]);
       expect(analysis?.slice(0, 2).map(({ title }) => title)).toEqual([
         '业务划分',
-        '商业模式拆解',
+        '商业模式',
       ]);
       expect(layout.pages[business[0].id].documentTitle).toBe(
         company.title + ' · 业务划分',
       );
       expect(layout.pages[business[0].id].tabs).toHaveLength(1);
     }
-    const location = { group: '分析与假设', page: '业务划分', tab: undefined };
-    expect(find('商业模式拆解', '明细（编辑）').outgoing).toContainEqual({
+    const location = { group: '分析与假设', page: '商业模式', tab: '明细（编辑）' };
+    expect(find('商业模式', '明细（编辑）').outgoing).toContainEqual({
       fields: '所属业务',
       method: 'association',
       location,
@@ -93,57 +128,36 @@ describe('Tencent Music table notes', () => {
     });
   });
 
-  it('provides the Tencent Music source register and preserves the other source layouts', () => {
+  it('uses the simplified source register layout across every company', () => {
     const { fields } = catalog.vi_source;
-    expect(fields.source_category.options?.map(({ value }) => value)).toEqual([
-      '公司发布',
-      '公共机构发布',
-      '第三方发布',
-    ]);
-    expect(fields.reliability_grade.options?.map(({ value }) => value)).toEqual([
-      '一级·高可信',
-      '二级·有条件采信',
-      '三级·参考线索',
-    ]);
-    expect(fields.material_type.options?.map(({ value }) => value)).not.toContain(
-      '研究推导',
-    );
     expect(fields.classification.options?.map(({ value }) => value)).toEqual([
       '财报', '行情', '公司公告', '业绩交流', '监管文件', '行业资料', '外部研究',
     ]);
+    for (const retired of ['source_type', 'reliability', 'source_category', 'material_type', 'reliability_grade', 'retrieved_on']) {
+      expect(fields[retired]).toBeUndefined();
+    }
+    const sourceFields = ['title', 'classification', 'publisher', 'publish_date', 'verify_status', 'summary', 'notes', 'url'];
     for (const company of companies) {
-      const sourcePage = pages(company).find(({ title }) => title === '数据来源')!;
+      const sourcePage = pages(company).find(({ title }) => title === '信息来源')!;
       const table = layout.pages[sourcePage.id].tabs
         .flatMap(({ rows }) => rows.flat().flatMap(({ blocks }) => blocks))
         .find((block) => block.type === 'table')!;
-      const classifications = ['source_category', 'reliability_grade', 'verify_status'];
       const order = table.columns.map(({ field }) => field);
-      if (company === pilot) {
-        const sourceFields = ['classification', 'publisher', 'title', 'publish_date', 'url', 'verify_status'];
-        expect(order).toEqual(sourceFields);
-        for (const action of [table.actions.add, table.actions.view, table.actions.edit]) {
-          expect(action).toEqual(expect.arrayContaining(sourceFields));
-        }
-        expect(table.actions.add).toContain('company');
-        continue;
+      expect(order).toEqual(['code', ...sourceFields]);
+      expect(table.filters?.map(({ field }) => field)).toEqual(['classification', 'verify_status']);
+      expect(table.actions.view).toContain('code');
+      for (const action of [table.actions.add, table.actions.view, table.actions.edit]) {
+        expect(action).toEqual(expect.arrayContaining(sourceFields));
       }
-      expect(order.indexOf('material_type')).toBe(order.indexOf('source_category') + 1);
-      for (const fields of [
-        table.columns.map(({ field }) => field),
-        table.actions.add,
-        table.actions.view,
-        table.actions.edit,
-      ]) {
-        expect(fields).toEqual(expect.arrayContaining(classifications));
-      }
+      expect(table.actions.add).toContain('company');
     }
   });
 
   it('keeps both shared data entry points and omits tabs hidden on single-tab pages', () => {
-    expect(find('数据来源').outgoing).toEqual([]);
-    expect(find('数据来源').incoming.filter((ref) => ref.method === 'association').map(({ location }) => location)).toEqual([
+    expect(find('信息来源').outgoing).toEqual([]);
+    expect(find('信息来源').incoming.filter((ref) => ref.method === 'association').map(({ location }) => location)).toEqual([
       { group: '资料与事实', page: '定性事实', tab: '全部事实' },
-      { group: '分析与假设', page: '产业链与五力', tab: '竞争对手（编辑）' },
+      { group: '分析与假设', page: '产业链与五力', tab: '明细（编辑）' },
       { group: '宏观数据', page: '高频数据', tab: undefined },
       { group: '框架与后台 › 采集', page: '数据（全部指标）', tab: undefined },
     ]);
@@ -155,11 +169,11 @@ describe('Tencent Music table notes', () => {
       expect(detail?.storage).toContain('vi_observation_base');
       expect(detail?.outgoing).toContainEqual({
         fields: '数据来源', method: 'display',
-        location: { group: '资料与事实', page: '数据来源', tab: undefined },
+        location: { group: '资料与事实', page: '信息来源', tab: undefined },
       });
-      expect(find('数据来源').incoming).toContainEqual({
+      expect(find('信息来源').incoming).toContainEqual({
         fields: '数据来源', method: 'display',
-        location: { group: '资料与事实', page: '定量指标', tab: tab + '（点「查看」）' },
+        location: { group: '资料与事实', page: '定量指标', tab: '点「查看」' },
       });
     }
   });
@@ -179,8 +193,20 @@ describe('Tencent Music table notes', () => {
 
   });
 
+  it('uses the wall record for business tests and valuation evidence', () => {
+    expect(catalog.vi_moat.fields.review_conditions.title).toBe('检验条件');
+    expect(catalog.vi_judgment.fields.moats.relation?.target).toBe('vi_moat');
+    expect(find('假设依据').outgoing).toContainEqual({
+      fields: '依据壁垒',
+      method: 'association',
+      location: { group: '分析与假设', page: '竞争壁垒', tab: '明细（编辑）' },
+    });
+    expect(layout.menu.flatMap(pages).some(({ title }) => title === '核心论点')).toBe(false);
+    expect(catalog.vi_thesis).toBeUndefined();
+  });
+
   it('keeps analyst references on the analysis side of the fact boundary', () => {
-    const analysis = new Set(['vi_biz_model', 'vi_value_chain', 'vi_competitor', 'vi_moat', 'vi_thesis', 'vi_risk', 'vi_fit_score', 'vi_judgment']);
+    const analysis = new Set(['vi_biz_model', 'vi_value_chain', 'vi_competitor', 'vi_moat', 'vi_risk', 'vi_fit_score', 'vi_judgment']);
     for (const collection of ['vi_source', 'vi_business', 'vi_event', 'vi_fact', 'vi_metric', 'vi_observation', 'vi_fin_stmt', 'vi_fin_history', 'vi_metric_value']) {
       for (const field of Object.values(catalog[collection].fields)) {
         expect(analysis.has(field.relation?.target ?? '')).toBe(false);

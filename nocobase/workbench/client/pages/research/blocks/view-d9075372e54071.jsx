@@ -39,8 +39,8 @@ const byCode = (a, b) => codeNum(a.code) - codeNum(b.code) || String(a.code).loc
 const head = (s) => String(s || '').split(/[：:]/)[0];
 const short = (s, n = 16) => { const x = head(String(s || '').replace(/^伪壁垒[：:]\s*/, '')).replace(/（[^）]*）/g, '').trim(); return x.length > n ? x.slice(0, n) + '…' : x; };
 const clamp = (n) => ({ overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: n, WebkitBoxOrient: 'vertical', wordBreak: 'normal', overflowWrap: 'anywhere' });
-const REF_KIND = { V: '产业链', M: '壁垒', T: '论点', B: '商业模式', J: '假设依据', R: '风险' };
-const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|T\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
+const REF_KIND = { V: '产业链', M: '壁垒', B: '商业模式', J: '假设依据', R: '风险' };
+const REF_RE = /(?<![A-Za-z0-9-])(V\d{1,2}|M\d{1,2}|B\d{1,2}|R\d{1,2}|K\d{1,2}|W\d{1,2}|J-[A-Z0-9]+)(?![0-9])/g;
 
 // 设计约定：颜色只出现在圆点、色条这类标记上（表示状态），文字一律用正文色；
 // 字号三级：结论 22、卡片标题 15—16、正文 14；灰字只用于编号和辅助说明。
@@ -283,14 +283,13 @@ function Shell({ eyebrow, headline, hint, stats, notice, main, detail, sel, deta
 
 // 所有编号 → 标题（正文里的引用悬停用）
 async function loadRefs(scope) {
-  const [chain, moats, theses, biz, judgments, risks] = await Promise.all([
-    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_thesis', scope), listRows('vi_biz_model', scope),
+  const [chain, moats, biz, judgments, risks] = await Promise.all([
+    listRows('vi_value_chain', scope), listRows('vi_moat', scope), listRows('vi_biz_model', scope),
     listRows('vi_judgment', scope), listRows('vi_risk', scope),
   ]);
   const refs = {};
   chain.forEach((r) => { refs[r.code] = r.participant; });
   moats.forEach((r) => { refs[r.code] = `${r.title}（${r.verdict || ''}）`; });
-  theses.forEach((r) => { refs[r.code] = `${r.title}${r.status ? '（' + r.status + '）' : ''}`; });
   biz.filter((r) => !r.business_id).forEach((r) => { refs[r.code] = `${r.element}：${r.title}`; });
   judgments.forEach((r) => { refs[r.code] = r.title; });
   risks.forEach((r) => { refs[r.code] = r.title; });

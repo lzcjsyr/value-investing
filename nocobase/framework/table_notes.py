@@ -150,9 +150,7 @@ CALC_FROM = {
     'company': [(['最新股价（元）', '最新股价（原币）', '最新股价日期', '折算汇率'], ['metric']),
                 (['用到的宏观数据'], ['metric'])],
     'event': [(['侧面数', '最近日期'], ['fact'])],
-    'moat': [(['最近年度', '最近值', '自动检查结果'], ['@history']), (['已辩论的论点数', '论点裁决'], ['thesis'])],
-    'thesis': [(['最近年度', '最近值', '自动检查结果'], ['@history']), (['假设依据（状态）'], ['judgment'])],
-    'risk': [(['相关论点裁决'], ['thesis'])],
+    'moat': [(['最近年度', '最近值', '自动检查结果'], ['@history'])],
     'metric': [(['最新值', '最新统计时间', '趋势', '数据条数', '状态'], ['@own', '@stmt']),
                (['使用公司'], ['company'])],
     'observation': [(['单位', '来源方式'], ['metric'])],
@@ -332,14 +330,14 @@ def scope_metrics():
     out = collections.defaultdict(dict)
     for name, kind, items in [tuple(r) for r in q("""SELECT json_agg(json_build_array(n, k, v)) FROM (
         SELECT c.name n, 'auto' k, json_agg(DISTINCT m.name) v FROM vi_company_base c JOIN vi_metric m
-          ON m.source_kind='自动采集' AND m.category IN ('经营','水文')
+          ON m.source_kind='自动采集' AND m.category IN ('经营')
          AND (m.company_id=c.id OR m.used_by_codes LIKE '%,'||c.code||',%') GROUP BY c.name
         UNION ALL SELECT c.name, 'disclosed', json_agg(DISTINCT m.name) FROM vi_company_base c JOIN vi_metric m
           ON m.company_id=c.id AND m.category='经营' AND m.source_kind IS DISTINCT FROM '自动采集' GROUP BY c.name
         UNION ALL SELECT c.name, 'finance', json_agg(DISTINCT m.name) FROM vi_company_base c JOIN vi_metric m
           ON m.company_id=c.id AND m.category='财务' GROUP BY c.name
         UNION ALL SELECT c.name, 'market', json_agg(DISTINCT m.name) FROM vi_company_base c JOIN vi_metric m
-          ON m.category IN ('宏观','利率','汇率','商品','行情','其他')
+          ON m.category IN ('宏观')
          AND (m.company_id=c.id OR m.used_by_codes LIKE '%,'||c.code||',%') GROUP BY c.name
         UNION ALL SELECT '宏观数据', 'macro', json_agg(name ORDER BY id) FROM vi_metric WHERE scope='宏观'
         UNION ALL SELECT '宏观数据', 'macro_collector', json_agg(c.name ORDER BY c.id) FROM vi_collector c

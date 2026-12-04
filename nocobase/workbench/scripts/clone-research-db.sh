@@ -72,6 +72,7 @@ else
     cat framework/sql/{01_schema,02_calc,03_ui}.sql macro/seed.sql
     for company in "${companies[@]}"; do cat "$company/seed.sql"; done
     for company in "${companies[@]}"; do cat "$company/greenwald.sql"; done
+    cat framework/sql/research_checks_seed.sql
   } | pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench
 fi
 
@@ -89,6 +90,38 @@ pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-11-30_tme_source_number.sql
 pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
   < framework/sql/migrations/2026-12-01_tme_quantitative_sources.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_tme_fact_sources.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_tme_fact_source_verification.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_tme_fact_event_review.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_tme_fact_review_completion.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_event_tracking_status.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_metric_three_categories.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_fact_categories.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_remove_event_category.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-01_remove_core_thesis.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-02_business_model_canvases.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-02_business_research_scope.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-03_fact_number.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-03_unify_code_columns.sql
+
+# The audited cash-flow snapshot retains disclosure dashes and original labels.
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-03f_fin_stmt_notes_and_ci.sql
+pg psql -q -X -v ON_ERROR_STOP=1 -U nocobase -d vi_workbench \
+  < framework/sql/migrations/2026-12-04_tme_cf_item_normalization.sql
 
 printf 'VI_DB_PASSWORD=%s\n' "$password" > workbench/.env.local
 complete=1

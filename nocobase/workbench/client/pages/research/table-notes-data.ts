@@ -17,11 +17,15 @@ const sourceRemarks = [
 
 const entries: Entry[] = [];
 const notes = new Map<string, Note>();
-const key = (id: string, tab?: string) => JSON.stringify([id, tab]);
+const key = (id: string, tab?: string, collection?: string) => JSON.stringify([id, tab, collection]);
 const company = layout.menu.find((menu) => menu.title === '腾讯音乐')!;
 const shared = layout.menu.filter((menu) => ['宏观数据', '框架与后台'].includes(menu.title));
 const custom: Record<string, Record<string, [string, string, string]>> = {
-  驾驶舱: { 驾驶舱: ['dashboard', '并排展示腾讯音乐的三层每股价值、隐含回报及自检提示。', '无，汇总读取只读视图 vi_gw_value、vi_check'] },
+  驾驶舱: { 驾驶舱: [
+    'dashboard',
+    '查看现价、三层每股价值、隐含年化回报、经营与财务趋势及质量自检。页底查看和维护价投适配度。',
+    '适配度评分、理由与证据、反证写入 vi_fit_score_base，每家公司每个维度一行。估值与自检分别读取 vi_gw_value、vi_check。行情和历史图表读取公司、指标和财务数据视图。',
+  ] },
   财务报表: { 财务报表: ['vi_fin_stmt', '按期间查看三大报表。关键数据和比率直接从报表科目计算。', 'vi_fin_stmt_base（报表原值，页面只读）'] },
   '① 资产价值': { 总览: ['asset_summary', '汇总经营资产与负债的账面值、重估值及第一层资产价值。', '无，汇总读取 vi_gw_value 和资产负债重估记录'] },
   '② 盈利能力': { 总览: ['earnings_summary', '并排查看历史财务数据与正常化利润表，追溯可持续收益和估值依据。', '无，汇总读取 vi_gw_unit、vi_gw_value 和调整后利润表'] },
@@ -41,55 +45,67 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
   const page = layout.pages[menu.id];
   for (const tab of page.tabs) {
     const blocks = tab.rows.flatMap((row) => row.flatMap((column) => column.blocks));
-    const block = blocks.find((item): item is TableBlock => item.type === 'table');
-    const bespoke = pilot ? custom[menu.title]?.[tab.title] : undefined;
-    if (!block && !bespoke) continue;
-    const entry: Entry = {
-      id: menu.id, group: groups.join(' › '), page: menu.title,
-      tab: page.tabs.length > 1 ? tab.title : undefined,
-      collection: block?.collection ?? bespoke![0], block,
-    };
-    entries.push(entry);
-    if (!pilot) continue;
-    const firstLine = block?.description.split('\n')[0].replace(/^① 功能定位：/, '');
-    let purpose = bespoke?.[1] ?? firstLine ?? '';
-    if (entry.collection === 'vi_metric') purpose = '每行是一项指标。用「类别」筛选宏观、经营或财务；点「查看」可查逐期数值及已有的来源编号。';
-    if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
-    if (entry.collection === 'vi_business') purpose = '每个独立建模的业务一行，定义业务边界和资本口径，供商业模式拆解与估值共用。';
-    if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
-    if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'
-      ? '为腾讯音乐选择调整后净资产、重建成本或不适用，并设置重建成本。'
-      : '维护腾讯音乐的估值日期、股本、主估值层、股价和汇率取数口径。';
-    if (entry.collection === 'vi_bs_item') purpose = tab.title === '资产负债桥（编辑）'
-      ? '逐项维护现金、投资、债务和其他索取权的分类、折价及调整，用于从经营价值过渡到股权价值。'
-      : '逐项维护经营资产与经营负债的归类、折价及调整，用于计算第一层经营资本。';
-    if (entry.collection === 'vi_epv') purpose = '按业务维护正常化利润表，一行一个科目，设置取值方法和假设依据，计算可持续收益。';
-    const storage = bespoke?.[2] ?? (entry.collection === 'vi_check'
-      ? '无，vi_check 是只读视图，由其他表算出'
-      : entry.collection === 'vi_metric'
-        ? 'vi_metric_base 保存指标定义，列表读取 vi_metric。支持编辑的行可在列表维护定义；支持补录的指标可在「查看」中写入 vi_observation_base。报表计算从 vi_fin_stmt_base 取数。'
-        : entry.collection + '_base（' + (block?.actions.add ? '页面上新增、修改都写回这里' : '页面上的修改写回这里') + '）');
-    const remarks = entry.collection === 'vi_metric' ? [
-      '宏观包含股价、汇率和利率等外部数据。经营包括公司和竞争对手的经营指标。',
-      '财务只包含三项补充指标。非 IFRS 归母净利润取自公司披露，核心经营利润率按报表公式计算，经营浮存金按半年核对后录入。常用科目和比率见「财务报表」。',
-    ]
-      : entry.collection === 'vi_source' ? sourceRemarks
-      : entry.collection === 'vi_fin_stmt' ? [
-        '数据来源：年度 20-F，季度业绩公告及正式中期报表。',
-        '资产负债表展示参照 2025 年 20-F 的 F-6 页，按「资产 → 权益 → 负债」分节，各节使用浅底加粗标题。资产和负债各用缩进小标题区分非流动与流动项目。',
-        '年度与季度视图的「关键科目」和「全部科目」均保留分节标题，表尾列示「总权益及总负债」。',
+    const tables = blocks.filter((item): item is TableBlock => item.type === 'table');
+    for (const block of tables.length ? tables : [undefined]) {
+      const bespoke = pilot || menu.title === '驾驶舱' ? custom[menu.title]?.[tab.title] : undefined;
+      if (!block && !bespoke) continue;
+      const entry: Entry = {
+        id: menu.id, group: groups.join(' › '), page: menu.title,
+        tab: page.tabs.length > 1 ? tab.title : undefined,
+        collection: block?.collection ?? bespoke![0], block,
+      };
+      entries.push(entry);
+      if (!pilot && entry.collection !== 'dashboard') continue;
+      const firstLine = block?.description.split('\n')[0].replace(/^① 功能定位：/, '');
+      let purpose = bespoke?.[1] ?? firstLine ?? '';
+      if (entry.collection === 'vi_metric') purpose = '每行是一项指标。用「类别」筛选宏观、经营或财务；点「查看」可查逐期数值及已有的来源编号。';
+      if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
+      if (entry.collection === 'vi_business') purpose = '每块研究或建模采用的业务一行，统一定义业务边界和资本口径，供商业模式画布与估值引用。';
+      if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
+      if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'
+        ? '为腾讯音乐选择调整后净资产、重建成本或不适用，并设置重建成本。'
+        : '维护腾讯音乐的估值日期、股本、主估值层、股价和汇率取数口径。';
+      if (entry.collection === 'vi_bs_item') purpose = tab.title === '资产负债桥（编辑）'
+        ? '逐项维护现金、投资、债务和其他索取权的分类、折价及调整，用于从经营价值过渡到股权价值。'
+        : '逐项维护经营资产与经营负债的归类、折价及调整，用于计算第一层经营资本。';
+      if (entry.collection === 'vi_epv') purpose = '按业务维护正常化利润表，一行一个科目，设置取值方法和假设依据，计算可持续收益。';
+      const storage = bespoke?.[2] ?? (entry.collection === 'vi_check'
+        ? '无，vi_check 是只读视图，由其他表算出'
+        : entry.collection === 'vi_metric'
+          ? 'vi_metric_base 保存指标定义，列表读取 vi_metric。支持编辑的行可在列表维护定义；支持补录的指标可在「查看」中写入 vi_observation_base。报表计算从 vi_fin_stmt_base 取数。'
+          : entry.collection + '_base（' + (block?.actions.add ? '页面上新增、修改都写回这里' : '页面上的修改写回这里') + '）');
+      const remarks = entry.collection === 'vi_metric' ? [
+        '宏观包含股价、汇率和利率等外部数据。经营包括公司和竞争对手的经营指标。',
+        '财务只包含三项补充指标。非 IFRS 归母净利润取自公司披露，核心经营利润率按报表公式计算，经营浮存金按半年核对后录入。常用科目和比率见「财务报表」。',
       ]
-      : undefined;
-    notes.set(key(entry.id, entry.tab), { purpose, storage, outgoing: [], incoming: [], remarks });
+        : entry.collection === 'vi_source' ? sourceRemarks
+        : entry.collection === 'vi_fin_stmt' ? [
+          '数据来源：年度 20-F，季度业绩公告及正式中期报表。',
+          '资产负债表展示参照 2025 年 20-F 的 F-6 页，按「资产 → 权益 → 负债」分节，各节使用浅底加粗标题。资产和负债各用缩进小标题区分非流动与流动项目。',
+          '年度与季度视图的「关键科目」和「全部科目」均保留分节标题，表尾列示「总权益及总负债」。',
+        ]
+        : entry.collection === 'dashboard' ? [
+          '在页底点「编辑评分」选择维度，或展开维度后直接编辑。每维 0–5 分，0–2 分列为短板。展开维度可读理由与证据及反证。',
+          '评满八项才显示总分和归类。32–40 分适合复利框架，仍需价格安全边际。22–31 分需明确更偏复利、现金流价值还是资产价值。0–21 分通常不符合价投标准。',
+        ]
+        : undefined;
+      const note = { purpose, storage, outgoing: [], incoming: [], remarks };
+      notes.set(key(entry.id, entry.tab, entry.collection), note);
+      if (!notes.has(key(entry.id, entry.tab))) notes.set(key(entry.id, entry.tab), note);
+    }
   }
 }
 
 for (const item of company.items ?? []) register(item, [], true);
+for (const other of layout.menu.filter((menu) => menu !== company)) {
+  const dashboard = other.items?.find((item) => item.title === '驾驶舱');
+  if (dashboard) register(dashboard, [], false);
+}
 for (const item of shared) register(item, [], false);
 
 const by = (collection: string, tab?: string) => entries.filter((entry) => entry.collection === collection && (!tab || entry.tab === tab));
 const only = (collection: string, tab?: string) => by(collection, tab)[0];
-const noteFor = (entry: Entry) => notes.get(key(entry.id, entry.tab));
+const noteFor = (entry: Entry) => notes.get(key(entry.id, entry.tab, entry.collection));
 const locationOf = ({ group, page, tab }: Location): Location => ({ group, page, tab });
 
 function link(from: Entry, to: Entry, fields: string, method: Method) {
@@ -125,7 +141,7 @@ function calculated(from: Entry, fields: string, ...targets: Entry[]) {
 }
 
 const source = only('vi_source'), fact = only('vi_fact'), event = only('vi_event');
-const judgment = only('vi_judgment'), thesis = only('vi_thesis'), moat = only('vi_moat'), risk = only('vi_risk');
+const judgment = only('vi_judgment'), moat = only('vi_moat'), risk = only('vi_risk');
 const statements = only('vi_fin_stmt');
 const epv = only('vi_epv'), growth = only('vi_growth'), business = only('vi_business');
 const asset = only('vi_bs_item', '经营资产与负债（编辑）'), bridge = only('vi_bs_item', '资产负债桥（编辑）');
@@ -142,6 +158,7 @@ const observations = by('vi_observation'), collectors = by('vi_collector'), capt
     outgoing: [], incoming: [],
   };
   notes.set(key(detail.id, detail.tab), note);
+  notes.set(key(detail.id, detail.tab, detail.collection), note);
   noteFor(companyMetric)!.detail = note;
   link(detail, source, '数据来源', 'display');
   calculated(detail, '统计时间、数值、同比', ...observations);
@@ -150,11 +167,7 @@ const observations = by('vi_observation'), collectors = by('vi_collector'), capt
 }
 
 calculated(event, '侧面数、最近日期', fact);
-calculated(thesis, '最近年度、最近值、自动检查结果', companyMetric);
-calculated(thesis, '假设依据（状态）', judgment);
 calculated(moat, '最近年度、最近值、自动检查结果', companyMetric);
-calculated(moat, '已辩论的论点数、论点裁决', thesis);
-calculated(risk, '相关论点裁决', thesis);
 calculated(valuation, '最新股价（元）、最新股价（原币）、最新股价日期、折算汇率', companyMetric, ...by('vi_observation'));
 calculated(valuation, '用到的宏观数据', companyMetric);
 for (const metric of by('vi_metric')) {
@@ -183,7 +196,7 @@ link(assetSummary, statements, '报表账面值', 'display');
 link(earningsSummary, statements, '历史利润表与现金流量表', 'display');
 calculated(earningsSummary, '正常化利润、可持续收益、盈利能力价值', epv, business, setting);
 link(earningsSummary, judgment, '测算依据', 'display');
-link(earningsSummary, thesis, '关联论点', 'display');
+link(earningsSummary, moat, '依据壁垒', 'display');
 calculated(earningsSummary, '资本回报水平', asset);
 link(earningsSummary, moat, '壁垒依据', 'display');
 link(earningsSummary, risk, '相关风险', 'display');
@@ -195,27 +208,34 @@ link(growthSummary, judgment, '估值依据', 'display');
 link(growth, judgment, '依据摘要', 'display');
 calculated(bridgeSummary, '独立资产与调整合计', bridge, statements);
 link(bridgeSummary, judgment, '调整依据', 'display');
-link(bridgeSummary, thesis, '相关论点', 'display');
 link(bridgeSummary, risk, '相关风险', 'display');
 calculated(equitySummary, '分层股权价值、每股价值', assetSummary, earningsSummary, growthSummary, bridgeSummary, valuation);
 calculated(equitySummary, '市场价格、隐含回报率', valuation, companyMetric, setting);
 link(equitySummary, judgment, '关键假设', 'display');
-link(equitySummary, thesis, '核心论点', 'display');
 link(equitySummary, risk, '风险', 'display');
 
 calculated(check, '结果、说明（股价新鲜度）', valuation);
 calculated(check, '结果、说明（采集健康与数据有效性）', ...collectors, ...observations, companyMetric);
-calculated(check, '结果、说明（论点、壁垒、适配度与风险）', thesis, moat, only('vi_fit_score'), risk);
+calculated(check, '结果、说明（壁垒与风险）', moat, risk);
+calculated(check, 'C15 价值投资适配度', dashboard);
 calculated(check, '结果、说明（三层估值）', asset, bridge, statements, epv, growth, business, judgment, setting, assetSettings);
 link(dashboard, equitySummary, '三层每股价值、隐含回报率', 'display');
 link(dashboard, valuation, '市场价格、估值截至日、主估值层', 'display');
+link(dashboard, companyMetric, '经营、行情及宏观指标走势', 'display');
+link(dashboard, statements, '财务历史走势', 'display');
 for (const entry of [dashboard, assetSummary, earningsSummary, growthSummary, growth, bridgeSummary, equitySummary]) {
   link(entry, check, '质量自检结果', 'display');
+}
+
+for (const otherDashboard of by('dashboard').filter((entry) => entry !== dashboard)) {
+  const note = noteFor(otherDashboard)!;
+  note.outgoing = [...noteFor(dashboard)!.outgoing];
+  note.incoming = [...noteFor(dashboard)!.incoming];
 }
 
 const factNote = noteFor(fact)!;
 factNote.purpose += ' 在「事项」中点「查看」，还能按时间线读该事项的事实。';
 
-export function tableNote(id: string, tab?: string) {
-  return notes.get(key(id, layout.pages[id]?.tabs.length > 1 ? tab : undefined));
+export function tableNote(id: string, tab?: string, collection?: string) {
+  return notes.get(key(id, layout.pages[id]?.tabs.length > 1 ? tab : undefined, collection));
 }

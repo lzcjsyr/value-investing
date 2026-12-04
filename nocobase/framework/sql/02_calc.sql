@@ -6,7 +6,7 @@ BEGIN;
 DROP MATERIALIZED VIEW IF EXISTS vi_fin_history_cache, vi_stmt_cache CASCADE;
 DROP VIEW IF EXISTS vi_metric_value CASCADE;
 DROP VIEW IF EXISTS vi_check, vi_gw_value, vi_gw_unit, vi_epv_calc, vi_bs_item_calc, vi_moat_calc, vi_risk_calc, vi_collect_run_calc,
-  vi_series, vi_thesis_calc, vi_fin_metric, vi_fin_history, vi_fin_history_calc, vi_collector_calc, vi_raw_capture_calc,
+  vi_series, vi_fin_metric, vi_fin_history, vi_fin_history_calc, vi_collector_calc, vi_raw_capture_calc,
   vi_observation_calc, vi_obs_current, vi_disclosed, vi_metric_calc, vi_company_calc, vi_company_metric, vi_event_calc CASCADE;
 
 ---------------------------------------------------------------------------
@@ -230,7 +230,7 @@ SELECT CASE WHEN x.observation_id IS NOT NULL THEN x.observation_id
             ELSE -(x.metric_id * 1000000 + abs(hashtext(x.basis || '|' || x.period)) % 1000000) END AS id,
        x.metric_id, m.company_id, x.period, x.basis, x.obs_date, x.value, x.yoy, m.unit,
        CASE WHEN x.observation_id IS NULL THEN '报表计算' ELSE '录入' END AS origin,
-       o.summary, o.doc_id, d.title AS doc_title, d.source_number, d.url AS source_url, d.publisher AS source_publisher
+       o.summary, o.doc_id, d.title AS doc_title, d.code AS source_number, d.url AS source_url, d.publisher AS source_publisher
 FROM vi_series x JOIN vi_metric_base m ON m.id = x.metric_id
 LEFT JOIN vi_observation_base o ON o.id = x.observation_id
 LEFT JOIN vi_source_base d ON d.id = o.doc_id;
@@ -268,13 +268,14 @@ CREATE CONSTRAINT TRIGGER vi_metric_display_basis_guard
   FOR EACH ROW WHEN ((OLD.display_basis = '时点') <> (NEW.display_basis = '时点'))
   EXECUTE FUNCTION vi_display_basis_guard();
 
--- 写入一条公司披露的数据：按 公司×项目×口径×单位 找指标，没有就新建（代码＝公司代码.D001 起顺序编号）；
+-- 写入一条公司披露的数据：按 公司×项目×口径×单位 找指标，没有就新建（代码＝公司代码-D001 起顺序编号）；
 -- 同一指标同一期间已有的数据先删掉再写，可重复执行。种子脚本和迁移都用它，规则只写一处。
 -- 业务驱动与财务结果分域；合同额/合约销售额和 ARPPU 是业务，不能仅按金额单位判断。
 CREATE OR REPLACE FUNCTION vi_disclosed_category(p_item text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+-- 仅三类：已知业务驱动指标归经营，财务科目归财务，其余归经营（2026-12-01 起，原 ELSE '其他' 并入经营）
 SELECT CASE WHEN p_item = ANY(ARRAY['AIoT平台连接设备数（不含手机和平板）', '全球月活跃用户', '全球月活跃用户（12 月）', '单个付费用户月均收入（ARPPU）', '发电量', '在线音乐付费用户', '在线音乐月活跃用户', '地产合约销售额', '建筑业务新签合同额', '建筑新签占全国比重', '房屋建筑新开工面积', '清收政府逾期债权', '实现售电价', '拥有五件及以上AIoT设备的用户数', '新签合同总额', '智能手机ASP', '智能手机出货量', '汽车ASP', '汽车交付量', '浆纸销量（管理层口径）', '竞品月活：汽水音乐']) THEN '经营'
             WHEN p_item ~ '收入|利润|毛利|费用|开支|损益|现金|负债|借款|应收|应付|减值|回购|股息|收益' THEN '财务'
-            ELSE '其他' END
+            ELSE '经营' END
 $$;
 
 DROP FUNCTION IF EXISTS vi_put_disclosed(bigint, text, text, text, text, date, double precision, double precision, text, text, text, text, bigint);
@@ -291,9 +292,11 @@ BEGIN
   END IF;
   IF mid IS NULL THEN
     SELECT code INTO ccode FROM vi_company_base WHERE id = p_company;
-    SELECT coalesce(max(substring(code FROM '\.D(\d+)$')::int), 0) + 1 INTO n FROM vi_metric_base WHERE code LIKE ccode || '.D%';
+    SELECT coalesce(max(substring(code FROM '[-.]D(\d+)$')::int), 0) + 1 INTO n
+      FROM vi_metric_base
+     WHERE code LIKE ccode || '-D%' OR code LIKE ccode || '.D%';
     INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency)
-    VALUES (ccode || '.D' || lpad(n::text, 3, '0'), p_item, p_unit, vi_disclosed_category(p_item), '公司披露', p_basis, p_company, '公司披露',
+    VALUES (ccode || '-D' || lpad(n::text, 3, '0'), p_item, p_unit, vi_disclosed_category(p_item), '公司披露', p_basis, p_company, '公司披露',
             CASE p_basis WHEN '单季' THEN '季' WHEN '时点' THEN '季' WHEN '半年累计' THEN '半年' WHEN '前三季度累计' THEN '年' WHEN '全年' THEN '年' END)
     RETURNING id INTO mid;
   END IF;
@@ -558,7 +561,7 @@ RETURNING b.id::bigint, c.health::text
 $fn$;
 
 ---------------------------------------------------------------------------
--- 年度关键项派生指标 & 论点自动证伪检查（同比只在口径相同的相邻年份之间计算，并表/重组年份为空）
+-- 年度关键项派生指标 & 壁垒自动检查（同比只在口径相同的相邻年份之间计算，并表/重组年份为空）
 ---------------------------------------------------------------------------
 -- 历史年度：数值来自历史财务计算选定的指标。期间数取“全年”，余额取四季度“时点”；本表只存口径说明与来源
 -- 单位换算：历史财务列使用的单位与指标的单位不同时（如业务量要“亿人”、指标存“百万人”）
@@ -786,7 +789,7 @@ SELECT id, company_id, year, volume, revenue, cost_of_sales, pretax_profit, inco
        (interest_debt - cash) / NULLIF(pretax_profit + finance_cost + da, 0) AS net_debt_to_ebitda
 FROM b;
 
--- 长表：公司×年度×指标名（论点检查按中文指标名取值）
+-- 长表：公司×年度×指标名（壁垒检查按中文指标名取值）
 CREATE VIEW vi_fin_metric AS
 SELECT c.company_id, c.year, x.metric, x.value
 FROM vi_fin_history c
@@ -799,7 +802,7 @@ CROSS JOIN LATERAL (VALUES
 ) AS x(metric, value)
 WHERE x.value IS NOT NULL;
 
--- 自动检查（论点与竞争壁垒共用）：取最近一年的值；最近连续 N 年都满足条件即“已触发”
+-- 竞争壁垒自动检查：取最近一年的值；最近连续 N 年都满足条件即“已触发”
 CREATE OR REPLACE FUNCTION vi_check_eval(cid bigint, metric text, op text, threshold double precision, years int,
   OUT latest_year int, OUT latest_value double precision, OUT result text)
 LANGUAGE sql STABLE AS $$
@@ -821,30 +824,16 @@ LANGUAGE sql STABLE AS $$
   ) n ON true
 $$;
 
--- 论点：自动检查＋关联的假设依据及其状态（“对模型的影响”不再手写编号）
-CREATE VIEW vi_thesis_calc AS
-SELECT t.id, x.latest_year AS check_latest_year, x.latest_value AS check_latest_value, x.result AS check_result,
-       (SELECT string_agg(j.code || ' ' || coalesce(j.status, '未定'), '；' ORDER BY j.code) FROM vi_lnk_judgment_theses l
-          JOIN vi_judgment_base j ON j.id = l.judgment_id WHERE l.thesis_id = t.id) AS judgment_status
-FROM vi_thesis_base t
-CROSS JOIN LATERAL vi_check_eval(t.company_id, t.check_metric, t.check_op, t.check_threshold, t.check_years) x;
-
--- 竞争壁垒：自动检查＋辩论统计（关联到这项壁垒、填了辩论日期的论点条数，以及这些论点各自的裁决）
+-- 竞争壁垒：年度指标自动检查
 CREATE VIEW vi_moat_calc AS
-SELECT m.id, x.latest_year AS check_latest_year, x.latest_value AS check_latest_value, x.result AS check_result,
-       (SELECT count(*) FROM vi_lnk_moat_theses l JOIN vi_thesis_base t ON t.id = l.thesis_id
-         WHERE l.moat_id = m.id AND t.debated_on IS NOT NULL)::int AS debate_count,
-       (SELECT string_agg(t.code || ' ' || coalesce(t.status, '未裁决'), '；' ORDER BY t.id) FROM vi_lnk_moat_theses l JOIN vi_thesis_base t ON t.id = l.thesis_id
-         WHERE l.moat_id = m.id AND t.debated_on IS NOT NULL) AS debate_winner
+SELECT m.id, x.latest_year AS check_latest_year, x.latest_value AS check_latest_value, x.result AS check_result
 FROM vi_moat_base m
 CROSS JOIN LATERAL vi_check_eval(m.company_id, m.check_metric, m.check_op, m.check_threshold, m.check_years) x;
 
--- 风险分析：可能性×冲击定级（高 3、中 2、低 1；乘积 6—9 重大、3—4 重要、1—2 一般），关联论点的当前裁决
+-- 风险分析：可能性×冲击定级（高 3、中 2、低 1；乘积 6—9 重大、3—4 重要、1—2 一般）
 CREATE VIEW vi_risk_calc AS
 SELECT r.id,
-       CASE WHEN s.score IS NULL THEN NULL WHEN s.score >= 6 THEN '重大' WHEN s.score >= 3 THEN '重要' ELSE '一般' END AS level,
-       (SELECT string_agg(t.code || ' ' || coalesce(t.status, '未裁决'), '；' ORDER BY t.code) FROM vi_lnk_risk_theses l
-          JOIN vi_thesis_base t ON t.id = l.thesis_id WHERE l.risk_id = r.id) AS thesis_verdicts
+       CASE WHEN s.score IS NULL THEN NULL WHEN s.score >= 6 THEN '重大' WHEN s.score >= 3 THEN '重要' ELSE '一般' END AS level
 FROM vi_risk_base r
 CROSS JOIN LATERAL (SELECT (CASE r.probability WHEN '高' THEN 3 WHEN '中' THEN 2 WHEN '低' THEN 1 END)
                          * (CASE r.impact WHEN '高' THEN 3 WHEN '中' THEN 2 WHEN '低' THEN 1 END) AS score) s;
@@ -1230,7 +1219,7 @@ SELECT company_id AS id, company_id, company_name, h AS hurdle, as_of, shares, b
 FROM v;
 
 ---------------------------------------------------------------------------
--- 质量自检：每家公司一组。C＝数据、论点、壁垒、适配度、风险；G＝三层估值。
+-- 质量自检：每家公司一组。C＝数据、壁垒、适配度、风险；G＝三层估值。
 ---------------------------------------------------------------------------
 CREATE VIEW vi_check AS
 WITH m AS (
@@ -1241,26 +1230,19 @@ WITH m AS (
     (SELECT count(*) FROM vi_collector_base k JOIN vi_collector_calc kc USING (id) WHERE kc.needs_alert) AS n_alert,
     (SELECT count(*) FROM vi_observation_base o JOIN vi_observation_calc oc USING (id)
        JOIN vi_metric_base mt ON mt.id = o.metric_id WHERE NOT oc.is_valid AND (mt.company_id = m.company_id OR mt.company_id IS NULL)) AS n_invalid,
-    (SELECT count(*) FROM vi_thesis_base th JOIN vi_thesis_calc tc USING (id) WHERE th.company_id = m.company_id AND tc.check_result LIKE '已触发%') AS n_falsified,
-    (SELECT count(*) FROM vi_thesis_base th JOIN vi_thesis_calc tc USING (id) WHERE th.company_id = m.company_id AND tc.check_result NOT IN ('未设置')) AS n_checked,
     (SELECT count(*) FROM vi_moat_base mo WHERE mo.company_id = m.company_id) AS n_moat,
     (SELECT format('真实壁垒 %s、局部优势 %s、伪壁垒 %s、待验证 %s',
                    count(*) FILTER (WHERE mo.verdict = '真实壁垒'), count(*) FILTER (WHERE mo.verdict = '局部优势'),
                    count(*) FILTER (WHERE mo.verdict = '伪壁垒'), count(*) FILTER (WHERE mo.verdict IS NULL OR mo.verdict = '待验证'))
        FROM vi_moat_base mo WHERE mo.company_id = m.company_id) AS moat_mix,
     (SELECT count(*) FROM vi_moat_base mo WHERE mo.company_id = m.company_id AND mo.verdict IS DISTINCT FROM '伪壁垒'
-       AND NOT EXISTS (SELECT 1 FROM vi_lnk_moat_theses l JOIN vi_thesis_base t ON t.id = l.thesis_id
-                       WHERE l.moat_id = mo.id AND t.debated_on IS NOT NULL)) AS n_moat_undebated,
+       AND nullif(btrim(mo.evidence), '') IS NULL
+       AND NOT EXISTS (SELECT 1 FROM vi_lnk_moat_facts l WHERE l.moat_id = mo.id)
+       AND NOT EXISTS (SELECT 1 FROM vi_lnk_moat_basis_metrics l WHERE l.moat_id = mo.id)) AS n_moat_without_evidence,
     (SELECT count(*) FROM vi_moat_base mo JOIN vi_moat_calc mc USING (id) WHERE mo.company_id = m.company_id
        AND mc.check_result LIKE '已触发%') AS n_moat_broken,
     (SELECT count(*) FROM vi_fit_score_base fs WHERE fs.company_id = m.company_id AND fs.score IS NOT NULL) AS n_fit,
     (SELECT sum(fs.score) FROM vi_fit_score_base fs WHERE fs.company_id = m.company_id) AS fit_total,
-    (SELECT string_agg(z.txt, '；' ORDER BY z.sort) FROM (
-       SELECT fs.sort, format('%s %s 分，但 %s', fs.dimension, fs.score,
-                              string_agg(t.code || ' ' || t.status, '、' ORDER BY t.code)) AS txt
-       FROM vi_fit_score_base fs JOIN vi_lnk_fit_score_theses l ON l.fit_score_id = fs.id JOIN vi_thesis_base t ON t.id = l.thesis_id
-       WHERE fs.company_id = m.company_id AND fs.score >= 4 AND t.status IN ('存疑', '证伪')
-       GROUP BY fs.id, fs.sort, fs.dimension, fs.score) z) AS fit_conflict,
     (SELECT count(*) FROM vi_risk_base r WHERE r.company_id = m.company_id) AS n_risk,
     (SELECT format('重大 %s、重要 %s、一般 %s', count(*) FILTER (WHERE rc.level = '重大'), count(*) FILTER (WHERE rc.level = '重要'),
                    count(*) FILTER (WHERE rc.level = '一般'))
@@ -1292,10 +1274,11 @@ WITH m AS (
     (SELECT string_agg(DISTINCT bz.name || ' ' || vi_pct(g.ronic, 0), '、')
        FROM vi_growth_base g JOIN vi_business_base bz ON bz.id = g.business_id
       WHERE g.company_id = m.company_id AND (g.revenue_plan IS NOT NULL OR coalesce(g.growth, 0) > 0) AND g.ronic > m.h
-        AND NOT EXISTS (SELECT 1 FROM vi_lnk_growth_judgments gj JOIN vi_lnk_judgment_theses jt ON jt.judgment_id = gj.judgment_id
-                          JOIN vi_thesis_base t ON t.id = jt.thesis_id AND t.status = '成立'
-                          JOIN vi_lnk_moat_theses mt ON mt.thesis_id = t.id JOIN vi_moat_base mo ON mo.id = mt.moat_id AND mo.verdict = '真实壁垒'
-                         WHERE gj.growth_id = g.id)) AS ronic_unbacked,
+        AND NOT EXISTS (SELECT 1 FROM vi_lnk_growth_judgments gj
+                          JOIN vi_lnk_judgment_moats jm ON jm.judgment_id = gj.judgment_id
+                          JOIN vi_moat_base mo ON mo.id = jm.moat_id AND mo.company_id = g.company_id AND mo.verdict = '真实壁垒'
+                          JOIN vi_moat_calc mc ON mc.id = mo.id
+                         WHERE gj.growth_id = g.id AND mc.check_result NOT LIKE '已触发%')) AS ronic_unbacked,
     (SELECT count(*) FROM vi_epv_base e WHERE e.company_id = m.company_id AND e.section <> '不计入'
         AND NOT EXISTS (SELECT 1 FROM vi_lnk_epv_judgments x WHERE x.epv_id = e.id))
      + (SELECT count(*) FROM vi_growth_base g WHERE g.company_id = m.company_id
@@ -1323,20 +1306,17 @@ FROM g CROSS JOIN LATERAL (VALUES
   (6, 'C06', '股价数据新鲜',
       CASE WHEN latest_price_date IS NULL THEN '阻断' WHEN vi_today() - latest_price_date > 7 THEN '提示' ELSE '通过' END,
       format('最新股价日期 %s', coalesce(latest_price_date::text, '无'))),
-  (9, 'C09', '论点证伪',
-      CASE WHEN n_falsified > 0 THEN '阻断' ELSE '通过' END,
-      format('%s 条论点设置了自动检查，%s 条已触发', n_checked, n_falsified)),
   (11, 'C11', '自动采集健康',
       CASE WHEN n_alert > 0 THEN '提示' ELSE '通过' END,
       format('%s 个启用的采集源需要处理', n_alert)),
   (12, 'C12', '无效高频数据',
       CASE WHEN n_invalid > 0 THEN '提示' ELSE '通过' END,
       format('%s 条观察超出指标合理范围（已排除在计算之外，原值保留）', n_invalid)),
-  (14, 'C14', '竞争壁垒与辩论',
-      CASE WHEN n_moat = 0 OR n_moat_undebated > 0 OR n_moat_broken > 0 THEN '提示' ELSE '通过' END,
+  (14, 'C14', '竞争壁垒检验',
+      CASE WHEN n_moat = 0 OR n_moat_without_evidence > 0 OR n_moat_broken > 0 THEN '提示' ELSE '通过' END,
       CASE WHEN n_moat = 0 THEN '还没有识别竞争壁垒（商业模式 / 竞争壁垒）'
-           ELSE format('%s 项候选壁垒（%s）；伪壁垒以外还有 %s 项没有关联辩论过的论点（核心论点里填辩论日期并关联壁垒）；壁垒自动检查已触发 %s 项',
-                       n_moat, moat_mix, n_moat_undebated, n_moat_broken) END),
+           ELSE format('%s 项候选壁垒（%s）；伪壁垒以外还有 %s 项缺少依据；壁垒自动检查已触发 %s 项',
+                       n_moat, moat_mix, n_moat_without_evidence, n_moat_broken) END),
   (15, 'C15', '价值投资适配度',
       CASE WHEN n_fit < 8 OR fit_total < 22 THEN '提示' ELSE '通过' END,
       format('已评 %s / 8 个维度，总分 %s / 40：%s', n_fit, coalesce(fit_total, 0),
@@ -1344,10 +1324,6 @@ FROM g CROSS JOIN LATERAL (VALUES
                   WHEN fit_total >= 32 THEN '适合价值投资复利框架（仍需价格安全边际）'
                   WHEN fit_total >= 22 THEN '合适，需说明更偏复利、现金流价值还是资产价值'
                   ELSE '通常不符合价值投资标准' END)),
-  (18, 'C18', '适配度与论点一致',
-      CASE WHEN fit_conflict IS NULL THEN '通过' ELSE '提示' END,
-      coalesce('给了 4 分以上、但关联论点是存疑或证伪的维度：' || fit_conflict || '。要么下调评分，要么说明为什么论点存疑不影响这个维度',
-               '4 分以上的维度，关联论点都不是存疑或证伪')),
   (19, 'C19', '风险分析',
       CASE WHEN n_risk = 0 OR risk_unpriced IS NOT NULL OR risk_no_signal IS NOT NULL OR risk_incomplete IS NOT NULL THEN '提示' ELSE '通过' END,
       CASE WHEN n_risk = 0 THEN '还没有做风险分析（商业模式 / 风险分析）'
@@ -1377,8 +1353,8 @@ FROM g CROSS JOIN LATERAL (VALUES
       coalesce('优势年限留空（永续增长）但增长率不低于门槛 ' || vi_pct(h, 1) || '：' || bad_g, '永续增长的业务，增长率都低于门槛 ' || vi_pct(h, 1))),
   (24, 'G04', '超额回报有壁垒支撑', CASE WHEN ronic_unbacked IS NULL THEN '通过' ELSE '提示' END,
       CASE WHEN n_ronic_high = 0 THEN '没有高于门槛的新增投资回报：增长不创造价值（保守默认）'
-           ELSE coalesce('新增投资回报率高于门槛，但依据没有经“成立”的论点连到“真实壁垒”：' || ronic_unbacked,
-                         n_ronic_high || ' 块业务的新增投资回报高于门槛，依据都经“成立”的论点连到“真实壁垒”') END),
+           ELSE coalesce('新增投资回报率高于门槛，但依据未关联通过当前证据复核的真实壁垒：' || ronic_unbacked,
+                         n_ronic_high || ' 块业务的新增投资回报高于门槛，依据已关联当前判定为真实且未触发检查的壁垒') END),
   (25, 'G05', '每个数都有依据', CASE WHEN n_input_nojudg = 0 AND bs_nojudg IS NULL THEN '通过' ELSE '阻断' END,
       concat_ws('；', CASE WHEN n_input_nojudg > 0 THEN n_input_nojudg || ' 行调整后利润表或增长没有关联假设依据' END,
                 '有折价或调整额但没有关联假设依据：' || bs_nojudg)

@@ -1,4 +1,4 @@
-"""正文编号引用体检：商业模式、论点、风险、假设依据等正文里写的编号（B3、V2、M1、T4、R2、J-WC、Q11……），
+"""正文编号引用体检：商业模式、风险、假设依据等正文里写的编号（B3、V2、M1、R2、J-WC、Q11……），
 是否在这家公司的对应表里存在。只读在线库，不改任何数据。
 
   python3 tools/ref_audit.py            全部公司
@@ -12,7 +12,7 @@ from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # 编号前缀 → (表, 编号列)
-TARGETS = {'B': ('biz_model', 'code'), 'V': ('value_chain', 'code'), 'M': ('moat', 'code'), 'T': ('thesis', 'code'),
+TARGETS = {'B': ('biz_model', 'code'), 'V': ('value_chain', 'code'), 'M': ('moat', 'code'),
            'R': ('risk', 'code'), 'J': ('judgment', 'code'), 'Q': ('issue', 'code')}
 # 被扫描的正文列（表 → 列）
 TEXT = {
@@ -20,7 +20,6 @@ TEXT = {
     'value_chain': ['role', 'analysis', 'counter', 'profit_share'],
     'competitor': ['strategy', 'vs_us'],
     'moat': ['mechanism', 'financial_link', 'evidence', 'counter', 'replication', 'threats'],
-    'thesis': ['bull_case', 'bear_case', 'bull_rebuttal', 'bear_rebuttal', 'verdict', 'decisive_evidence', 'mind_changer', 'model_impact', 'external_view'],
     'risk': ['mechanism', 'impact_estimate', 'mitigants', 'early_warning', 'response'],
     'fit_score': ['rationale', 'counter'],
     'judgment': ['fact_layer', 'judgment', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence'],

@@ -33,6 +33,18 @@ def metric(co, m):
 def fin_stmt_statements(co, path):
     """三大报表原值（tools/fin_stmt.py 的快照）：先删后写，一条语句写完（报表缓存只刷新一次）。"""
     rows = json.loads(path.read_text())['rows']
+    if any(r.get('source_url') for r in rows):
+        values = ',\n'.join('(' + ', '.join(lit(v) for v in (
+            r['period'], r['period_end'], r['stmt'], r['item'], r['seq'], r['amount'],
+            r.get('currency'), r.get('unit'), r.get('source_doc_url') or r.get('source_url'),
+            r.get('notes'),
+        )) + ')' for r in rows)
+        return [f'DELETE FROM vi_fin_stmt_base WHERE company_id = {co};',
+                f"""INSERT INTO vi_fin_stmt_base
+(company_id,period,period_end,stmt,item,seq,amount,currency,unit,doc_id,notes)
+SELECT {co}, v.period,v.period_end::date,v.stmt,v.item,v.seq::integer,v.amount::double precision,
+       v.currency,v.unit,(SELECT min(id) FROM vi_source_base WHERE company_id={co} AND url=v.url),v.notes
+FROM (VALUES {values}) v(period,period_end,stmt,item,seq,amount,currency,unit,url,notes);"""]
     vals = ',\n'.join(f"({co}, {lit(r['period'])}, {lit(r['period_end'])}, {lit(r['stmt'])}, {lit(r['item'])}, "
                       f"{r['seq'] if r.get('seq') is not None else 'NULL'}, {repr(r['amount']) if r.get('amount') is not None else 'NULL'}, "
                       f"{lit(r.get('currency'))}, {lit(r.get('unit'))})" for r in rows)

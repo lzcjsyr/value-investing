@@ -147,8 +147,13 @@ function relationSql(relation: Relation, labelsOnly: boolean): string | undefine
   const target = table(labelsOnly && ['belongsTo', 'belongsToMany'].includes(relation.type) && collection.writable.includes(relation.label)
     ? relation.target + '_base' : relation.target);
   const label = collection.columns.includes(relation.label) ? relation.label : 'id';
+  const extraFields = relation.target === 'vi_source'
+    ? ", 'code', t.code, 'url', t.url, 'publisher', t.publisher"
+    : relation.target === 'vi_metric'
+      ? ", 'code', t.code, 'company_id', t.company_id"
+      : relation.target === 'vi_fact' ? ", 'code', t.code" : '';
   const value = labelsOnly
-    ? `json_build_object('id', t.id, '${label}', t.${identifier(label)}${relation.target === 'vi_source' ? ", 'source_number', t.source_number, 'url', t.url, 'publisher', t.publisher" : ''})`
+    ? `json_build_object('id', t.id, '${label}', t.${identifier(label)}${extraFields})`
     : 'row_to_json(t)';
   const fk = identifier(relation.foreignKey);
   const targetKey = identifier(relation.targetKey ?? 'id');

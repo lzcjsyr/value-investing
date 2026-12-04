@@ -169,6 +169,33 @@ describe('financial statement data', () => {
     }
   });
 
+  it('shows the printed dash on a disclosed cash flow row with no amount', async () => {
+    const run = wrappers[
+      '../../client/pages/research/blocks/view-financial-statements-01698-hk.jsx'
+    ] as (ctx: unknown) => Promise<void>;
+    let page: React.ReactNode;
+    await run({
+      request: async ({ url, params }: { url: string; params: { filter: string } }) => ({
+        data: { data: url === 'vi_company:list' ? [{ id: 17, currency: '人民币' }]
+          : JSON.parse(params.filter).stmt.$eq === '现金流量表'
+            ? [{ ...row('现金流量表', '发行可回售股份所得款项', '2020Q4', null), notes: '原报列示：—' }]
+            : [] },
+      }),
+      render(node: React.ReactNode) { page = node; },
+      libs: { React, antd },
+    });
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addListener() {}, removeListener() {} }));
+    try {
+      render(page);
+      fireEvent.click(screen.getByRole('radio', { name: '现金流量表' }));
+      fireEvent.click(screen.getByRole('radio', { name: '全部科目' }));
+      const detail = screen.getByRole('row', { name: /发行可回售股份所得款项/ });
+      expect(detail.querySelector('td:last-child')?.textContent).toBe('—');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('separates Tencent Music assets, equity and liabilities in both detail modes', async () => {
     const run = wrappers[
       '../../client/pages/research/blocks/view-financial-statements-01698-hk.jsx'

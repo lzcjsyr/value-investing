@@ -97,7 +97,6 @@ DROP VIEW IF EXISTS vi_event CASCADE;
 CREATE VIEW vi_event AS
 SELECT b.id,
        b.name,
-       b.category,
        b.status,
        b.period,
        b.summary,
@@ -112,10 +111,10 @@ COMMENT ON VIEW vi_event IS '事项（界面视图：输入列＋自动计算列
 CREATE OR REPLACE FUNCTION vi_event_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_event_base (name, category, status, period, summary, company_id) VALUES (NEW.name, NEW.category, NEW.status, NEW.period, NEW.summary, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_event_base (name, status, period, summary, company_id) VALUES (NEW.name, NEW.status, NEW.period, NEW.summary, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_event_base SET name = NEW.name, category = NEW.category, status = NEW.status, period = NEW.period, summary = NEW.summary, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_event_base SET name = NEW.name, status = NEW.status, period = NEW.period, summary = NEW.summary, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_event_base WHERE id = OLD.id;
@@ -321,6 +320,7 @@ SELECT b.id,
        b.counter,
        b.replication,
        b.threats,
+       b.review_conditions,
        b.check_metric,
        b.check_op,
        b.check_threshold,
@@ -329,8 +329,6 @@ SELECT b.id,
        c.check_latest_year,
        c.check_latest_value,
        c.check_result,
-       c.debate_count,
-       c.debate_winner,
        b.updated_at
 FROM vi_moat_base b LEFT JOIN vi_moat_calc c ON c.id = b.id;
 
@@ -339,10 +337,10 @@ COMMENT ON VIEW vi_moat IS '竞争壁垒（界面视图：输入列＋自动计�
 CREATE OR REPLACE FUNCTION vi_moat_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_moat_base (code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years, company_id) VALUES (NEW.code, NEW.title, NEW.moat_type, NEW.verdict, NEW.strength, NEW.trend, NEW.mechanism, NEW.financial_link, NEW.evidence, NEW.counter, NEW.replication, NEW.threats, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_moat_base (code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, review_conditions, check_metric, check_op, check_threshold, check_years, company_id) VALUES (NEW.code, NEW.title, NEW.moat_type, NEW.verdict, NEW.strength, NEW.trend, NEW.mechanism, NEW.financial_link, NEW.evidence, NEW.counter, NEW.replication, NEW.threats, NEW.review_conditions, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, moat_type = NEW.moat_type, verdict = NEW.verdict, strength = NEW.strength, trend = NEW.trend, mechanism = NEW.mechanism, financial_link = NEW.financial_link, evidence = NEW.evidence, counter = NEW.counter, replication = NEW.replication, threats = NEW.threats, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, moat_type = NEW.moat_type, verdict = NEW.verdict, strength = NEW.strength, trend = NEW.trend, mechanism = NEW.mechanism, financial_link = NEW.financial_link, evidence = NEW.evidence, counter = NEW.counter, replication = NEW.replication, threats = NEW.threats, review_conditions = NEW.review_conditions, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_moat_base WHERE id = OLD.id;
@@ -351,55 +349,6 @@ BEGIN
 END $$;
 
 CREATE TRIGGER vi_moat_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_moat FOR EACH ROW EXECUTE FUNCTION vi_moat_dml();
-
-DROP VIEW IF EXISTS vi_thesis CASCADE;
-
-CREATE VIEW vi_thesis AS
-SELECT b.id,
-       b.code,
-       b.title,
-       b.category,
-       b.status,
-       b.confidence,
-       b.bull_case,
-       b.bear_case,
-       b.bull_rebuttal,
-       b.bear_rebuttal,
-       b.verdict,
-       b.decisive_evidence,
-       b.mind_changer,
-       b.model_impact,
-       b.external_view,
-       b.debated_on,
-       b.check_metric,
-       b.check_op,
-       b.check_threshold,
-       b.check_years,
-       b.company_id,
-       c.check_latest_year,
-       c.check_latest_value,
-       c.check_result,
-       c.judgment_status,
-       b.updated_at
-FROM vi_thesis_base b LEFT JOIN vi_thesis_calc c ON c.id = b.id;
-
-COMMENT ON VIEW vi_thesis IS '核心论点（界面视图：输入列＋自动计算列）';
-
-CREATE OR REPLACE FUNCTION vi_thesis_dml() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_thesis_base (code, title, category, status, confidence, bull_case, bear_case, bull_rebuttal, bear_rebuttal, verdict, decisive_evidence, mind_changer, model_impact, external_view, debated_on, check_metric, check_op, check_threshold, check_years, company_id) VALUES (NEW.code, NEW.title, NEW.category, NEW.status, NEW.confidence, NEW.bull_case, NEW.bear_case, NEW.bull_rebuttal, NEW.bear_rebuttal, NEW.verdict, NEW.decisive_evidence, NEW.mind_changer, NEW.model_impact, NEW.external_view, NEW.debated_on, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id) RETURNING id INTO NEW.id;
-    RETURN NEW;
-  ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_thesis_base SET code = NEW.code, title = NEW.title, category = NEW.category, status = NEW.status, confidence = NEW.confidence, bull_case = NEW.bull_case, bear_case = NEW.bear_case, bull_rebuttal = NEW.bull_rebuttal, bear_rebuttal = NEW.bear_rebuttal, verdict = NEW.verdict, decisive_evidence = NEW.decisive_evidence, mind_changer = NEW.mind_changer, model_impact = NEW.model_impact, external_view = NEW.external_view, debated_on = NEW.debated_on, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id WHERE id = OLD.id;
-    RETURN NEW;
-  ELSE
-    DELETE FROM vi_thesis_base WHERE id = OLD.id;
-    RETURN OLD;
-  END IF;
-END $$;
-
-CREATE TRIGGER vi_thesis_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_thesis FOR EACH ROW EXECUTE FUNCTION vi_thesis_dml();
 
 DROP VIEW IF EXISTS vi_risk CASCADE;
 
@@ -421,7 +370,6 @@ SELECT b.id,
        b.status,
        b.company_id,
        c.level,
-       c.thesis_verdicts,
        b.updated_at
 FROM vi_risk_base b LEFT JOIN vi_risk_calc c ON c.id = b.id;
 

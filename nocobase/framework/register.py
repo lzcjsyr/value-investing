@@ -20,11 +20,10 @@ STATUS_COLOR = {'成立': 'green', '观察': 'gold', '存疑': 'orange', '证伪
                 '已发生': 'red', '已部分发生': 'orange', '监控中': 'blue', '已缓解': 'green', '已解除': 'default', '未计入估值': 'orange',
                 '已触发': 'red', '待更新': 'orange', '正常': 'green', '无数据': 'default', '事件': 'default'}
 # 多对多关联的反向字段（在目标表上也能看到）
-REVERSE = {('judgment', 'facts'): ('judgments', '相关假设依据'), ('judgment', 'theses'): ('judgments', '相关假设依据'),
-           ('moat', 'theses'): ('moats', '相关壁垒'), ('thesis', 'facts'): ('theses', '相关论点'),
+REVERSE = {('judgment', 'facts'): ('judgments', '相关假设依据'),
            ('value_chain', 'competitors'): ('value_chains', '产业链环节'),
            ('company', 'macro_metrics'): ('subscribers', '订阅的公司'),
-           ('risk', 'theses'): ('risks', '相关风险'), ('risk', 'judgments'): ('risks', '相关风险')}
+           ('risk', 'judgments'): ('risks', '相关风险')}
 
 
 def nb(*args, body=None):
