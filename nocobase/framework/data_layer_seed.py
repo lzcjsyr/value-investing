@@ -6,6 +6,7 @@ data_layer.json 记录 2026-10-26 几次重构的结果，由 framework/migrate_
   display_basis        指标的展示口径；basis_fix  口径记错的指标（连同每期数据一起改）
   metric_updates    指标的跟踪用途（说明）、数据来源、频率
   judgment_metrics  假设依据 → 跟踪指标        risk_metrics  风险 → 预警指标
+  moat_metrics      竞争壁垒 → 依据指标
   text              研究正文的改写（原跟踪事项编号换成名称、补写的“持续跟踪：…”），整段覆盖
   facts             定性事实（原“重要事实”）的备注
   new_stmt          资产项目要引用、数据里还没有的报表计算指标
@@ -157,10 +158,12 @@ FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric
     for m in d.get('basis_fix', []):
         out.append(f"UPDATE vi_observation_base SET basis = {lit(m['display_basis'])} WHERE metric_id = {metric(co, m)};")
         out.append(f"UPDATE vi_metric_base SET display_basis = {lit(m['display_basis'])} WHERE id = {metric(co, m)};")
-    for t, key in (('judgment', 'judgment_metrics'), ('risk', 'risk_metrics')):
+    for t, key, link in (('judgment', 'judgment_metrics', 'metrics'), ('risk', 'risk_metrics', 'metrics'),
+                         ('moat', 'moat_metrics', 'basis_metrics')):
         for code, m in d.get(key, []):
-            out.append(f"INSERT INTO vi_lnk_{t}_metrics ({t}_id, metric_id, \"createdAt\", \"updatedAt\") SELECT x.id, {metric(co, m)}, now(), now() FROM vi_{t}_base x "
-                       f"WHERE x.company_id = {co} AND x.code = {lit(code)} AND {metric(co, m)} IS NOT NULL ON CONFLICT DO NOTHING;")
+            indicator = metric(co, m)
+            out.append(f"INSERT INTO vi_lnk_{t}_{link} ({t}_id, metric_id, \"createdAt\", \"updatedAt\") SELECT x.id, {indicator}, now(), now() FROM vi_{t}_base x "
+                       f"WHERE x.company_id = {co} AND x.code = {lit(code)} AND {indicator} IS NOT NULL ON CONFLICT DO NOTHING;")
     for t, code, col, text in d.get('text', []):
         out.append(f"UPDATE vi_{t}_base SET {col} = {lit(text)} WHERE company_id = {co} AND code = {lit(code)};")
     for title, _metric, notes in d.get('facts', []):        # 第二项是已取消的“相关指标”（2026-10-27），不再写入

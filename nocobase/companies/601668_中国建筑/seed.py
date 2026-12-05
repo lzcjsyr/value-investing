@@ -86,9 +86,9 @@ NOTES = ('主要风险：地方政府与城投付款能力（政府背景业主�
 
 
 def company_and_metrics():
-    OUT.append(f"""INSERT INTO vi_company_base (code, name, exchange, industry, currency, volume_label, volume_unit, price_label, price_unit, is_default, profile, notes)
+    OUT.append(f"""INSERT INTO vi_company_base (code, name, exchange, industry, currency, volume_label, volume_unit, price_label, price_unit, is_default, profile, notes, capital_basis)
 VALUES ({lit(CODE)}, '中国建筑', '上海证券交易所', '建筑装饰（房建、基建、地产开发）', '人民币', '新签合同总额（建筑新签＋地产合约销售）', '亿元',
-        '收入转化率（营业收入÷新签合同总额）', '比率（0.46＝每 1 元新签对应当年 0.46 元收入）', FALSE, {lit(PROFILE)}, {lit(NOTES)})
+        '收入转化率（营业收入÷新签合同总额）', '比率（0.46＝每 1 元新签对应当年 0.46 元收入）', FALSE, {lit(PROFILE)}, {lit(NOTES)}, '股权')
 ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, exchange = EXCLUDED.exchange, industry = EXCLUDED.industry,
   currency = EXCLUDED.currency, volume_label = EXCLUDED.volume_label, volume_unit = EXCLUDED.volume_unit,
   price_label = EXCLUDED.price_label, price_unit = EXCLUDED.price_unit, profile = EXCLUDED.profile, notes = EXCLUDED.notes;""")
@@ -725,6 +725,8 @@ CUM = [  # 期间, 期末, 口径, 项目, 数值, 单位, 同比, 摘要, 来�
     ('2023', '2023-12-31', '全年', '建筑业务新签合同额', 38727, '亿元', 0.106, '房建 26,894、基建 11,685、勘察设计 148。', S_AR23),
     ('2024', '2024-12-31', '全年', '建筑业务新签合同额', 40808, '亿元', 0.054, '房建 26,516（−1.4%）、基建 14,149（+21.1%）、勘察设计 143；境外 2,110（+20.3%）。', S_AR25),
     ('2025', '2025-12-31', '全年', '建筑业务新签合同额', 41510, '亿元', 0.017, '房建 26,654（+0.5%）、基建 14,728（+4.1%）。', S_AR25),
+    ('2024', '2024-12-31', '全年', '建筑新签占全国比重', 12.2, '%', None, '按 2025 年公司建筑新签 +1.7%、全国 −5.51% 反推。', None),
+    ('2025', '2025-12-31', '全年', '建筑新签占全国比重', 13.2, '%', None, '公司建筑新签 41,510 亿元 ÷ 全国建筑业企业新签 315,327 亿元（中国建筑业协会 2025 年统计）。', None),
     ('2023', '2023-12-31', '全年', '房屋建筑新开工面积', 37725, '万㎡', 0.015, '1—12 月经营情况简报；施工面积约 17.5 亿㎡。', S_AR23),
     ('2024', '2024-12-31', '全年', '房屋建筑新开工面积', 30816, '万㎡', -0.1831, '1—12 月经营情况简报；施工 169,251、竣工 22,404 万㎡。', S_AR25),
     ('2025', '2025-12-31', '全年', '房屋建筑新开工面积', 27652, '万㎡', -0.1027, '1—12 月经营情况简报；施工 165,442、竣工 22,893 万㎡。', S_AR25),
@@ -753,7 +755,7 @@ def period_data():
                             summary=Q_NOTE.get(p) if item == '营业收入' else None, status='无需入模', source_id=src(S_EM)))
     for p, end, kind, item, val, unit, yoy, summ, s in CUM:
         out.append(dict(company_id=Raw(CO), period=p, period_end=end, period_kind=kind, line_item=item, value=val, unit=unit, yoy=yoy,
-                        assessment=None, summary=summ, status='已入模' if item == '新签合同总额' else '无需入模', source_id=src(s)))
+                        assessment=None, summary=summ, status='已入模' if item == '新签合同总额' else '无需入模', source_id=src(s) if s else None))
     # 年度资产质量：应收账款＋合同资产、应付票据及账款、资产及信用减值（亿元，全年口径；2026H1 为半年末/半年累计）
     Z, L = em('balance'), em('income')
     for d in sorted(Z):

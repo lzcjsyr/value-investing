@@ -1,4 +1,4 @@
-"""三层估值的种子（2026-11-11 重构）：一家公司的估值数据（估值设置、业务口径、假设依据、资产负债重估、调整后利润表、增长）
+"""三层估值的种子（2026-11-11 重构）：一家公司的估值数据（公司估值设置、业务划分、假设依据、资产负债重估、调整后利润表、增长）
 写成 companies/<公司>/greenwald.sql。空库重建时在该公司全部种子之后执行（需要假设依据）。
 
 两种来源：
@@ -10,8 +10,8 @@
   python3 framework/greenwald_seed.py --dry 01698.HK      # 只生成不执行
 
 build(db) 返回：
-  company      公司表的估值设置（as_of、shares、value_layer、layer_reason、av_basis 资产价值口径、repro_cost 重建成本）与备注 notes
-  businesses   估值用到的业务（按编号新增或更新：name、boundary、asset_boundary、sort、capital_basis 口径）
+  company      公司表的估值设置（as_of、shares、value_layer、layer_reason、av_basis 资产价值口径、repro_cost 重建成本、capital_basis 估值口径）与备注 notes
+  businesses   估值用到的业务（按编号新增或更新：name、boundary、sort）
   judgments    假设依据（按编号新增或更新；moats＝依据壁垒编号）；drop_judgments＝要删掉的依据编号
   bs_items     资产负债重估（全公司，不分业务）：category（经营资产/经营负债＝经营资本，其余＝资产负债桥）、line_item、name、haircut、adjustment、basis、judgments
   epv          调整后利润表：business、sort、name、section、direction、formula、method、value、from_year、to_year、note、judgments
@@ -29,7 +29,7 @@ COMPANIES = {'600900.SH': '600900_长江电力', '002078.SZ': '002078_太阳纸�
              '01698.HK': '01698_腾讯音乐', '01810.HK': '01810_小米集团'}
 EPV_COLS = ['sort', 'name', 'section', 'direction', 'formula', 'method', 'value', 'from_year', 'to_year', 'note']
 GROWTH_COLS = ['growth', 'ronic', 'adv_years', 'note', 'revenue_plan']
-BIZ_COLS = ['name', 'boundary', 'asset_boundary', 'sort', 'capital_basis']
+BIZ_COLS = ['name', 'boundary', 'sort']
 
 
 def q(sql):
@@ -65,7 +65,7 @@ def export(code):
     cid = q(f"SELECT id FROM vi_company_base WHERE code = '{code}'")[0]['id']
     jcodes = lambda link, rid: [r['code'] for r in q(
         f"SELECT j.code FROM vi_lnk_{link}_judgments l JOIN vi_judgment_base j ON j.id = l.judgment_id WHERE l.{link}_id = {rid} ORDER BY j.code")]
-    co = q(f"SELECT as_of, shares, value_layer, layer_reason, av_basis, repro_cost, notes FROM vi_company_base WHERE id = {cid}")[0]
+    co = q(f"SELECT as_of, shares, value_layer, layer_reason, av_basis, repro_cost, notes, capital_basis FROM vi_company_base WHERE id = {cid}")[0]
     biz = q(f"""SELECT code, {', '.join(BIZ_COLS)} FROM vi_business_base b WHERE company_id = {cid}
               AND EXISTS (SELECT 1 FROM vi_epv_base e WHERE e.business_id = b.id)
               ORDER BY sort, id""")
@@ -87,7 +87,7 @@ def sql(code, d):
     co = f"(SELECT id FROM vi_company_base WHERE code = '{code}')"
     jd = lambda c: f"(SELECT id FROM vi_judgment_base WHERE company_id = {co} AND code = {lit(c)})"
     bz = lambda c: f"(SELECT id FROM vi_business_base WHERE company_id = {co} AND code = {lit(c)})" if c else 'NULL'
-    out = ['-- 自动生成：framework/greenwald_seed.py。三层估值：估值设置、业务口径、假设依据、资产负债重估、调整后利润表、增长', 'BEGIN;',
+    out = ['-- 自动生成：framework/greenwald_seed.py。三层估值：公司估值设置、业务划分、假设依据、资产负债重估、调整后利润表、增长', 'BEGIN;',
            f"UPDATE vi_company_base SET {', '.join(f'{k} = {lit(v)}' for k, v in d['company'].items())} WHERE id = {co};",
            f"DELETE FROM vi_bs_item_base WHERE company_id = {co};",
            f"DELETE FROM vi_epv_base WHERE company_id = {co};",

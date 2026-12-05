@@ -27,7 +27,7 @@ describe('DataStructureView', () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.stats.businessTables).toBe(24);
     expect(parsed?.stats.supportTables).toBe(3);
-    expect(parsed?.stats.linkTables).toBe(20);
+    expect(parsed?.stats.linkTables).toBe(18);
     expect(parsed?.stats.views).toBe(46);
     expect(parsed?.stats.matViews).toBe(2);
     expect(parsed?.tables).toHaveLength(27);
@@ -40,6 +40,13 @@ describe('DataStructureView', () => {
     const priceMetric = company?.fields.find((f) => f.key === 'price_metric_id');
     expect(priceMetric?.kind).toBe('fk');
     expect(priceMetric?.relationTitle).toBe('指标定义');
+
+    const capitalBasis = company?.fields.find((field) => field.key === 'capital_basis');
+    expect(capitalBasis?.options).toEqual(['企业', '股权']);
+    const business = parsed?.tables.find(({ name }) => name === 'vi_business_base');
+    expect(business?.fields.map(({ key }) => key).sort())
+      .toEqual(['boundary', 'code', 'company_id', 'created_at', 'id', 'in_analysis', 'name', 'sort', 'updated_at']);
+    expect(business?.relations).toHaveLength(0);
 
     const canvas = parsed?.tables.find(({ name }) => name === 'vi_biz_model_base');
     expect(canvas?.fields).toHaveLength(10);

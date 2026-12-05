@@ -60,15 +60,15 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
       let purpose = bespoke?.[1] ?? firstLine ?? '';
       if (entry.collection === 'vi_metric') purpose = '每行是一项指标。用「类别」筛选宏观、经营或财务；点「查看」可查逐期数值及已有的来源编号。';
       if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
-      if (entry.collection === 'vi_business') purpose = '每块研究或建模采用的业务一行，统一定义边界和资本口径。填写竞争市场后，该业务出现在商业模式与产业链的业务选择器。';
-      if (entry.collection === 'vi_biz_model') purpose = '按业务维护九项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
+      if (entry.collection === 'vi_business') purpose = '每块业务一行，记录业务边界。勾选「纳入独立分析」后可在商业模式和产业与竞争中切换到该业务。';
+      if (entry.collection === 'vi_biz_model') purpose = '按业务维护五项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
       if (entry.collection === 'vi_value_chain') purpose = '按业务维护外部参与方。环节必填，涵盖上游供给、渠道与流量、下游客户、互补方和监管。';
-      if (entry.collection === 'vi_competitor') purpose = '维护当前业务的竞争对手。概览可展开节点关联的对手，查看规模、毛利、增速和相对强弱。';
+      if (entry.collection === 'vi_competitor') purpose = '按业务维护竞争对象。概览按直接竞争、替代品、潜在进入者与标杆对标分组，展示相对强弱和证据。';
       if (entry.collection === 'vi_judgment') purpose = '维护从事实依据到估值参数的完整决策链。概览可按状态筛选，并跳转到所引用的壁垒、风险和证据。';
       if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
       if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'
         ? '为腾讯音乐选择调整后净资产、重建成本或不适用，并设置重建成本。'
-        : '维护腾讯音乐的估值日期、股本、主估值层、股价和汇率取数口径。';
+        : '维护腾讯音乐的估值日期、股本、主估值层、公司估值口径（企业／股权）及股价和汇率取数。';
       if (entry.collection === 'vi_bs_item') purpose = tab.title === '资产负债桥（编辑）'
         ? '逐项维护现金、投资、债务和其他索取权的分类、折价及调整，用于从经营价值过渡到股权价值。'
         : '逐项维护经营资产与经营负债的归类、折价及调整，用于计算第一层经营资本。';

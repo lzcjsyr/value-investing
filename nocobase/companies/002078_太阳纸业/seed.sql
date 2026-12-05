@@ -365,12 +365,10 @@ INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt
 SELECT j.id, f.id, now(), now() FROM (VALUES ('J-Q', '2025 年销量：纸 799 万吨、外销浆 130 万吨'), ('J-Q', '2026 年上半年分产品销量（管理层口径）'), ('J-Q', '浆纸产能约 1600 万吨（2026 年 9 月）'), ('J-Q', '南宁技改：50 万吨本色化学浆＋60 万吨特种纸，投资≤50 亿'), ('J-Q', '老挝基地：2025 年净利 4.96 亿元，资产占净资产 37%'), ('J-P', '2026 年上半年分产品毛利率'), ('J-P', '浆价：外盘针叶浆约 670、阔叶浆约 590 美元/吨（2026 年 9 月初）'), ('J-P', '卖方一致预期 2026—2028 年归母净利 38.0/41.9/46.1 亿'), ('J-M', '2026 年上半年分产品毛利率'), ('J-M', '文化纸靠自制浆才赚钱，约 100 万吨已转产包装纸'), ('J-M', '老挝林地：年底约 7 万公顷，自有木片比市价低 30—50 美元/吨'), ('J-M', '新产能吨利：高端箱板毛利 17%—18%，瓦楞约 10%'), ('J-DA', '资本开支：2025 年 79 亿，2026—2028 年仍在 50—60 亿'), ('J-TAX', '税收优惠到期时间表'), ('J-TAX', '有效税率 2023—2025 年 6.6%、13.2%、15.2%'), ('J-CAPEX', '资本开支：2025 年 79 亿，2026—2028 年仍在 50—60 亿'), ('J-CAPEX', '南宁技改：50 万吨本色化学浆＋60 万吨特种纸，投资≤50 亿'), ('J-CAPEX', '2019—2025 年经营现金流≈资本开支'), ('J-CAPEX', '老挝基地：2025 年净利 4.96 亿元，资产占净资产 37%'), ('J-DEBT', '净负债 178 亿元，短债占比高'), ('J-PAYOUT', '分红：规划下限 20%，实际约 26%—27%，短期不变'), ('J-PAYOUT', '分红表态：若无大的投资，盈利用于降负债、回购或分红'), ('J-PAYOUT', '2019—2025 年经营现金流≈资本开支'), ('J-TV', '行业：碳市场纳入与新产能审批趋严'), ('J-OTHER', '股权激励考核：扣非净利 2026/27/28 年不低于 35.1/38.3/41.5 亿'), ('J-CB2026', '净负债 178 亿元，短债占比高'), ('J-REL', '估值处于历史低位：PB 约 1.2 倍'), ('J-REL', '卖方一致预期 2026—2028 年归母净利 38.0/41.9/46.1 亿')) v(jc, ft)
 JOIN vi_judgment_base j ON j.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND j.code = v.jc JOIN vi_fact_base f ON f.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title = v.ft;
 
-INSERT INTO vi_business_base (company_id,code,name,boundary,research_market,competition_summary,capital_basis,sort)
+INSERT INTO vi_business_base (company_id,code,name,boundary,in_analysis,sort)
 SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),v.* FROM (VALUES
-('B1', '林浆纸一体化', '文化纸、包装纸、生活与特种纸、溶解浆与化机浆，覆盖山东、广西、老挝基地。', '中国文化纸、包装纸、生活与特种纸及制浆市场，涵盖老挝林浆供应', '竞争按纸种分化。箱板纸看玖龙、山鹰、理文及新增产能，文化纸面对电子化替代，特种纸看细分品类和客户认证。', '企业', 0)) AS v(code,name,boundary,market,summary,capital_basis,sort)
-ON CONFLICT (company_id,code) DO UPDATE SET
-  research_market=coalesce(vi_business_base.research_market,EXCLUDED.research_market),
-  competition_summary=EXCLUDED.competition_summary;
+('B1', '林浆纸一体化', '文化纸、包装纸、生活与特种纸、溶解浆与化机浆，覆盖山东、广西、老挝基地。', TRUE, 0)) AS v(code,name,boundary,in_analysis,sort)
+ON CONFLICT (company_id,code) DO NOTHING;
 
 INSERT INTO vi_biz_model_base (company_id,business_id,code,element,title,content,trend)
 SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.code,v.element,v.title,v.content,v.trend
@@ -495,15 +493,6 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '骏泰科技（岳阳林纸子公司）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
 JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.name=v.key AND x.business_id=b.id
-JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
-
-INSERT INTO vi_lnk_business_competition_facts (business_id,fact_id)
-SELECT x.id,f.id FROM (VALUES
-('B1', 'B1', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏'),
-('B1', 'B1', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
-('B1', 'B1', '行业：碳市场纳入与新产能审批趋严')) AS v(business,key,title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
-JOIN vi_business_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.code=v.key AND x.id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

@@ -400,29 +400,6 @@
   color: #344054;
   overflow-wrap: anywhere;
 }
-.research-canvas-asset-boundary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.65rem;
-  align-items: baseline;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--background);
-  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
-  font-size: 0.825rem;
-  line-height: 1.6;
-}
-.research-canvas-asset-boundary > span {
-  flex: none;
-  font-weight: 600;
-  color: var(--muted-foreground);
-}
-.research-canvas-asset-boundary > p {
-  flex: 1 1 20rem;
-  color: #344054;
-  overflow-wrap: anywhere;
-}
-
 /* Zone dots */
 .research-canvas-zone-dot {
   width: 0.45rem;
@@ -481,8 +458,8 @@
 }
 .research-canvas-row {
   display: grid;
-  grid-template-columns: 4.35rem minmax(0, 1fr) auto;
-  gap: 0.5rem 0.65rem;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) auto;
+  gap: 0.5rem 0.85rem;
   align-items: center;
   width: 100%;
   padding: 0.625rem 0.9rem;
@@ -548,13 +525,6 @@
   gap: 0.4rem;
   justify-self: end;
   white-space: nowrap;
-}
-.research-canvas-watch-dot {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 999px;
-  background: var(--canvas-cost);
-  flex: none;
 }
 .research-canvas-row-counts {
   font-size: 0.72rem;
@@ -988,6 +958,40 @@
 .research-business-alert {
   flex-basis: 100%;
 }
+.research-business-scope {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.research-business-split {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+.research-business-excluded {
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  text-align: start;
+  cursor: pointer;
+}
+.research-business-excluded:hover,
+.research-business-excluded:focus-visible {
+  color: var(--foreground);
+}
+.research-business-boundary-popover {
+  max-width: min(21rem, calc(100vw - 3.5rem));
+  overflow-wrap: anywhere;
+}
+.research-business-boundary-popover p {
+  margin-bottom: 0.5rem;
+  white-space: pre-wrap;
+}
 .research-business-choice {
   display: flex;
   align-items: center;
@@ -995,7 +999,6 @@
   gap: 0.5rem 0.6rem;
 }
 .research-business-choice > span,
-.research-chain-market > span,
 .research-chain-node-meta {
   font-size: 0.82rem;
   color: var(--muted-foreground);
@@ -1004,8 +1007,6 @@
 .research-business-choice .ant-segmented-group { flex-wrap: wrap; }
 .research-competitor-scope { margin: 0.55rem 0 0.3rem; }
 .research-chain { min-width: 0; }
-.research-chain-market { margin: 0 0 0.75rem; }
-.research-chain-market > span { margin-inline-end: 0.5rem; }
 .research-chain-grid {
   display: grid;
   align-items: start;
@@ -1917,7 +1918,6 @@
 }
 .research-competitor-card h4 { margin: 0; }
 .research-competitor-group { margin-top: 1rem; }
-.research-competition-summary { white-space: pre-wrap; }
 .research-competitor-card .research-analysis-field { margin-top: 0.3rem; }
 .research-competitor-measures {
   display: flex;

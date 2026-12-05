@@ -9,9 +9,9 @@ import spec
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'sql'
 T = spec.all_tables()
-# The analysis scope fields were appended by migration to keep earlier view positions stable.
+# Keep the positions of existing view columns stable across migrations.
 VIEW_SCOPE_COLUMNS = {
-    'business': ('research_market', 'competition_summary'),
+    'company': ('capital_basis',),
     'value_chain': ('business_id', 'source_id'),
     'competitor': ('business_id',),
     'moat': ('business_id',),
@@ -19,6 +19,8 @@ VIEW_SCOPE_COLUMNS = {
 
 
 def lit(s):
+    if isinstance(s, bool):
+        return str(s).lower()
     return "'" + str(s).replace("'", "''") + "'"
 
 
@@ -38,7 +40,9 @@ BEGIN NEW.updated_at := now(); RETURN NEW; END $$;''']
     for t in spec.TABLES:
         base = f"vi_{t['code']}_base"
         cols = ['id bigserial PRIMARY KEY']
-        cols += [f"{f['name']} {spec.PG_TYPE[f['kind']]}" +
+        cols += [f"{f['name']} {spec.PG_TYPE[f['kind']]}" + (' NOT NULL' if f.get('not_null') else '') +
+                 (" CHECK (" + f['name'] + " IN (" + ', '.join(map(lit, f['options'])) + '))'
+                  if f.get('not_null') and f['kind'] == 'select' else '') +
                  (f" DEFAULT {lit(f['default'])}" if 'default' in f else '') for f in spec.scalar_fields(t)]
         cols += [f"{f['name']}_id bigint" for f in spec.m2o_fields(t)]
         cols += ['created_at timestamptz NOT NULL DEFAULT now()', 'updated_at timestamptz NOT NULL DEFAULT now()']

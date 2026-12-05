@@ -374,12 +374,10 @@ INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt
 SELECT j.id, f.id, now(), now() FROM (VALUES ('J-S1', '订阅（会员）收入增速：+26% → +16% → 内生约持平'), ('J-S1', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('J-S1', '2026 年二季度：喜马拉雅并表 4.07 亿元，社交娱乐 −16%'), ('J-S1', '喜马拉雅：总对价约 140 亿元，现金约 86 亿元，商誉约 92 亿元'), ('J-S1', '管理层：竞争冲击轻度用户，超级会员稳定'), ('J-S2', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('J-S2', '2026 年上半年：收入 +6.5%、非国际财务报告准则归母 +5.6%'), ('J-S2', '2026 年指引：净利率小幅承压，经调整 EBITDA 小幅增长'), ('J-S3', '社交娱乐收入持续收缩'), ('J-S3', '2026 年二季度：喜马拉雅并表 4.07 亿元，社交娱乐 −16%'), ('J-FIN', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('J-FIN', '经营费用率从 2021 年 21% 降到 2025 年 15%'), ('J-FIN', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-FIN', '2026 年 9 月发行 10 亿美元票据（5.05%、5.65%）'), ('J-FIN', '经营现金流约 100 亿元，与经调整净利相当'), ('J-FIN', '回购与分红：2026 年二季度回购 4 亿美元，新一轮在准备'), ('J-FIN', '卖方预期 2026—2028 年经调整归母约 98/109/118 亿元'), ('J-FIN', '收购摊销：2026 年二季度 1.57 亿元，全年化约 9 亿元'), ('J-R', '股价一年跌 63%：87.1 → 32.14 港元'), ('J-R', '倍数参照：同业约 10 倍，卖方 9—17 倍，市场隐含核心倍数约 6 倍'), ('J-R', '经营性投入资本约等于商誉，剔除商誉后为负'), ('J-R', '喜马拉雅：总对价约 140 亿元，现金约 86 亿元，商誉约 92 亿元'), ('J-OPCASH', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-OPCASH', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元'), ('J-OPCASH', '版权授权：期限 1—3 年，最低保底＋收入分成'), ('J-CASH', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元'), ('J-CASH', '境内未分派利润 172.5 亿元，汇出预提税约 17.3 亿元（2025 年末）'), ('J-CASH', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-CASH', '2026 年 9 月发行 10 亿美元票据（5.05%、5.65%）'), ('J-CASH', '经营现金流约 100 亿元，与经调整净利相当'), ('J-CASH', '经营性投入资本约等于商誉，剔除商誉后为负'), ('J-INV', '对外投资 191 亿元：Spotify、UMG、WMG、SM 娱乐'), ('J-INV', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元')) v(jc, ft)
 JOIN vi_judgment_base j ON j.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND j.code = v.jc JOIN vi_fact_base f ON f.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title = v.ft;
 
-INSERT INTO vi_business_base (company_id,code,name,boundary,research_market,competition_summary,capital_basis,sort)
+INSERT INTO vi_business_base (company_id,code,name,boundary,in_analysis,sort)
 SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),v.* FROM (VALUES
-('B1', '在线音乐与音频娱乐平台', '覆盖 QQ 音乐、酷狗、酷我、全民 K 歌和喜马拉雅等。', '中国在线音乐流媒体，关联长音频与短视频场景', '汽水音乐与网易云音乐争夺听众、会员和广告。短视频、长音频与 AI 音乐争夺用户时长，重点跟踪付费转化和流量迁移。', '企业', 0)) AS v(code,name,boundary,market,summary,capital_basis,sort)
-ON CONFLICT (company_id,code) DO UPDATE SET
-  research_market=coalesce(vi_business_base.research_market,EXCLUDED.research_market),
-  competition_summary=EXCLUDED.competition_summary;
+('B1', '在线音乐与音频娱乐平台', '覆盖 QQ 音乐、酷狗、酷我、全民 K 歌和喜马拉雅等。', TRUE, 0)) AS v(code,name,boundary,in_analysis,sort)
+ON CONFLICT (company_id,code) DO NOTHING;
 
 INSERT INTO vi_biz_model_base (company_id,business_id,code,element,title,content,trend)
 SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.code,v.element,v.title,v.content,v.trend
@@ -489,6 +487,7 @@ JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code =
 
 INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
+('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：供给多但有效播放少'),
 ('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：日上传量约 40%，播放只占 1%—3%'),
 ('B1', 'Spotify', '上游分散：国内前五大唱片公司约 29%，平台付给版权方约 45%—55%'),
 ('B1', 'Spotify', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'),
@@ -500,18 +499,6 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '网易云音乐', '网易云音乐 2026 年上半年：收入 +3.4%、会员订阅 +5.3%、毛利率 37.2%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business
 JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.name=v.key AND x.business_id=b.id
-JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
-
-INSERT INTO vi_lnk_business_competition_facts (business_id,fact_id)
-SELECT x.id,f.id FROM (VALUES
-('B1', 'B1', 'AI 音乐：供给多但有效播放少'),
-('B1', 'B1', 'AI 音乐：日上传量约 40%，播放只占 1%—3%'),
-('B1', 'B1', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'),
-('B1', 'B1', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'),
-('B1', 'B1', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'),
-('B1', 'B1', '网易云音乐 2026 年上半年：收入 +3.4%、会员订阅 +5.3%、毛利率 37.2%')) AS v(business,key,title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business
-JOIN vi_business_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code=v.key AND x.id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

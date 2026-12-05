@@ -43,6 +43,7 @@ WORKBENCH_PORT=13001 WORKBENCH_PUBLIC_ORIGIN=http://localhost:13001 \
 - 已有 3.x 研究库可在本目录执行 `../psql.sh < ../framework/sql/migrations/2026-11-28_source_classification.sql`，添加来源类别和新版可靠性，并补录腾讯音乐。旧分级留在原列，研究推导记录保存在底表。
 - 2026-12-05 分析前三页结构升级可用 `../psql.sh < ../framework/sql/migrations/2026-12-05_analysis_boundaries.sql` 应用于已有研究库。升级前备份研究库。迁移事务将旧底稿文本与原始关系保存到 `vi_analysis_legacy_archive`，新建库使用五格种子直接初始化。
 - 已升级分析前三页的研究库可执行 `../psql.sh < ../framework/sql/migrations/2026-12-05b_analysis_followup.sql`，恢复 G04 的增长前置条件，并把小米 M7 归入手机 × AIoT。
+- 已完成上述两次分析升级的研究库可执行 `../psql.sh < ../framework/sql/migrations/2026-12-05c_business_simplify_and_company_basis.sql`，将估值口径迁至公司层并更新业务分析范围。先在 `nocobase/` 执行 `./backup.sh`。旧业务字段和证据关联保存在 `vi_analysis_legacy_archive`，未归位的证据和仍被引用的历史业务会阻止迁移提交。
 - 验收脚本 `scripts/verify-research.mjs` 使用独立浏览器会话，检查未登录请求、五家公司、图表和表格数据请求，并在腾讯音乐待办页创建、编辑、删除一条临时记录。运行前导出同一环境的管理员凭证。修改 `VI_TEST_URL` 可以验收其它端口。
 
 ## 远程部署

@@ -63,12 +63,10 @@ INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt
 SELECT x.id, y.id, now(), now() FROM (VALUES ('J-COST', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('J-PAYOUT', '2026—2030 年分红承诺不低于 70%'), ('J-PAYOUT', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%')) v(k1, k2)
 JOIN vi_judgment_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
 
-INSERT INTO vi_business_base (company_id,code,name,boundary,research_market,competition_summary,capital_basis,sort)
+INSERT INTO vi_business_base (company_id,code,name,boundary,in_analysis,sort)
 SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),v.* FROM (VALUES
-('B1', '长江干流水电', '六座梯级电站的发电与售电。对外持股归资产负债桥。', '长江干流水电及外送受电省份的电力市场', '外送电在受电省份与本地煤电、核电、风光争取消纳和交易电量。其他流域水电可对标，雅下是长期潜在新增供给。', '企业', 0)) AS v(code,name,boundary,market,summary,capital_basis,sort)
-ON CONFLICT (company_id,code) DO UPDATE SET
-  research_market=coalesce(vi_business_base.research_market,EXCLUDED.research_market),
-  competition_summary=EXCLUDED.competition_summary;
+('B1', '长江干流水电', '六座梯级电站的发电与售电。对外持股归资产负债桥。', TRUE, 0)) AS v(code,name,boundary,in_analysis,sort)
+ON CONFLICT (company_id,code) DO NOTHING;
 
 INSERT INTO vi_biz_model_base (company_id,business_id,code,element,title,content,trend)
 SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.code,v.element,v.title,v.content,v.trend
@@ -178,15 +176,6 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '桂冠电力', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
 JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.name=v.key AND x.business_id=b.id
-JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
-
-INSERT INTO vi_lnk_business_competition_facts (business_id,fact_id)
-SELECT x.id,f.id FROM (VALUES
-('B1', 'B1', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
-('B1', 'B1', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
-('B1', 'B1', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元')) AS v(business,key,title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
-JOIN vi_business_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code=v.key AND x.id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

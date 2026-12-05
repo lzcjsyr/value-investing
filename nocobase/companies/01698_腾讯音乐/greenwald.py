@@ -257,11 +257,10 @@ def build(db):
              parameter='调整后利润表·少数股东；资产负债重估·少数股东权益',
              change_threshold='少数股东损益占比变化超过 1 个百分点（如喜马拉雅少数股东结构变化）。'),
     ]
-    company = dict(as_of=AS_OF, shares=Q3_SHARES, value_layer='盈利能力价值', av_basis='调整后净资产', repro_cost=None, notes=NOTES,
+    company = dict(as_of=AS_OF, shares=Q3_SHARES, value_layer='盈利能力价值', av_basis='调整后净资产', repro_cost=None, notes=NOTES, capital_basis='企业',
                    layer_reason='轻资产平台，资产价值说明不了价值；增长取决于优势能维持多久（M3、M5 未定），先以不增长的盈利能力价值作结论，增长只作参照。见 J-LAYER。')
     biz = dict(code='B1', name='在线音乐与音频娱乐平台', boundary='QQ 音乐、酷狗、酷我、全民 K 歌、懒人听书等：会员订阅、非订阅音乐（广告、演出、周边、艺人经纪）、社交娱乐（直播打赏）三条收入线共用用户、曲库与团队。',
-               asset_boundary=None, sort=1,
-               capital_basis='企业')
+               sort=1)
     return dict(company=company, businesses=[biz], judgments=judgments, drop_judgments=['J-IC', 'J-VE', 'J-PROB'],
                 bs_items=items, epv=epv, growth=growth,
                 supplement=Path(__file__).with_name('growth_review.sql').read_text())

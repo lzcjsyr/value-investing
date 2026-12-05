@@ -26,7 +26,16 @@ const tones: Record<string, Tone> = {
   资本投入与现金循环: 'cost',
 };
 
+const shortLabels: Record<string, string> = {
+  客户与产品价值: '产品价值',
+  '获客、交付与留存': '获客交付',
+  收入与盈利公式: '盈利公式',
+  成本结构与单位经济学: '成本结构',
+  资本投入与现金循环: '资本循环',
+};
+
 const elementTone = (element: string) => tones[element] ?? 'value';
+const elementShortLabel = (element: string) => shortLabels[element] ?? element;
 
 function parseStreams(content: string): StreamLine[] {
   return content
@@ -77,7 +86,6 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
               {groupItems.map(({ element, rows }) => {
                 const factCount = new Set(rows.flatMap((row) => relationRows(row.facts).map(({ id }) => id))).size;
                 const metricCount = new Set(rows.flatMap((row) => relationRows(row.basis_metrics).map(({ id }) => id))).size;
-                const hasTrend = rows.some((row) => Boolean(str(row.trend)));
                 const tone = elementTone(element);
                 const metaParts = [
                   factCount > 0 ? `${factCount} 事实` : '',
@@ -88,12 +96,11 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
                   aria-pressed={detailElement === element}
                   aria-controls='research-canvas-detail'
                   onClick={() => selectElement(element)}>
-                  <span className='research-canvas-tag' data-tone={tone}>{element}</span>
+                  <span className='research-canvas-tag' data-tone={tone} title={element}>{elementShortLabel(element)}</span>
                   <strong className='research-canvas-row-title'>{rows.map((item) => str(item.title)).filter(Boolean).join(' · ') || element}</strong>
-                  <span className='research-canvas-row-meta'>
-                    {hasTrend && <span className='research-canvas-watch-dot' title='含跟踪重点' aria-label='含跟踪重点' />}
-                    {metaParts.length > 0 && <span className='research-canvas-row-counts'>{metaParts.join(' · ')}</span>}
-                  </span>
+                  {metaParts.length > 0 && <span className='research-canvas-row-meta'>
+                    <span className='research-canvas-row-counts'>{metaParts.join(' · ')}</span>
+                  </span>}
                 </button>;
               })}
             </div>
@@ -180,7 +187,6 @@ export function BusinessCanvas({ business, editBlock }: { business: ResearchBusi
   if (!items.length) return <Empty description='可在明细中添加该业务的画布要素' />;
 
   const boundary = str(business.boundary);
-  const assetBoundary = str(business.asset_boundary);
 
   return <article className='research-canvas'>
     <header className='research-canvas-hero'>
@@ -195,10 +201,6 @@ export function BusinessCanvas({ business, editBlock }: { business: ResearchBusi
 
       </div>
       {boundary && <p className='research-canvas-boundary'>{boundary}</p>}
-      {assetBoundary && <div className='research-canvas-asset-boundary'>
-        <span>经营资产与投入</span>
-        <p>{assetBoundary}</p>
-      </div>}
     </header>
     <CanvasDetail items={items} selected={str(linked?.element) || selected} setSelected={selectElement} editBlock={editBlock} refresh={refresh} />
   </article>;

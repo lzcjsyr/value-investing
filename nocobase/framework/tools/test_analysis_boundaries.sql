@@ -81,4 +81,34 @@ BEGIN
   END;
 END $$;
 
+DO $$
+DECLARE
+  company bigint;
+  business bigint;
+  debt bigint;
+  basis text;
+  analyzed boolean;
+  check_status text;
+BEGIN
+  INSERT INTO vi_company (code) VALUES ('TEST-G07') RETURNING id INTO company;
+  SELECT capital_basis INTO STRICT basis FROM vi_company_base WHERE id = company;
+  IF basis <> '企业' THEN RAISE EXCEPTION 'Company default capital basis should be enterprise'; END IF;
+
+  INSERT INTO vi_business (company_id, code, name) VALUES (company, 'TEST', 'Test business') RETURNING id INTO business;
+  SELECT in_analysis INTO STRICT analyzed FROM vi_business_base WHERE id = business;
+  IF NOT analyzed THEN RAISE EXCEPTION 'New businesses should be included by default'; END IF;
+  UPDATE vi_business SET in_analysis = false WHERE id = business;
+  SELECT in_analysis INTO STRICT analyzed FROM vi_business_base WHERE id = business;
+  IF analyzed THEN RAISE EXCEPTION 'The business edit view should persist the exclusion'; END IF;
+
+  INSERT INTO vi_bs_item_base (company_id, category, name) VALUES (company, '有息负债', 'G07 test debt') RETURNING id INTO debt;
+  UPDATE vi_company SET capital_basis = '股权' WHERE id = company;
+  SELECT result INTO STRICT check_status FROM vi_check WHERE company_id = company AND code = 'G07';
+  IF check_status <> '阻断' THEN RAISE EXCEPTION 'G07 should flag debt on an equity basis even before EPV is entered'; END IF;
+
+  UPDATE vi_bs_item_base SET category = '经营负债' WHERE id = debt;
+  SELECT result INTO STRICT check_status FROM vi_check WHERE company_id = company AND code = 'G07';
+  IF check_status = '阻断' THEN RAISE EXCEPTION 'G07 should accept debt classified as operating liabilities'; END IF;
+END $$;
+
 ROLLBACK;

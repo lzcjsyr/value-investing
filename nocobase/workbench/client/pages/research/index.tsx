@@ -1,4 +1,5 @@
 import { Alert, ConfigProvider, Segmented, Tabs, theme } from 'antd';
+import { useTranslation } from '@nocobase/i18n/client';
 import zhCN from 'antd/locale/zh_CN';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -46,9 +47,9 @@ function BusinessRecordTable({ block, note, business }: { block: TableBlock; not
   </>;
 }
 
-function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, competitorEditBlock, businessEditBlock, onScoreSaved, onBusinessSaved }: {
+function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, competitorEditBlock, onScoreSaved, onBusinessSaved }: {
   block: Block; note?: BlockNote; focusBusiness?: boolean; scopedPage: boolean; business?: ResearchBusiness; editBlock?: TableBlock;
-  competitorEditBlock?: TableBlock; businessEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
+  competitorEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
 }) {
   switch (block.type) {
     case 'table': {
@@ -61,8 +62,7 @@ function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock
       return block.fold ? <details className="research-table-fold" open={open || undefined}><summary>{block.fold}</summary>{table}</details> : table;
     }
     case 'businessCanvas': return business && <BusinessCanvas business={business} editBlock={editBlock} />;
-    case 'chainOverview': return business && <ChainOverview business={business} editBlock={editBlock} competitorEditBlock={competitorEditBlock}
-      businessEditBlock={businessEditBlock} onBusinessSaved={onBusinessSaved} />;
+    case 'chainOverview': return business && <ChainOverview business={business} editBlock={editBlock} competitorEditBlock={competitorEditBlock} />;
     case 'moatOverview': return <MoatOverview companyCode={block.companyCode} editBlock={editBlock} />;
     case 'riskMatrix': return <RiskMatrix companyCode={block.companyCode} editBlock={editBlock} />;
     case 'judgmentOverview': return <JudgmentOverview companyCode={block.companyCode} editBlock={editBlock} />;
@@ -96,11 +96,6 @@ function overviewEditor(id: string, collection?: string, business?: ResearchBusi
   return block && business && scopedCollections.has(collection) ? scopedTable(block, business) : block;
 }
 
-function competitionSummaryEditor(id: string) {
-  const block = overviewEditor(layout.pages[id].businessAnalysis!.relatedPageId, 'vi_business');
-  return block && { ...block, actions: { ...block.actions, edit: ['competition_summary', 'competition_facts', 'competition_metrics'] } };
-}
-
 function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessSaved }: {
   id: string; tab: (typeof layout.pages)[string]['tabs'][number]; focusBusiness: boolean;
   scopedPage: boolean; business?: ResearchBusiness; onBusinessSaved: () => void;
@@ -121,7 +116,6 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
           business={business}
           editBlock={overviewEditor(id, overviewCollections[block.type], business)}
           competitorEditBlock={block.type === 'chainOverview' ? overviewEditor(id, 'vi_competitor', business) : undefined}
-          businessEditBlock={block.type === 'chainOverview' ? competitionSummaryEditor(id) : undefined}
           onBusinessSaved={onBusinessSaved}
           note={block.type === 'table' ? tableNote(id, tab.title, block.collection) : undefined}
           onScoreSaved={() => setSummaryRevision((revision) => revision + 1)}
@@ -132,6 +126,7 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
 }
 
 export default function ResearchPage() {
+  const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const id = pathname.split('/').filter(Boolean).at(-1) ?? '';
   const page = layout.pages[id];
@@ -172,7 +167,7 @@ export default function ResearchPage() {
         {page.businessAnalysis && <BusinessScopeHeader id={id} config={page.businessAnalysis} scope={scope} />}
       </div>
       {page.businessEditorId && <Link className="research-business-scope-link"
-        to={`/research/${page.businessEditorId}?tab=business`}>业务范围与资本口径</Link>}
+        to={`/research/${page.businessEditorId}?tab=business`}>{t('researchAnalysis.manageBusinessScope')}</Link>}
       {tabs.length === 1 ? tabs[0].children : <Tabs key={requestedTab ?? 'default'} items={tabs} defaultActiveKey={String(Math.max(targetTabIndex, 0))} destroyOnHidden />}
     </section>
   </ConfigProvider>;

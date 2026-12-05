@@ -395,7 +395,8 @@
       "latest_price_raw",
       "latest_fx",
       "macro_used",
-      "updated_at"
+      "updated_at",
+      "capital_basis"
     ],
     "writable": [
       "code",
@@ -421,7 +422,8 @@
       "value_layer",
       "layer_reason",
       "av_basis",
-      "repro_cost"
+      "repro_cost",
+      "capital_basis"
     ],
     "required": [],
     "fields": {
@@ -652,6 +654,24 @@
         "title": "重建成本（亿元）",
         "kind": "number",
         "description": ""
+      },
+      "capital_basis": {
+        "title": "估值口径",
+        "kind": "select",
+        "description": "企业口径用息前利润，有息负债在资产负债桥中扣除。股权口径用息后利润，有息负债归为经营负债。",
+        "options": [
+          {
+            "value": "企业",
+            "label": "企业",
+            "color": "blue"
+          },
+          {
+            "value": "股权",
+            "label": "股权",
+            "color": "green"
+          }
+        ],
+        "defaultValue": "企业"
       }
     }
   },
@@ -4605,24 +4625,18 @@
       "code",
       "name",
       "boundary",
-      "asset_boundary",
+      "in_analysis",
       "sort",
-      "capital_basis",
       "company_id",
-      "updated_at",
-      "research_market",
-      "competition_summary"
+      "updated_at"
     ],
     "writable": [
       "code",
       "name",
       "boundary",
-      "asset_boundary",
+      "in_analysis",
       "sort",
-      "company_id",
-      "capital_basis",
-      "research_market",
-      "competition_summary"
+      "company_id"
     ],
     "required": [],
     "fields": {
@@ -4646,32 +4660,10 @@
         "kind": "textarea",
         "description": ""
       },
-      "asset_boundary": {
-        "title": "经营资产与投入边界",
-        "kind": "textarea",
-        "description": ""
-      },
       "sort": {
         "title": "排序",
         "kind": "integer",
         "description": ""
-      },
-      "capital_basis": {
-        "title": "口径",
-        "kind": "select",
-        "description": "",
-        "options": [
-          {
-            "value": "企业",
-            "label": "企业",
-            "color": "blue"
-          },
-          {
-            "value": "股权",
-            "label": "股权",
-            "color": "green"
-          }
-        ]
       },
       "company_id": {
         "title": "公司（ID）",
@@ -4695,45 +4687,11 @@
           "label": "name"
         }
       },
-      "research_market": {
-        "title": "竞争市场",
-        "kind": "input",
-        "description": "填写实际竞争市场后，该业务会出现在商业模式和产业与竞争的业务选择器中。"
-      },
-      "competition_summary": {
-        "title": "竞争格局概述",
-        "kind": "textarea",
-        "description": "填写行业集中度、竞争烈度或价格变化"
-      },
-      "competition_facts": {
-        "title": "竞争格局依据事实",
-        "kind": "m2m",
-        "description": "",
-        "relation": {
-          "target": "vi_fact",
-          "foreignKey": "business_id",
-          "through": "vi_lnk_business_competition_facts",
-          "otherKey": "fact_id",
-          "sourceKey": "id",
-          "targetKey": "id",
-          "type": "belongsToMany",
-          "label": "title"
-        }
-      },
-      "competition_metrics": {
-        "title": "竞争格局依据指标",
-        "kind": "m2m",
-        "description": "",
-        "relation": {
-          "target": "vi_metric",
-          "foreignKey": "business_id",
-          "through": "vi_lnk_business_competition_metrics",
-          "otherKey": "metric_id",
-          "sourceKey": "id",
-          "targetKey": "id",
-          "type": "belongsToMany",
-          "label": "name"
-        }
+      "in_analysis": {
+        "title": "纳入独立分析",
+        "kind": "checkbox",
+        "description": "勾选后纳入商业模式和产业与竞争分析。未勾选表示暂不单独建模的观察或期权业务。",
+        "defaultValue": true
       }
     }
   },

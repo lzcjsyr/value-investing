@@ -25,9 +25,7 @@ const judgment = { id: 7, code: 'J2', title: '维持毛利率', status: '已采�
 const moat = { id: 8, code: 'M1', title: '调度能力', verdict: '真实壁垒' };
 const risk = { id: 11, code: 'R1', title: '来水波动', probability: '高', impact: '中' };
 const business = { id: 16, company_id: 1, code: 'B1', name: '长江干流水电',
-  research_market: '外送受电省份电力市场', boundary: '六座梯级电站',
-  competition_summary: '主要市场竞争情况', competition_facts: [fact], competition_metrics: [metric] };
-const onBusinessSaved = vi.fn();
+  in_analysis: true, boundary: '六座梯级电站' };
 
 function renderOverview(id: string, element: ReactNode) {
   return render(<MemoryRouter initialEntries={[`/research/${id}`]}>{element}</MemoryRouter>, { wrapper: I18n });
@@ -35,7 +33,7 @@ function renderOverview(id: string, element: ReactNode) {
 
 function SwitchableChain() {
   const [params] = useSearchParams();
-  return <ChainOverview business={params.get('business') === 'S4' ? { ...business, id: 90, code: 'S4' } : business} onBusinessSaved={onBusinessSaved} />;
+  return <ChainOverview business={params.get('business') === 'S4' ? { ...business, id: 90, code: 'S4' } : business} />;
 }
 
 describe('analysis overviews', () => {
@@ -146,16 +144,17 @@ describe('analysis overviews', () => {
       { id: 21, code: 'V2', participant: '设备供给', position: '上游供给', analysis: '设备供应有多种渠道' },
     ] : [{
       id: 55, name: '水电同业', relation: '标杆对标', scale_label: '装机', scale_value: 200, scale_unit: '万千瓦',
-      gross_margin: 0.61, growth: 0, strategy: '区域经营', vs_us: '成本较低', threat: '高', trend: '稳定',
+      gross_margin: 0.61, growth: 0, strategy: '区域经营', vs_us: '成本较低', threat: '高', trend: '稳定', facts: [fact],
     }] }));
-    renderOverview('i9r038m23ia', <ChainOverview business={business} onBusinessSaved={onBusinessSaved} />);
+    renderOverview('i9r038m23ia', <ChainOverview business={business} />);
     const vertical = await screen.findByRole('region', { name: '纵向产业链' });
     expect(within(vertical).getByRole('heading', { name: '长江干流水电' })).toBeTruthy();
     expect(within(vertical).getByText('六座梯级电站')).toBeTruthy();
     expect(within(vertical).getByRole('button', { name: '设备供给' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: '五力' })).toBeNull();
     const horizontal = screen.getByRole('region', { name: '横向竞争格局' });
-    expect(within(horizontal).getByText('主要市场竞争情况')).toBeTruthy();
+    expect(screen.queryByText('竞争市场')).toBeNull();
+    expect(within(horizontal).queryByText('竞争格局概述')).toBeNull();
     expect(within(horizontal).getByText('年度核验事实')).toBeTruthy();
     expect(within(horizontal).getByRole('heading', { name: '标杆对标' })).toBeTruthy();
     const peer = within(horizontal).getByRole('article', { name: '水电同业' });
@@ -248,7 +247,7 @@ describe('analysis overviews', () => {
     });
     const competitorEditBlock = layout.pages.i9r038m23ia.tabs[1].rows.flat().flatMap(({ blocks }) => blocks)
       .find((block): block is TableBlock => block.type === 'table' && block.collection === 'vi_competitor')!;
-    renderOverview('i9r038m23ia?focus=V1', <ChainOverview business={business} competitorEditBlock={competitorEditBlock} onBusinessSaved={onBusinessSaved} />);
+    renderOverview('i9r038m23ia?focus=V1', <ChainOverview business={business} competitorEditBlock={competitorEditBlock} />);
 
     expect(await screen.findByRole('heading', { name: '供给深链节点' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'M1' }).getAttribute('href')).toBe('/research/eiabbix1ieb?focus=M1');

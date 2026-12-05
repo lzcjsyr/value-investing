@@ -1,10 +1,24 @@
 import { useApiClient } from '@nocobase/app-client';
-import { Alert, Segmented, Select } from 'antd';
+import { useTranslation } from '@nocobase/i18n/client';
+import { Alert, Popover, Segmented, Select } from 'antd';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { failure, layout, list, type Page, type Row } from './model.js';
 
-export type ResearchBusiness = Row & { id: string | number; company_id: string | number; code: string; name: string; research_market: string };
+export type ResearchBusiness = Row & { id: string | number; company_id: string | number; code: string; name: string; in_analysis: boolean; boundary?: string | null };
+
+async function loadBusinesses(api: ReturnType<typeof useApiClient>, companyCode: string) {
+  const pageSize = 100;
+  const businesses: ResearchBusiness[] = [];
+  for (let page = 1; ; page += 1) {
+    const { data } = await list(api, 'vi_business', {
+      filter: { company_id: { $eq: { companyCode } } },
+      sort: ['sort', 'id'], page, pageSize,
+    });
+    businesses.push(...data as ResearchBusiness[]);
+    if (data.length < pageSize) return businesses;
+  }
+}
 
 export function useBusinessScope(config?: Page['businessAnalysis'], revision = 0) {
   const api = useApiClient();
@@ -17,21 +31,19 @@ export function useBusinessScope(config?: Page['businessAnalysis'], revision = 0
   useEffect(() => {
     if (!companyCode) return;
     let active = true;
-    void list(api, 'vi_business', {
-      filter: { company_id: { $eq: { companyCode } }, research_market: { $notEmpty: true } },
-      appends: ['competition_facts', 'competition_metrics'],
-      sort: ['sort', 'id'],
-      pageSize: 100,
-    }).then(({ data }) => {
-      if (active) setState({ companyCode, businesses: (data as ResearchBusiness[]).filter((item) => item.research_market.trim()) });
+    void loadBusinesses(api, companyCode).then((businesses) => {
+      if (active) setState({ companyCode, businesses });
     }, (error: unknown) => { if (active) setState({ companyCode, error }); });
     return () => { active = false; };
   }, [api, companyCode, revision]);
 
   const current = state && state.companyCode === companyCode ? state : undefined;
   const businesses = current?.businesses;
+  const analyzed = businesses?.filter(({ in_analysis }) => in_analysis === true) ?? [];
+  const excluded = businesses?.filter(({ in_analysis }) => in_analysis === false) ?? [];
   const rememberedCode = companyCode ? sessionStorage.getItem(storageKey) : null;
-  const business = businesses?.find(({ code }) => code === (requestedCode ?? rememberedCode)) ?? businesses?.[0];
+  const business = analyzed.find(({ code }) => code === requestedCode)
+    ?? analyzed.find(({ code }) => code === rememberedCode) ?? analyzed[0];
 
   useEffect(() => {
     if (!business) return;
@@ -52,20 +64,36 @@ export function useBusinessScope(config?: Page['businessAnalysis'], revision = 0
       return next;
     });
   };
-  return { business, businesses, select, error: current?.error };
+  return { business, businesses, analyzed, excluded, select, error: current?.error };
 }
 
 export function BusinessScopeHeader({ id, config, scope }: { id: string; config: NonNullable<Page['businessAnalysis']>; scope: ReturnType<typeof useBusinessScope> }) {
-  const { business, businesses, select, error } = scope;
-  if (error) return <div className="research-business-alert"><Alert type="error" showIcon message="业务范围读取失败" description={failure(error)} /></div>;
+  const { t } = useTranslation();
+  const [openBoundary, setOpenBoundary] = useState<string>();
+  const { business, businesses, analyzed, excluded, select, error } = scope;
+  if (error) return <div className="research-business-alert"><Alert type="error" showIcon message={t('researchAnalysis.businessLoadFailed')} description={failure(error)} /></div>;
   if (!businesses) return null;
-  if (!business) return <div className="research-business-alert"><Alert type="info" showIcon message="请在「商业模式 → 明细（编辑）→ 业务范围」填写竞争市场。"
-    action={<Link to={`/research/${layout.pages[id].title === '商业模式' ? id : config.relatedPageId}?tab=business`}>维护业务范围</Link>} /></div>;
-  if (businesses.length <= 1) return null;
-  const options = businesses.map(({ code, name }) => ({ value: code, label: name }));
-  return <div className="research-business-choice">
-    <span>业务</span>
-    {options.length <= 3 ? <Segmented aria-label="选择业务" value={business.code} options={options} onChange={select} />
-      : <Select aria-label="选择业务" showSearch optionFilterProp="label" value={business.code} options={options} onChange={select} />}
+  if (businesses.length === 1 && business) return null;
+  const editor = `/research/${layout.pages[id].title === '商业模式' ? id : config.relatedPageId}?tab=business`;
+  const options = analyzed.map(({ code, name }) => ({ value: code, label: name }));
+  return <div className="research-business-scope">
+    {business && <div className="research-business-choice">
+      <span>{t('researchAnalysis.businessLabel')}</span>
+      {options.length <= 3 ? <Segmented aria-label={t('researchAnalysis.selectBusiness')} value={business.code} options={options} onChange={select} />
+        : <Select aria-label={t('researchAnalysis.selectBusiness')} showSearch optionFilterProp="label" value={business.code} options={options} onChange={select} />}
+    </div>}
+    {businesses.length > 0 && <div className="research-business-split">
+      <span>{t('researchAnalysis.businessSplit', { count: businesses.length })}</span>
+      {excluded.map(({ code, name, boundary }) => <Popover key={code} trigger="click" open={openBoundary === code}
+        onOpenChange={(open) => setOpenBoundary((current) => open ? code : current === code ? undefined : current)}
+        title={t('researchAnalysis.businessBoundary')} content={<div className="research-business-boundary-popover">
+          <p>{boundary?.trim() || t('researchAnalysis.businessBoundaryEmpty')}</p>
+          <Link to={editor} onClick={() => setOpenBoundary(undefined)}>{t('researchAnalysis.manageBusinessScope')}</Link>
+        </div>}>
+        <button type="button" aria-expanded={openBoundary === code} className="research-business-excluded">{t('researchAnalysis.businessExcluded', { name })}</button>
+      </Popover>)}
+    </div>}
+    {!business && <Alert type="info" showIcon message={t('researchAnalysis.businessEmpty')}
+      action={<Link to={editor}>{t('researchAnalysis.manageBusinessScope')}</Link>} />}
   </div>;
 }

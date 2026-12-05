@@ -106,6 +106,14 @@ describe('Tencent Music table notes', () => {
       const businessTable = canvas.tabs[1].rows.flat().flatMap(({ blocks }) => blocks)
         .find((block) => block.type === 'table' && block.collection === 'vi_business');
       expect(businessTable?.fold).toBe('业务范围');
+      const businessFields = ['code', 'name', 'boundary', 'in_analysis', 'sort'];
+      expect(businessTable?.columns.map(({ field }) => field)).toEqual(businessFields);
+      expect(businessTable?.actions.add).toEqual(businessFields);
+      expect(businessTable?.actions.edit).toEqual(businessFields);
+      const equity = layout.pages[pages(company).find(({ title }) => title === '⑤ 股权价值')!.id];
+      const settings = equity.tabs.find(({ title }) => title === '估值设置（编辑）')!.rows.flat().flatMap(({ blocks }) => blocks)
+        .find((block) => block.type === 'table' && block.collection === 'vi_company');
+      expect(settings?.actions.edit).toContain('capital_basis');
       const chain = layout.pages[analysis!.find(({ title }) => title === '产业与竞争')!.id];
       expect(chain.tabs.map(({ title }) => title)).toEqual(['概览', '明细（编辑）']);
       expect(chain.tabs[0].rows[0][0].blocks[0].type).toBe('chainOverview');

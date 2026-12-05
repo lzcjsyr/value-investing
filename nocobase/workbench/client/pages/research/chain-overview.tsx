@@ -7,7 +7,6 @@ import {
   DetailHeading, QuickEdit, RecordFields, RecordTags, analysisPercent, present, relationRows, useAnalysisRows, useOverviewFocus,
 } from './analysis-overview.js';
 import { catalog, failure, type Row, type TableBlock } from './model.js';
-import { RichAnalysisText } from './rich-analysis-text.js';
 
 const chainPositions = ['上游供给', '渠道与流量', '下游客户'];
 const ecosystemPositions = ['互补方', '监管'];
@@ -77,12 +76,10 @@ function NodeDetail({ node, editBlock, refresh }: { node: Row; editBlock?: Table
   </Card>;
 }
 
-export function ChainOverview({ business, editBlock, competitorEditBlock, businessEditBlock, onBusinessSaved }: {
+export function ChainOverview({ business, editBlock, competitorEditBlock }: {
   business: ResearchBusiness;
   editBlock?: TableBlock;
   competitorEditBlock?: TableBlock;
-  businessEditBlock?: TableBlock;
-  onBusinessSaved: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const scope = { companyId: business.company_id, businessId: business.id };
@@ -96,7 +93,6 @@ export function ChainOverview({ business, editBlock, competitorEditBlock, busine
     (threatRank[String(right.threat)] ?? 0) - (threatRank[String(left.threat)] ?? 0)
     || String(left.name).localeCompare(String(right.name), i18n.language),
   );
-  const summaryFacts = relationRows(business.competition_facts);
 
   const renderPosition = (position: string) => {
     const nodes = rows.filter((row) => row.position === position);
@@ -117,7 +113,6 @@ export function ChainOverview({ business, editBlock, competitorEditBlock, busine
   };
 
   return <div className="research-chain">
-    <p className="research-chain-market"><span>{t('researchAnalysis.market')}</span> {business.research_market}</p>
     {chain.error ? <Alert type="error" showIcon message={t('researchAnalysis.loadFailed')} description={failure(chain.error)} />
       : !chain.rows ? <Skeleton active paragraph={{ rows: 5 }} />
       : <div className="research-chain-grid">
@@ -140,15 +135,6 @@ export function ChainOverview({ business, editBlock, competitorEditBlock, busine
       </div>}
     <section className="research-chain-section research-competitor-section" aria-labelledby="research-chain-peers">
       <h2 id="research-chain-peers">{t('researchAnalysis.horizontalCompetition')}</h2>
-      <div className="research-analysis-detail-heading">
-        <h3>{t('researchAnalysis.competitionSummary')}</h3>
-        <QuickEdit block={businessEditBlock} row={business} onSaved={onBusinessSaved} />
-      </div>
-      {present(business.competition_summary)
-        ? <p className="research-competition-summary"><RichAnalysisText text={String(business.competition_summary)} facts={summaryFacts} /></p>
-        : <small className="research-analysis-muted">{t('researchAnalysis.noCompetitionSummary')}</small>}
-      <MetricReferences values={relationRows(business.competition_metrics)} />
-      <FactReferences values={summaryFacts} />
       {competitors.error ? <Alert type="error" showIcon message={t('researchAnalysis.loadFailed')} description={failure(competitors.error)} />
         : !competitors.rows ? <Skeleton active paragraph={{ rows: 4 }} />
         : peers.length === 0 ? <Empty description={t('researchAnalysis.noCompetitors')} />

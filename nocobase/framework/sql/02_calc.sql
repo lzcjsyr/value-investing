@@ -958,7 +958,7 @@ CROSS JOIN LATERAL (SELECT (CASE r.probability WHEN '高' THEN 3 WHEN '中' THEN
 --   第二层 盈利能力价值：调整后利润表（vi_epv）：收入 − 成本费用 ± 税前调整 − 所得税 ± 税后调整 − 少数股东 ＝ E，E÷h；
 --   第三层 含增长价值：优势期 N 年内每年增长 g、每年再投入 g÷RONIC 的收益，之后增长不再创造价值（N 留空＝永续，要求 g＜h）；
 --   独立资产与调整（资产负债桥）：资产负债重估里没挂业务的行（现金与投资、参照估值、有息负债、其他索取权）；
---   股权价值＝选定一层的业务价值合计＋资产负债桥。口径开关（业务的 capital_basis）：股权口径的业务把有息负债挂在业务上，利润用利息后口径。
+--   股权价值＝选定一层的业务价值合计＋资产负债桥。公司采用股权口径时，利润用息后口径，有息负债归为经营负债。
 --   只用一个利率：门槛 h＝vi_hurdle()（框架与后台 / 统一设置）。价值算到公司的估值截至日，再按门槛滚到今天。空白＝未知，不输出价值。
 ---------------------------------------------------------------------------
 -- 一个单元的现值：e＝第一年可持续现金收益；g、ronic、n（优势年限）、life（盈利年限）可空
@@ -1225,7 +1225,7 @@ WITH lines AS (
   FROM lines GROUP BY company_id, business_id
 ), i AS (
   SELECT a.*, bz.code AS business_code, bz.name AS business_name, bz.sort AS business_sort,
-         coalesce(bz.capital_basis, '企业') AS capital_basis,
+         coalesce(co.capital_basis, '企业') AS capital_basis,
          vi_hurdle() AS h, co.as_of, coalesce(g.growth, 0) AS g, g.ronic, g.adv_years, g.revenue_plan
   FROM agg a JOIN vi_business_base bz ON bz.id = a.business_id
   LEFT JOIN vi_company_base co ON co.id = a.company_id
@@ -1405,9 +1405,8 @@ WITH m AS (
         SELECT x.judgment_id FROM vi_lnk_epv_judgments x JOIN vi_epv_base e ON e.id = x.epv_id WHERE e.company_id = m.company_id
         UNION SELECT x.judgment_id FROM vi_lnk_growth_judgments x JOIN vi_growth_base g ON g.id = x.growth_id WHERE g.company_id = m.company_id
         UNION SELECT x.judgment_id FROM vi_lnk_bs_item_judgments x JOIN vi_bs_item_base b ON b.id = x.bs_item_id WHERE b.company_id = m.company_id)) AS judg_open,
-    (SELECT string_agg(DISTINCT u.business_name, '、') FROM vi_gw_unit u WHERE u.company_id = m.company_id AND u.capital_basis = '股权'
-        AND EXISTS (SELECT 1 FROM vi_bs_item_base b WHERE b.company_id = m.company_id AND b.category = '有息负债')) AS debt_in_enterprise,
-    NULL::text AS equity_no_debt,
+    (SELECT coalesce(co.name, co.code, co.id::text) FROM vi_company_base co WHERE co.id = m.company_id AND co.capital_basis = '股权'
+        AND EXISTS (SELECT 1 FROM vi_bs_item_base b WHERE b.company_id = co.id AND b.category = '有息负债')) AS debt_in_equity,
     (SELECT string_agg(u.business_name, '、') FROM vi_gw_unit u WHERE u.company_id = m.company_id AND u.n_post = 0) AS no_maint,
     (SELECT CASE WHEN co.av_basis = '不适用' THEN co.name END FROM vi_company_base co WHERE co.id = m.company_id) AS av_na
   FROM m
@@ -1415,8 +1414,8 @@ WITH m AS (
   SELECT c.*, judg_open IS NULL AS judg_ok, cardinality(string_to_array(judg_open, '、')) AS n_judg_open FROM c
 )
 SELECT company_id * 100 + k AS id, company_id, company_name, code, name,
-       CASE WHEN code LIKE 'G%' AND n_epv = 0 THEN '不适用' ELSE result END AS result,
-       CASE WHEN code LIKE 'G%' AND n_epv = 0 THEN '还没有三层估值输入' ELSE detail END AS detail
+       CASE WHEN code LIKE 'G%' AND n_epv = 0 AND (code <> 'G07' OR debt_in_equity IS NULL) THEN '不适用' ELSE result END AS result,
+       CASE WHEN code LIKE 'G%' AND n_epv = 0 AND (code <> 'G07' OR debt_in_equity IS NULL) THEN '还没有三层估值输入' ELSE detail END AS detail
 FROM g CROSS JOIN LATERAL (VALUES
   (6, 'C06', '股价数据新鲜',
       CASE WHEN latest_price_date IS NULL THEN '阻断' WHEN vi_today() - latest_price_date > 7 THEN '提示' ELSE '通过' END,
@@ -1477,8 +1476,8 @@ FROM g CROSS JOIN LATERAL (VALUES
   (26, 'G06', '依据已采纳', CASE WHEN judg_ok THEN '通过' ELSE '提示' END,
       CASE WHEN judg_ok THEN '用到的假设依据都已采纳'
            ELSE format('%s 条用到的假设依据还不是“已采纳”（%s）：数字可用，但还没最终确认', n_judg_open, judg_open) END),
-  (27, 'G07', '口径开关一致', CASE WHEN debt_in_enterprise IS NOT NULL THEN '阻断' WHEN equity_no_debt IS NOT NULL THEN '提示' ELSE '通过' END,
-      coalesce('股权口径（利润已扣利息）的业务，但资产负债重估里还有“有息负债”进资产负债桥，债务会扣两次：' || debt_in_enterprise
+  (27, 'G07', '口径开关一致', CASE WHEN debt_in_equity IS NOT NULL THEN '阻断' ELSE '通过' END,
+      coalesce('公司采用股权口径（利润已扣利息），但资产负债桥仍有“有息负债”，债务会扣两次：' || debt_in_equity
                || '。股权口径的公司把有息负债归为经营负债', '企业口径：有息负债在资产负债桥里扣；股权口径：有息负债归为经营负债')),
   (28, 'G08', '维持性投入已估', CASE WHEN no_maint IS NULL THEN '通过' ELSE '提示' END,
       coalesce('调整后利润表没有税后调整（折旧摊销、维持性资本开支），按两者相等处理：' || no_maint, '每块业务都估了折旧摊销与维持性资本开支')),

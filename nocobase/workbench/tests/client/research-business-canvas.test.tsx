@@ -26,21 +26,28 @@ const xiaomiBusinesses = [
     id: 35,
     company_id: 21,
     code: 'E1',
-    research_market: '智能手机市场',
+    in_analysis: true,
     sort: 0,
     name: '手机 × AIoT',
     boundary: '包括智能手机、IoT 与生活消费产品、互联网服务和本分部其他相关业务。',
-    asset_boundary: '共享品牌、新零售、账户和操作系统。',
   },
   {
     id: 4,
     company_id: 21,
     code: 'S4',
-    research_market: '中国智能电动汽车',
+    in_analysis: true,
     sort: 4,
     name: '智能电动汽车',
     boundary: '汽车及相关服务，不含 AI、大模型、芯片与机器人。',
-    asset_boundary: '汽车工厂及生产设施的经营贡献包含在稳态盈利中。',
+  },
+  {
+    id: 5,
+    company_id: 21,
+    code: 'S5',
+    in_analysis: false,
+    sort: 5,
+    name: 'AI、芯片与机器人',
+    boundary: 'AI 模型、自研芯片及机器人研发和商业化。',
   },
 ];
 
@@ -143,8 +150,8 @@ describe('BusinessCanvas', () => {
       expect(screen.getByRole('heading', { name: '手机 × AIoT' })).toBeTruthy();
     });
 
-    // Shows asset boundary and formatted live metrics with collapse toggle after 8 items
-    expect(screen.getByText('共享品牌、新零售、账户和操作系统。')).toBeTruthy();
+    expect(screen.getByText(xiaomiBusinesses[0].boundary)).toBeTruthy();
+    expect(screen.queryByText('经营资产与投入')).toBeNull();
     expect(screen.getByText('42.76%')).toBeTruthy();
     expect(screen.getByText('D001')).toBeTruthy();
     const firstMetricLink = screen.getByRole('link', { name: /核心指标 1/ });
@@ -164,9 +171,10 @@ describe('BusinessCanvas', () => {
     // Does not duplicate revenue streams in a separate top strip
     expect(screen.queryByRole('region', { name: '收入驱动' })).toBeNull();
 
-    // Selecting 收入与盈利公式 renders structured stream descriptions inside the detail panel (not hidden)
-    fireEvent.click(screen.getByRole('button', { name: /收入与盈利公式/ }));
+    // Selecting 盈利公式 (收入与盈利公式) renders structured stream descriptions inside the detail panel (not hidden)
+    fireEvent.click(screen.getByRole('button', { name: /盈利公式/ }));
     const detail = screen.getByRole('region', { name: '画布要素详情' });
+    expect(within(detail).getByText('收入与盈利公式')).toBeTruthy();
     expect(within(detail).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
     expect(within(detail).getByText('出货量 × 平均售价。')).toBeTruthy();
     expect(within(detail).getByText('421.19 亿元')).toBeTruthy();
@@ -180,6 +188,31 @@ describe('BusinessCanvas', () => {
     expect(screen.queryByRole('link', { name: '产业与竞争' })).toBeNull();
     expect(screen.getByText('?business=S4')).toBeTruthy();
     expect(sessionStorage.getItem('research-business:01810.HK')).toBe('S4');
+  });
+
+  it('counts observed businesses, shows their boundaries on demand, and keeps them out of the switcher', async () => {
+    sessionStorage.clear();
+    requestMock.mockImplementation(async ({ path }: { path: string }) => ({
+      data: path.endsWith('/vi_business/list') ? xiaomiBusinesses : [xiaomiItems[0]],
+    }));
+
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0?business=S5']}><CanvasPage /></MemoryRouter>, { wrapper: I18n });
+
+    expect(await screen.findByText('共拆分 3 块业务')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '手机 × AIoT' })).toBeTruthy();
+    expect(await screen.findByText('?business=E1')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'AI、芯片与机器人' })).toBeNull();
+    expect(screen.queryByText(xiaomiBusinesses[2].boundary)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '暂不单独分析：AI、芯片与机器人' }));
+    expect(await screen.findByText(xiaomiBusinesses[2].boundary)).toBeTruthy();
+    const editor = screen.getByRole('link', { name: '维护业务范围' });
+    expect(editor.getAttribute('href')).toBe('/research/7huo06w2xp0?tab=business');
+    fireEvent.click(editor);
+    await waitFor(() => expect(screen.getByText(/\?tab=business/)).toBeTruthy());
+    expect(requestMock).toHaveBeenCalledWith({
+      path: '/research/data/vi_business/list', method: 'POST',
+      json: { filter: { company_id: { $eq: { companyCode: '01810.HK' } } }, sort: ['sort', 'id'], page: 1, pageSize: 100 },
+    });
   });
 
   it('hides business switcher header for single-business companies', async () => {
@@ -197,6 +230,7 @@ describe('BusinessCanvas', () => {
     });
 
     expect(screen.queryByText('业务')).toBeNull();
+    expect(screen.queryByText(/共拆分/)).toBeNull();
     expect(screen.queryByRole('link', { name: '产业与竞争' })).toBeNull();
   });
 
@@ -230,7 +264,7 @@ describe('BusinessCanvas', () => {
     expect(within(region).getByRole('link', { name: 'V2' }).getAttribute('href')).toBe('/research/9bs71o36lbi?focus=V2&business=E1');
     expect(within(region).getByRole('link', { name: 'B1' }).getAttribute('href')).toBe('/research/7huo06w2xp0?focus=B1&business=E1');
     expect(within(region).getByRole('link', { name: 'R2' }).getAttribute('href')).toBe('/research/tmik34w2yp2?focus=R2');
-    fireEvent.click(screen.getByRole('button', { name: /客户与产品价值/ }));
+    fireEvent.click(screen.getByRole('button', { name: /产品价值/ }));
     expect(within(region).getByRole('heading', { name: '硬件体验与跨设备协同' })).toBeTruthy();
   });
 

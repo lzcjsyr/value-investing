@@ -17,6 +17,7 @@ export type Field = {
   title: string;
   kind: string;
   description: string;
+  defaultValue?: string | boolean;
   options?: { value: string; label: string; color?: string }[];
   commonOptions?: string[];
   decimals?: number;

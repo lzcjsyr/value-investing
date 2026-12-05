@@ -26,6 +26,7 @@ CREATE TABLE vi_company_base (
   value_layer text,
   layer_reason text,
   av_basis text DEFAULT '调整后净资产',
+  capital_basis text NOT NULL CHECK (capital_basis IN ('企业', '股权')) DEFAULT '企业',
   repro_cost double precision,
   profile text,
   notes text,
@@ -74,6 +75,8 @@ COMMENT ON COLUMN vi_company_base.value_layer IS '主估值层：以哪一层作
 COMMENT ON COLUMN vi_company_base.layer_reason IS '主估值层依据：为什么选这一层';
 
 COMMENT ON COLUMN vi_company_base.av_basis IS '资产价值口径：第一层怎么估（全公司）：调整后净资产＝资产负债重估里经营资产与经营负债的重估合计；重建成本＝下面填的重建成本；不适用＝资产说明不了价值（可选：调整后净资产、重建成本、不适用）';
+
+COMMENT ON COLUMN vi_company_base.capital_basis IS '估值口径：企业＝用息前利润，有息负债在资产负债桥里扣；股权＝用息后利润，有息负债归为经营负债。适用于全公司。（可选：企业、股权）';
 
 COMMENT ON COLUMN vi_company_base.repro_cost IS '重建成本（亿元）：资产价值口径为“重建成本”时用：今天重建同等竞争地位（全公司经营）要花多少';
 
@@ -168,7 +171,7 @@ CREATE TABLE vi_fact_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【业务分部】【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
@@ -197,17 +200,14 @@ CREATE TABLE vi_business_base (
   code text,
   name text,
   boundary text,
-  asset_boundary text,
+  in_analysis boolean NOT NULL DEFAULT true,
   sort integer,
-  capital_basis text DEFAULT '企业',
-  research_market text,
-  competition_summary text,
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_business_base IS '业务分部：商业模式和估值共用的业务身份：一块能单独定价的业务一行；引用【定性事实】【指标】；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【调整后利润表】【增长】引用。以公司披露的经营分部为准（有自己的客户、资本和费用）；共用用户、内容或费用的收入来源不拆成业务。估值上它是第二、三层的估值单元（一块业务一张调整后利润表）；口径开关在这里定。第一层资产价值按全公司估，不分业务。';
+COMMENT ON TABLE vi_business_base IS '业务分部：维护公司的业务划分、边界和独立分析范围；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【调整后利润表】【增长】引用。每块业务一行，涵盖独立分析业务及观察或期权业务。商业模式、产业与竞争和估值共用同一业务身份。';
 
 COMMENT ON COLUMN vi_business_base.code IS '业务编号';
 
@@ -215,15 +215,9 @@ COMMENT ON COLUMN vi_business_base.name IS '业务名称';
 
 COMMENT ON COLUMN vi_business_base.boundary IS '业务边界';
 
-COMMENT ON COLUMN vi_business_base.asset_boundary IS '经营资产与投入边界';
+COMMENT ON COLUMN vi_business_base.in_analysis IS '纳入独立分析：勾选后纳入商业模式和产业与竞争分析；未勾选表示暂不单独建模的观察/期权业务';
 
 COMMENT ON COLUMN vi_business_base.sort IS '排序';
-
-COMMENT ON COLUMN vi_business_base.capital_basis IS '口径：企业＝利息前利润，有息负债在资产负债桥里扣；股权＝利息后利润，有息负债在资产负债重估里归为经营负债（银行、保险、地产开发等借钱就是生意本身）（可选：企业、股权）';
-
-COMMENT ON COLUMN vi_business_base.research_market IS '竞争市场：填写后纳入商业模式和产业与竞争的业务切换';
-
-COMMENT ON COLUMN vi_business_base.competition_summary IS '竞争格局概述：简述集中度、竞争烈度或价格战，放在产业与竞争的横向区';
 
 COMMENT ON COLUMN vi_business_base.company_id IS '公司（关联 公司）';
 
@@ -631,7 +625,7 @@ CREATE TABLE vi_metric_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【业务分部】【商业模式拆解】【纵向产业链】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
+COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【纵向产业链】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
 
 COMMENT ON COLUMN vi_metric_base.code IS '指标代码：稳定的英文代码，如 600900.SH.PRICE';
 
@@ -1166,26 +1160,6 @@ CREATE TABLE vi_lnk_company_macro_metrics (
 );
 
 COMMENT ON TABLE vi_lnk_company_macro_metrics IS '公司 ↔ 订阅的宏观数据（多对多）';
-
-CREATE TABLE vi_lnk_business_competition_facts (
-  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
-  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (business_id, fact_id)
-);
-
-COMMENT ON TABLE vi_lnk_business_competition_facts IS '业务分部 ↔ 竞争格局依据事实（多对多）';
-
-CREATE TABLE vi_lnk_business_competition_metrics (
-  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
-  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (business_id, metric_id)
-);
-
-COMMENT ON TABLE vi_lnk_business_competition_metrics IS '业务分部 ↔ 竞争格局依据指标（多对多）';
 
 CREATE TABLE vi_lnk_biz_model_facts (
   biz_model_id bigint NOT NULL REFERENCES vi_biz_model_base(id) ON DELETE CASCADE,

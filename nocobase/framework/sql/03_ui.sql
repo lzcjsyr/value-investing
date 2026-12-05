@@ -35,7 +35,8 @@ SELECT b.id,
        c.latest_price_raw,
        c.latest_fx,
        c.macro_used,
-       b.updated_at
+       b.updated_at,
+       b.capital_basis
 FROM vi_company_base b LEFT JOIN vi_company_calc c ON c.id = b.id;
 
 COMMENT ON VIEW vi_company IS '公司（界面视图：输入列＋自动计算列）';
@@ -43,10 +44,10 @@ COMMENT ON VIEW vi_company IS '公司（界面视图：输入列＋自动计算�
 CREATE OR REPLACE FUNCTION vi_company_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_company_base (code, name, exchange, industry, currency, volume_label, volume_unit, price_label, price_unit, is_default, scope_breaks, pe_ttm, pb, pe_pb_date, shares, as_of, value_layer, layer_reason, av_basis, repro_cost, profile, notes, price_metric_id, price_fx_metric_id) VALUES (NEW.code, NEW.name, NEW.exchange, NEW.industry, NEW.currency, NEW.volume_label, NEW.volume_unit, NEW.price_label, NEW.price_unit, NEW.is_default, NEW.scope_breaks, NEW.pe_ttm, NEW.pb, NEW.pe_pb_date, NEW.shares, NEW.as_of, NEW.value_layer, NEW.layer_reason, COALESCE(NEW.av_basis, '调整后净资产'), NEW.repro_cost, NEW.profile, NEW.notes, NEW.price_metric_id, NEW.price_fx_metric_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_company_base (code, name, exchange, industry, currency, volume_label, volume_unit, price_label, price_unit, is_default, scope_breaks, pe_ttm, pb, pe_pb_date, shares, as_of, value_layer, layer_reason, av_basis, capital_basis, repro_cost, profile, notes, price_metric_id, price_fx_metric_id) VALUES (NEW.code, NEW.name, NEW.exchange, NEW.industry, NEW.currency, NEW.volume_label, NEW.volume_unit, NEW.price_label, NEW.price_unit, NEW.is_default, NEW.scope_breaks, NEW.pe_ttm, NEW.pb, NEW.pe_pb_date, NEW.shares, NEW.as_of, NEW.value_layer, NEW.layer_reason, COALESCE(NEW.av_basis, '调整后净资产'), COALESCE(NEW.capital_basis, '企业'), NEW.repro_cost, NEW.profile, NEW.notes, NEW.price_metric_id, NEW.price_fx_metric_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_company_base SET code = NEW.code, name = NEW.name, exchange = NEW.exchange, industry = NEW.industry, currency = NEW.currency, volume_label = NEW.volume_label, volume_unit = NEW.volume_unit, price_label = NEW.price_label, price_unit = NEW.price_unit, is_default = NEW.is_default, scope_breaks = NEW.scope_breaks, pe_ttm = NEW.pe_ttm, pb = NEW.pb, pe_pb_date = NEW.pe_pb_date, shares = NEW.shares, as_of = NEW.as_of, value_layer = NEW.value_layer, layer_reason = NEW.layer_reason, av_basis = COALESCE(NEW.av_basis, '调整后净资产'), repro_cost = NEW.repro_cost, profile = NEW.profile, notes = NEW.notes, price_metric_id = NEW.price_metric_id, price_fx_metric_id = NEW.price_fx_metric_id WHERE id = OLD.id;
+    UPDATE vi_company_base SET code = NEW.code, name = NEW.name, exchange = NEW.exchange, industry = NEW.industry, currency = NEW.currency, volume_label = NEW.volume_label, volume_unit = NEW.volume_unit, price_label = NEW.price_label, price_unit = NEW.price_unit, is_default = NEW.is_default, scope_breaks = NEW.scope_breaks, pe_ttm = NEW.pe_ttm, pb = NEW.pb, pe_pb_date = NEW.pe_pb_date, shares = NEW.shares, as_of = NEW.as_of, value_layer = NEW.value_layer, layer_reason = NEW.layer_reason, av_basis = COALESCE(NEW.av_basis, '调整后净资产'), capital_basis = COALESCE(NEW.capital_basis, '企业'), repro_cost = NEW.repro_cost, profile = NEW.profile, notes = NEW.notes, price_metric_id = NEW.price_metric_id, price_fx_metric_id = NEW.price_fx_metric_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_company_base WHERE id = OLD.id;
@@ -165,13 +166,10 @@ SELECT b.id,
        b.code,
        b.name,
        b.boundary,
-       b.asset_boundary,
+       b.in_analysis,
        b.sort,
-       b.capital_basis,
        b.company_id,
-       b.updated_at,
-       b.research_market,
-       b.competition_summary
+       b.updated_at
 FROM vi_business_base b;
 
 COMMENT ON VIEW vi_business IS '业务分部（界面视图：输入列＋自动计算列）';
@@ -179,10 +177,10 @@ COMMENT ON VIEW vi_business IS '业务分部（界面视图：输入列＋自动
 CREATE OR REPLACE FUNCTION vi_business_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_business_base (code, name, boundary, asset_boundary, sort, capital_basis, research_market, competition_summary, company_id) VALUES (NEW.code, NEW.name, NEW.boundary, NEW.asset_boundary, NEW.sort, COALESCE(NEW.capital_basis, '企业'), NEW.research_market, NEW.competition_summary, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_business_base (code, name, boundary, in_analysis, sort, company_id) VALUES (NEW.code, NEW.name, NEW.boundary, COALESCE(NEW.in_analysis, true), NEW.sort, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_business_base SET code = NEW.code, name = NEW.name, boundary = NEW.boundary, asset_boundary = NEW.asset_boundary, sort = NEW.sort, capital_basis = COALESCE(NEW.capital_basis, '企业'), research_market = NEW.research_market, competition_summary = NEW.competition_summary, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_business_base SET code = NEW.code, name = NEW.name, boundary = NEW.boundary, in_analysis = COALESCE(NEW.in_analysis, true), sort = NEW.sort, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_business_base WHERE id = OLD.id;

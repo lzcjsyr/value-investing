@@ -1,4 +1,5 @@
 import { useApiClient, type ApiClient } from '@nocobase/app-client';
+import { useTranslation } from '@nocobase/i18n/client';
 import { Alert, Button, Card, Checkbox, Descriptions, Form, Input, InputNumber, Modal, Segmented, Select, Space, Table, Tag, type TableColumnsType } from 'antd';
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -166,7 +167,7 @@ function InputField({ api, field, owner, value, onChange, id }: {
       { label: '常用', options: options.filter((option) => commonOptions.includes(option.value)) },
       { label: '其他', options: options.filter((option) => !commonOptions.includes(option.value)) },
     ] : options;
-    return <Select<unknown> id={id} allowClear options={choices} value={value} onChange={onChange}
+    return <Select<unknown> id={id} allowClear={field.defaultValue === undefined} options={choices} value={value} onChange={onChange}
       listHeight={commonOptions ? 320 : undefined} />;
   }
   if (field.kind === 'checkbox') return <Checkbox id={id} checked={Boolean(value)} onChange={(e) => onChange?.(e.target.checked)} />;
@@ -247,6 +248,7 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
   block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; currentPageId: string; onClose: () => void; onSaved: () => void;
 }) {
   const api = useApiClient();
+  const { t } = useTranslation();
   const [form] = Form.useForm<Row>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -275,10 +277,11 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
   }, [api, block.scope, dialog.mode, form, names.join(',')]);
 
   const initialValues = Object.fromEntries(names.map((name) => {
-    const rel = collection.fields[name].relation;
+    const field = collection.fields[name];
+    const rel = field.relation;
     if (rel?.type === 'belongsTo') return [name, row[rel.foreignKey]];
     if (rel?.type === 'belongsToMany') return [name, Array.isArray(row[name]) ? (row[name] as Row[]).map((item) => item.id) : undefined];
-    return [name, row[name]];
+    return [name, dialog.mode === 'add' ? row[name] ?? field.defaultValue : row[name]];
   }));
 
   const submit = async () => {
@@ -296,6 +299,14 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
       for (const name of Object.keys(values)) {
         const field = collection.fields[name];
         if (values[name] === undefined && form.isFieldTouched(name)) values[name] = field.relation?.type === 'belongsToMany' ? [] : null;
+      }
+      if (dialog.mode === 'add' && block.collection === 'vi_business') {
+        const code = companyCode(block.scope);
+        if (code) {
+          const { data } = await list(api, 'vi_company', { filter: { code }, pageSize: 1 });
+          if (!data[0]) throw new Error(t('researchAnalysis.businessCompanyMissing'));
+          values.company_id = data[0].id;
+        }
       }
       await save(api, block.collection, dialog.mode === 'add' ? { ...values, ...block.createValues } : values,
         dialog.mode === 'edit' ? row.id : undefined);

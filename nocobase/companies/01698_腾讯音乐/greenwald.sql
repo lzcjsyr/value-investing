@@ -1,10 +1,10 @@
--- 自动生成：framework/greenwald_seed.py。三层估值：估值设置、业务口径、假设依据、资产负债重估、调整后利润表、增长
+-- 自动生成：framework/greenwald_seed.py。三层估值：公司估值设置、业务划分、假设依据、资产负债重估、调整后利润表、增长
 BEGIN;
-UPDATE vi_company_base SET as_of = '2026-09-30', shares = 31.38478643, value_layer = '盈利能力价值', av_basis = '调整后净资产', repro_cost = NULL, notes = '2026Q3 官方业绩公告为资产负债及经营数据基准。每股价值用 Q3 基本加权平均普通股数 31.38 亿股作分母代理。Q3 公告未拆出投资应付款、当期汇出税估算或维持性资本开支，相关估值假设见各行。每股均为普通股口径，1 ADS 对应 2 股。', layer_reason = '轻资产平台，资产价值说明不了价值；增长取决于优势能维持多久（M3、M5 未定），先以不增长的盈利能力价值作结论，增长只作参照。见 J-LAYER。' WHERE id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
+UPDATE vi_company_base SET capital_basis = '企业', as_of = '2026-09-30', shares = 31.38478643, value_layer = '盈利能力价值', av_basis = '调整后净资产', repro_cost = NULL, notes = '2026Q3 官方业绩公告为资产负债及经营数据基准。每股价值用 Q3 基本加权平均普通股数 31.38 亿股作分母代理。Q3 公告未拆出投资应付款、当期汇出税估算或维持性资本开支，相关估值假设见各行。每股均为普通股口径，1 ADS 对应 2 股。', layer_reason = '轻资产平台，资产价值说明不了价值；增长取决于优势能维持多久（M3、M5 未定），先以不增长的盈利能力价值作结论，增长只作参照。见 J-LAYER。' WHERE id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_bs_item_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_epv_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_growth_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
-INSERT INTO vi_business_base (company_id, code, name, boundary, asset_boundary, sort, capital_basis) VALUES ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), 'B1', '在线音乐与音频娱乐平台', 'QQ 音乐、酷狗、酷我、全民 K 歌、懒人听书等：会员订阅、非订阅音乐（广告、演出、周边、艺人经纪）、社交娱乐（直播打赏）三条收入线共用用户、曲库与团队。', NULL, 1, '企业') ON CONFLICT (company_id, code) DO UPDATE SET name = EXCLUDED.name, boundary = EXCLUDED.boundary, asset_boundary = EXCLUDED.asset_boundary, sort = EXCLUDED.sort, capital_basis = EXCLUDED.capital_basis;
+INSERT INTO vi_business_base (company_id, code, name, boundary, sort) VALUES ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), 'B1', '在线音乐与音频娱乐平台', 'QQ 音乐、酷狗、酷我、全民 K 歌、懒人听书等：会员订阅、非订阅音乐（广告、演出、周边、艺人经纪）、社交娱乐（直播打赏）三条收入线共用用户、曲库与团队。', 1) ON CONFLICT (company_id, code) DO UPDATE SET name = EXCLUDED.name, boundary = EXCLUDED.boundary, sort = EXCLUDED.sort;
 DELETE FROM vi_judgment_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'J-IC';
 DELETE FROM vi_judgment_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'J-VE';
 DELETE FROM vi_judgment_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'J-PROB';

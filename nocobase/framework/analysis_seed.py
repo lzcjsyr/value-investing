@@ -2,21 +2,14 @@
 from spec import CANVAS
 
 SCOPES = {
-    '600900.SH': [('B1', '长江干流水电', '六座梯级电站的发电与售电。对外持股归资产负债桥。', '长江干流水电及外送受电省份的电力市场',
-                  '外送电在受电省份与本地煤电、核电、风光争取消纳和交易电量。其他流域水电可对标，雅下是长期潜在新增供给。')],
-    '002078.SZ': [('B1', '林浆纸一体化', '文化纸、包装纸、生活与特种纸、溶解浆与化机浆，覆盖山东、广西、老挝基地。', '中国文化纸、包装纸、生活与特种纸及制浆市场，涵盖老挝林浆供应',
-                  '竞争按纸种分化。箱板纸看玖龙、山鹰、理文及新增产能，文化纸面对电子化替代，特种纸看细分品类和客户认证。')],
-    '601668.SH': [('B1', '建筑与地产（合并）', '房建、基建、勘察设计和地产开发按集团合并研究。', '中国房建与基建工程总承包及房地产开发市场',
-                  '房建与基建总包面对建筑央企与地方建工竞争。装配式、钢结构和代建改变部分项目的交付方式与竞争范围。')],
-    '01698.HK': [('B1', '在线音乐与音频娱乐平台', '覆盖 QQ 音乐、酷狗、酷我、全民 K 歌和喜马拉雅等。', '中国在线音乐流媒体，关联长音频与短视频场景',
-                  '汽水音乐与网易云音乐争夺听众、会员和广告。短视频、长音频与 AI 音乐争夺用户时长，重点跟踪付费转化和流量迁移。')],
+    '600900.SH': [('B1', '长江干流水电', '六座梯级电站的发电与售电。对外持股归资产负债桥。', True)],
+    '002078.SZ': [('B1', '林浆纸一体化', '文化纸、包装纸、生活与特种纸、溶解浆与化机浆，覆盖山东、广西、老挝基地。', True)],
+    '601668.SH': [('B1', '建筑与地产（合并）', '房建、基建、勘察设计和地产开发按集团合并研究。', True)],
+    '01698.HK': [('B1', '在线音乐与音频娱乐平台', '覆盖 QQ 音乐、酷狗、酷我、全民 K 歌和喜马拉雅等。', True)],
     '01810.HK': [
-        ('E1', '手机 × AIoT', '包括智能手机、IoT 与生活消费产品、互联网服务和本分部其他相关业务。', '以智能手机市场为主，兼看 IoT 与互联网服务',
-         '手机竞争横跨价位带，华为、苹果、OPPO、vivo、荣耀、三星和传音各有优势市场。AI 原生入口有可能分流设备与系统入口。'),
-        ('S4', '智能电动汽车', '汽车及相关服务，不含 AI、大模型、芯片与机器人。', '中国智能电动汽车',
-         '比亚迪、特斯拉、理想、鸿蒙智行等覆盖相近价格带。按车型和交付规模跟踪价格战、产能利用及盈利水平。'),
-        ('S5', 'AI、芯片与机器人', 'AI 模型、自研芯片及机器人研发和商业化。', None,
-         '基础模型对手集中于头部模型厂商。比较模型能力、推理成本和商业化节奏。'),
+        ('E1', '手机 × AIoT', '包括智能手机、IoT 与生活消费产品、互联网服务和本分部其他相关业务。', True),
+        ('S4', '智能电动汽车', '汽车及相关服务，不含 AI、大模型、芯片与机器人。', True),
+        ('S5', 'AI、芯片与机器人', 'AI 模型、自研芯片及机器人研发和商业化。', False),
     ],
 }
 
@@ -55,14 +48,14 @@ CANVASES = {
         ('新零售、电商和跨设备留存', '商城、第三方电商、自有门店和海外渠道承担硬件触达与交付。账户、澎湃 OS 和米家维系活跃，设备入口支持互联网服务触达。', '跟踪开店销售效率、渠道费用及设备用户活跃情况。'),
         ('硬件出货价量与服务变现', '智能手机：出货量 × 平均售价。\nIoT 与生活消费产品：各品类销量 × 平均价格。\n互联网服务：活跃用户与单用户变现，分别看广告和游戏。\n其他相关业务：按同一披露口径对账。', '分开跟踪出货量、价格、品类组合和单用户变现。'),
         ('硬件与服务毛利覆盖共享费用', '分别拆手机、IoT、互联网的毛利，观察器件、品类组合及渠道费用。分业务利润沿用 J-OPEX 的共享研发、销售及管理费用分摊。', '跟踪手机单机毛利、IoT 品类毛利及共享费用分摊。'),
-        ('硬件备货、研发与渠道资本循环', '硬件采购、存货和付款条件决定营运资本，直营门店与研发需要持续投入。经设备入口产生的服务收入与硬件销售采用不同现金周期。', '跟踪库存周转、应付款及门店与研发投入。'),
+        ('硬件备货、研发与渠道资本循环', '硬件采购、存货和付款条件决定营运资本，直营门店与研发需要持续投入。经设备入口产生的服务收入与硬件销售采用不同现金周期。\n\n共享品牌、新零售、账户和操作系统。经营投入包括硬件库存、采购、产品研发和渠道建设。', '跟踪库存周转、应付款及门店与研发投入。'),
     ],
     ('01810.HK', 'S4'): [
         ('轿车与 SUV 用户的出行需求', '面向性能、智能体验和家庭使用需求，整车安全、设计、价格及系统体验决定购买价值。', '按车型、价格带和使用场景跟踪订单构成。'),
         ('门店获客、汽车交付与售后', '通过汽车门店和线上入口获客，独立的交付和服务网络负责履约。质量管理、维修保养与软件更新覆盖车辆生命周期。', '跟踪订单转交付效率、交付周期和服务网络覆盖。'),
         ('整车交付乘以单车售价', '新能源汽车收入由交付量 × 平均售价驱动，价格取决于车型、配置和促销。售后与 AI 等在创新分部其他收入内，按公开口径对账。', '引用单独披露的新能源汽车收入，按车型跟踪量价。'),
         ('单车毛利和产能利用', '汽车售价扣除物料、制造和履约成本形成毛利，再覆盖研发、渠道与服务费用。分部披露毛利包含 AI 等创新业务，独立汽车利润参照 J-EV-SPLIT。', '按可比口径跟踪单车成本、产能利用和独立汽车利润。'),
-        ('工厂投入、备货和供应商结算', '进入量产需要工厂、产线、研发与交付网络。产能利用、材料和整车库存、预付款及供应商结算影响营运资本和自由现金流。', '分开跟踪工厂资本开支、存货和结算周期，观察新增资本的产出。'),
+        ('工厂投入、备货和供应商结算', '进入量产需要工厂、产线、研发与交付网络。产能利用、材料和整车库存、预付款及供应商结算影响营运资本和自由现金流。\n\n汽车工厂及生产设施的经营贡献包含在稳态盈利与期间现金流中，不再按账面固定资产加计；资本开支沿用原假设。', '分开跟踪工厂资本开支、存货和结算周期，观察新增资本的产出。'),
     ],
 }
 
@@ -84,13 +77,10 @@ def statements(company, co, lit, canvas, chain, peers):
     def relation(values_sql, columns):
         return f'(VALUES\n{values_sql}) AS v({columns})'
 
-    scopes = values((*scope, '股权' if company == '601668.SH' else '企业', i)
-                    for i, scope in enumerate(SCOPES[company]))
-    out = [f"""INSERT INTO vi_business_base (company_id,code,name,boundary,research_market,competition_summary,capital_basis,sort)
-SELECT {co},v.* FROM {relation(scopes, 'code,name,boundary,market,summary,capital_basis,sort')}
-ON CONFLICT (company_id,code) DO UPDATE SET
-  research_market=coalesce(vi_business_base.research_market,EXCLUDED.research_market),
-  competition_summary=EXCLUDED.competition_summary;"""]
+    scopes = values((*scope, i) for i, scope in enumerate(SCOPES[company]))
+    out = [f"""INSERT INTO vi_business_base (company_id,code,name,boundary,in_analysis,sort)
+SELECT {co},v.* FROM {relation(scopes, 'code,name,boundary,in_analysis,sort')}
+ON CONFLICT (company_id,code) DO NOTHING;"""]
     rows = values((scope, f'B{i}', CANVAS[i-1], *content) for (code, scope), entries in CANVASES.items()
                   if code == company for i, content in enumerate(entries, 1))
     out.append(f"""INSERT INTO vi_biz_model_base (company_id,business_id,code,element,title,content,trend)
@@ -143,7 +133,7 @@ LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id={co} AND title
         out.append(f"""INSERT INTO vi_lnk_{table}_{field} ({table}_id,fact_id)
 SELECT x.id,f.id FROM {relation(rows, 'business,key,title')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
-JOIN vi_{table}_base x ON x.company_id={co} AND x.{key}=v.key {'AND x.business_id=b.id' if table != 'business' else 'AND x.id=b.id'}
+JOIN vi_{table}_base x ON x.company_id={co} AND x.{key}=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTHING;""")
 
     for code, scope in CANVASES:
@@ -166,8 +156,6 @@ JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTH
             node_facts.extend((node_scope(node[0]), node[0], f) for f in peer[17])
     fact_links('value_chain','facts','code',node_facts)
     fact_links('competitor','facts','name',((peer_scope(p),p[0],f) for p in horizontal for f in p[17]))
-    fact_links('business','competition_facts','code',((node_scope(v[0]),node_scope(v[0]),f) for v in chain
-               if v[1] not in (*VERTICAL,'本公司环节') for f in v[11]))
     return out
 
 
