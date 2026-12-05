@@ -12,16 +12,16 @@ WITH updates(title, url, limitations, status) AS (VALUES
  ('2026 年第二季度业绩电话会（官方回放）','https://ir.tencentmusic.com/Events?item=45','另有公司公布的逐字稿：https://ir.tencentmusic.com/download/TME+Transcript+2Q26.pdf 。逐字稿正文可核对开场陈述，管理层展望属于当时预期。','仅定位入口')
 )
 UPDATE vi_source_base s
-SET url=u.url, limitations=u.limitations, verify_status=u.status
+SET url=u.url, notes=u.limitations, verify_status=u.status
 FROM updates u JOIN vi_company_base c ON c.code='01698.HK'
 WHERE s.company_id=c.id AND s.title=u.title;
 
 UPDATE vi_source_base s
 SET title='The Motley Fool｜腾讯音乐 2026 年第二季度业绩电话会公开逐字稿',
-    publisher='The Motley Fool', material_type='会议纪要',
+    publisher='The Motley Fool',
     url='https://www.fool.com/earnings/call-transcripts/2026/08/18/tencent-music-tme-q2-2026-earnings-call-transcript/',
     summary='公开转录的业绩会开场陈述和分析师问答。使用订阅与竞争、利润率与投放两段问答。',
-    limitations='属第三方转录，部分口译和产品名称存在识别误差。公司回放与公司发布稿见独立来源。原岗底斯纪要 file-id 6376186 留作历史出处。',
+    notes='属第三方转录，部分口译和产品名称存在识别误差。公司回放与公司发布稿见独立来源。原岗底斯纪要 file-id 6376186 留作历史出处。',
     verify_status='已读原文', publish_date=DATE '2026-08-18'
 FROM vi_company_base c
 WHERE c.id=s.company_id AND c.code='01698.HK'
@@ -32,8 +32,11 @@ WITH sources(title,publisher,day,url,category,material,summary) AS (VALUES
  ('市场监管总局｜腾讯音乐独家版权行政处罚决定','国家市场监督管理总局',DATE '2021-07-24','https://www.samr.gov.cn/cms_files/filemanager/1647978232/attach/20233/P020210724302729586098.pdf','公共机构发布','公告','监管原文载明腾讯及关联公司解除独家音乐版权等措施和例外范围。'),
  ('网易云音乐 2026 年中期报告','网易云音乐',DATE '2026-09-24','https://www.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092400333.pdf','公司发布','财报','公司正式披露的中期业绩与股份回购。经营数据见管理层讨论与分析，回购见其他资料。')
 )
-INSERT INTO vi_source_base(company_id,title,publisher,publish_date,url,source_category,material_type,reliability_grade,verify_status,summary)
-SELECT c.id,x.title,x.publisher,x.day,x.url,x.category,x.material,'一级·高可信','已读原文',x.summary
+-- 来源精简后只保留 classification：监管机构公告记「监管文件」，公司财报记「财报」。
+INSERT INTO vi_source_base(company_id,title,publisher,publish_date,url,classification,verify_status,summary)
+SELECT c.id,x.title,x.publisher,x.day,x.url,
+       CASE WHEN x.material='财报' THEN '财报' ELSE '监管文件' END,
+       '已读原文',x.summary
 FROM sources x CROSS JOIN vi_company_base c
 WHERE c.code='01698.HK' AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id=c.id AND s.title=x.title);
 
@@ -52,10 +55,10 @@ JOIN vi_company_base c ON s.company_id=c.id AND c.code='01698.HK'
 WHERE f.title=r.fact_title AND f.company_id=c.id AND f.statement IS DISTINCT FROM r.statement;
 
 UPDATE vi_source_base s
-SET limitations=concat_ws(E'\n',s.limitations,'公开中报可支撑营收增速、毛利率、音乐人数量和股份回购：https://www.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092400333.pdf 。竞品表中的月活、付费率与用户重合度仍待单独核验。')
+SET notes=concat_ws(E'\n',s.notes,'公开中报可支撑营收增速、毛利率、音乐人数量和股份回购：https://www.hkexnews.hk/listedco/listconews/sehk/2026/0924/2026092400333.pdf 。竞品表中的月活、付费率与用户重合度仍待单独核验。')
 FROM vi_company_base c
 WHERE c.id=s.company_id AND c.code='01698.HK' AND s.title LIKE '网易云音乐 2026 年中期业绩点评%'
-  AND coalesce(s.limitations,'') NOT LIKE '%2026092400333%';
+  AND coalesce(s.notes,'') NOT LIKE '%2026092400333%';
 
 
 UPDATE vi_fact_base f
@@ -67,9 +70,9 @@ WHERE s.title='腾讯音乐 2025 年年报' AND f.company_id=c.id AND f.title='�
   AND f.source_id IS DISTINCT FROM s.id;
 
 UPDATE vi_source_base s
-SET limitations=concat_ws(E'\n',s.limitations,'可用 QuestMobile 公开半年报告对照 2026 年 6 月移动音乐趋势：https://www.questmobile.com.cn/research/report/2084487578531254273/ 。原条目同时覆盖 7 月月活、日活和价格，公开半年报告口径不同。')
+SET notes=concat_ws(E'\n',s.notes,'可用 QuestMobile 公开半年报告对照 2026 年 6 月移动音乐趋势：https://www.questmobile.com.cn/research/report/2084487578531254273/ 。原条目同时覆盖 7 月月活、日活和价格，公开半年报告口径不同。')
 FROM vi_company_base c
 WHERE c.id=s.company_id AND c.code='01698.HK' AND s.title='行业竞争资料：汽水音乐、番茄音乐用户规模与定价'
-  AND coalesce(s.limitations,'') NOT LIKE '%2084487578531254273%';
+  AND coalesce(s.notes,'') NOT LIKE '%2084487578531254273%';
 
 COMMIT;

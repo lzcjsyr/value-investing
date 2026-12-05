@@ -47,13 +47,9 @@ INSERT INTO tme_fact_citations VALUES
   '同业倍数、其他券商目标价与假设见原底稿 F_PE / S_SELL，仍待各原件。隐含约 6 倍是研究模型自身推算。');
 
 INSERT INTO vi_source_base
-  (company_id,title,publisher,publish_date,url,source_type,classification,material_type,
-   source_category,reliability_grade,verify_status,summary,limitations)
+  (company_id,title,publisher,publish_date,url,classification,verify_status,summary,notes)
 SELECT c.id,p.source_title,p.publisher,p.published,p.url,
-       CASE p.material_type WHEN '研究报告' THEN '券商研报' WHEN '会议纪要' THEN '第三方纪要' ELSE '数据库取数' END,
-       p.classification,p.material_type,'第三方发布',
-       CASE WHEN p.url IS NULL THEN '三级·参考线索' ELSE '二级·有条件采信' END,
-       '待核验',p.summary,p.limitations
+       p.classification,'待核验',p.summary,p.limitations
 FROM tme_fact_citations p JOIN vi_company_base c ON c.code='01698.HK'
 WHERE EXISTS (SELECT 1 FROM vi_fact_base f WHERE f.company_id=c.id AND f.title=p.fact_title AND f.source_id IS NULL)
   AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id=c.id AND s.title=p.source_title)

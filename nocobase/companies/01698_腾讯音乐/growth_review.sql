@@ -11,13 +11,13 @@ BEGIN
 
   SELECT id INTO disclosure FROM vi_source_base WHERE company_id=co AND url=q3_url;
   IF disclosure IS NULL THEN
-    INSERT INTO vi_source_base (company_id,title,source_type,publisher,publish_date,url,reliability,verify_status,retrieved_on)
-      VALUES (co,q3_title,'定期报告','腾讯音乐','2026-11-17',q3_url,'一级·法定披露','已读原文','2026-11-18') RETURNING id INTO disclosure;
+    INSERT INTO vi_source_base (company_id,title,publisher,publish_date,url,verify_status)
+      VALUES (co,q3_title,'腾讯音乐','2026-11-17',q3_url,'已读原文') RETURNING id INTO disclosure;
   END IF;
-  INSERT INTO vi_fact_base (company_id,title,category,statement,period,as_of,verify_status,source_id)
+  INSERT INTO vi_fact_base (company_id,title,category,statement,occurred_at,verify_status,source_id)
     SELECT co,'三季度并表与收入组合','经营',
       '公司把音乐相关服务的增长归因于喜马拉雅并表，以及艺人周边和演出。会员收入同比增长 9.2%，含长音频。集团毛利率由 43.5% 降至 42.8%，公司解释为业务组合变化。公告未单列原音乐会员的同口径增速。',
-      '2026Q3','2026-09-30','已核验',disclosure
+      '2026Q3','已核验',disclosure
     WHERE NOT EXISTS (SELECT 1 FROM vi_fact_base WHERE company_id=co AND source_id=disclosure AND title='三季度并表与收入组合');
 
   FOR item IN SELECT * FROM (VALUES

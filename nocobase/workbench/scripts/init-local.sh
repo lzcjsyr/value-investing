@@ -10,8 +10,7 @@ if [ ! -f config.yml ]; then
   pnpm install --frozen-lockfile
   pnpm nocobase config init --dialect sqlite --json
 fi
-mkdir -p ../storage/v3-migration
-login=../storage/v3-migration/admin-login
+login=.admin-login
 if [ ! -f "$login" ]; then
   printf 'INITIAL_ADMIN_USERNAME=nocobase\nINITIAL_ADMIN_EMAIL=admin@nocobase.com\nINITIAL_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 18)" > "$login"
 fi

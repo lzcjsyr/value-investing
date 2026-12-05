@@ -142,6 +142,7 @@ TABLES = [
              S('verify_status', '核验状态', ['已核验', '待核验', '建议值待核验']),
              R('source', '数据来源', 'm2o', 'source'),
              F('notes', '备注', 'long'),
+             F('code', '编号', 'text', '系统分配的永久编号，例如 01698.HK-F001；首次编号后不可修改，删除记录不复用空号'),
          ]),
 
     dict(code='business', title='业务分部', group='1 商业模式', title_field='name',
@@ -328,6 +329,7 @@ TABLES = [
             F('amount', '数值', 'num', '一般金额按亿元，每股数据按元/股', p=4),
             F('currency', '列报币种', 'text', 'ISO 币种代码，如 CNY、USD、HKD'),
             F('unit', '单位', 'text', '数值实际使用的单位，如 亿元、元/股；空表示待核对'),
+            R('doc', '数据来源', 'm2o', 'source', '这一期报表原值取自哪份披露文件（腾讯音乐按 SEC 文件与公司业绩公告登记）'),
             F('notes', '备注', 'long', '重点记录科目名称变更、措辞归并（如原报英文科目名）或分类调整等情况'),
          ]),
     dict(code='metric', title='指标', group='2 数据底稿', title_field='name',

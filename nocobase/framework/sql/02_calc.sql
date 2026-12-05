@@ -88,28 +88,87 @@ END $$;
 ---------------------------------------------------------------------------
 CREATE VIEW vi_observation_calc AS
 SELECT o.id, m.unit, m.source_kind,
-       row_number() OVER (PARTITION BY o.metric_id, o.basis, o.obs_date ORDER BY o.collected_at DESC NULLS LAST, o.id DESC) = 1 AS is_current,
+       row_number() OVER (PARTITION BY o.metric_id, o.basis, o.obs_date ORDER BY o.updated_at DESC, o.id DESC) = 1 AS is_current,
        (o.value IS NOT NULL
         AND o.value >= coalesce(m.valid_min, '-infinity'::float8)
         AND o.value <= coalesce(m.valid_max, 'infinity'::float8)) AS is_valid
 FROM vi_observation_base o LEFT JOIN vi_metric_base m ON m.id = o.metric_id;
 
--- 事项：挂了几个侧面（定性事实）、最近一个侧面的截至日期
+-- 发生时间文本解析为可排序的日期（供事项 latest_as_of 聚合）
+CREATE OR REPLACE FUNCTION vi_parse_occurred_date(txt text) RETURNS date
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+  s text := btrim(coalesce(txt, ''));
+  m text[];
+  y int;
+  q int;
+  h int;
+BEGIN
+  IF s = '' THEN
+    RETURN NULL;
+  END IF;
+  -- YYYY-MM-DD
+  IF s ~ '^\d{4}-\d{2}-\d{2}$' THEN
+    RETURN s::date;
+  END IF;
+  -- YYYY-MM
+  IF s ~ '^\d{4}-\d{2}$' THEN
+    RETURN (date_trunc('month', (s || '-01')::date) + interval '1 month - 1 day')::date;
+  END IF;
+  -- YYYYQn
+  m := regexp_match(s, '^(\d{4})[Qq]([1-4])$');
+  IF m IS NOT NULL THEN
+    y := m[1]::int; q := m[2]::int;
+    RETURN (make_date(y, q * 3, 1) + interval '1 month - 1 day')::date;
+  END IF;
+  -- YYYYHn
+  m := regexp_match(s, '^(\d{4})[Hh]([12])$');
+  IF m IS NOT NULL THEN
+    y := m[1]::int; h := m[2]::int;
+    RETURN make_date(y, CASE WHEN h = 1 THEN 6 ELSE 12 END, CASE WHEN h = 1 THEN 30 ELSE 31 END);
+  END IF;
+  -- 取字符串中最后出现的 4 位年份（兼容 YYYY、YYYY—YYYY、2026E 等）
+  m := regexp_match(s, '.*(\d{4})');
+  IF m IS NOT NULL THEN
+    y := m[1]::int;
+    IF y BETWEEN 1900 AND 2100 THEN
+      RETURN make_date(y, 12, 31);
+    END IF;
+  END IF;
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  RETURN NULL;
+END $$;
+
+-- 事项：挂了几个侧面（定性事实）、最近一个侧面的发生时间
 CREATE VIEW vi_event_calc AS
-SELECT e.id, count(f.id)::int AS fact_count, max(f.as_of) AS latest_as_of
+SELECT e.id, count(f.id)::int AS fact_count, max(vi_parse_occurred_date(f.occurred_at)) AS latest_as_of
 FROM vi_event_base e LEFT JOIN vi_fact_base f ON f.event_id = e.id
 GROUP BY e.id;
 
 -- 每个指标的“当前且有效”数据（供其他视图引用）
 -- 写成“没有更新的同期同口径数据”，按指标走索引（单个指标取最新值时不用把全部数据排一遍）
+-- 同比按同指标、同口径的去年同期自动计算（原 yoy 列已退役）
 CREATE VIEW vi_obs_current AS
-SELECT o.metric_id, o.basis, o.period, o.obs_date, o.value, o.yoy, o.id
-FROM vi_observation_base o JOIN vi_metric_base m ON m.id = o.metric_id
-WHERE o.value IS NOT NULL AND o.value >= coalesce(m.valid_min, '-infinity'::float8) AND o.value <= coalesce(m.valid_max, 'infinity'::float8)
-  AND NOT EXISTS (SELECT 1 FROM vi_observation_base o2
-                  WHERE o2.metric_id = o.metric_id AND o2.obs_date = o.obs_date AND o2.basis IS NOT DISTINCT FROM o.basis
-                    AND (o2.collected_at > o.collected_at OR (o2.collected_at IS NOT NULL AND o.collected_at IS NULL)
-                         OR (o2.collected_at IS NOT DISTINCT FROM o.collected_at AND o2.id > o.id)));
+WITH base AS (
+  SELECT o.metric_id, o.basis, o.period, o.obs_date, o.value, o.id
+  FROM vi_observation_base o JOIN vi_metric_base m ON m.id = o.metric_id
+  WHERE o.value IS NOT NULL AND o.value >= coalesce(m.valid_min, '-infinity'::float8) AND o.value <= coalesce(m.valid_max, 'infinity'::float8)
+    AND NOT EXISTS (SELECT 1 FROM vi_observation_base o2
+                    WHERE o2.metric_id = o.metric_id AND o2.obs_date = o.obs_date AND o2.basis IS NOT DISTINCT FROM o.basis
+                      AND (o2.updated_at > o.updated_at
+                           OR (o2.updated_at IS NOT DISTINCT FROM o.updated_at AND o2.id > o.id)))
+)
+SELECT b.metric_id, b.basis, b.period, b.obs_date, b.value,
+       CASE WHEN prev.value IS NOT NULL AND prev.value > 0 THEN b.value / prev.value - 1
+            ELSE NULL::double precision END AS yoy,
+       b.id
+FROM base b
+LEFT JOIN base prev
+  ON prev.metric_id = b.metric_id
+ AND prev.basis IS NOT DISTINCT FROM b.basis
+ AND b.period ~ '^\d{4}'
+ AND prev.period = ((substring(b.period FROM 1 FOR 4)::int - 1)::text || substring(b.period FROM 5));
 
 -- 报表计算：指标的“报表公式”从三大报表（vi_fin_stmt_base）实时算出各口径的数，不另存。
 -- 公式写法：科目相加相减，如“应收账款 + 合同资产”“−资产减值损失 − 信用减值损失”；比率用“÷”，两边各是一组科目，
@@ -224,16 +283,70 @@ FROM vi_series x JOIN vi_metric_base m ON m.id = x.metric_id
 LEFT JOIN vi_observation_base o ON o.id = x.observation_id
 WHERE m.company_id IS NOT NULL AND m.source_kind <> '自动采集';
 
+-- 腾讯音乐：报表计算指标所用到的披露文件（按公式涉及的科目 × 期间，回溯到 vi_fin_stmt_base.doc_id）
+CREATE OR REPLACE FUNCTION vi_tme_stmt_source_refs(p_company bigint, p_formula text, p_basis text, p_period_end date, p_include_yoy boolean)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  WITH terms AS (
+    SELECT btrim(regexp_replace(btrim(m[2]), '^(利润表|资产负债表|现金流量表)[:：]', '')) AS item,
+           substring(btrim(m[2]) FROM '^(利润表|资产负债表|现金流量表)[:：]') AS stmt
+    FROM unnest(string_to_array(p_formula, '÷')) u(x),
+         regexp_matches(regexp_replace(btrim(x), '^（(.*)）$', '\1'), '([+＋−－-]?)\s*([^+＋−－-]+)', 'g') m
+  ), quarters AS (
+    SELECT extract(year FROM p_period_end)::int - lag AS y, extract(quarter FROM p_period_end)::int AS q
+    FROM generate_series(0, CASE WHEN p_include_yoy THEN 1 ELSE 0 END) AS lag
+  ), periods AS (
+    SELECT (y || 'Q' || q) AS period FROM quarters
+    UNION SELECT (y || 'Q' || (q-1)) FROM quarters WHERE p_basis='单季' AND q>1
+    UNION SELECT ((y-1) || 'Q4') FROM quarters WHERE p_basis='滚动四季度'
+    UNION SELECT ((y-1) || 'Q' || q) FROM quarters WHERE p_basis='滚动四季度'
+  ), docs AS (
+    SELECT DISTINCT f.doc_id
+    FROM terms t
+    JOIN vi_fin_stmt_base f ON f.company_id=p_company AND f.item=t.item
+      AND f.stmt=coalesce(t.stmt, (SELECT min(x.stmt) FROM vi_fin_stmt_base x
+                                   WHERE x.company_id=p_company AND x.item=t.item))
+    JOIN periods p ON p.period=f.period
+    WHERE f.amount IS NOT NULL
+  )
+  SELECT CASE WHEN count(*)=count(s.code) THEN
+    jsonb_agg(jsonb_build_object('number',s.code,'title',s.title,'publisher',s.publisher,'url',s.url)
+              ORDER BY s.code) END
+  FROM docs LEFT JOIN vi_source_base s ON s.id=docs.doc_id
+$function$;
+
 -- 指标数值（只读，给页面读）：每个指标每期每口径一行；“取值”标明是录入的还是报表算的
 CREATE VIEW vi_metric_value AS
 SELECT CASE WHEN x.observation_id IS NOT NULL THEN x.observation_id
             ELSE -(x.metric_id * 1000000 + abs(hashtext(x.basis || '|' || x.period)) % 1000000) END AS id,
        x.metric_id, m.company_id, x.period, x.basis, x.obs_date, x.value, x.yoy, m.unit,
        CASE WHEN x.observation_id IS NULL THEN '报表计算' ELSE '录入' END AS origin,
-       o.summary, o.doc_id, d.title AS doc_title, d.code AS source_number, d.url AS source_url, d.publisher AS source_publisher
-FROM vi_series x JOIN vi_metric_base m ON m.id = x.metric_id
+       o.summary,
+       coalesce(d.id, live_quote.id) AS doc_id,
+       coalesce(d.title, live_quote.title) AS doc_title,
+       coalesce(d.code, live_quote.code) AS source_number,
+       coalesce(d.url, live_quote.url) AS source_url,
+       coalesce(d.publisher, live_quote.publisher) AS source_publisher,
+       CASE WHEN x.observation_id IS NULL AND c.code = '01698.HK'
+            THEN vi_tme_stmt_source_refs(m.company_id, m.formula, x.basis, x.obs_date, x.yoy IS NOT NULL)
+            ELSE NULL::jsonb END AS source_refs
+FROM vi_series x
+JOIN vi_metric_base m ON m.id = x.metric_id
+LEFT JOIN vi_company_base c ON c.id = m.company_id
 LEFT JOIN vi_observation_base o ON o.id = x.observation_id
-LEFT JOIN vi_source_base d ON d.id = o.doc_id;
+LEFT JOIN vi_source_base d ON d.id = o.doc_id
+LEFT JOIN LATERAL (
+  SELECT s.id, s.title, s.code, s.url, s.publisher
+  FROM vi_raw_capture_base r
+  JOIN vi_collector_base k ON k.id = r.collector_id
+  JOIN vi_source_base s ON s.company_id = m.company_id AND s.url = k.url
+  WHERE o.doc_id IS NULL AND m.code = '01698.HK.PRICE' AND r.id = o.raw_capture_id
+  ORDER BY s.id
+  LIMIT 1
+) live_quote ON true;
 
 -- 逐期统计口径与展示口径须同为时点或同为时期，事务结束时检查。
 CREATE OR REPLACE FUNCTION vi_display_basis_guard() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -301,8 +414,9 @@ BEGIN
     RETURNING id INTO mid;
   END IF;
   DELETE FROM vi_observation_base WHERE metric_id = mid AND period IS NOT DISTINCT FROM p_period AND basis IS NOT DISTINCT FROM p_basis;
-  INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, yoy, summary, doc_id, collected_at)
-  VALUES (mid, p_end, p_period, p_basis, p_value, p_yoy, p_summary, p_doc, now())
+  -- 同比不再存列（由 vi_obs_current 按同指标同口径去年同期算）；p_yoy 仅为兼容旧调用保留
+  INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, doc_id)
+  VALUES (mid, p_end, p_period, p_basis, p_value, p_summary, p_doc)
   RETURNING id INTO oid;
   RETURN oid;
 END $$;
@@ -531,14 +645,14 @@ $fn$;
 
 CREATE OR REPLACE FUNCTION vi_ingest() RETURNS TABLE (raw_id bigint, status text) LANGUAGE sql AS $fn$
 WITH c AS (
-  SELECT r.id, k.metric_id, k.url, r.collected_at, x.parsed_date, x.parsed_value, x.decision
+  SELECT r.id, k.metric_id, k.url, x.parsed_date, x.parsed_value, x.decision
   FROM vi_raw_capture_base r
   JOIN vi_raw_capture_calc x ON x.id = r.id
   JOIN vi_collector_base k ON k.id = r.collector_id
   WHERE r.status = '待入库'
 ), ins AS (
-  INSERT INTO vi_observation_base (metric_id, obs_date, value, collected_at, raw_capture_id)   -- 出处＝原始采集记录（→ 采集配置的地址）
-  SELECT metric_id, parsed_date, parsed_value, collected_at, id
+  INSERT INTO vi_observation_base (metric_id, obs_date, value, raw_capture_id)   -- 出处＝原始采集记录（→ 采集配置的地址）
+  SELECT metric_id, parsed_date, parsed_value, id
   FROM c WHERE decision = '可入库'
   RETURNING raw_capture_id
 )

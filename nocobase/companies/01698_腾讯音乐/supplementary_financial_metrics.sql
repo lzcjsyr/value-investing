@@ -39,10 +39,10 @@ WITH periods(period, source_title, fallback_title, has_noncurrent_other_payables
   HAVING count(DISTINCT f.item) FILTER (WHERE f.item <> '其他应付款项及其他负债（非流动）') = 8
      AND (NOT p.has_noncurrent_other_payables OR bool_or(f.item = '其他应付款项及其他负债（非流动）'))
 )
-INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at, doc_id)
+INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, doc_id)
 SELECT b.metric_id, b.obs_date, b.period, '时点', round(b.amount::numeric, 2),
        CASE WHEN r.value > 0 THEN '占过去12个月收入 ' || round((b.amount / r.value * 100)::numeric, 1) || '%。' END,
-       now(), (SELECT s.id FROM vi_source_base s WHERE s.company_id = b.company_id AND s.title IN (b.source_title, b.fallback_title)
+       (SELECT s.id FROM vi_source_base s WHERE s.company_id = b.company_id AND s.title IN (b.source_title, b.fallback_title)
                ORDER BY (s.title = b.source_title) DESC, s.id LIMIT 1)
 FROM balances b
 LEFT JOIN LATERAL vi_stmt_series(b.company_id, '利润表：营业收入') r
@@ -53,20 +53,20 @@ WHERE NOT EXISTS (
 
 -- 生产库已有该公告。全新建库时同时登记原始出处。
 INSERT INTO vi_source_base
-  (company_id, title, source_type, publisher, publish_date, url, reliability, verify_status, summary)
-SELECT c.id, '2026 年第三季度未经审计财务业绩公告', '定期报告', '腾讯音乐', DATE '2026-11-17',
+  (company_id, title, publisher, publish_date, url, verify_status, summary)
+SELECT c.id, '2026 年第三季度未经审计财务业绩公告', '腾讯音乐', DATE '2026-11-17',
        'https://www.sec.gov/Archives/edgar/data/1744676/000095010326017589/dp256931_ex9901.htm',
-       '一级·法定披露', '数值已核对', '含第三季度非 IFRS 净利润调节表及调整后归母净利润。'
+       '数值已核对', '含第三季度非 IFRS 净利润调节表及调整后归母净利润。'
 FROM vi_company_base c
 WHERE c.code = '01698.HK' AND NOT EXISTS (
   SELECT 1 FROM vi_source_base s WHERE s.company_id = c.id AND s.title = '2026 年第三季度未经审计财务业绩公告'
 );
 
 -- 2026Q3 公司披露的归母调整后净利；调节表的调整项是集团税后利润桥的输入。
-INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, yoy, summary, collected_at, doc_id)
-SELECT m.id, DATE '2026-09-30', '2026Q3', '单季', 24.50, 2450.0 / 2405 - 1,
+INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, doc_id)
+SELECT m.id, DATE '2026-09-30', '2026Q3', '单季', 24.50,
        '公司净利润调节表（合并口径）：加回收购摊销2.25亿元、股权激励2.13亿元，扣除投资收益0.61亿元和相关所得税影响0.68亿元；调整后归母净利润24.50亿元。',
-       now(), (SELECT s.id FROM vi_source_base s WHERE s.company_id = m.company_id
+       (SELECT s.id FROM vi_source_base s WHERE s.company_id = m.company_id
                AND s.title = '2026 年第三季度未经审计财务业绩公告' ORDER BY s.id LIMIT 1)
 FROM vi_metric_base m
 WHERE m.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK')

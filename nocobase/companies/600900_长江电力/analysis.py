@@ -11,6 +11,7 @@
   seed.py 在末尾（序列重置之后）把同一段 SQL 写进 seed.sql，空库重建得到同样的结果。
 """
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -527,6 +528,15 @@ RISKS = [
 ]
 
 
+def occurred_at(period, as_of):
+    """迁移 2026-12-03e 的合并规则：period 只是 4 位年份、as_of 是同年非年末日期时，用 as_of 的精确日期。"""
+    if period and re.fullmatch(r'\d{4}', str(period)) and as_of:
+        m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', str(as_of))
+        if m and int(m.group(1)) == int(period) and f'{m.group(2)}-{m.group(3)}' != '12-31':
+            return str(as_of)
+    return period
+
+
 def statements(verification=None):
     out = ['-- 长江电力 · 商业模式分析（companies/600900_长江电力/analysis.py 生成，可重复执行）']
     for fid, f in FACT_UPDATES.items():
@@ -543,9 +553,9 @@ def statements(verification=None):
     out.append(f"DELETE FROM vi_issue_base WHERE company_id = {CO} AND code IN ({', '.join(lit(i[0]) for i in ISSUES)});")
     out.append(f"DELETE FROM vi_change_log_base WHERE company_id = {CO} AND title IN ({', '.join(lit(c['title']) for c in CHANGES)});")
     # 来源、事实卡
-    out.append(_ins('source', [dict(company_id=Raw(CO), title=s[0], source_type=s[1], publisher=s[2], publish_date=s[3], reliability=s[4],
-                                    verify_status=s[5], retrieved_on=TODAY, summary=s[6], limitations=s[7]) for s in SOURCES]))
-    out.append(_ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], period=f[5], as_of=f[6],
+    out.append(_ins('source', [dict(company_id=Raw(CO), title=s[0], publisher=s[2], publish_date=s[3],
+                                    verify_status=s[5], summary=s[6], notes=s[7]) for s in SOURCES]))
+    out.append(_ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], occurred_at=occurred_at(f[5], f[6]),
                                   verify_status=f[7], source_id=_src(f[8]), notes=f[9]) for f in FACTS]))
     out.append(_link('judgment', 'facts', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
     # 竞争壁垒

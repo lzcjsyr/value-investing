@@ -2,11 +2,10 @@ BEGIN;
 LOCK TABLE vi_source_base IN SHARE ROW EXCLUSIVE MODE;
 
 INSERT INTO vi_source_base
-  (company_id,title,publisher,publish_date,url,source_type,classification,material_type,
-   source_category,reliability_grade,verify_status,summary,limitations)
+  (company_id,title,publisher,publish_date,url,classification,verify_status,summary,notes)
 SELECT c.id,'中金公司：在线音乐深度观察（公开摘录与图表）','中金公司',DATE '2026-09-07',
        'https://finance.sina.com.cn/stock/stockzmt/2026-09-09/doc-inirense5761690.shtml',
-       '券商研报','外部研究','研究报告','第三方发布','二级·有条件采信','已读原文',
+       '外部研究','已读原文',
        '中金公司发布的公开摘录，含图 5 订阅 ARPPU 对比、图 8 Deezer AI 音乐、图 9 腾讯音乐 AI 新歌入库、图 10 付费墙估计。',
        '新浪转载的是研报公开摘录。除报告明确列为公司披露的项目外，图中部分数据是中金估算。公开摘录不包含历史底稿中逐项引用的原会议纪要和完整三家平台表。'
 FROM vi_company_base c
@@ -27,7 +26,7 @@ WITH reviewed(fact_title, former_source, finding) AS (VALUES
 UPDATE vi_fact_base f
 SET source_id=report.id,
     notes=concat_ws(E'\n',nullif(f.notes,''),r.finding,
-      '原引用：'||r.former_source||'（'||old_source.source_number||'）。')
+      '原引用：'||r.former_source||'（'||old_source.code||'）。')
 FROM reviewed r
 JOIN vi_company_base c ON c.code='01698.HK'
 JOIN vi_source_base report ON report.company_id=c.id AND report.title='中金公司：在线音乐深度观察（公开摘录与图表）'

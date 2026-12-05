@@ -47,7 +47,7 @@ SET title = '腾讯音乐行情数据来源',
     publisher = '香港交易所',
     url = 'https://www.hkex.com.hk/eng/stat/smstat/dayquot/qtn.asp',
     summary = '港股收盘价采用港交所主板每日行情 01698 的 CLOSING 栏，港元、不复权。',
-    limitations = concat_ws(E'\n',
+    notes = concat_ws(E'\n',
         '历史港股日线经腾讯行情补录，旧港元兑人民币报价取自腾讯行情。研究记录中引用的美股价格对应纽交所 TME。',
         CASE WHEN m.has_verified_batch
              THEN '2026-09-29 至 2026-10-22 已保存的 16 条收盘价逐日与港交所原表吻合。其余历史补数待逐日核对。'
@@ -62,7 +62,7 @@ UPDATE vi_source_base s
 SET publisher = '腾讯音乐娱乐集团',
     url = 'https://www.sec.gov/edgar/browse/?CIK=1744676',
     summary = '腾讯音乐各期资产负债表、利润表及现金流量表源于公司正式披露。年度以 Form 20-F 的经审计合并报表为准。季度采用公司业绩公告或披露更完整的中期报表。',
-    limitations = concat_ws(E'\n',
+    notes = concat_ws(E'\n',
         '历史数据曾经东方财富及 AKShare 汇编，以港股格式为主，2017—2018 年使用美股格式。旧记录中 2024、2025 年数据已与业绩公告核对。部分季度仅披露简明现金流，未披露明细留空。',
         '历史模型口径：股东现金回报为实付现金股息加现金回购。货币资金含现金、现金等价物及定期存款。带息负债含应付票据、租赁负债及借款。投资收益为利息收入与其他收益净额之和。2017—2020 年第四季度付费用户缺数。2025 年归母净利含 UMG 实物分派视同处置收益 23.7 亿元。')
 FROM tme_source_merge m

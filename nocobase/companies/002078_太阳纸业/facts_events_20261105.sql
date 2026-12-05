@@ -56,18 +56,18 @@ UPDATE vi_fact_base SET statement = statement || '有效税率逐年上升（所
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND title IN ('税收优惠到期时间表', '税收优惠陆续到期') AND statement NOT LIKE '%四季度补提%';
 
 -- 2c. 年度口径备注：通用口径并入数据来源；基地投产事件合成一条定性事实
-INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
-SELECT c.id, '太阳纸业历史年度数据口径（2014—2025）', '数据库取数', 'Wind、年报产销量表、岗底斯知识库', '三级·第三方数据', '数值已核对',
+INSERT INTO vi_source_base (company_id, title, publisher, verify_status, summary, notes)
+SELECT c.id, '太阳纸业历史年度数据口径（2014—2025）', 'Wind、年报产销量表、岗底斯知识库', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',
   '财务数据：Wind（2026-10-22 取数），之后由三大报表（新浪财报）按报表公式计算。销量：年报“产销量”表，纸制品＋浆（浆不含内部消耗）；2016—2017 年取自 2017 年年报产销量表（岗底斯知识库原文片段：2016 年纸 230、浆 77 万吨，2017 年纸 279、浆 81 万吨），2019 年取自 2020 年年报对比列，2018 年为券商研报转引（纸 297＋浆 103 万吨），2014、2015 年待补。'
   || '一次性项目：2015 年处置联营企业股权损失约 1.46 亿元（投资收益为负）；2017 年少数股东损益 2.26 亿元（非全资子公司盈利较多）；2023 年有效税率 6.6%（老挝等免税）。2025 年为模型基准年，每股股息＝中期 0.10＋年度 0.20 元。'
 FROM vi_company_base c
 WHERE c.code = '002078.SZ' AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id = c.id AND s.title = '太阳纸业历史年度数据口径（2014—2025）');
 
-INSERT INTO vi_fact_base (company_id, title, category, statement, period, as_of, verify_status, source_id)
+INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, verify_status, source_id)
 SELECT c.id, '主要基地投产历程（2019—2026）', '资本开支',
   '老挝基地 2019 年前后陆续投产（再生纤维浆板、包装纸、溶解浆）；广西北海基地 2021 年投产（当年营收 +48%）；南宁项目 2023 年下半年起分期投产，2025 年下半年 100 万吨包装纸等项目投产；2026 年颜店 14 万吨特种纸二期（1 月）、70 万吨高档包装纸 PM47（8 月）、60 万吨漂白化学浆（9 月）投产。',
-  '2019—2026', '2026-09-30', '待核验', s.id
+  '2019—2026', '待核验', s.id
 FROM vi_company_base c LEFT JOIN vi_source_base s ON s.company_id = c.id AND s.title = '太阳纸业历史年度数据口径（2014—2025）'
 WHERE c.code = '002078.SZ' AND NOT EXISTS (SELECT 1 FROM vi_fact_base f WHERE f.company_id = c.id AND f.title IN ('主要基地投产历程（2019—2026）', '基地投产历程'));
 
@@ -79,8 +79,8 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ')
        OR title ~ '^\d{4} 年度数据口径与说明$');
 
 -- 3. 事项
-INSERT INTO vi_event_base (company_id, name, status, period, summary)
-SELECT c.id, v.name, v.status, v.period, v.summary
+INSERT INTO vi_event_base (company_id, name, status, occurred_at, summary)
+SELECT c.id, v.name, v.status, v.occurred_at, v.summary
 FROM vi_company_base c, (VALUES
   ('林浆纸一体化与成本优势', '跟踪中', '2019—2026',
    '太阳纸业把最贵的原料（木浆）自己做，木浆自给率六成以上，加上热电联产和老挝自有林地，单位成本低于外购浆的同业。管理层说没有自产浆文化纸很难盈利，已把约 100 万吨文化纸产能转产包装纸。2026 年浆价下跌，但纸价跌得更多（胶版纸期货低于针叶浆期货），自制浆的价值反而更大；同口径毛利率领先同业中位数 6—9 个百分点（跟踪脚本）。'),
@@ -104,10 +104,10 @@ FROM vi_company_base c, (VALUES
    '2026 年限制性股票激励以 2025 年扣非归母为基数，考核 2026—2028 年增长不低于 10%、20%、30%，管理层称是年化最低目标；激励费用计入经常性损益。第一大客户为关联方（集团白卡纸业务，约占收入 11%），化学浆、化机浆主要卖给它。'),
   ('卖方观点与估值参照', '跟踪中', '2026',
    '卖方一致预期 2026—2028 年归母净利逐年增长，普遍假设箱板纸提价、文化纸见底；PB 处于近十年低分位。低估值是周期底部的定价，不等于便宜；估值以本框架的模型为准。')
-) v(name, status, period, summary)
+) v(name, status, occurred_at, summary)
 WHERE c.code = '002078.SZ'
 ON CONFLICT (company_id, name) DO UPDATE SET status = EXCLUDED.status,
-  period = EXCLUDED.period, summary = EXCLUDED.summary;
+  occurred_at = EXCLUDED.occurred_at, summary = EXCLUDED.summary;
 
 -- 4. 侧面：旧标题 → 新的短名称、所属事项（新旧标题都认，可重复执行）
 CREATE TEMP TABLE sun_facet (old_title text, title text, event text) ON COMMIT DROP;

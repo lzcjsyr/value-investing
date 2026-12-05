@@ -67,8 +67,8 @@ WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') A
 -- （2026-11-11 估值重构：估值模型已删除，股本说明在公司备注里）
 
 -- 2c. 年度口径备注：并入数据来源
-INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
-SELECT c.id, '中国建筑历史年度数据口径（2014—2025）', '数据库取数', '东方财富 F10、年报', '三级·第三方数据', '数值已核对',
+INSERT INTO vi_source_base (company_id, title, publisher, verify_status, summary, notes)
+SELECT c.id, '中国建筑历史年度数据口径（2014—2025）', '东方财富 F10、年报', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',
   '财务数据：东方财富 F10（2026-10-22 取数），之后由三大报表（新浪财报）按报表公式计算；归母净资产为普通股口径（已扣除母公司永续债与优先股等其他权益工具）；带息负债＝短期借款＋一年内到期非流动负债＋长期借款＋应付债券＋租赁负债。'
   || '新签合同总额：2014—2016 年未取得；2019 年 28,687 亿元为推算（建筑 24,863＋地产约 3,824，与 2020 年“3.2 万亿元、+11.6%”一致）；2020 年＝建筑 27,721＋地产 4,287；2021 年取年报致辞“3.53 万亿元”的取整数。'
@@ -83,8 +83,8 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH')
        OR title ~ '^\d{4} 年度数据口径与说明$');
 
 -- 3. 事项
-INSERT INTO vi_event_base (company_id, name, status, period, summary)
-SELECT c.id, v.name, v.status, v.period, v.summary
+INSERT INTO vi_event_base (company_id, name, status, occurred_at, summary)
+SELECT c.id, v.name, v.status, v.occurred_at, v.summary
 FROM vi_company_base c, (VALUES
   ('新签与市场份额', '跟踪中', '2013—2026',
    '全国建筑业新签合同额 2023 年起连续下降，中国建筑的新签基本持平，份额从 2024 年约 12% 升到 2025 年约 13%，八大建筑央企合计已接近一半。订单结构转向工业厂房、能源工程、数据中心和境外，住宅占房建订单约两成，政府背景业主占四成以上。'),
@@ -112,10 +112,10 @@ FROM vi_company_base c, (VALUES
    '与中国中铁、铁建、交建、电建、中冶相比，中国建筑毛利率略低（房建占比高），但 ROE 一直更高、垫资强度更低；PB 与同业相近。同口径比率见跟踪脚本的同业指标。'),
   ('卖方观点与估值参照', '跟踪中', '2026',
    '中报后卖方几乎全部下调 2026 年盈利预测；PB 约 0.37 倍、PE 约 5 倍、股息率约 6%。这些是外部参照，估值以本框架的模型为准。')
-) v(name, status, period, summary)
+) v(name, status, occurred_at, summary)
 WHERE c.code = '601668.SH'
 ON CONFLICT (company_id, name) DO UPDATE SET status = EXCLUDED.status,
-  period = EXCLUDED.period, summary = EXCLUDED.summary;
+  occurred_at = EXCLUDED.occurred_at, summary = EXCLUDED.summary;
 
 -- 4. 侧面
 CREATE TEMP TABLE cs_facet (old_title text, title text, event text) ON COMMIT DROP;

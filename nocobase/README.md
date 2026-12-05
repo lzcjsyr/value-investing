@@ -1,23 +1,23 @@
-# 价值投资研究工作台（NocoBase 本机版）
+# 价值投资研究工作台（NocoBase 3 本机版）
 
-> 3.x 的本机部署、账号、数据库和回滚步骤见 [迁移与启动](workbench/MIGRATION.md)。下文记录 2.x 的旧版使用方法和改动历史。
+> 本机部署、账号和数据库步骤见 [迁移与启动](workbench/MIGRATION.md)。下文记录使用方法、数据结构与改动历史。
 
-在本机 Docker 中运行的 NocoBase＋PostgreSQL。数据结构是一套**可复用的价值投资框架**，现在研究五家公司：长江电力（600900.SH）、太阳纸业（002078.SZ）、中国建筑（601668.SH）、腾讯音乐（01698.HK）、小米集团（01810.HK），在菜单里分列为独立项目。飞书已停用（2026-10-21）。
+在本机 Docker 中运行的 NocoBase 3＋PostgreSQL。数据结构是一套**可复用的价值投资框架**，现在研究五家公司：长江电力（600900.SH）、太阳纸业（002078.SZ）、中国建筑（601668.SH）、腾讯音乐（01698.HK）、小米集团（01810.HK），在菜单里分列为独立项目。飞书已停用（2026-10-21）。
 
 ## 启动与访问
 
 ```sh
 cd ~/Desktop/二级市场/价值投资/nocobase
-docker compose --profile legacy up -d app  # 启动旧版（需先停占用 13000 的新版）
-docker compose --profile legacy stop app  # 停止旧版
-VI_DB_NAME=nocobase ./backup.sh  # 导出旧版数据库备份
+docker compose up -d workbench        # 启动工作台
+docker compose stop workbench         # 停止工作台
+./backup.sh                           # 导出研究库备份
 ./psql.sh -c "select * from vi_valuation"   # 直接查库
 ```
 
 - 地址：http://localhost:13000 。只监听本机。
-- 管理员：admin@nocobase.com。初始密码是 NocoBase 默认值，请在右上角个人设置里修改。
+- 管理员：admin@nocobase.com。初始密码保存在 `workbench/.admin-login`，登录后可在右上角个人设置里修改。
 - 电脑关机、休眠或 Docker 未运行时，网站和定时采集都不工作；错过的定时点不会补跑。
-- `storage/`（运行数据）、`backups/`（数据库备份）、`.env` 均由 Git 忽略。移动目录前先停止容器。
+- `storage/`（PostgreSQL 数据文件）、`backups/`（数据库备份）、`.env`、`workbench/.admin-login` 均由 Git 忽略。移动目录前先停止容器。
 
 ## 目录
 
@@ -25,12 +25,12 @@ VI_DB_NAME=nocobase ./backup.sh  # 导出旧版数据库备份
 
 | 路径 | 内容 |
 |---|---|
-| `framework/` | **框架层**（可复用）：数据结构定义、SQL 公式、页面与工作流生成脚本。说明见 `framework/README.md` |
+| `framework/` | **框架层**（可复用）：数据结构定义、SQL 公式与数据工具脚本。说明见 `framework/README.md` |
 | `macro/` | 宏观数据的种子（利率、汇率、商品；从零重建时第一个灌入），说明见 `macro/README.md` |
 | `companies/600900_长江电力/` | 长江电力的种子数据（`data/` 与 `analysis.py`，`seed.py` 生成 `seed.sql`） |
 | `companies/002078_太阳纸业/` | 太阳纸业的种子数据、行情文件和原始资料，研究手册见 [投资逻辑与工作台手册](companies/002078_太阳纸业/docs/投资逻辑与工作台手册.md) |
 | `backups/` | 按时间保存的本机 PostgreSQL 压缩备份 |
-| `storage/` | NocoBase 与 PostgreSQL 的数据文件（勿手动修改） |
+| `storage/` | PostgreSQL 的数据文件（勿手动修改） |
 
 数据库里还有一个 `archive_feishu` schema（飞书迁移结构的原始数据）。自 2026-10-24 起项目完全独立：种子、页面、公式、工作流都不读取它，可以删除。
 
@@ -72,26 +72,18 @@ VI_DB_NAME=nocobase ./backup.sh  # 导出旧版数据库备份
 
 ## 备份与恢复
 
-在 `nocobase/` 下运行 `./backup.sh`。每次只生成一个 `backups/nocobase_YYYYMMDD_HHMMSS.sql.gz`，时间为北京时间。文件名即可按时间排序。脚本检查压缩完整性后才保存成正式文件。迁移或批量导入前建议做一份。
+在 `nocobase/` 下运行 `./backup.sh`。每次只生成一个 `backups/vi_workbench_YYYYMMDD_HHMMSS.sql.gz`，时间为北京时间。文件名即可按时间排序。脚本检查压缩完整性后才保存成正式文件。迁移或批量导入前建议做一份。
 
 恢复时选定一个已知可用的备份。从 `nocobase/` 在 Bash 或 zsh 里运行以下命令，SQL 会替换当前工作台数据库里的对象及数据，请先确认目标库。
 
 ```sh
 set -o pipefail
-archive=backups/nocobase_YYYYMMDD_HHMMSS.sql.gz
+archive=backups/vi_workbench_YYYYMMDD_HHMMSS.sql.gz
 gzip -t "$archive" &&
   gzip -dc "$archive" | ./psql.sh --single-transaction --file=-
 ```
 
-本机备份包含数据库中的公司数据、账号、页面和工作流。上传附件保存在 `storage/uploads/`。需要跨机器完整恢复时，使用下方包含附件和应用配置的加密备份。
-
-### GitHub 加密云端备份
-
-私有仓库：https://github.com/lzcjsyr/nocobase-value-investing-backup
-
-系统完整加密包保存在仓库 Releases，恢复说明和备份工具保存在仓库主页。运行 `python3 ../nocobase-value-investing-backup/backup.py create --upload` 可导出、隔离恢复验证、加密并上传一份新快照。
-
-解密密钥单独保存在 `~/.config/nocobase-github-backup/backup-key.txt`，需另存密码管理器或离线介质，不随备份上传。
+本机备份包含研究库里的公司数据。工作台的账号、应用配置和运行数据另存于 `workbench/config.yml` 与 Compose 的 `workbench_state` 卷；需要跨机器完整恢复时，连同这两个位置和本机数据库连接配置一起保管。
 
 ## 业务数据与财务数据分域（2026-10-26）
 
@@ -112,7 +104,7 @@ gzip -t "$archive" &&
 - **重要事实取消“相关指标”（2026-10-27）**：事实只写文字、关联数据来源；看某个数的趋势到「预测与估值 / 重点指标」。原 17 条关联存档在 `checks/fact_metric_20261027/`，迁移 `framework/sql/migrations/2026-10-27_fact_drop_metric.sql`。
 - **历史年度表取消**：它的数本来就来自指标，表里只剩口径说明和备注。现在 `vi_fin_history` 是只读视图（指定指标的年度值透视成“年份 × 字段”，年份为有数据的最近 12 年，业务量自动换算成公司表的单位），财务模型页、自动检查、驾驶舱照常读它；53 条年度备注转成重要事实（“<年> 年度数据口径与说明”），口径变化年份记在公司表（长江电力 2016、2023，跨这些年不算同比）。
 - **「预测与估值 / 重点指标」**：原历史年度的位置，也是公司指标的唯一入口（「数据底稿 / 指标」已取消）。“模型数据”是财务模型用到的 20 个历史财务指标（按模型列的顺序），“跟踪指标”是假设依据与风险关联的指标，“其他指标”是其余的（分部数据、行情、用到的宏观数据）；新建指标也在这里。数据底稿只放原始材料：业务数据、财务数据、重要事实、数据来源。
-- **点开任何指标**（重点指标、宏观数据 / 指标）：趋势图（按口径切换，默认展示口径、最近 5 年）、逐期数据（标明录入还是报表计算）、录入一期（报表计算的指标录入的数会覆盖同期算出的数）。脚本在 `framework/metric_detail.py`，读只读视图 `vi_metric_value`。
+- **点开任何指标**（重点指标、宏观数据 / 指标）：趋势图（按口径切换，默认展示口径、最近 5 年）、逐期数据（标明录入还是报表计算）、录入一期（报表计算的指标录入的数会覆盖同期算出的数）。数据读只读视图 `vi_metric_value`。
 - **重复指标合并**：腾讯音乐“在线音乐付费用户”、小米“全球月活跃用户”各有两三个拆开的指标，已合成一个（单位统一为百万人）。
 - 核对：估值、分部加总、95 项自动检查与改动前完全一致；年度数据只有小米 2018 年 ROE 与两项同比新算出（补出了 2015—2017 年）。
 - **备份修复**：`backup.sh` 在导出末尾刷新两个计算缓存，报表计算函数固定查找路径；当前恢复步骤见上方「备份与恢复」。此前的备份恢复后需要手动执行 `REFRESH MATERIALIZED VIEW vi_stmt_cache; REFRESH MATERIALIZED VIEW vi_fin_history_cache;`（若函数报找不到表，先重跑 `framework/sql/02_calc.sql`）。

@@ -47,8 +47,8 @@ WHERE f.company_id = 1 AND f.title = x.title;
 -- （2026-11-11 估值重构：估值模型已删除，股本说明在公司备注里）
 
 -- 2c. 年度口径备注：并入数据来源
-INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
-SELECT 1, '长江电力历史年度数据口径（2014—2025）', '数据库取数', 'Wind、岗底斯知识库、年报', '三级·第三方数据', '数值已核对',
+INSERT INTO vi_source_base (company_id, title, publisher, verify_status, summary, notes)
+SELECT 1, '长江电力历史年度数据口径（2014—2025）', 'Wind、岗底斯知识库、年报', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',
   '口径变化：2014—2015 年为重组前（三峡、葛洲坝）；2016—2022 年为四站（溪洛渡、向家坝 2016 年注入）；2023 年起为六站全口径（乌东德、白鹤滩 2023 年初并表）。数据为当年披露口径，空缺项 2026-10-21 由 Wind 补齐（原有值未改），营业成本、归母净资产 2026-10-22 由岗底斯知识库（年报原文片段）补，2023—2025 年利润总额、所得税、少数股东、权益法收益、投资分红、净借款、货币资金取自岗底斯。'
   || '特殊处理：2015、2016 年双档派息（重组前股东／新股东），每股股息不填、见分红总额；2015 年末归母净资产不填（2017 年报列示的 1,207.66 亿元为川云公司并表后的追溯调整数）；2014—2015 年营业成本待补；2018 年营业成本按评级报告毛利率 62.89% 推算；2019 年偏枯；2022 年特枯（六站运营口径发电量 1,855.80 亿千瓦时）；2024 年偏丰、发电量 +7.11%，带息负债旧表口径 2,994.54、Wind 口径 2,974.63；2025 年为模型基期，总发电量 3,097.35 亿千瓦时，带息负债取 Wind 口径（含租赁负债、不含其他流动负债）。'
@@ -60,8 +60,8 @@ WHERE company_id = 1
   AND (title IN ('2026 年上半年经营要点', '总股本 244.68 亿股') OR title ~ '^\d{4} 年度数据口径与说明$');
 
 -- 3. 事项
-INSERT INTO vi_event_base (company_id, name, status, period, summary)
-SELECT 1, v.name, v.status, v.period, v.summary
+INSERT INTO vi_event_base (company_id, name, status, occurred_at, summary)
+SELECT 1, v.name, v.status, v.occurred_at, v.summary
 FROM (VALUES
   ('电价机制与市场化', '跟踪中', '2003—2026',
    '葛洲坝按成本加成、三峡按落地倒推定价，不参与市场化交易；溪洛渡、向家坝、乌东德为倒推电价加市场化，白鹤滩过渡期后全部市场化，乌东德、白鹤滩注入后市场化电量约四成。受电省份 2026 年年度长协大幅下降（江苏、浙江每千瓦时降约 7 分），但公司外送电的平均电价上半年基本平稳。'),
@@ -87,9 +87,9 @@ FROM (VALUES
    '与华能水电、国投电力、川投能源、桂冠电力相比，长江电力毛利率与 ROE 更高（ROE 约 16% 对同业约 11%），资产负债率相当，回报高不是靠杠杆。同口径比率见跟踪脚本的同业指标。'),
   ('估值参照', '跟踪中', '2025—2026',
    '卖方口径 2026 年 PE 约 18—19 倍、股息率约 3.6%—3.7%，近十年 PE 区间 14—29 倍；股价自 2025 年 7 月高点回落、跑输大盘。这些是外部参照，估值以本框架的模型为准。')
-) v(name, status, period, summary)
+) v(name, status, occurred_at, summary)
 ON CONFLICT (company_id, name) DO UPDATE SET status = EXCLUDED.status,
-  period = EXCLUDED.period, summary = EXCLUDED.summary;
+  occurred_at = EXCLUDED.occurred_at, summary = EXCLUDED.summary;
 
 -- 4. 侧面
 CREATE TEMP TABLE cy_facet (old_title text, title text, event text) ON COMMIT DROP;

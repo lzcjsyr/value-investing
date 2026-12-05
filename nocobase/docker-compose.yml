@@ -22,7 +22,7 @@ services:
     env_file:
       - path: ./workbench/.env.local
         required: false
-      - path: ./storage/v3-migration/admin-login
+      - path: ./workbench/.admin-login
         required: false
     environment:
       VI_DB_HOST: postgres
@@ -36,26 +36,6 @@ services:
     ports:
       - "127.0.0.1:${WORKBENCH_PORT:-13000}:13000"
 
-  app:
-    profiles: [legacy]
-    image: nocobase/nocobase:2.2.29
-    restart: unless-stopped
-    networks: [nocobase]
-    depends_on: [postgres]
-    environment:
-      - APP_KEY=${APP_KEY}
-      - DB_DIALECT=postgres
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_DATABASE=nocobase
-      - DB_USER=nocobase
-      - DB_PASSWORD=${DB_PASSWORD}
-      - TZ=Asia/Shanghai
-    volumes:
-      - ./storage:/app/nocobase/storage
-    ports:
-      - "127.0.0.1:13000:80"
-
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -63,7 +43,7 @@ services:
     networks: [nocobase]
     environment:
       POSTGRES_USER: nocobase
-      POSTGRES_DB: nocobase
+      POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       TZ: Asia/Shanghai
     volumes:

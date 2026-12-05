@@ -85,18 +85,18 @@ FROM xm_fact_text x
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title = x.title;
 
 -- 2b. 年度口径备注：通用口径并入数据来源；资本运作事件合成一条定性事实
-INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
-SELECT c.id, '小米集团历史年度数据口径（2018—2025）', '数据库取数', '东方财富港股报表、业绩公告', '三级·第三方数据', '数值已核对',
+INSERT INTO vi_source_base (company_id, title, publisher, verify_status, summary, notes)
+SELECT c.id, '小米集团历史年度数据口径（2018—2025）', '东方财富港股报表、业绩公告', '数值已核对',
   '历史年度（财务模型历史一侧）的数据来源与口径。',
   '财务数据：东方财富港股格式（国际财务报告准则）。“分红总额”为当年回购金额（小米不派现金股息）；“投资收益”＝投资公允价值变动＋其他收益净额；货币资金＝现金及等价物＋定期存款＋受限制现金（不含短期投资与理财，公司口径的“现金储备”更大）；带息负债＝短期借款＋长期借款（含可换股债券，不含租赁）。'
   || '一次性项目：2018 年利润含可转换可赎回优先股公允价值变动约 125 亿元、上市相关一次性股权激励约 100 亿元；2022 年行业萧条（收入 −14.7%、出货 −20.9%）；智能电动汽车等创新业务费用 2022 年 31、2023 年 67 亿元；2024 年汽车及 AI 分部经营亏损约 71.5 亿元；2025 年归母含投资公允价值收益 133.1 亿元，为模型基准年。'
 FROM vi_company_base c
 WHERE c.code = '01810.HK' AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id = c.id AND s.title = '小米集团历史年度数据口径（2018—2025）');
 
-INSERT INTO vi_fact_base (company_id, title, category, statement, period, as_of, verify_status, source_id)
+INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, verify_status, source_id)
 SELECT c.id, '上市与资本运作历程（2018—2025）', '治理',
   '2018 年 7 月在港交所上市（同股不同权）；2020 年 12 月按每股 23.70 港元配售 10 亿股，并发行 6 亿美元 2030 年票据与 8.55 亿美元 2027 年可换股债券；2021 年 3 月宣布造车，7 月发行 8 亿美元 2031 年票据与 4 亿美元 2051 年绿色债券；2024 年 4 月汽车开始交付；2025 年 3 月按每股 53.25 港元配售 8 亿股。小米不派现金股息，股东回报靠回购。',
-  '2018—2025', '2025-12-31', '待核验', s.id
+  '2018—2025', '待核验', s.id
 FROM vi_company_base c LEFT JOIN vi_source_base s ON s.company_id = c.id AND s.title = '小米集团历史年度数据口径（2018—2025）'
 WHERE c.code = '01810.HK' AND NOT EXISTS (SELECT 1 FROM vi_fact_base f WHERE f.company_id = c.id AND f.title IN ('上市与资本运作历程（2018—2025）', '上市与资本运作历程'));
 
@@ -118,8 +118,8 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK')
        OR title ~ '^\d{4} 年度数据口径与说明$');
 
 -- 3. 事项
-INSERT INTO vi_event_base (company_id, name, status, period, summary)
-SELECT c.id, v.name, v.status, v.period, v.summary
+INSERT INTO vi_event_base (company_id, name, status, occurred_at, summary)
+SELECT c.id, v.name, v.status, v.occurred_at, v.summary
 FROM vi_company_base c, (VALUES
   ('存储涨价与手机毛利率', '跟踪中', '2025—2027',
    '2025 年下半年起存储（DRAM、NAND）大幅涨价，低端机型存储占物料成本从约三成升到六成以上，小米是前五大厂商中受影响最大的。手机毛利率从 2024 年约 12.6% 降到 2026 年二季度 8.5%，专家估计 2026 年手机硬件亏损 80—100 亿元、靠 IoT 与互联网托底。管理层称内存涨价三季度中途放缓、四季度缓涨。'),
@@ -151,10 +151,10 @@ FROM vi_company_base c, (VALUES
    '自 2021 年 12 月起印度税务、外汇等部门调查小米印度，部分银行账户被扣押，截至 2026 年 6 月底约 35 亿元人民币受限，案件在听证阶段，公司未计提重大拨备；未见 2026 年判决或和解的报道（待办 Q09）。'),
   ('卖方观点与估值参照', '跟踪中', '2026',
    '卖方普遍用分部估值：高盛核心业务 EV/NOPAT 16 倍、汽车 1.6 倍市销率，申万宏源主业 25 倍、汽车及 AI 0.7 倍市销率；2026—2028 年归母净利预测约 280—290、370、435—447 亿元。这些是外部参照，估值以本框架的模型为准。')
-) v(name, status, period, summary)
+) v(name, status, occurred_at, summary)
 WHERE c.code = '01810.HK'
 ON CONFLICT (company_id, name) DO UPDATE SET status = EXCLUDED.status,
-  period = EXCLUDED.period, summary = EXCLUDED.summary;
+  occurred_at = EXCLUDED.occurred_at, summary = EXCLUDED.summary;
 
 -- 4. 侧面
 CREATE TEMP TABLE xm_facet (old_title text, title text, event text) ON COMMIT DROP;

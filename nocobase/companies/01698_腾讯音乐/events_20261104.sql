@@ -2,8 +2,8 @@
 -- 1. 建 13 个事项（短名称＋简介）；2. 原来混在一条里的“解除独家版权（2021）”与“喜马拉雅收购获批（2026）”拆成两个侧面；
 -- 3. 每条定性事实改成短的侧面名称并挂到事项下（“续费率与付费墙”不挂事项）；4. 修正一处引用已删除事实卡的文字。
 
-INSERT INTO vi_event_base (company_id, name, status, period, summary)
-SELECT c.id, v.name, v.status, v.period, v.summary
+INSERT INTO vi_event_base (company_id, name, status, occurred_at, summary)
+SELECT c.id, v.name, v.status, v.occurred_at, v.summary
 FROM vi_company_base c, (VALUES
   ('喜马拉雅收购', '跟踪中', '2026',
    '2026 年 5 月收购长音频平台喜马拉雅，总对价约 140 亿元（现金约 86 亿元，其余为股份），形成商誉约 92 亿元。市场监管总局附条件批准，限制期五年，涉及免费内容比例和非独家授权。5 月 18 日起并表；并表后“订阅收入”改称“会员服务”并包含长音频会员，与 2025 年及以前不完全可比。整合进行中：长音频放进超级会员权益，7 月起按集团统一的投放回报标准恢复喜马拉雅投放。'),
@@ -29,16 +29,16 @@ FROM vi_company_base c, (VALUES
    '中报后卖方对 2026—2028 年经调整归母净利的预测相当集中；卖方给的估值倍数在 9—17 倍之间，同业网易云约 10 倍，而按估值模型口径，市场给主营的隐含倍数明显更低。这些是外部参照，估值以本框架的模型为准。'),
   ('同业对比', '跟踪中', '2023—2026',
    '与网易云音乐、Spotify 相比，腾讯音乐付费率较低，但毛利率更高，差距来自国内上游更分散、版权成本占比更低。网易云 2026 年上半年收入与会员增速放缓，销售费用率上升。')
-) v(name, status, period, summary)
+) v(name, status, occurred_at, summary)
 WHERE c.code = '01698.HK'
 ON CONFLICT (company_id, name) DO UPDATE SET status = EXCLUDED.status,
-  period = EXCLUDED.period, summary = EXCLUDED.summary;
+  occurred_at = EXCLUDED.occurred_at, summary = EXCLUDED.summary;
 
 -- 拆分：原来一条里讲了两件事（2021 年解除独家版权；2026 年喜马拉雅收购获批）
-INSERT INTO vi_fact_base (company_id, title, category, statement, period, as_of, verify_status, source_id)
+INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, verify_status, source_id)
 SELECT f.company_id, '解除独家版权', '政策',
   '2021 年 7 月市场监管总局责令腾讯解除独家音乐版权，此后各平台不能再靠独家曲库锁定用户。',
-  '2021', '2021-07-24', f.verify_status, f.source_id
+  '2021-07-24', f.verify_status, f.source_id
 FROM vi_fact_base f
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK')
   AND f.title = '监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准'
@@ -58,7 +58,7 @@ BEGIN
 END
 $copy$;
 UPDATE vi_fact_base SET statement = '2026 年 5 月市场监管总局附加限制性条件批准腾讯音乐收购喜马拉雅，限制期五年，涉及免费内容比例和非独家授权等（中金月度交流转述，公告原文未下载）。',
-  period = '2026', as_of = '2026-05-18'
+  occurred_at = '2026-05-18'
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK')
   AND title = '监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准';
 

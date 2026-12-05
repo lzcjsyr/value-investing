@@ -24,6 +24,17 @@ def lit(v):
     return 'NULL' if v is None else "'" + str(v).replace("'", "''") + "'"
 
 
+def occurred_at(period, as_of):
+    """定性事实/事项的发生时间：迁移 2026-12-03e 的合并规则——
+    period 只是 4 位年份、as_of 是同年非年末日期时用 as_of 的精确日期，否则保留 period。"""
+    import re
+    if period and re.fullmatch(r'\d{4}', str(period)) and as_of:
+        m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', str(as_of))
+        if m and int(m.group(1)) == int(period) and f'{m.group(2)}-{m.group(3)}' != '12-31':
+            return str(as_of)
+    return period
+
+
 def metric(co, m):
     owner = 'company_id IS NULL' if m.get('macro') else f'company_id = {co}'
     return (f"(SELECT id FROM vi_metric_base WHERE {owner} AND name = {lit(m['name'])} "
@@ -87,16 +98,16 @@ def track_statements(co, path):
                    f"AND unit IS NOT DISTINCT FROM {lit(o['unit'])})")
             yoy = 'NULL' if o.get('yoy') is None else repr(o['yoy'])
             out.append(f"DELETE FROM vi_observation_base WHERE metric_id = {mid} AND period = {lit(o['period'])} AND basis = {lit(o['basis'])};")
-            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, yoy, summary, collected_at) VALUES "
-                       f"({mid}, {lit(o['obs_date'])}, {lit(o['period'])}, {lit(o['basis'])}, {repr(o['value'])}, {yoy}, {lit(o.get('summary'))}, now());")
+            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary) VALUES "
+                       f"({mid}, {lit(o['obs_date'])}, {lit(o['period'])}, {lit(o['basis'])}, {repr(o['value'])}, {lit(o.get('summary'))});")
     if daily:
         by = {}
         for o in daily:
             by.setdefault((o['name'], o['unit']), []).append(o)
         for (name, unit), rows in by.items():
             vals = ',\n'.join(f"({lit(o['obs_date'])}::date, {repr(o['value'])})" for o in rows)
-            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, basis, value, collected_at, summary)\n"
-                       f"SELECT m.id, v.d, '时点', v.x, now(), {lit(d.get('daily_note'))} FROM (VALUES\n{vals}) v(d, x)\n"
+            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, basis, value, summary)\n"
+                       f"SELECT m.id, v.d, '时点', v.x, {lit(d.get('daily_note'))} FROM (VALUES\n{vals}) v(d, x)\n"
                        f"JOIN vi_metric_base m ON m.company_id IS NULL AND m.name = {lit(name)} AND m.unit IS NOT DISTINCT FROM {lit(unit)}\n"
                        f"WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = m.id AND o.obs_date = v.d);")
     source_titles = {(m['name'], m['unit']): m.get('source_title') for m in d.get('metrics', [])}
@@ -133,8 +144,9 @@ FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric
         title = f"{n['year']} 年度数据口径与说明"
         src = f"(SELECT id FROM vi_source_base WHERE company_id = {co} AND title = {lit(n['source'])} ORDER BY id LIMIT 1)" if n.get('source') else 'NULL'
         out.append(f"DELETE FROM vi_fact_base WHERE company_id = {co} AND title = {lit(title)};")
-        out.append(f"INSERT INTO vi_fact_base (company_id, title, category, statement, period, as_of, verify_status, source_id) VALUES "
-                   f"({co}, {lit(title)}, '财务', {lit(n['statement'])}, '{n['year']}', '{n['year']}-12-31', '待核验', {src});")
+        # occurred_at：年度口径写年份（迁移 2026-12-03e 的合并规则：as_of 为同年 12-31 时保留 period）
+        out.append(f"INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, verify_status, source_id) VALUES "
+                   f"({co}, {lit(title)}, '财务', {lit(n['statement'])}, '{n['year']}', '待核验', {src});")
     for m in d.get('metric_updates', []):          # 先于报表计算：报表计算会把数据来源改写为报表公式
         sets = ', '.join(f'{k} = {lit(m[k])}' for k in ('notes', 'source_name', 'frequency') if k in m)
         out.append(f"UPDATE vi_metric_base SET {sets} WHERE id = {metric(co, m)};")
@@ -162,8 +174,8 @@ FROM vi_company_base c WHERE c.id = {co} AND NOT EXISTS (SELECT 1 FROM vi_metric
         for v in e['values']:
             basis, period = ('时点', f"{v['year']}Q4") if e['balance'] else ('全年', str(v['year']))
             out.append(f"DELETE FROM vi_observation_base WHERE metric_id = {metric(co, m)} AND basis = {lit(basis)} AND period = {lit(period)};")
-            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary, collected_at) VALUES "
-                       f"({metric(co, m)}, '{v['year']}-12-31', {lit(period)}, {lit(basis)}, {repr(v['value']) if v['value'] is not None else 'NULL'}, {lit(v['summary'])}, now());")
+            out.append(f"INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary) VALUES "
+                       f"({metric(co, m)}, '{v['year']}-12-31', {lit(period)}, {lit(basis)}, {repr(v['value']) if v['value'] is not None else 'NULL'}, {lit(v['summary'])});")
     return out
 
 

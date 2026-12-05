@@ -30,8 +30,8 @@ docker compose up -d workbench
 ```
 
 - 网站 [http://localhost:13000/main/](http://localhost:13000/main/)，只监听本机。
-- 登录账号 `admin@nocobase.com`，初始化凭证存于本机的 `storage/v3-migration/admin-login`。
-- `./backup.sh` 备份研究数据库，`./psql.sh` 可直接查询。3.x 的应用状态和旧版回滚方法见迁移说明。
+- 登录账号 `admin@nocobase.com`，初始化凭证存于本机的 `workbench/.admin-login`。
+- `./backup.sh` 备份研究数据库，`./psql.sh` 可直接查询。
 
 首次进入看「驾驶舱」，再看「商业模式 → 核心论点 → 假设依据 → 预测与估值（① → ⑤）」这条主链。
 
@@ -76,13 +76,13 @@ docker compose up -d workbench
 | `nocobase/companies/*/docs/投资逻辑与工作台手册.md` | 各公司的投资逻辑与读数（写于 2026-09—10，**数值可能过时**，以库里为准） |
 | `nocobase/README.md` | 启动、菜单、采集、踩过的坑 |
 | `nocobase/framework/README.md` | 表定义、公式、页面/工作流生成脚本、重建步骤（技术细节最全） |
-| `nocobase/framework/tools/` | `rebuild_check.py` 空库重建比对、`fin_stmt.py` 更新财务报表、`finstmt_check.sh` 核验财报页面数据 |
+| `nocobase/framework/tools/` | `rebuild_check.py` 空库重建比对、`fin_stmt.py` 更新财务报表、`test_analysis_boundaries.sql` 分析边界测试 |
 
 ## 六、改东西之前
 
 - **改数据**：在页面里改，或改 `companies/<代码_名称>/analysis.py`/`seed.py` 后重新生成 `seed.sql` 并执行（按业务键引用，可重复执行，只影响本公司）。
 - **改结构或公式**：维护 `framework/spec.py` 和 SQL 迁移，计算层与视图仍由 `02_calc.sql`、`03_ui.sql` 定义。页面及 API 受影响时，同步维护 3.x 应用的资料表目录。
-- **改页面**：编辑 `nocobase/workbench/client/pages/research/` 下的布局和组件。旧版 `build_*.py` 是 V2 生成器。
+- **改页面**：编辑 `nocobase/workbench/client/pages/research/` 下的布局和组件。
 
 ## 七、还没做完
 
@@ -90,6 +90,6 @@ docker compose up -d workbench
 2. **状态语义不实**：自检会直接写「已通知」，手动流程统一标「完成」而不区分各源成败。
 3. **归属规则靠约定**：公司/模型外键可空，当前模型、基准情景的唯一性没有数据库约束。
 4. **年度假设的引用过宽**：50 行假设挂了 400 条假设依据引用，平均每年 8 条，尚未逐参数收敛。
-5. **四家公司页面已对标长江电力**（2026-10-26）：商业模式采用可视化＋编辑标签，产业链和竞争对手合并到一页；财务模型与估值收拢重复入口。重建入口为 `framework/align_companies.py`。长江电力本次仅做水位采集诊断。
+5. **四家公司页面已对标长江电力**（2026-10-26）：商业模式采用可视化＋编辑标签，产业链和竞争对手合并到一页；财务模型与估值收拢重复入口。长江电力本次仅做水位采集诊断。
 6. 少数论点没挂到任何壁垒（太阳纸业 3、中国建筑 3、小米 2、腾讯音乐 1、长江电力 1）；小米有 2 个对手没进产业链或壁垒。
 7. **多业务估值**：新增业务身份，商业模式与分部估值共用；总价值分业务估值、资产估值与调整两部分。小米已落地，经营固定资产标记已含业务价值，避免再次加总。

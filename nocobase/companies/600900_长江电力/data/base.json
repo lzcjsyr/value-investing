@@ -90,352 +90,277 @@
   {
    "id": 1,
    "title": "长江电力 2025 年年度报告",
-   "source_type": "定期报告",
    "publisher": "长江电力",
    "publish_date": "2026-04-30",
    "url": "http://file.finance.sina.com.cn/211.154.219.97:9494/MRGG/CNSESH_STOCK/2026/2026-4/2026-04-30/12283277.PDF",
-   "reliability": "一级·法定披露",
    "verify_status": "待核验",
-   "retrieved_on": "2026-09-01",
    "summary": "营业收入 862.42 亿元（+2.07%）；归母净利润 345.03 亿元（+6.17%）；六站发电量 3071.94 亿千瓦时首破 3000 亿；每 10 股派 10 元，派息率 70.92%；折旧 195.29 亿元；财务费用 93.71 亿元（−17.60 亿）。",
-   "limitations": "历史数值尚未逐项与原页勾稽（问题清单 Q03）。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "历史数值尚未逐项与原页勾稽（问题清单 Q03）。"
   },
   {
    "id": 2,
    "title": "长江电力 2026 年半年度报告",
-   "source_type": "定期报告",
    "publisher": "长江电力",
    "publish_date": "2026-08-30",
    "url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vCB_AllBulletin/stockid/600900.phtml",
-   "reliability": "一级·法定披露",
    "verify_status": "待核验",
-   "retrieved_on": "2026-09-01",
    "summary": "营收 379.29 亿元（+3.36%）；归母净利 147.56 亿元（+13.02%）；六站发电量 1327.44 亿千瓦时（+4.81%）创同期新高；财务费用 42.01 亿元（−13.61%）；三峡来水偏丰 28.7% 对冲金沙江偏枯。",
-   "limitations": "链接为公告列表入口。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "链接为公告列表入口。"
   },
   {
    "id": 3,
    "title": "未来五年（2026—2030 年）股东分红回报规划",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2025-08-14",
    "url": "https://www.cypc.com.cn/eportal/attachDir/cypc/2025/09/2025090114575095227.pdf",
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-09-01",
    "summary": "每年现金分红不低于当年归母净利润的 70%，优先现金分红，写入公司章程。",
-   "limitations": null,
-   "company_id": 1
+   "company_id": 1,
+   "notes": null
   },
   {
    "id": 4,
    "title": "2024 年发电量完成情况公告",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2025-01-08",
    "url": "https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-01-08/600900_20250108_8R1Z.pdf",
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-09-01",
    "summary": "六站全年发电 2959.04 亿千瓦时（+7.11%）；乌东德来水偏丰 9.19%，三峡偏丰 9.11%；四季度丰枯急转，单季 −17.60%。",
-   "limitations": null,
-   "company_id": 1
+   "company_id": 1,
+   "notes": null
   },
   {
    "id": 5,
    "title": "2025 年三季度发电量完成情况公告",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2025-10-12",
    "url": null,
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-10-21",
    "summary": "前三季度六站发电 2351.26 亿千瓦时，与上年基本持平（−0.29%）；三季度单季 1084.70，−5.84%。乌东德来水偏枯 6.04%，三峡偏枯 4.54%。",
-   "limitations": "经岗底斯取得公告原文（file-id 12919717）。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "经岗底斯取得公告原文（file-id 12919717）。"
   },
   {
    "id": 6,
    "title": "2025 年发电量完成情况公告",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2026-01-05",
    "url": null,
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-10-21",
    "summary": "2025 年六站发电 3071.94 亿千瓦时，+3.82%；四季度单季 720.68，+19.93%。乌东德来水偏枯 6.44%，三峡偏丰 5.93%。",
-   "limitations": "经岗底斯取得公告原文（file-id 13680781）。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "经岗底斯取得公告原文（file-id 13680781）。"
   },
   {
    "id": 7,
    "title": "2026 年第一季度发电量完成情况公告",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2026-04-09",
    "url": null,
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-10-21",
    "summary": "一季度六站发电 618.25 亿千瓦时，+7.19%。乌东德来水偏枯 7.36%，三峡偏丰 5.49%。",
-   "limitations": "经岗底斯取得公告原文（file-id 22722231）。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "经岗底斯取得公告原文（file-id 22722231）。"
   },
   {
    "id": 8,
    "title": "2026 年三季度发电量完成情况公告",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2026-10-12",
    "url": null,
-   "reliability": "一级·法定披露",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-10-21",
    "summary": "前三季度六站发电 2250.58 亿千瓦时，−4.28%；三季度单季 923.14，−14.89%（三峡单季 −29.23%）。乌东德来水偏枯 9.29%，三峡偏丰 0.98%。",
-   "limitations": "经岗底斯取得公告原文（file-id 96518947）。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "经岗底斯取得公告原文（file-id 96518947）。"
   },
   {
    "id": 9,
    "title": "控股股东增持计划实施完毕",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2026-08-25",
    "url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vCB_AllBulletin/stockid/600900.phtml",
-   "reliability": "一级·法定披露",
    "verify_status": "待核验",
-   "retrieved_on": "2026-09-01",
    "summary": "三峡集团累计增持 1.62 亿股、金额 44.99 亿元，超过计划下限。治理信号，不改变模型输入。",
-   "limitations": "链接为公告列表入口。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "链接为公告列表入口。"
   },
   {
    "id": 10,
    "title": "2026 年度中期票据及超短期融资券发行",
-   "source_type": "临时公告",
    "publisher": "长江电力",
    "publish_date": "2026-07-08",
    "url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vCB_AllBulletin/stockid/600900.phtml",
-   "reliability": "一级·法定披露",
    "verify_status": "待核验",
-   "retrieved_on": "2026-09-01",
    "summary": "中票票面利率 2.05%/2.06%，超短融 1.32%/1.34%，存量债务成本持续压降。",
-   "limitations": "链接为公告列表入口。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "链接为公告列表入口。"
   },
   {
    "id": 11,
    "title": "公司官网·分红专栏",
-   "source_type": "官方网站",
    "publisher": "长江电力",
    "publish_date": null,
    "url": "https://www.cypc.com.cn/cypc/tzzgx43/xxtm/glfpzcbh/index.html",
-   "reliability": "一级·法定披露",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "历年分红方案。2014—2020 年归母净利润与分红总额来自此处整理。",
-   "limitations": null,
-   "company_id": 1
+   "company_id": 1,
+   "notes": null
   },
   {
    "id": 12,
    "title": "公司官网·投资者关系",
-   "source_type": "官方网站",
    "publisher": "长江电力",
    "publish_date": null,
    "url": "https://www.cypc.com.cn/cypc/tzzgx43/index.html",
-   "reliability": "一级·法定披露",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "公告、定期报告、分红专栏入口。",
-   "limitations": null,
-   "company_id": 1
+   "company_id": 1,
+   "notes": null
   },
   {
    "id": 13,
    "title": "新浪财经·600900 公告列表",
-   "source_type": "官方网站",
    "publisher": "新浪财经",
    "publish_date": null,
    "url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vCB_AllBulletin/stockid/600900.phtml",
-   "reliability": "三级·第三方数据",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "历史公告 PDF 聚合入口，含历年年报。",
-   "limitations": "第三方聚合，以交易所原件为准。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "第三方聚合，以交易所原件为准。"
   },
   {
    "id": 14,
    "title": "Wind：长江电力 2014—2025 年财务数据",
-   "source_type": "数据库取数",
    "publisher": "万得",
    "publish_date": null,
    "url": null,
-   "reliability": "三级·第三方数据",
    "verify_status": "数值已核对",
-   "retrieved_on": "2026-10-21",
    "summary": "营业收入、归母净利、财务费用、投资收益、折旧摊销、经营现金流、资本开支、带息债务、每股股利。2021—2025 年与旧值逐项一致。",
-   "limitations": "Wind 折旧不含使用权资产（比本表低约 1 亿/年）；每股股利只含年末分红；带息债务含租赁负债、不含其他流动负债，2024 年比旧值低 19.9 亿。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "Wind 折旧不含使用权资产（比本表低约 1 亿/年）；每股股利只含年末分红；带息债务含租赁负债、不含其他流动负债，2024 年比旧值低 19.9 亿。"
   },
   {
    "id": 15,
    "title": "Wind EDB：长江电力发电量累计值（S0069453）",
-   "source_type": "数据库取数",
    "publisher": "万得",
    "publish_date": null,
    "url": null,
-   "reliability": "三级·第三方数据",
    "verify_status": "数值已核对",
-   "retrieved_on": "2026-10-21",
    "summary": "2014—2026Q3 发电量，来源为上市公司公告。2023—2025 年与公告一致。",
-   "limitations": "各年为当年并表口径，跨期不可直接同比。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "各年为当年并表口径，跨期不可直接同比。"
   },
   {
    "id": 16,
    "title": "岗底斯：长江电力 2023—2025 年三大报表",
-   "source_type": "数据库取数",
    "publisher": "岗底斯",
    "publish_date": null,
    "url": null,
-   "reliability": "三级·第三方数据",
    "verify_status": "数值已核对",
-   "retrieved_on": "2026-10-21",
    "summary": "利润表、现金流量表、资产负债表（合并口径）。用于拆分税与少数股东、现金桥接和债务。",
-   "limitations": "维持与扩张资本开支公司未分开披露。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "维持与扩张资本开支公司未分开披露。"
   },
   {
    "id": 17,
    "title": "旧工作台年度数据（2026-09-01 建表）",
-   "source_type": "旧系统迁移",
    "publisher": "本研究",
    "publish_date": "2026-09-01",
    "url": null,
-   "reliability": "研究推导",
    "verify_status": "待核验",
-   "retrieved_on": "2026-09-19",
    "summary": "2026-09 在飞书建表时从官网分红专栏、年报整理的历年归母净利润、分红与部分财务数据。",
-   "limitations": "原表来源不一定覆盖同一行全部指标；重组前后不直接同比。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "原表来源不一定覆盖同一行全部指标；重组前后不直接同比。"
   },
   {
    "id": 18,
    "title": "伯克希尔·哈撒韦 1986 年致股东信",
-   "source_type": "研究方法",
    "publisher": "巴菲特",
    "publish_date": "1987-02-27",
    "url": "https://www.berkshirehathaway.com/letters/1986.html",
-   "reliability": "研究推导",
    "verify_status": "已读原文",
-   "retrieved_on": "2026-09-19",
    "summary": "所有者收益＝净利润＋折旧摊销等非现金费用−维持长期竞争地位与业务量所需的平均资本支出及必要营运资本。",
-   "limitations": null,
-   "company_id": null
+   "company_id": null,
+   "notes": null
   },
   {
    "id": 19,
    "title": "中国债券信息网",
-   "source_type": "官方网站",
    "publisher": "中央国债登记结算有限责任公司",
    "publish_date": null,
    "url": "https://www.chinabond.com.cn",
-   "reliability": "二级·官方统计",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "中债国债收益率曲线。",
-   "limitations": null,
-   "company_id": null
+   "company_id": null,
+   "notes": null
   },
   {
    "id": 20,
    "title": "长江水文网",
-   "source_type": "官方网站",
    "publisher": "水利部长江水利委员会",
    "publish_date": null,
    "url": "http://www.cjh.com.cn/sqindex.html",
-   "reliability": "二级·官方统计",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-19",
    "summary": "水库水情日报（水位、出库流量）。三峡入库流量页面未提供。",
-   "limitations": "站点 HTTPS 未连通，使用 HTTP。",
-   "company_id": null
+   "company_id": null,
+   "notes": "站点 HTTPS 未连通，使用 HTTP。"
   },
   {
    "id": 21,
    "title": "上海证券交易所信息披露",
-   "source_type": "官方网站",
    "publisher": "上交所",
    "publish_date": null,
    "url": "https://www.sse.com.cn",
-   "reliability": "一级·法定披露",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "法定披露平台。",
-   "limitations": null,
-   "company_id": null
+   "company_id": null,
+   "notes": null
   },
   {
    "id": 22,
    "title": "国家发展改革委",
-   "source_type": "官方网站",
    "publisher": "国家发改委",
    "publish_date": null,
    "url": "https://www.ndrc.gov.cn",
-   "reliability": "二级·官方统计",
    "verify_status": "仅定位入口",
-   "retrieved_on": "2026-09-01",
    "summary": "电价与能源政策文件。",
-   "limitations": null,
-   "company_id": null
+   "company_id": null,
+   "notes": null
   },
   {
    "id": 23,
    "title": "研究推导：2026—2035 年现金桥接建议值",
-   "source_type": "研究推导",
    "publisher": "本研究",
    "publish_date": "2026-10-21",
    "url": null,
-   "reliability": "研究推导",
    "verify_status": "待核验",
-   "retrieved_on": "2026-10-21",
    "summary": "以 2023—2025 年合并报表实际值为锚推导维持/扩张资本、净借款、投资分红等，详见判断 J-CB2026。",
-   "limitations": "判断成分高，需用户确认。",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "判断成分高，需用户确认。"
   },
   {
    "id": 927,
    "title": "三峡水库入库流量（Wind）、三峡水库水位（Wind）、向家坝水库入库流量（Wind）：Wind / 长江水文网（2026 年历史数据）",
-   "source_type": "数据库取数",
    "publisher": "Wind / 长江水文网",
    "publish_date": null,
    "url": null,
-   "reliability": "三级·第三方数据",
    "verify_status": "待核验",
-   "retrieved_on": null,
    "summary": "18 条历史数据（2026-08-27 至 2026-09-17）",
-   "limitations": "观察数据；水文不得直接外推全年电量；国债为中证口径，非中债，不自动改长期折现率",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "观察数据；水文不得直接外推全年电量；国债为中证口径，非中债，不自动改长期折现率"
   },
   {
    "id": 928,
    "title": "长江电力收盘价：Wind 金融数据服务（2026 年历史数据）",
-   "source_type": "数据库取数",
    "publisher": "Wind 金融数据服务",
    "publish_date": null,
    "url": null,
-   "reliability": "三级·第三方数据",
    "verify_status": "待核验",
-   "retrieved_on": null,
    "summary": "1 条历史数据（2026-09-18 至 2026-09-18）",
-   "limitations": "独立市场观察；不得直接与2025年末条件估值作为现时买卖信号比较",
-   "company_id": 1
+   "company_id": 1,
+   "notes": "独立市场观察；不得直接与2025年末条件估值作为现时买卖信号比较"
   }
  ],
  "fact": [
@@ -444,156 +369,143 @@
    "title": "总股本 244.68 亿股",
    "category": "治理",
    "statement": "2025 年末发行在外总股本 244.68 亿股，是每股价值的分母。",
-   "period": "2025",
-   "as_of": "2025-12-31",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 1
+   "source_id": 1,
+   "occurred_at": "2025"
   },
   {
    "id": 2,
    "title": "水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦",
    "category": "经营",
    "statement": "2025 年年报：水电总装机容量 7179.5 万千瓦，其中国内水电装机 7169.5 万千瓦，约占全国水电装机的 16%。发电量上限＝装机×利用小时，扩机增容（葛洲坝、向家坝、溪洛渡）才改变上限。（2026-10-23 更正：此前把 7179.5 万千瓦写成了境内六站装机。）",
-   "period": "2025",
-   "as_of": "2025-12-31",
    "verify_status": "已核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 1
+   "source_id": 1,
+   "occurred_at": "2025"
   },
   {
    "id": 3,
    "title": "2026—2030 年分红承诺不低于 70%",
    "category": "分红",
    "statement": "2026—2030 年每年现金分红不低于当年归母净利润的 70%，已写入公司章程。2021—2025 年实际派息率 70.6%、94.3%、73.7%、71.0%、70.9%。",
-   "period": "2026—2030",
-   "as_of": "2025-08-14",
    "verify_status": "已核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 3
+   "source_id": 3,
+   "occurred_at": "2026—2030"
   },
   {
    "id": 4,
    "title": "新发债务成本约 1.3%—2.1%",
    "category": "债务",
    "statement": "2026 年 7 月中期票据票面 2.05%/2.06%，超短期融资券 1.32%/1.34%，低于存量成本，置换持续降费。",
-   "period": "2026",
-   "as_of": "2026-07-08",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 10
+   "source_id": 10,
+   "occurred_at": "2026-07-08"
   },
   {
    "id": 5,
    "title": "折旧政策：大坝 40—60 年、机电设备 5—32 年",
    "category": "财务",
    "statement": "直线法计提；机组折旧到期后停止计提，利润释放但不等额增加所有者收益（仍需更新改造）。",
-   "period": "2025",
-   "as_of": "2025-12-31",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 1
+   "source_id": 1,
+   "occurred_at": "2025"
   },
   {
    "id": 6,
    "title": "2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯",
    "category": "水文",
    "statement": "六库联调平滑区域差异，2026H1 发电量创同期新高。",
-   "period": "2026H1",
-   "as_of": "2026-06-30",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 2
+   "source_id": 2,
+   "occurred_at": "2026H1"
   },
   {
    "id": 7,
    "title": "电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化",
    "category": "政策",
    "statement": "葛洲坝（1988 年全部投产）按成本加成定价；三峡首创落地倒推电价（落地价−输电价−线损），丰水期送广东、华东各 50%，枯水期广东 16%、华东 32%、华中 52%；溪洛渡（送浙江、广东）、向家坝（送上海）、乌东德（送广东、广西，留存云南按省内市场价）为倒推电价加市场化电价；白鹤滩（送江苏、浙江，留存四川 100 亿、云南 40 亿千瓦时）过渡期后全部市场化。三峡、葛洲坝不参与市场化交易；2021 年披露向家坝、溪洛渡市场化比例约 22%、26%。市场化电量占比 2023 年以前低于 15%，乌东德、白鹤滩注入后约 40%（2023 年 37.76%）。",
-   "period": "2023",
-   "as_of": "2023-12-31",
    "verify_status": "待核验",
    "notes": "市场化占比 37.76% 来自年报；各电站定价方式与消纳比例来自《长江电力价值手册 2022》（首创、开源转引）。",
    "company_id": 1,
-   "source_id": 1
+   "source_id": 1,
+   "occurred_at": "2023"
   },
   {
    "id": 8,
    "title": "在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿",
    "category": "资本开支",
    "statement": "抽水蓄能：锁定资源近 4000 万千瓦，在建及推进约 800—900 万千瓦（甘肃张掖、湖南攸县、河南巩义、江西寻乌等），2028 年起陆续投产；两部制电价，容量电价按经营期定价法核定（资本金内部收益率 6.5%）；受托运维长龙山抽蓄（210 万千瓦）。2025 年完成河南巩义、江西寻乌 2 个项目投资决策和河北青龙等 4 个项目公司股权收购。葛洲坝航运扩能约 266 亿元（工期 91 个月，年均约 35 亿元）。",
-   "period": "2025",
-   "as_of": "2025-12-31",
    "verify_status": "待核验",
    "notes": "投资决策与收购来自 2025 年年报；资源规模、受托运维来自卖方与同业对比资料。",
    "company_id": 1,
-   "source_id": 1
+   "source_id": 1,
+   "occurred_at": "2025"
   },
   {
    "id": 10,
    "title": "所有者收益方法",
    "category": "估值方法",
    "statement": "所有者收益须扣除维持长期竞争地位与业务量所需的平均资本支出及必要营运资本投入；折旧到期不代表现金凭空增加。",
-   "period": "方法",
-   "as_of": null,
    "verify_status": "已核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 18
+   "source_id": 18,
+   "occurred_at": "方法"
   },
   {
    "id": 11,
    "title": "2025 年现金流补充项",
    "category": "财务",
    "statement": "2025 年：折旧摊销 195.29 亿（固定资产 190.89＋使用权 1.14＋无形 3.05＋长摊 0.22）；营运资本释放 12.11 亿（2024 年 10.76 亿）；资产减值准备 15.05 亿（非经常）；子公司付少数股东股利 6.49 亿。",
-   "period": "2025",
-   "as_of": "2025-12-31",
    "verify_status": "已核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 16
+   "source_id": 16,
+   "occurred_at": "2025"
   },
   {
    "id": 12,
    "title": "2026 年上半年经营要点",
    "category": "经营",
    "statement": "营收 379.29 亿元（+3.36%）；归母净利 147.56 亿元（+13.02%）；发电量 1327.44 亿千瓦时（+4.81%）；财务费用 42.01 亿元（−13.61%）。",
-   "period": "2026H1",
-   "as_of": "2026-06-30",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 2
+   "source_id": 2,
+   "occurred_at": "2026H1"
   },
   {
    "id": 13,
    "title": "控股股东增持 44.99 亿元",
    "category": "治理",
    "statement": "三峡集团累计增持 1.62 亿股、金额 44.99 亿元，超过计划下限。",
-   "period": "2026",
-   "as_of": "2026-08-25",
    "verify_status": "待核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 9
+   "source_id": 9,
+   "occurred_at": "2026-08-25"
   },
   {
    "id": 14,
    "title": "2026 年前三季度发电量 −4.28%",
    "category": "经营",
    "statement": "前三季度六站发电 2250.58 亿千瓦时，同比 −4.28%；三季度单季 −14.89%，三峡单季 −29.23%。全年模型电量 3100 亿千瓦时需结合四季度复核。",
-   "period": "2026Q1—Q3",
-   "as_of": "2026-09-30",
    "verify_status": "已核验",
    "notes": null,
    "company_id": 1,
-   "source_id": 8
+   "source_id": 8,
+   "occurred_at": "2026Q1—Q3"
   }
  ],
  "judgment": [

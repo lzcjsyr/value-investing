@@ -60,16 +60,15 @@ DROP VIEW IF EXISTS vi_source CASCADE;
 
 CREATE VIEW vi_source AS
 SELECT b.id,
+       b.code,
+       b.classification,
        b.title,
-       b.source_type,
        b.publisher,
        b.publish_date,
        b.url,
-       b.reliability,
        b.verify_status,
-       b.retrieved_on,
        b.summary,
-       b.limitations,
+       b.notes,
        b.company_id,
        b.updated_at
 FROM vi_source_base b;
@@ -79,10 +78,10 @@ COMMENT ON VIEW vi_source IS '数据来源（界面视图：输入列＋自动�
 CREATE OR REPLACE FUNCTION vi_source_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_source_base (title, source_type, publisher, publish_date, url, reliability, verify_status, retrieved_on, summary, limitations, company_id) VALUES (NEW.title, NEW.source_type, NEW.publisher, NEW.publish_date, NEW.url, NEW.reliability, NEW.verify_status, NEW.retrieved_on, NEW.summary, NEW.limitations, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_source_base (code, classification, title, publisher, publish_date, url, verify_status, summary, notes, company_id) VALUES (NEW.code, NEW.classification, NEW.title, NEW.publisher, NEW.publish_date, NEW.url, NEW.verify_status, NEW.summary, NEW.notes, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_source_base SET title = NEW.title, source_type = NEW.source_type, publisher = NEW.publisher, publish_date = NEW.publish_date, url = NEW.url, reliability = NEW.reliability, verify_status = NEW.verify_status, retrieved_on = NEW.retrieved_on, summary = NEW.summary, limitations = NEW.limitations, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_source_base SET code = NEW.code, classification = NEW.classification, title = NEW.title, publisher = NEW.publisher, publish_date = NEW.publish_date, url = NEW.url, verify_status = NEW.verify_status, summary = NEW.summary, notes = NEW.notes, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_source_base WHERE id = OLD.id;
@@ -98,7 +97,7 @@ CREATE VIEW vi_event AS
 SELECT b.id,
        b.name,
        b.status,
-       b.period,
+       b.occurred_at,
        b.summary,
        b.company_id,
        c.fact_count,
@@ -111,10 +110,10 @@ COMMENT ON VIEW vi_event IS '事项（界面视图：输入列＋自动计算列
 CREATE OR REPLACE FUNCTION vi_event_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_event_base (name, status, period, summary, company_id) VALUES (NEW.name, NEW.status, NEW.period, NEW.summary, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_event_base (name, status, occurred_at, summary, company_id) VALUES (NEW.name, NEW.status, NEW.occurred_at, NEW.summary, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_event_base SET name = NEW.name, status = NEW.status, period = NEW.period, summary = NEW.summary, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_event_base SET name = NEW.name, status = NEW.status, occurred_at = NEW.occurred_at, summary = NEW.summary, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_event_base WHERE id = OLD.id;
@@ -131,10 +130,10 @@ SELECT b.id,
        b.title,
        b.category,
        b.statement,
-       b.period,
-       b.as_of,
+       b.occurred_at,
        b.verify_status,
        b.notes,
+       b.code,
        b.company_id,
        b.event_id,
        b.source_id,
@@ -146,10 +145,10 @@ COMMENT ON VIEW vi_fact IS '定性事实（界面视图：输入列＋自动计�
 CREATE OR REPLACE FUNCTION vi_fact_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_fact_base (title, category, statement, period, as_of, verify_status, notes, company_id, event_id, source_id) VALUES (NEW.title, NEW.category, NEW.statement, NEW.period, NEW.as_of, NEW.verify_status, NEW.notes, NEW.company_id, NEW.event_id, NEW.source_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_fact_base (title, category, statement, occurred_at, verify_status, notes, code, company_id, event_id, source_id) VALUES (NEW.title, NEW.category, NEW.statement, NEW.occurred_at, NEW.verify_status, NEW.notes, NEW.code, NEW.company_id, NEW.event_id, NEW.source_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_fact_base SET title = NEW.title, category = NEW.category, statement = NEW.statement, period = NEW.period, as_of = NEW.as_of, verify_status = NEW.verify_status, notes = NEW.notes, company_id = NEW.company_id, event_id = NEW.event_id, source_id = NEW.source_id WHERE id = OLD.id;
+    UPDATE vi_fact_base SET title = NEW.title, category = NEW.category, statement = NEW.statement, occurred_at = NEW.occurred_at, verify_status = NEW.verify_status, notes = NEW.notes, code = NEW.code, company_id = NEW.company_id, event_id = NEW.event_id, source_id = NEW.source_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_fact_base WHERE id = OLD.id;
@@ -474,7 +473,9 @@ SELECT b.id,
        b.amount,
        b.currency,
        b.unit,
+       b.notes,
        b.company_id,
+       b.doc_id,
        b.updated_at
 FROM vi_fin_stmt_base b;
 
@@ -483,10 +484,10 @@ COMMENT ON VIEW vi_fin_stmt IS '财务报表（界面视图：输入列＋自动
 CREATE OR REPLACE FUNCTION vi_fin_stmt_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_fin_stmt_base (period, period_end, stmt, item, seq, amount, currency, unit, company_id) VALUES (NEW.period, NEW.period_end, NEW.stmt, NEW.item, NEW.seq, NEW.amount, NEW.currency, NEW.unit, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_fin_stmt_base (period, period_end, stmt, item, seq, amount, currency, unit, notes, company_id, doc_id) VALUES (NEW.period, NEW.period_end, NEW.stmt, NEW.item, NEW.seq, NEW.amount, NEW.currency, NEW.unit, NEW.notes, NEW.company_id, NEW.doc_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_fin_stmt_base SET period = NEW.period, period_end = NEW.period_end, stmt = NEW.stmt, item = NEW.item, seq = NEW.seq, amount = NEW.amount, currency = NEW.currency, unit = NEW.unit, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_fin_stmt_base SET period = NEW.period, period_end = NEW.period_end, stmt = NEW.stmt, item = NEW.item, seq = NEW.seq, amount = NEW.amount, currency = NEW.currency, unit = NEW.unit, notes = NEW.notes, company_id = NEW.company_id, doc_id = NEW.doc_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_fin_stmt_base WHERE id = OLD.id;
@@ -552,9 +553,7 @@ SELECT b.id,
        b.period,
        b.basis,
        b.value,
-       b.yoy,
        b.summary,
-       b.collected_at,
        b.metric_id,
        b.doc_id,
        b.raw_capture_id,
@@ -570,10 +569,10 @@ COMMENT ON VIEW vi_observation IS '数据（界面视图：输入列＋自动计
 CREATE OR REPLACE FUNCTION vi_observation_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_observation_base (obs_date, period, basis, value, yoy, summary, collected_at, metric_id, doc_id, raw_capture_id) VALUES (NEW.obs_date, NEW.period, COALESCE(NEW.basis, '时点'), NEW.value, NEW.yoy, NEW.summary, NEW.collected_at, NEW.metric_id, NEW.doc_id, NEW.raw_capture_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_observation_base (obs_date, period, basis, value, summary, metric_id, doc_id, raw_capture_id) VALUES (NEW.obs_date, NEW.period, COALESCE(NEW.basis, '时点'), NEW.value, NEW.summary, NEW.metric_id, NEW.doc_id, NEW.raw_capture_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_observation_base SET obs_date = NEW.obs_date, period = NEW.period, basis = COALESCE(NEW.basis, '时点'), value = NEW.value, yoy = NEW.yoy, summary = NEW.summary, collected_at = NEW.collected_at, metric_id = NEW.metric_id, doc_id = NEW.doc_id, raw_capture_id = NEW.raw_capture_id WHERE id = OLD.id;
+    UPDATE vi_observation_base SET obs_date = NEW.obs_date, period = NEW.period, basis = COALESCE(NEW.basis, '时点'), value = NEW.value, summary = NEW.summary, metric_id = NEW.metric_id, doc_id = NEW.doc_id, raw_capture_id = NEW.raw_capture_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_observation_base WHERE id = OLD.id;

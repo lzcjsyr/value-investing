@@ -119,8 +119,8 @@ KLINE_DOC = f"(SELECT id FROM vi_source_base WHERE company_id = {CO} AND title =
 
 def kline_source():
     """K 线历史补数的数据来源（数据关联它，不逐行抄地址和说明）。"""
-    return (f"INSERT INTO vi_source_base (company_id, title, source_type, url, reliability, verify_status, summary, limitations) "
-            f"SELECT {CO}, {lit(KLINE_TITLE)}, '数据库取数', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01698,day（不复权日线）', '三级·第三方数据', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
+    return (f"INSERT INTO vi_source_base (company_id, title, url, verify_status, summary, notes) "
+            f"SELECT {CO}, {lit(KLINE_TITLE)}, 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01698,day（不复权日线）', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
             f"WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id = {CO} AND title = {lit(KLINE_TITLE)});")
 
 def observations():
@@ -132,8 +132,8 @@ def observations():
     ]:
         k = json.loads((DATA / fname).read_text())['data'][key]['day']
         vals = ',\n'.join(f"('{d[0]}'::date, {float(d[2])})" for d in k)          # [日期, 开, 收, 高, 低, 量]
-        OUT.append(f"""INSERT INTO vi_observation_base (metric_id, obs_date, value, collected_at, doc_id)
-SELECT {metric(code).sql}, v.d, v.x, '2026-10-22T20:00:00+08:00', {KLINE_DOC}
+        OUT.append(f"""INSERT INTO vi_observation_base (metric_id, obs_date, value, doc_id)
+SELECT {metric(code).sql}, v.d, v.x, {KLINE_DOC}
 FROM (VALUES
 {vals}) v(d, x)
 WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metric(code).sql} AND o.obs_date = v.d);""")
@@ -248,8 +248,8 @@ SOURCES = [
 
 
 def sources():
-    ins('source', [dict(company_id=Raw(CO), title=s[0], source_type=s[1], publisher=s[2], publish_date=s[3], url=s[4], reliability=s[5],
-                        verify_status=s[6], retrieved_on=s[7], summary=s[8], limitations=s[9]) for s in SOURCES])
+    ins('source', [dict(company_id=Raw(CO), title=s[0], publisher=s[2], publish_date=s[3], url=s[4],
+                        verify_status=s[6], summary=s[8], notes=s[9]) for s in SOURCES])
 
 
 # ================================================================ 事实卡（标题在本公司内唯一，判断与假设按标题关联）
@@ -410,7 +410,7 @@ FACTS = [
 
 
 def facts():
-    ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], period=f[5], as_of=f[6],
+    ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], occurred_at=data_layer_seed.occurred_at(f[5], f[6]),
                       verify_status=f[7], source_id=src(f[8]) if f[8] else None) for f in FACTS])
 
 
@@ -1017,9 +1017,9 @@ def shareholder_cash_returns():
     audit = json.loads((DATA / 'shareholder_cash_returns.json').read_text())
     for source in audit['sources']:
         OUT.append(f"""INSERT INTO vi_source_base
-(company_id, title, source_type, publisher, publish_date, url, reliability, verify_status, retrieved_on, summary)
-SELECT {CO}, {lit(source['title'])}, '定期报告', '腾讯音乐', {lit(source['publish_date'])}, {lit(source['url'])},
-       '一级·法定披露', '已读原文', {lit(audit['verified_on'])}, {lit(audit['basis'])}
+(company_id, title, publisher, publish_date, url, verify_status, summary)
+SELECT {CO}, {lit(source['title'])}, '腾讯音乐', {lit(source['publish_date'])}, {lit(source['url'])},
+       '已读原文', {lit(audit['basis'])}
 WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id={CO} AND title={lit(source['title'])});""")
     for code, name, column in [
         ('01698.HK.CASH_DIV_PAID', '实付本公司股东现金股息', 'cash_dividend_rmb_million'),
@@ -1037,9 +1037,9 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id={CO} AND name={l
             doc_id = f"(SELECT id FROM vi_source_base WHERE company_id={CO} AND title={lit(title)} LIMIT 1)"
             OUT.append(f"DELETE FROM vi_observation_base WHERE metric_id={metric_id} AND basis='全年' AND period={lit(year)};")
             OUT.append(f"""INSERT INTO vi_observation_base
-(metric_id, obs_date, period, basis, value, summary, collected_at, doc_id)
+(metric_id, obs_date, period, basis, value, summary, doc_id)
 VALUES ({metric_id}, '{year}-12-31', {lit(year)}, '全年', {row[column] / 100},
-        {lit(audit['basis'])}, now(), {doc_id});""")
+        {lit(audit['basis'])}, {doc_id});""")
 
 
 if __name__ == '__main__':

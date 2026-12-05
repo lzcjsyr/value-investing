@@ -3,14 +3,12 @@
   python3 struct_doc.py                    # 打印当前说明
   python3 struct_doc.py --write-local      # 更新本地两份 Markdown
   python3 struct_doc.py --write-workbench  # 更新 3.x 工作台的页面正文
-  python3 struct_doc.py --apply            # 原地更新旧版 NocoBase 的 Markdown 区块
 """
 import argparse
 from collections import Counter
 import json
 from pathlib import Path
 import subprocess
-import sys
 
 import database_documentation as documentation
 
@@ -78,37 +76,10 @@ def write_workbench(md):
     LAYOUT.write_text(json.dumps(layout, ensure_ascii=False, indent=2) + '\n')
 
 
-def apply(md):
-    st = json.loads((FRAMEWORK / 'pages_state.json').read_text())
-    uid = st['pages']['doc_structure']['pageSchemaUid']
-    tree = json.loads(subprocess.run(['nb', 'api', 'flow-surfaces', 'get', '--page-schema-uid', uid, '-j'],
-                                     capture_output=True, text=True, cwd=ROOT, check=True).stdout)['data']['tree']
-    found = []
-
-    def walk(x):
-        if isinstance(x, dict):
-            if x.get('use') == 'MarkdownBlockModel':
-                found.append(x['uid'])
-            for v in x.values():
-                walk(v)
-        elif isinstance(x, list):
-            for v in x:
-                walk(v)
-    walk(tree)
-    assert len(found) == 1, found
-    p = subprocess.run(['nb', 'api', 'flow-surfaces', 'configure', '--body',
-                        json.dumps({'target': {'uid': found[0]}, 'changes': {'content': md}}, ensure_ascii=False), '-j'],
-                       capture_output=True, text=True, cwd=ROOT)
-    if p.returncode:
-        sys.exit(p.stdout[-1500:] + p.stderr[-500:])
-    print('已更新「数据结构」', found[0])
-
-
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write-local', action='store_true')
     parser.add_argument('--write-workbench', action='store_true')
-    parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
     md, dictionary = render_documents()
     if args.write_local:
@@ -117,7 +88,5 @@ if __name__ == '__main__':
         (folder / '字段字典.md').write_text(dictionary)
     if args.write_workbench:
         write_workbench(md)
-    if args.apply:
-        apply(md)
-    if not (args.write_local or args.write_workbench or args.apply):
+    if not (args.write_local or args.write_workbench):
         print(md, end='')

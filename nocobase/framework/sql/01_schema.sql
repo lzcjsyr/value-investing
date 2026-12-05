@@ -89,27 +89,27 @@ CREATE TRIGGER vi_company_base_touch BEFORE UPDATE ON vi_company_base FOR EACH R
 
 CREATE TABLE vi_source_base (
   id bigserial PRIMARY KEY,
+  code text,
+  classification text,
   title text,
-  source_type text,
   publisher text,
   publish_date date,
   url text,
-  reliability text,
   verify_status text,
-  retrieved_on date,
   summary text,
-  limitations text,
+  notes text,
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  code text UNIQUE
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【竞争对手】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
+COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【纵向产业链】【竞争对手】【财务报表】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
+
+COMMENT ON COLUMN vi_source_base.code IS '编号：系统分配的永久编号，例如 01698.HK-S001 或 GLOBAL-S001';
+
+COMMENT ON COLUMN vi_source_base.classification IS '分类：按资料用途选择一个分类（可选：财报、行情、公司公告、业绩交流、监管文件、行业资料、外部研究）';
 
 COMMENT ON COLUMN vi_source_base.title IS '标题';
-
-COMMENT ON COLUMN vi_source_base.source_type IS '类型（可选：定期报告、临时公告、官方网站、数据库取数、研究方法、研究推导、旧系统迁移）';
 
 COMMENT ON COLUMN vi_source_base.publisher IS '发布方';
 
@@ -117,15 +117,11 @@ COMMENT ON COLUMN vi_source_base.publish_date IS '发布日期';
 
 COMMENT ON COLUMN vi_source_base.url IS '链接';
 
-COMMENT ON COLUMN vi_source_base.reliability IS '可靠性（可选：一级·法定披露、二级·官方统计、三级·第三方数据、研究推导）';
-
 COMMENT ON COLUMN vi_source_base.verify_status IS '核验状态（可选：已读原文、数值已核对、待核验、仅定位入口）';
-
-COMMENT ON COLUMN vi_source_base.retrieved_on IS '获取日期';
 
 COMMENT ON COLUMN vi_source_base.summary IS '内容摘要';
 
-COMMENT ON COLUMN vi_source_base.limitations IS '口径与局限';
+COMMENT ON COLUMN vi_source_base.notes IS '备注：可记录口径说明、数据局限、采集渠道或其他补充备注';
 
 COMMENT ON COLUMN vi_source_base.company_id IS '公司（关联 公司）';
 
@@ -134,8 +130,8 @@ CREATE TRIGGER vi_source_base_touch BEFORE UPDATE ON vi_source_base FOR EACH ROW
 CREATE TABLE vi_event_base (
   id bigserial PRIMARY KEY,
   name text,
-  status text CONSTRAINT vi_event_tracking_status_check CHECK (status IN ('跟踪中', '已结束')),
-  period text,
+  status text,
+  occurred_at text,
   summary text,
   company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -148,7 +144,7 @@ COMMENT ON COLUMN vi_event_base.name IS '事项：短名称，不带数字，如
 
 COMMENT ON COLUMN vi_event_base.status IS '跟踪状态（可选：跟踪中、已结束）';
 
-COMMENT ON COLUMN vi_event_base.period IS '时间：发生或持续的时间，如 2026、2018—2025';
+COMMENT ON COLUMN vi_event_base.occurred_at IS '发生时间：发生或持续的时间，如 2026、2018—2025';
 
 COMMENT ON COLUMN vi_event_base.summary IS '简介：三五句讲清来龙去脉、关键条款和现状；细节看下面的各个侧面';
 
@@ -161,19 +157,18 @@ CREATE TABLE vi_fact_base (
   title text,
   category text,
   statement text,
-  period text,
-  as_of date,
+  occurred_at text,
   verify_status text,
   notes text,
+  code text,
   company_id bigint,
   event_id bigint,
   source_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  code text UNIQUE
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【产业链与五力】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【业务分部】【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
@@ -181,13 +176,13 @@ COMMENT ON COLUMN vi_fact_base.category IS '类别（可选：宏观、经营、
 
 COMMENT ON COLUMN vi_fact_base.statement IS '陈述：写清这个侧面发生了什么、关键数字与出处';
 
-COMMENT ON COLUMN vi_fact_base.period IS '所属期间：如 2025、2026Q3';
-
-COMMENT ON COLUMN vi_fact_base.as_of IS '截至日期';
+COMMENT ON COLUMN vi_fact_base.occurred_at IS '发生时间：支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025）';
 
 COMMENT ON COLUMN vi_fact_base.verify_status IS '核验状态（可选：已核验、待核验、建议值待核验）';
 
 COMMENT ON COLUMN vi_fact_base.notes IS '备注';
+
+COMMENT ON COLUMN vi_fact_base.code IS '编号：系统分配的永久编号，例如 01698.HK-F001；首次编号后不可修改，删除记录不复用空号';
 
 COMMENT ON COLUMN vi_fact_base.company_id IS '公司（关联 公司）';
 
@@ -584,14 +579,14 @@ CREATE TABLE vi_fin_stmt_base (
   amount double precision,
   currency text,
   unit text,
+  notes text,
   company_id bigint,
+  doc_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  doc_id bigint REFERENCES vi_source_base(id) ON DELETE SET NULL,
-  notes text
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fin_stmt_base IS '财务报表：公司的季度三大报表原值；被【资产负债重估】【调整后利润表】【历史年度】【指标数值】【质量自检】引用。季度完整三大报表（资产负债表、利润表、现金流量表），一行＝公司×报表×报告期×科目，金额为报表原值折亿元。合并报表科目以这里为准，由 tools/fin_stmt.py 取数检验后入库，不手录（A 股用新浪财报，小米用东方财富，均经 akshare；腾讯音乐用 SEC 文件及公司业绩公告）。空白科目＝该期未披露。资产负债表是时点余额；利润表/现金流量表是年初至报告期末的累计数。';
+COMMENT ON TABLE vi_fin_stmt_base IS '财务报表：公司的季度三大报表原值；引用【数据来源】；被【资产负债重估】【调整后利润表】【历史年度】【指标数值】【质量自检】引用。季度完整三大报表（资产负债表、利润表、现金流量表），一行＝公司×报表×报告期×科目，金额为报表原值折亿元。合并报表科目以这里为准，由 tools/fin_stmt.py 取数检验后入库，不手录（A 股用新浪财报，小米用东方财富，均经 akshare；腾讯音乐用 SEC 文件及公司业绩公告）。空白科目＝该期未披露。资产负债表是时点余额；利润表/现金流量表是年初至报告期末的累计数。';
 
 COMMENT ON COLUMN vi_fin_stmt_base.period IS '报告期：如 2025Q3；Q4 即年报口径';
 
@@ -599,7 +594,7 @@ COMMENT ON COLUMN vi_fin_stmt_base.period_end IS '期末日期';
 
 COMMENT ON COLUMN vi_fin_stmt_base.stmt IS '报表（可选：资产负债表、利润表、现金流量表）';
 
-COMMENT ON COLUMN vi_fin_stmt_base.item IS '科目：报表科目中文原名';
+COMMENT ON COLUMN vi_fin_stmt_base.item IS '科目：规范化后的报表科目名，用于跨期串联';
 
 COMMENT ON COLUMN vi_fin_stmt_base.seq IS '行次：科目在报表内的顺序';
 
@@ -609,7 +604,11 @@ COMMENT ON COLUMN vi_fin_stmt_base.currency IS '列报币种：ISO 币种代码�
 
 COMMENT ON COLUMN vi_fin_stmt_base.unit IS '单位：数值实际使用的单位，如 亿元、元/股；空表示待核对';
 
+COMMENT ON COLUMN vi_fin_stmt_base.notes IS '备注：重点记录科目名称变更、措辞归并（如原报英文科目名）或分类调整等情况';
+
 COMMENT ON COLUMN vi_fin_stmt_base.company_id IS '公司（关联 公司）';
+
+COMMENT ON COLUMN vi_fin_stmt_base.doc_id IS '数据来源（关联 数据来源）';
 
 CREATE TRIGGER vi_fin_stmt_base_touch BEFORE UPDATE ON vi_fin_stmt_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -620,8 +619,7 @@ CREATE TABLE vi_metric_base (
   unit text,
   category text,
   source_kind text DEFAULT '自动采集',
-  display_basis text NOT NULL DEFAULT '时点'
-    CONSTRAINT vi_metric_display_basis_check CHECK (display_basis IN ('时点', '单季', '半年累计', '前三季度累计', '全年', '年初至今累计', '滚动四季度')),
+  display_basis text DEFAULT '时点',
   formula text,
   source_name text,
   frequency text,
@@ -633,7 +631,7 @@ CREATE TABLE vi_metric_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【产业链与五力】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
+COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【业务分部】【商业模式拆解】【纵向产业链】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
 
 COMMENT ON COLUMN vi_metric_base.code IS '指标代码：稳定的英文代码，如 600900.SH.PRICE';
 
@@ -641,17 +639,15 @@ COMMENT ON COLUMN vi_metric_base.name IS '指标名称';
 
 COMMENT ON COLUMN vi_metric_base.unit IS '单位：利率类直接存百分数值，如 1.65 表示 1.65%';
 
-COMMENT ON COLUMN vi_metric_base.category IS '类别：业务驱动选经营，收入/利润/现金及分部财务选财务；合同额、合约销售额仍是业务。宏观包括行情、汇率和利率等。（仅三类：宏观、经营、财务；CHECK 见迁移 2026-12-01_metric_three_categories）';
-
+COMMENT ON COLUMN vi_metric_base.category IS '类别：宏观包括行情、汇率和利率等；业务驱动选经营（合同额、合约销售额仍是业务）；收入/利润/现金及分部财务选财务。（可选：宏观、经营、财务）';
 
 COMMENT ON COLUMN vi_metric_base.source_kind IS '来源方式：报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数（可选：自动采集、公司披露、年报、手工整理、报表计算）';
 
-COMMENT ON COLUMN vi_metric_base.display_basis IS '展示口径：优先用于指标最新值与趋势。逐期记录另有统计口径，其时点或时期类型须与展示口径一致。';
-
+COMMENT ON COLUMN vi_metric_base.display_basis IS '展示口径：最新值与趋势按这个口径取；每期数据自己的口径记在「数据」上。逐期数据的时点或时期类型须与展示口径一致（可选：时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度）';
 
 COMMENT ON COLUMN vi_metric_base.formula IS '报表公式：报表计算的指标填：科目相加减，如“应收账款 + 合同资产”；比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致';
 
-COMMENT ON COLUMN vi_metric_base.source_name IS '数据来源：必填：这条序列从哪里来（公告名称、报表科目、网址或采集源）；每期的数据来源关联在“数据”上';
+COMMENT ON COLUMN vi_metric_base.source_name IS '取数说明：指标的取数渠道、口径或脚本说明；每期具体文档出处挂在逐期数据的「数据来源」上';
 
 COMMENT ON COLUMN vi_metric_base.frequency IS '频率';
 
@@ -659,7 +655,7 @@ COMMENT ON COLUMN vi_metric_base.valid_min IS '合理下限：超出范围的观
 
 COMMENT ON COLUMN vi_metric_base.valid_max IS '合理上限';
 
-COMMENT ON COLUMN vi_metric_base.notes IS '说明';
+COMMENT ON COLUMN vi_metric_base.notes IS '说明：指标口径、计算逻辑或变更说明。财务指标不直接引用 vi_fin_stmt_base（按期展开且复合比率无单行），而是通过本表 formula 定义指标名片，新财报入库后自动重算，供商业模式、壁垒、假设等上层统一引用';
 
 COMMENT ON COLUMN vi_metric_base.company_id IS '所属公司（关联 公司）';
 
@@ -671,9 +667,7 @@ CREATE TABLE vi_observation_base (
   period text,
   basis text DEFAULT '时点',
   value double precision,
-  yoy double precision,
   summary text,
-  collected_at timestamptz,
   metric_id bigint,
   doc_id bigint,
   raw_capture_id bigint,
@@ -691,11 +685,7 @@ COMMENT ON COLUMN vi_observation_base.basis IS '口径：这一期数值覆盖�
 
 COMMENT ON COLUMN vi_observation_base.value IS '数值';
 
-COMMENT ON COLUMN vi_observation_base.yoy IS '同比（小数，0.05＝5%）';
-
-COMMENT ON COLUMN vi_observation_base.summary IS '说明：披露原文摘要、统计范围与推算过程；需要时写一句对经营的解读';
-
-COMMENT ON COLUMN vi_observation_base.collected_at IS '采集时间';
+COMMENT ON COLUMN vi_observation_base.summary IS '说明：可记录单期数据的口径、来源细节或补充备注';
 
 COMMENT ON COLUMN vi_observation_base.metric_id IS '指标（关联 指标）';
 
@@ -1075,6 +1065,10 @@ ALTER TABLE vi_fin_stmt_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_
 
 CREATE INDEX ON vi_fin_stmt_base (company_id);
 
+ALTER TABLE vi_fin_stmt_base ADD FOREIGN KEY (doc_id) REFERENCES vi_source_base(id) ON DELETE SET NULL;
+
+CREATE INDEX ON vi_fin_stmt_base (doc_id);
+
 ALTER TABLE vi_metric_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
 CREATE INDEX ON vi_metric_base (company_id);
@@ -1173,6 +1167,26 @@ CREATE TABLE vi_lnk_company_macro_metrics (
 
 COMMENT ON TABLE vi_lnk_company_macro_metrics IS '公司 ↔ 订阅的宏观数据（多对多）';
 
+CREATE TABLE vi_lnk_business_competition_facts (
+  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
+  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (business_id, fact_id)
+);
+
+COMMENT ON TABLE vi_lnk_business_competition_facts IS '业务分部 ↔ 竞争格局依据事实（多对多）';
+
+CREATE TABLE vi_lnk_business_competition_metrics (
+  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
+  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (business_id, metric_id)
+);
+
+COMMENT ON TABLE vi_lnk_business_competition_metrics IS '业务分部 ↔ 竞争格局依据指标（多对多）';
+
 CREATE TABLE vi_lnk_biz_model_facts (
   biz_model_id bigint NOT NULL REFERENCES vi_biz_model_base(id) ON DELETE CASCADE,
   fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
@@ -1201,7 +1215,7 @@ CREATE TABLE vi_lnk_value_chain_facts (
   PRIMARY KEY (value_chain_id, fact_id)
 );
 
-COMMENT ON TABLE vi_lnk_value_chain_facts IS '产业链与五力 ↔ 依据事实（多对多）';
+COMMENT ON TABLE vi_lnk_value_chain_facts IS '纵向产业链 ↔ 依据事实（多对多）';
 
 CREATE TABLE vi_lnk_value_chain_basis_metrics (
   value_chain_id bigint NOT NULL REFERENCES vi_value_chain_base(id) ON DELETE CASCADE,
@@ -1211,27 +1225,7 @@ CREATE TABLE vi_lnk_value_chain_basis_metrics (
   PRIMARY KEY (value_chain_id, metric_id)
 );
 
-COMMENT ON TABLE vi_lnk_value_chain_basis_metrics IS '产业链与五力 ↔ 依据指标（多对多）';
-
-CREATE TABLE vi_lnk_business_competition_facts (
-  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
-  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (business_id, fact_id)
-);
-
-COMMENT ON TABLE vi_lnk_business_competition_facts IS '业务分部 ↔ 竞争格局依据事实（多对多）';
-
-CREATE TABLE vi_lnk_business_competition_metrics (
-  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
-  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (business_id, metric_id)
-);
-
-COMMENT ON TABLE vi_lnk_business_competition_metrics IS '业务分部 ↔ 竞争格局依据指标（多对多）';
+COMMENT ON TABLE vi_lnk_value_chain_basis_metrics IS '纵向产业链 ↔ 依据指标（多对多）';
 
 CREATE TABLE vi_lnk_competitor_facts (
   competitor_id bigint NOT NULL REFERENCES vi_competitor_base(id) ON DELETE CASCADE,
@@ -1293,16 +1287,6 @@ CREATE TABLE vi_lnk_risk_facts (
 
 COMMENT ON TABLE vi_lnk_risk_facts IS '风险分析 ↔ 依据事实（多对多）';
 
-CREATE TABLE vi_lnk_judgment_moats (
-  judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
-  moat_id bigint NOT NULL REFERENCES vi_moat_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (judgment_id, moat_id)
-);
-
-COMMENT ON TABLE vi_lnk_judgment_moats IS '假设依据 ↔ 依据壁垒（多对多）';
-
 CREATE TABLE vi_lnk_judgment_facts (
   judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
   fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
@@ -1322,6 +1306,16 @@ CREATE TABLE vi_lnk_judgment_basis_metrics (
 );
 
 COMMENT ON TABLE vi_lnk_judgment_basis_metrics IS '假设依据 ↔ 依据指标（多对多）';
+
+CREATE TABLE vi_lnk_judgment_moats (
+  judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
+  moat_id bigint NOT NULL REFERENCES vi_moat_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (judgment_id, moat_id)
+);
+
+COMMENT ON TABLE vi_lnk_judgment_moats IS '假设依据 ↔ 依据壁垒（多对多）';
 
 CREATE TABLE vi_lnk_judgment_metrics (
   judgment_id bigint NOT NULL REFERENCES vi_judgment_base(id) ON DELETE CASCADE,
@@ -1364,44 +1358,6 @@ CREATE TABLE vi_lnk_growth_judgments (
 COMMENT ON TABLE vi_lnk_growth_judgments IS '增长 ↔ 假设依据（多对多）';
 
 -- 业务身份的公司归属：商业模式拆解、调整后利润表、增长里的业务必须属于同一家公司。
-CREATE UNIQUE INDEX IF NOT EXISTS vi_business_company_id_uidx ON vi_business_base (company_id, id);
-
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_value_chain_business_company_fk') THEN
-    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_company_fk
-      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
-    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_requires_company
-      CHECK (business_id IS NULL OR company_id IS NOT NULL);
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_competitor_business_company_fk') THEN
-    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_company_fk
-      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
-    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
-      CHECK (business_id IS NULL OR company_id IS NOT NULL);
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_moat_business_company_fk') THEN
-    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_company_fk
-      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
-    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_requires_company
-      CHECK (business_id IS NULL OR company_id IS NOT NULL);
-  END IF;
-END $$;
-
-CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
-CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
-
-CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
-  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
-ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
-  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
-ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
-  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
-ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
-  CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
-
 CREATE OR REPLACE FUNCTION vi_business_scope_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW.business_id IS NOT NULL AND NOT EXISTS
@@ -1460,6 +1416,44 @@ CREATE OR REPLACE FUNCTION vi_setting_keep() RETURNS trigger LANGUAGE plpgsql AS
 BEGIN RAISE EXCEPTION '统一设置不能删除：全部估值都读这里的门槛，改数值即可'; END $$;
 DROP TRIGGER IF EXISTS vi_setting_keep ON vi_setting_base;
 CREATE TRIGGER vi_setting_keep BEFORE DELETE ON vi_setting_base FOR EACH ROW EXECUTE FUNCTION vi_setting_keep();
+
+CREATE UNIQUE INDEX IF NOT EXISTS vi_business_company_id_uidx ON vi_business_base (company_id, id);
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_value_chain_business_company_fk') THEN
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_competitor_business_company_fk') THEN
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_moat_business_company_fk') THEN
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
+CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
+
+CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
+  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
+ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
+  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
+ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
+  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
+ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
+  CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
 
 
 ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_source_required CHECK (nullif(btrim(source_name), '') IS NOT NULL);

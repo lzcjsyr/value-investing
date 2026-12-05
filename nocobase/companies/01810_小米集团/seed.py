@@ -119,8 +119,8 @@ KLINE_DOC = f"(SELECT id FROM vi_source_base WHERE company_id = {CO} AND title =
 
 def kline_source():
     """K 线历史补数的数据来源（数据关联它，不逐行抄地址和说明）。"""
-    return (f"INSERT INTO vi_source_base (company_id, title, source_type, url, reliability, verify_status, summary, limitations) "
-            f"SELECT {CO}, {lit(KLINE_TITLE)}, '数据库取数', 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01810,day（不复权日线）', '三级·第三方数据', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
+    return (f"INSERT INTO vi_source_base (company_id, title, url, verify_status, summary, notes) "
+            f"SELECT {CO}, {lit(KLINE_TITLE)}, 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=hk01810,day（不复权日线）', '待核验', '历史日线收盘价', '历史补数：腾讯 K 线收盘价（港元，不复权）' "
             f"WHERE NOT EXISTS (SELECT 1 FROM vi_source_base WHERE company_id = {CO} AND title = {lit(KLINE_TITLE)});")
 
 def observations():
@@ -132,8 +132,8 @@ def observations():
     ]:
         k = json.loads((DATA / fname).read_text())['data'][key]['day']
         vals = ',\n'.join(f"('{d[0]}'::date, {float(d[2])})" for d in k)          # [日期, 开, 收, 高, 低, 量]
-        OUT.append(f"""INSERT INTO vi_observation_base (metric_id, obs_date, value, collected_at, doc_id)
-SELECT {metric(code).sql}, v.d, v.x, '2026-10-23T02:00:00+08:00', {KLINE_DOC}
+        OUT.append(f"""INSERT INTO vi_observation_base (metric_id, obs_date, value, doc_id)
+SELECT {metric(code).sql}, v.d, v.x, {KLINE_DOC}
 FROM (VALUES
 {vals}) v(d, x)
 WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metric(code).sql} AND o.obs_date = v.d);""")
@@ -247,8 +247,8 @@ SOURCES = [
 
 
 def sources():
-    ins('source', [dict(company_id=Raw(CO), title=s[0], source_type=s[1], publisher=s[2], publish_date=s[3], url=s[4], reliability=s[5],
-                         verify_status=s[6], retrieved_on=s[7], summary=s[8], limitations=s[9]) for s in SOURCES])
+    ins('source', [dict(company_id=Raw(CO), title=s[0], publisher=s[2], publish_date=s[3], url=s[4],
+                         verify_status=s[6], summary=s[8], notes=s[9]) for s in SOURCES])
 
 
 # ================================================================ 事实卡（标题在本公司内唯一，判断与假设按标题关联）
@@ -480,7 +480,7 @@ FACTS = [
 
 
 def facts():
-    ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], period=f[5], as_of=f[6],
+    ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], occurred_at=data_layer_seed.occurred_at(f[5], f[6]),
                       verify_status=f[7], source_id=src(f[8]), notes=f[9]) for f in FACTS])
 
 

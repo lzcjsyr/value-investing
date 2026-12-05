@@ -73,18 +73,8 @@ INSERT INTO tme_dossier VALUES
   ('mau-2026M07', '汽水音乐 2026 年 7 月月活（旧研究底稿）', '原研究底稿', NULL, NULL, '行业资料', '待核验', '腾讯音乐原研究底稿记为约 1.70 亿，注明第三方监测。', '底稿未留下统计机构、原始报告或链接，公开信息不足以核实该月月活。');
 
 INSERT INTO vi_source_base
-  (company_id, title, publisher, url, source_type, classification, source_category,
-   reliability_grade, material_type, verify_status, summary, limitations)
-SELECT c.id, d.title, d.publisher, d.url,
-       CASE WHEN classification='公司公告' THEN '临时公告' WHEN source_key LIKE '%-annual' THEN '定期报告' ELSE '数据库取数' END,
-       classification,
-       CASE WHEN publisher='腾讯音乐娱乐集团' THEN '公司发布'
-            WHEN source_key='bond' THEN '公共机构发布' ELSE '第三方发布' END,
-       CASE WHEN publisher='腾讯音乐娱乐集团' OR source_key='bond' THEN '一级·高可信'
-            WHEN verify_status='待核验' THEN '三级·参考线索' ELSE '二级·有条件采信' END,
-       CASE classification WHEN '财报' THEN '财报' WHEN '公司公告' THEN '公告'
-            WHEN '行情' THEN '行情数据' WHEN '外部研究' THEN '研究报告' ELSE '统计数据' END,
-       verify_status, summary, limitations
+  (company_id, title, publisher, url, classification, verify_status, summary, notes)
+SELECT c.id, d.title, d.publisher, d.url, classification, verify_status, summary, limitations
 FROM tme_dossier d CROSS JOIN vi_company_base c
 WHERE c.code='01698.HK' AND d.existing_title IS NULL
   AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id=c.id AND s.title=d.title)
@@ -97,7 +87,7 @@ JOIN vi_source_base s ON s.company_id=c.id
   AND (CASE WHEN d.existing_title IS NULL THEN s.title=d.title ELSE s.title=d.existing_title END);
 
 UPDATE vi_source_base s
-SET verify_status=d.verify_status, summary=d.summary, limitations=d.limitations
+SET verify_status=d.verify_status, summary=d.summary, notes=d.limitations
 FROM tme_dossier d JOIN tme_resolved_source r USING (source_key)
 WHERE s.id=r.id AND d.source_key IN ('price-kline','price-quote','bond','fx-kline','fx-quote')
   AND s.verify_status IS DISTINCT FROM d.verify_status;
@@ -347,12 +337,8 @@ WHERE o.metric_id=m.id AND m.code='01698.HK.D035' AND o.period BETWEEN '2017' AN
   AND o.value=0 AND coalesce(o.summary,'') NOT LIKE '%股份股息%';
 
 -- 共用指标仍关联共用来源。腾讯音乐另有本公司编号供引用。
-INSERT INTO vi_source_base (title,publisher,url,source_type,classification,material_type,source_category,
-                            reliability_grade,verify_status,summary)
-SELECT d.title,d.publisher,d.url,'数据库取数','行情','行情数据',
-       CASE WHEN d.source_key='bond' THEN '公共机构发布' ELSE '第三方发布' END,
-       CASE WHEN d.source_key='bond' THEN '一级·高可信' ELSE '二级·有条件采信' END,
-       d.verify_status,d.summary
+INSERT INTO vi_source_base (title,publisher,url,classification,verify_status,summary)
+SELECT d.title,d.publisher,d.url,'行情',d.verify_status,d.summary
 FROM tme_dossier d WHERE d.source_key IN ('bond','fx-quote')
   AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id IS NULL AND s.url=d.url);
 
@@ -364,67 +350,12 @@ WHERE m.id=o.metric_id AND m.company_id IS NULL AND m.code IN ('HKDCNY','CGB10Y.
 
 UPDATE vi_source_base s SET verify_status='数值已核对',
     summary='已保存港交所逐日核对证据的腾讯音乐 01698 收盘价，港元，不复权。',
-    limitations='引用此编号的观测附当日港交所原表。其他历史日线和即时采集另记来源。'
+    notes='引用此编号的观测附当日港交所原表。其他历史日线和即时采集另记来源。'
 WHERE s.company_id=(SELECT id FROM vi_company_base WHERE code='01698.HK')
   AND s.title='腾讯音乐行情数据来源' AND s.verify_status='待核验';
 
--- 跟随 vi_stmt_series 的公式科目解析，只匹配实际计算所用的报表科目和期间。
--- 单季取本期、上期累计；滚动取本期、上年全年、上年同期。
-CREATE OR REPLACE FUNCTION vi_tme_stmt_source_refs(
-  p_company bigint, p_formula text, p_basis text, p_period_end date, p_include_yoy boolean
-) RETURNS jsonb LANGUAGE sql STABLE SET search_path=public AS $fn$
-  WITH terms AS (
-    SELECT btrim(regexp_replace(btrim(m[2]), '^(利润表|资产负债表|现金流量表)[:：]', '')) AS item,
-           substring(btrim(m[2]) FROM '^(利润表|资产负债表|现金流量表)[:：]') AS stmt
-    FROM unnest(string_to_array(p_formula, '÷')) u(x),
-         regexp_matches(regexp_replace(btrim(x), '^（(.*)）$', '\1'), '([+＋−－-]?)\s*([^+＋−－-]+)', 'g') m
-  ), quarters AS (
-    SELECT extract(year FROM p_period_end)::int - lag AS y, extract(quarter FROM p_period_end)::int AS q
-    FROM generate_series(0, CASE WHEN p_include_yoy THEN 1 ELSE 0 END) AS lag
-  ), periods AS (
-    SELECT (y || 'Q' || q) AS period FROM quarters
-    UNION SELECT (y || 'Q' || (q-1)) FROM quarters WHERE p_basis='单季' AND q>1
-    UNION SELECT ((y-1) || 'Q4') FROM quarters WHERE p_basis='滚动四季度'
-    UNION SELECT ((y-1) || 'Q' || q) FROM quarters WHERE p_basis='滚动四季度'
-  ), docs AS (
-    SELECT DISTINCT f.doc_id
-    FROM terms t
-    JOIN vi_fin_stmt_base f ON f.company_id=p_company AND f.item=t.item
-      AND f.stmt=coalesce(t.stmt, (SELECT min(x.stmt) FROM vi_fin_stmt_base x
-                                   WHERE x.company_id=p_company AND x.item=t.item))
-    JOIN periods p ON p.period=f.period
-    WHERE f.amount IS NOT NULL
-  )
-  SELECT CASE WHEN count(*)=count(s.source_number) THEN
-    jsonb_agg(jsonb_build_object('number',s.source_number,'title',s.title,'publisher',s.publisher,'url',s.url)
-              ORDER BY s.source_number) END
-  FROM docs LEFT JOIN vi_source_base s ON s.id=docs.doc_id
-$fn$;
-
--- 已录入值读取关联来源。未来的腾讯行情采集可直接沿用采集器所对应的来源。
-CREATE OR REPLACE VIEW vi_metric_value AS
-SELECT CASE WHEN x.observation_id IS NOT NULL THEN x.observation_id
-            ELSE -(x.metric_id * 1000000 + abs(hashtext(x.basis || '|' || x.period)) % 1000000) END AS id,
-       x.metric_id, m.company_id, x.period, x.basis, x.obs_date, x.value, x.yoy, m.unit,
-       CASE WHEN x.observation_id IS NULL THEN '报表计算' ELSE '录入' END AS origin,
-       o.summary, coalesce(d.id, live_quote.id) AS doc_id,
-       coalesce(d.title,live_quote.title) AS doc_title,
-       coalesce(d.source_number,live_quote.source_number) AS source_number,
-       coalesce(d.url,live_quote.url) AS source_url,
-       coalesce(d.publisher,live_quote.publisher) AS source_publisher,
-       CASE WHEN x.observation_id IS NULL AND c.code='01698.HK'
-         THEN vi_tme_stmt_source_refs(m.company_id,m.formula,x.basis,x.obs_date,x.yoy IS NOT NULL) END AS source_refs
-FROM vi_series x JOIN vi_metric_base m ON m.id=x.metric_id
-LEFT JOIN vi_company_base c ON c.id=m.company_id
-LEFT JOIN vi_observation_base o ON o.id=x.observation_id
-LEFT JOIN vi_source_base d ON d.id=o.doc_id
-LEFT JOIN LATERAL (
-  SELECT s.id,s.title,s.source_number,s.url,s.publisher
-  FROM vi_raw_capture_base r JOIN vi_collector_base k ON k.id=r.collector_id
-  JOIN vi_source_base s ON s.company_id=m.company_id AND s.url=k.url
-  WHERE o.doc_id IS NULL AND m.code='01698.HK.PRICE' AND r.id=o.raw_capture_id
-  ORDER BY s.id LIMIT 1
-) live_quote ON true;
+-- vi_tme_stmt_source_refs（五参数版）与 vi_metric_value 已由 02_calc.sql 提供：
+-- 来源编号列读取 code，yoy 取自 vi_obs_current，无需在本迁移重建。
 
 DROP FUNCTION IF EXISTS vi_tme_stmt_source_refs(bigint,text,text,date);
 COMMIT;

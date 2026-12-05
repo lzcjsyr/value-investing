@@ -4,11 +4,7 @@ umask 077
 cd "$(dirname "$0")"
 
 mkdir -p backups
-database=${VI_DB_NAME:-}
-if [ -z "$database" ]; then
-  database=nocobase
-  if [ -f workbench/.env.local ]; then database=vi_workbench; fi
-fi
+database=${VI_DB_NAME:-vi_workbench}
 archive="backups/${database}_$(TZ=Asia/Shanghai date +%Y%m%d_%H%M%S).sql.gz"
 temporary=$(mktemp backups/.partial.XXXXXX)
 trap 'unlink "$temporary"' EXIT

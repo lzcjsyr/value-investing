@@ -2,8 +2,6 @@
 
 from inspect import signature
 
-import akshare as ak
-
 
 _HK_COLUMNS = {
     '报告期': 'REPORT_DATE',
@@ -15,14 +13,24 @@ _HK_COLUMNS = {
 _US_COLUMNS = {'报告期': 'REPORT_DATE', '项目名称': 'ITEM_NAME', '金额': 'AMOUNT'}
 
 
+def require_akshare():
+    """按需导入 akshare。未安装时给出可执行的提示，而不是让整个模块导入失败。"""
+    try:
+        import akshare as ak
+    except ModuleNotFoundError:
+        raise SystemExit('需要安装 akshare 才能抓取线上财报：pip install akshare')
+    return ak
+
+
 def sina_report(code, statement):
-    fetch = ak.stock_financial_report_sina
+    fetch = require_akshare().stock_financial_report_sina
     if 'stock' in signature(fetch).parameters:
         return fetch(stock=code, symbol=statement)
     return fetch(symbol=code, indicator=statement)
 
 
 def eastmoney_report(code, statement, market):
+    ak = require_akshare()
     if market == 'HK':
         fetch, period, columns = ak.stock_financial_hk_report_em, '报告期', _HK_COLUMNS
     else:

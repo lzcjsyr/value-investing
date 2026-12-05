@@ -29,7 +29,7 @@
 """
 import datetime, json, pathlib, subprocess, sys, warnings
 
-from akshare_reports import eastmoney_report, sina_report
+from akshare_reports import eastmoney_report, require_akshare, sina_report
 
 HERE = pathlib.Path(__file__).resolve().parent
 FRAMEWORK = HERE.parent
@@ -157,7 +157,7 @@ def report_value(item, value):
 
 
 def fetch_a(code, cfg):
-    import akshare as ak
+    ak = require_akshare()
     import pandas as pd
     rows = []
     for stmt in STMTS:
@@ -513,6 +513,9 @@ FROM (VALUES {vals}) v(period, period_end, stmt, item, seq, amount, currency, un
 
 def main():
     args = sys.argv[1:]
+    if args and args[0] in ('-h', '--help', 'help'):
+        print(__doc__.strip())
+        sys.exit(0)
     cmd = args[0] if args else 'all'
     codes = [a for a in args[1:] if a in COMPANIES] or list(COMPANIES)
     unknown = [a for a in args[1:] if a not in COMPANIES]

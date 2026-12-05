@@ -97,17 +97,17 @@ UPDATE vi_judgment_base SET fact_layer = fact_layer || '股权激励费用 2024�
 WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code = 'J-FIN' AND fact_layer NOT LIKE '%作为真实成本不加回%';
 
 -- 3c. 年度口径备注：通用口径并入数据来源；年份里的资本运作事件合成一条定性事实
-INSERT INTO vi_source_base (company_id, title, source_type, publisher, reliability, verify_status, summary, limitations)
-SELECT c.id, '腾讯音乐历史年度数据口径（2017—2025）', '数据库取数', '东方财富（akshare）、20-F', '三级·第三方数据', '数值已核对',
+INSERT INTO vi_source_base (company_id, title, publisher, verify_status, summary, notes)
+SELECT c.id, '腾讯音乐历史年度数据口径（2017—2025）', '东方财富（akshare）、20-F', '数值已核对',
   '历史年度数据及补充指标的来源与口径。',
   '2018 年度起，报表计算指标以官方披露快照为准；2017 年及早期手工保留的补充数据沿用历史来源。“分红总额”为股东现金回报＝当年实际支付给本公司股东的现金股息＋当年现金回购支出（20-F 现金流量表）；货币资金为现金、现金等价物与定期存款（公司口径）；带息负债＝应付票据＋租赁负债＋借款；投资收益栏＝利息收入＋其他收益净额。2017—2020 年第四季度付费用户未取得。2025 年归母净利含 UMG 实物分派带来的视同处置收益 23.7 亿元。'
 FROM vi_company_base c
 WHERE c.code = '01698.HK' AND NOT EXISTS (SELECT 1 FROM vi_source_base s WHERE s.company_id = c.id AND s.title = '腾讯音乐历史年度数据口径（2017—2025）');
 
-INSERT INTO vi_fact_base (company_id, title, category, statement, period, as_of, verify_status, source_id)
+INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, verify_status, source_id)
 SELECT c.id, '上市与资本运作历程（2018—2025）', '治理',
   '2018 年 12 月在纽交所上市（募资约 77 亿元）；2020 年发行 8 亿美元票据（54.0 亿元）并开始回购；2022 年 9 月以介绍方式在港交所上市；2023 年度首次宣派年度现金股息（每股 0.07 美元）；2025 年偿还 3 亿美元票据。',
-  '2018—2025', '2025-12-31', '待核验', s.id
+  '2018—2025', '待核验', s.id
 FROM vi_company_base c LEFT JOIN vi_source_base s ON s.company_id = c.id AND s.title = '腾讯音乐历史年度数据口径（2017—2025）'
 WHERE c.code = '01698.HK' AND NOT EXISTS (SELECT 1 FROM vi_fact_base f WHERE f.company_id = c.id AND f.title = '上市与资本运作历程（2018—2025）');
 
