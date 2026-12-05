@@ -74,13 +74,24 @@ BEGIN
     ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
       CHECK (business_id IS NULL OR company_id IS NOT NULL);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_moat_business_company_fk') THEN
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
 END $$;
 
 CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
 CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
-  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT WHERE element IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
+  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
+ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
+  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
 ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
-  CHECK (position IN ('上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管'));
+  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
+ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
+  CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));

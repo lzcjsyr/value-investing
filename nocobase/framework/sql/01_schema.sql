@@ -205,13 +205,14 @@ CREATE TABLE vi_business_base (
   asset_boundary text,
   sort integer,
   capital_basis text DEFAULT '企业',
-  company_id bigint,
   research_market text,
+  competition_summary text,
+  company_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_business_base IS '业务分部：商业模式和估值共用的业务身份：一块能单独定价的业务一行；被【商业模式拆解】【调整后利润表】【增长】引用。以公司披露的经营分部为准（有自己的客户、资本和费用）；共用用户、内容或费用的收入来源不拆成业务。估值上它是第二、三层的估值单元（一块业务一张调整后利润表）；口径开关在这里定。第一层资产价值按全公司估，不分业务。';
+COMMENT ON TABLE vi_business_base IS '业务分部：商业模式和估值共用的业务身份：一块能单独定价的业务一行；引用【定性事实】【指标】；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【调整后利润表】【增长】引用。以公司披露的经营分部为准（有自己的客户、资本和费用）；共用用户、内容或费用的收入来源不拆成业务。估值上它是第二、三层的估值单元（一块业务一张调整后利润表）；口径开关在这里定。第一层资产价值按全公司估，不分业务。';
 
 COMMENT ON COLUMN vi_business_base.code IS '业务编号';
 
@@ -225,9 +226,11 @@ COMMENT ON COLUMN vi_business_base.sort IS '排序';
 
 COMMENT ON COLUMN vi_business_base.capital_basis IS '口径：企业＝利息前利润，有息负债在资产负债桥里扣；股权＝利息后利润，有息负债在资产负债重估里归为经营负债（银行、保险、地产开发等借钱就是生意本身）（可选：企业、股权）';
 
-COMMENT ON COLUMN vi_business_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_business_base.research_market IS '竞争市场：填写后纳入商业模式和产业与竞争的业务切换';
 
-COMMENT ON COLUMN vi_business_base.research_market IS '竞争市场：填写后纳入商业模式和产业链与五力的业务切换';
+COMMENT ON COLUMN vi_business_base.competition_summary IS '竞争格局概述：简述集中度、竞争烈度或价格战，放在产业与竞争的横向区';
+
+COMMENT ON COLUMN vi_business_base.company_id IS '公司（关联 公司）';
 
 CREATE TRIGGER vi_business_base_touch BEFORE UPDATE ON vi_business_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -244,17 +247,17 @@ CREATE TABLE vi_biz_model_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用商业模式画布 9 项讲清公司怎么赚钱；引用【定性事实】【业务分部】【指标】。商业模式画布 9 项，每块业务一项一行（B1—B9 按画布顺序）；所属业务留空表示集团整体或共性，不表示自动继承。投资者关心的内容放进画布：盈利公式的收入一侧、收入结构、单价、增长与周期写在“收入来源”；盈利公式的成本一侧、成本构成、单位利润、资本需求与现金循环写在“成本结构”。只写事实与机制；';
+COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用五项投研要素解释内部赚钱机制；引用【定性事实】【业务分部】【指标】。每块业务每项一行。聚焦客户与产品价值、获客交付与留存、量价与盈利公式、成本和单位经济学，以及 CapEx、营运资本和现金循环。资本投入为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。';
 
-COMMENT ON COLUMN vi_biz_model_base.code IS '编号：B1—B9，按画布顺序；在公司和所属业务内唯一';
+COMMENT ON COLUMN vi_biz_model_base.code IS '编号：按要素顺序使用 B1—B5';
 
-COMMENT ON COLUMN vi_biz_model_base.element IS '要素：客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环（可选：客户细分、价值主张、渠道通路、客户关系、收入来源、核心资源、关键业务、重要合作、成本结构）';
+COMMENT ON COLUMN vi_biz_model_base.element IS '要素（可选：客户与产品价值、获客、交付与留存、收入与盈利公式、成本结构与单位经济学、资本投入与现金循环）';
 
 COMMENT ON COLUMN vi_biz_model_base.title IS '要点';
 
 COMMENT ON COLUMN vi_biz_model_base.content IS '说明';
 
-COMMENT ON COLUMN vi_biz_model_base.trend IS '变化与风险';
+COMMENT ON COLUMN vi_biz_model_base.trend IS '经营跟踪重点：写口径锚点和经营观察项；下行风险事件写到风险分析';
 
 COMMENT ON COLUMN vi_biz_model_base.company_id IS '公司（关联 公司）';
 
@@ -268,7 +271,6 @@ CREATE TABLE vi_value_chain_base (
   position text,
   participant text,
   role text,
-  force text,
   power text,
   effect text,
   trend text,
@@ -277,23 +279,22 @@ CREATE TABLE vi_value_chain_base (
   counter text,
   company_id bigint,
   business_id bigint,
+  source_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_value_chain_base IS '产业链与五力：产业链上下游各方对公司的议价力强弱；引用【定性事实】【竞争对手】【指标】。上下游各环节是谁、拿走多少利润、对公司的议价力强弱；每行同时标注属于波特五力中的哪一种力量。同业、替代品、潜在进入者这几行只评估力量强弱，具体对手的规模与打法写在竞争对手表，并在“相关对手”里关联。';
+COMMENT ON TABLE vi_value_chain_base IS '纵向产业链：产业链上下游各方对公司的议价力强弱；引用【数据来源】【定性事实】【业务分部】【指标】。研究外部各方提供或购买什么、分走多少利润、议价力的强弱和变化，并记录正反依据。';
 
-COMMENT ON COLUMN vi_value_chain_base.code IS '编号：V1 固定是本公司环节，其余各方从 V2 起编';
+COMMENT ON COLUMN vi_value_chain_base.code IS '编号：外部参与方编号，如 V2';
 
-COMMENT ON COLUMN vi_value_chain_base.position IS '环节：只填写产业链或生态位置；纯竞争角色可留空，由五力归类表示（可选：上游供给、本公司环节、下游客户、渠道与流量、互补方、监管）';
+COMMENT ON COLUMN vi_value_chain_base.position IS '环节（可选：上游供给、渠道与流量、下游客户、互补方、监管）';
 
 COMMENT ON COLUMN vi_value_chain_base.participant IS '参与者';
 
 COMMENT ON COLUMN vi_value_chain_base.role IS '提供或购买什么';
 
-COMMENT ON COLUMN vi_value_chain_base.force IS '五力归类（可选：供应商议价能力、买方议价能力、新进入者威胁、替代品威胁、行业内竞争、不适用）';
-
-COMMENT ON COLUMN vi_value_chain_base.power IS '力量强弱（可选：强、中、弱）';
+COMMENT ON COLUMN vi_value_chain_base.power IS '议价力（可选：强、中、弱）';
 
 COMMENT ON COLUMN vi_value_chain_base.effect IS '对公司（可选：有利、中性、不利）';
 
@@ -308,6 +309,8 @@ COMMENT ON COLUMN vi_value_chain_base.counter IS '反面证据';
 COMMENT ON COLUMN vi_value_chain_base.company_id IS '公司（关联 公司）';
 
 COMMENT ON COLUMN vi_value_chain_base.business_id IS '所属业务（关联 业务分部）';
+
+COMMENT ON COLUMN vi_value_chain_base.source_id IS '数据来源（关联 数据来源）';
 
 CREATE TRIGGER vi_value_chain_base_touch BEFORE UPDATE ON vi_value_chain_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -330,19 +333,19 @@ CREATE TABLE vi_competitor_base (
   threat text,
   trend text,
   company_id bigint,
-  source_id bigint,
   business_id bigint,
+  source_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【数据来源】【定性事实】；被【产业链与五力】引用。直接对手、替代品、潜在进入者与海外对标。关键数字写明截至日期；第三方估算在来源里注明。';
+COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【数据来源】【定性事实】【业务分部】。直接对手、替代品、潜在进入者与标杆对标。关键数字写明截至日期；第三方估算在来源里注明。';
 
 COMMENT ON COLUMN vi_competitor_base.name IS '对手';
 
 COMMENT ON COLUMN vi_competitor_base.ticker IS '证券代码：未上市留空';
 
-COMMENT ON COLUMN vi_competitor_base.relation IS '关系：同业对标＝同行业、不直接抢客户的对照公司（如不同流域的水电）（可选：直接竞争、同业对标、替代品、潜在进入者、海外对标、上游、下游与渠道）';
+COMMENT ON COLUMN vi_competitor_base.relation IS '关系：标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司（可选：直接竞争、替代品、潜在进入者、标杆对标）';
 
 COMMENT ON COLUMN vi_competitor_base.segment IS '竞争领域';
 
@@ -372,9 +375,9 @@ COMMENT ON COLUMN vi_competitor_base.trend IS '势头（可选：上升、稳定
 
 COMMENT ON COLUMN vi_competitor_base.company_id IS '公司（关联 公司）';
 
-COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源（关联 数据来源）';
-
 COMMENT ON COLUMN vi_competitor_base.business_id IS '所属业务（关联 业务分部）';
+
+COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源（关联 数据来源）';
 
 CREATE TRIGGER vi_competitor_base_touch BEFORE UPDATE ON vi_competitor_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -398,11 +401,12 @@ CREATE TABLE vi_moat_base (
   check_threshold double precision,
   check_years integer,
   company_id bigint,
+  business_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_moat_base IS '竞争壁垒：公司有哪些护城河，各靠什么机制成立；引用【定性事实】【指标】【历史年度】；被【假设依据】【质量自检】引用。每一项候选壁垒：机制、财务体现、证据、反证、复制难度；看起来像壁垒其实不是的（伪壁垒）也要列出。在本表判断壁垒能否持续，记录检验条件；能量化时可设年度自动检查。';
+COMMENT ON TABLE vi_moat_base IS '竞争壁垒：检验超额回报的防御机制和可持续性；引用【定性事实】【业务分部】【指标】【历史年度】；被【假设依据】【质量自检】引用。解释差异化机制如何维持 RONIC 高于门槛，记录复制难度、正反证据、证伪条件和常见伪壁垒。能量化时设置年度自动检查。';
 
 COMMENT ON COLUMN vi_moat_base.code IS '编号：如 M1';
 
@@ -439,6 +443,8 @@ COMMENT ON COLUMN vi_moat_base.check_threshold IS '自动检查·阈值：比率
 COMMENT ON COLUMN vi_moat_base.check_years IS '自动检查·连续年数：最近连续几年都满足条件才算触发';
 
 COMMENT ON COLUMN vi_moat_base.company_id IS '公司（关联 公司）';
+
+COMMENT ON COLUMN vi_moat_base.business_id IS '所属业务（关联 业务分部）';
 
 CREATE TRIGGER vi_moat_base_touch BEFORE UPDATE ON vi_moat_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -1037,6 +1043,10 @@ ALTER TABLE vi_value_chain_base ADD FOREIGN KEY (company_id) REFERENCES vi_compa
 
 CREATE INDEX ON vi_value_chain_base (company_id);
 
+ALTER TABLE vi_value_chain_base ADD FOREIGN KEY (source_id) REFERENCES vi_source_base(id) ON DELETE SET NULL;
+
+CREATE INDEX ON vi_value_chain_base (source_id);
+
 ALTER TABLE vi_competitor_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
 CREATE INDEX ON vi_competitor_base (company_id);
@@ -1203,15 +1213,25 @@ CREATE TABLE vi_lnk_value_chain_basis_metrics (
 
 COMMENT ON TABLE vi_lnk_value_chain_basis_metrics IS '产业链与五力 ↔ 依据指标（多对多）';
 
-CREATE TABLE vi_lnk_value_chain_competitors (
-  value_chain_id bigint NOT NULL REFERENCES vi_value_chain_base(id) ON DELETE CASCADE,
-  competitor_id bigint NOT NULL REFERENCES vi_competitor_base(id) ON DELETE CASCADE,
+CREATE TABLE vi_lnk_business_competition_facts (
+  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
+  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
   "createdAt" timestamptz NOT NULL DEFAULT now(),
   "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (value_chain_id, competitor_id)
+  PRIMARY KEY (business_id, fact_id)
 );
 
-COMMENT ON TABLE vi_lnk_value_chain_competitors IS '产业链与五力 ↔ 相关对手（多对多）';
+COMMENT ON TABLE vi_lnk_business_competition_facts IS '业务分部 ↔ 竞争格局依据事实（多对多）';
+
+CREATE TABLE vi_lnk_business_competition_metrics (
+  business_id bigint NOT NULL REFERENCES vi_business_base(id) ON DELETE CASCADE,
+  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (business_id, metric_id)
+);
+
+COMMENT ON TABLE vi_lnk_business_competition_metrics IS '业务分部 ↔ 竞争格局依据指标（多对多）';
 
 CREATE TABLE vi_lnk_competitor_facts (
   competitor_id bigint NOT NULL REFERENCES vi_competitor_base(id) ON DELETE CASCADE,
@@ -1360,16 +1380,27 @@ BEGIN
     ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
       CHECK (business_id IS NULL OR company_id IS NOT NULL);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_moat_business_company_fk') THEN
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
 END $$;
 
 CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
 CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
-  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT WHERE element IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
+  ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
+ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
+  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
 ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
-  CHECK (position IN ('上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管'));
+  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
+ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
+  CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
 
 CREATE OR REPLACE FUNCTION vi_business_scope_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

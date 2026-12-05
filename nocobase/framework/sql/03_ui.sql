@@ -171,7 +171,8 @@ SELECT b.id,
        b.capital_basis,
        b.company_id,
        b.updated_at,
-       b.research_market
+       b.research_market,
+       b.competition_summary
 FROM vi_business_base b;
 
 COMMENT ON VIEW vi_business IS '业务分部（界面视图：输入列＋自动计算列）';
@@ -179,10 +180,10 @@ COMMENT ON VIEW vi_business IS '业务分部（界面视图：输入列＋自动
 CREATE OR REPLACE FUNCTION vi_business_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_business_base (code, name, boundary, asset_boundary, sort, capital_basis, company_id, research_market) VALUES (NEW.code, NEW.name, NEW.boundary, NEW.asset_boundary, NEW.sort, COALESCE(NEW.capital_basis, '企业'), NEW.company_id, NEW.research_market) RETURNING id INTO NEW.id;
+    INSERT INTO vi_business_base (code, name, boundary, asset_boundary, sort, capital_basis, research_market, competition_summary, company_id) VALUES (NEW.code, NEW.name, NEW.boundary, NEW.asset_boundary, NEW.sort, COALESCE(NEW.capital_basis, '企业'), NEW.research_market, NEW.competition_summary, NEW.company_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_business_base SET code = NEW.code, name = NEW.name, boundary = NEW.boundary, asset_boundary = NEW.asset_boundary, sort = NEW.sort, capital_basis = COALESCE(NEW.capital_basis, '企业'), company_id = NEW.company_id, research_market = NEW.research_market WHERE id = OLD.id;
+    UPDATE vi_business_base SET code = NEW.code, name = NEW.name, boundary = NEW.boundary, asset_boundary = NEW.asset_boundary, sort = NEW.sort, capital_basis = COALESCE(NEW.capital_basis, '企业'), research_market = NEW.research_market, competition_summary = NEW.competition_summary, company_id = NEW.company_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_business_base WHERE id = OLD.id;
@@ -232,7 +233,6 @@ SELECT b.id,
        b.position,
        b.participant,
        b.role,
-       b.force,
        b.power,
        b.effect,
        b.trend,
@@ -241,18 +241,19 @@ SELECT b.id,
        b.counter,
        b.company_id,
        b.updated_at,
-       b.business_id
+       b.business_id,
+       b.source_id
 FROM vi_value_chain_base b;
 
-COMMENT ON VIEW vi_value_chain IS '产业链与五力（界面视图：输入列＋自动计算列）';
+COMMENT ON VIEW vi_value_chain IS '纵向产业链（界面视图：输入列＋自动计算列）';
 
 CREATE OR REPLACE FUNCTION vi_value_chain_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_value_chain_base (code, position, participant, role, force, power, effect, trend, profit_share, analysis, counter, company_id, business_id) VALUES (NEW.code, NEW.position, NEW.participant, NEW.role, NEW.force, NEW.power, NEW.effect, NEW.trend, NEW.profit_share, NEW.analysis, NEW.counter, NEW.company_id, NEW.business_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_value_chain_base (code, position, participant, role, power, effect, trend, profit_share, analysis, counter, company_id, business_id, source_id) VALUES (NEW.code, NEW.position, NEW.participant, NEW.role, NEW.power, NEW.effect, NEW.trend, NEW.profit_share, NEW.analysis, NEW.counter, NEW.company_id, NEW.business_id, NEW.source_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_value_chain_base SET code = NEW.code, position = NEW.position, participant = NEW.participant, role = NEW.role, force = NEW.force, power = NEW.power, effect = NEW.effect, trend = NEW.trend, profit_share = NEW.profit_share, analysis = NEW.analysis, counter = NEW.counter, company_id = NEW.company_id, business_id = NEW.business_id WHERE id = OLD.id;
+    UPDATE vi_value_chain_base SET code = NEW.code, position = NEW.position, participant = NEW.participant, role = NEW.role, power = NEW.power, effect = NEW.effect, trend = NEW.trend, profit_share = NEW.profit_share, analysis = NEW.analysis, counter = NEW.counter, company_id = NEW.company_id, business_id = NEW.business_id, source_id = NEW.source_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_value_chain_base WHERE id = OLD.id;
@@ -293,10 +294,10 @@ COMMENT ON VIEW vi_competitor IS '竞争对手（界面视图：输入列＋自�
 CREATE OR REPLACE FUNCTION vi_competitor_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_competitor_base (name, ticker, relation, segment, scale_label, scale_value, scale_unit, paying_rate, price_point, gross_margin, growth, as_of, strategy, vs_us, threat, trend, company_id, source_id, business_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.scale_label, NEW.scale_value, NEW.scale_unit, NEW.paying_rate, NEW.price_point, NEW.gross_margin, NEW.growth, NEW.as_of, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.source_id, NEW.business_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_competitor_base (name, ticker, relation, segment, scale_label, scale_value, scale_unit, paying_rate, price_point, gross_margin, growth, as_of, strategy, vs_us, threat, trend, company_id, business_id, source_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.scale_label, NEW.scale_value, NEW.scale_unit, NEW.paying_rate, NEW.price_point, NEW.gross_margin, NEW.growth, NEW.as_of, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.business_id, NEW.source_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_competitor_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, scale_label = NEW.scale_label, scale_value = NEW.scale_value, scale_unit = NEW.scale_unit, paying_rate = NEW.paying_rate, price_point = NEW.price_point, gross_margin = NEW.gross_margin, growth = NEW.growth, as_of = NEW.as_of, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, source_id = NEW.source_id, business_id = NEW.business_id WHERE id = OLD.id;
+    UPDATE vi_competitor_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, scale_label = NEW.scale_label, scale_value = NEW.scale_value, scale_unit = NEW.scale_unit, paying_rate = NEW.paying_rate, price_point = NEW.price_point, gross_margin = NEW.gross_margin, growth = NEW.growth, as_of = NEW.as_of, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, business_id = NEW.business_id, source_id = NEW.source_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_competitor_base WHERE id = OLD.id;
@@ -331,7 +332,8 @@ SELECT b.id,
        c.check_latest_year,
        c.check_latest_value,
        c.check_result,
-       b.updated_at
+       b.updated_at,
+       b.business_id
 FROM vi_moat_base b LEFT JOIN vi_moat_calc c ON c.id = b.id;
 
 COMMENT ON VIEW vi_moat IS '竞争壁垒（界面视图：输入列＋自动计算列）';
@@ -339,10 +341,10 @@ COMMENT ON VIEW vi_moat IS '竞争壁垒（界面视图：输入列＋自动计�
 CREATE OR REPLACE FUNCTION vi_moat_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_moat_base (code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, review_conditions, check_metric, check_op, check_threshold, check_years, company_id) VALUES (NEW.code, NEW.title, NEW.moat_type, NEW.verdict, NEW.strength, NEW.trend, NEW.mechanism, NEW.financial_link, NEW.evidence, NEW.counter, NEW.replication, NEW.threats, NEW.review_conditions, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_moat_base (code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, review_conditions, check_metric, check_op, check_threshold, check_years, company_id, business_id) VALUES (NEW.code, NEW.title, NEW.moat_type, NEW.verdict, NEW.strength, NEW.trend, NEW.mechanism, NEW.financial_link, NEW.evidence, NEW.counter, NEW.replication, NEW.threats, NEW.review_conditions, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id, NEW.business_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, moat_type = NEW.moat_type, verdict = NEW.verdict, strength = NEW.strength, trend = NEW.trend, mechanism = NEW.mechanism, financial_link = NEW.financial_link, evidence = NEW.evidence, counter = NEW.counter, replication = NEW.replication, threats = NEW.threats, review_conditions = NEW.review_conditions, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, moat_type = NEW.moat_type, verdict = NEW.verdict, strength = NEW.strength, trend = NEW.trend, mechanism = NEW.mechanism, financial_link = NEW.financial_link, evidence = NEW.evidence, counter = NEW.counter, replication = NEW.replication, threats = NEW.threats, review_conditions = NEW.review_conditions, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id, business_id = NEW.business_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_moat_base WHERE id = OLD.id;

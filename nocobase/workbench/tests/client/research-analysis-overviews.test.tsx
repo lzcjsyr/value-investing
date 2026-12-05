@@ -1,7 +1,7 @@
 import { TestI18nProvider, createTestI18nRuntime } from '@nocobase/i18n/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Link, MemoryRouter, useSearchParams } from 'react-router';
+import { Link, MemoryRouter, useLocation, useSearchParams } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import zhCN from '../../client/locales/zh-CN.js';
 import { ChainOverview } from '../../client/pages/research/chain-overview.js';
@@ -24,7 +24,10 @@ const metric = { id: 10, code: '600900.SH-D001', name: '经营利润率', unit: 
 const judgment = { id: 7, code: 'J2', title: '维持毛利率', status: '已采纳' };
 const moat = { id: 8, code: 'M1', title: '调度能力', verdict: '真实壁垒' };
 const risk = { id: 11, code: 'R1', title: '来水波动', probability: '高', impact: '中' };
-const business = { id: 16, company_id: 1, code: 'B1', name: '长江干流水电', research_market: '外送受电省份电力市场' };
+const business = { id: 16, company_id: 1, code: 'B1', name: '长江干流水电',
+  research_market: '外送受电省份电力市场', boundary: '六座梯级电站',
+  competition_summary: '主要市场竞争情况', competition_facts: [fact], competition_metrics: [metric] };
+const onBusinessSaved = vi.fn();
 
 function renderOverview(id: string, element: ReactNode) {
   return render(<MemoryRouter initialEntries={[`/research/${id}`]}>{element}</MemoryRouter>, { wrapper: I18n });
@@ -32,7 +35,7 @@ function renderOverview(id: string, element: ReactNode) {
 
 function SwitchableChain() {
   const [params] = useSearchParams();
-  return <ChainOverview business={params.get('business') === 'S4' ? { ...business, id: 90, code: 'S4' } : business} />;
+  return <ChainOverview business={params.get('business') === 'S4' ? { ...business, id: 90, code: 'S4' } : business} onBusinessSaved={onBusinessSaved} />;
 }
 
 describe('analysis overviews', () => {
@@ -80,6 +83,25 @@ describe('analysis overviews', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it.each(['M7', '28'])('opens deep-linked moat %s outside the current scope', async (target) => {
+    const groupMoat = { ...moat, business_id: null };
+    const scopedMoat = { id: 28, code: 'M7', title: '手机出货规模', verdict: '伪壁垒', business_id: 16 };
+    request.mockImplementation(async ({ path }) => ({
+      data: path.includes('/vi_business/') ? [business] : [groupMoat, scopedMoat],
+    }));
+    function Search() {
+      return <output>{useLocation().search}</output>;
+    }
+    renderOverview(`eiabbix1ieb?moatScope=group&focus=${target}`, <>
+      <MoatOverview companyCode={companyCode} />
+      <Search />
+    </>);
+    expect(await screen.findByRole('heading', { name: '手机出货规模' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(`?focus=${target}`)).toBeTruthy());
+    expect(screen.getByText('全部范围')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /调度能力/ })).toBeTruthy();
+  });
+
   it('shows matrix cells, keeps incomplete risks visible and renders the company risk check', async () => {
     request.mockImplementation(async ({ path }) => ({
       data: path.includes('/vi_check/')
@@ -119,21 +141,27 @@ describe('analysis overviews', () => {
     expect(screen.queryByRole('button', { name: /维持毛利率/ })).toBeNull();
   });
 
-  it('shows nodes outside the lanes and forces and expands their related competitors', async () => {
-    request.mockImplementation(async ({ path }) => ({ data: path.includes('/vi_value_chain/') ? [{ id: 20, code: 'V1', participant: '现有业务', position: '本公司环节' }, {
-      id: 21, code: 'V2', participant: '位置未明节点', position: '未知位置', force: '不适用',
-      competitors: [{ id: 55, name: '水电同业', scale_label: '装机', scale_value: 200, scale_unit: '万千瓦', gross_margin: 0.61,
-        growth: 0, strategy: '区域经营', vs_us: '成本较低', threat: '高', trend: '稳定' }],
-    }] : [] }));
-    renderOverview('i9r038m23ia', <ChainOverview business={business} />);
-    expect(await screen.findByRole('heading', { name: '其他节点' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '位置未明节点' }));
-    fireEvent.click(screen.getByText('水电同业'));
-    expect(screen.getByText('装机 · 200 万千瓦')).toBeTruthy();
-    expect(screen.getByText('61%')).toBeTruthy();
-    expect(screen.getByText('0%')).toBeTruthy();
-    expect(screen.getByText('区域经营')).toBeTruthy();
-    expect(screen.getByText('成本较低')).toBeTruthy();
+  it('shows the automatic anchor, external participants and the independent competitive landscape', async () => {
+    request.mockImplementation(async ({ path }) => ({ data: path.includes('/vi_value_chain/') ? [
+      { id: 21, code: 'V2', participant: '设备供给', position: '上游供给', analysis: '设备供应有多种渠道' },
+    ] : [{
+      id: 55, name: '水电同业', relation: '标杆对标', scale_label: '装机', scale_value: 200, scale_unit: '万千瓦',
+      gross_margin: 0.61, growth: 0, strategy: '区域经营', vs_us: '成本较低', threat: '高', trend: '稳定',
+    }] }));
+    renderOverview('i9r038m23ia', <ChainOverview business={business} onBusinessSaved={onBusinessSaved} />);
+    const vertical = await screen.findByRole('region', { name: '纵向产业链' });
+    expect(within(vertical).getByRole('heading', { name: '长江干流水电' })).toBeTruthy();
+    expect(within(vertical).getByText('六座梯级电站')).toBeTruthy();
+    expect(within(vertical).getByRole('button', { name: '设备供给' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: '五力' })).toBeNull();
+    const horizontal = screen.getByRole('region', { name: '横向竞争格局' });
+    expect(within(horizontal).getByText('主要市场竞争情况')).toBeTruthy();
+    expect(within(horizontal).getByText('年度核验事实')).toBeTruthy();
+    expect(within(horizontal).getByRole('heading', { name: '标杆对标' })).toBeTruthy();
+    const peer = within(horizontal).getByRole('article', { name: '水电同业' });
+    for (const text of ['装机 · 200 万千瓦', '61%', '0%', '区域经营', '成本较低']) {
+      expect(within(peer).getByText(text)).toBeTruthy();
+    }
   });
 
   it('lists read-only valuation inputs and sends each asset to the tab selected by category', async () => {
@@ -197,17 +225,17 @@ describe('analysis overviews', () => {
     expect(within(panel).getByText(/广义货币 M2，M2同比和普通编号 AM1、R20B、\/data\/V2、https:\/\/example.com\/V1\?ref=M1/)).toBeTruthy();
   });
 
-  it('deep links to a chain node and compares every competitor, then refreshes both lists after a quick edit', async () => {
+  it('keeps the vertical selection when a horizontal competitor is edited', async () => {
     const nodes = [
       { id: 20, code: 'V1', participant: '供给深链节点', position: '上游供给', analysis: '成本条件见 M1。' },
-      { id: 21, code: 'V2', participant: '本公司节点', position: '本公司环节' },
+      { id: 21, code: 'V2', participant: '下游设备节点', position: '下游客户' },
     ];
     const peers = [
-      { id: 51, name: '低威胁样本', threat: '低', value_chains: [] },
+      { id: 51, name: '低威胁样本', threat: '低', relation: '直接竞争' },
       { id: 52, name: '甲对手', ticker: '600123.SH', threat: '高', segment: '省内', scale_label: '装机', scale_value: 21,
         scale_unit: '吉瓦', gross_margin: 0.5, growth: 0, paying_rate: 0.07, price_point: '集体议价', as_of: '2026-12-04',
-        vs_us: '电量波动较低', strategy: '参与区域竞价', value_chains: [{ id: '21', code: 'V2', participant: '本公司节点' }] },
-      { id: 53, name: '未定级对手', value_chains: [] },
+        vs_us: '电量波动较低', strategy: '参与区域竞价', relation: '直接竞争' },
+      { id: 53, name: '未定级对手', relation: '替代品' },
     ];
     request.mockImplementation(async ({ path, json }) => {
       if (path === '/research/data/vi_competitor/save') {
@@ -220,24 +248,24 @@ describe('analysis overviews', () => {
     });
     const competitorEditBlock = layout.pages.i9r038m23ia.tabs[1].rows.flat().flatMap(({ blocks }) => blocks)
       .find((block): block is TableBlock => block.type === 'table' && block.collection === 'vi_competitor')!;
-    renderOverview('i9r038m23ia?focus=V1', <ChainOverview business={business} competitorEditBlock={competitorEditBlock} />);
+    renderOverview('i9r038m23ia?focus=V1', <ChainOverview business={business} competitorEditBlock={competitorEditBlock} onBusinessSaved={onBusinessSaved} />);
 
     expect(await screen.findByRole('heading', { name: '供给深链节点' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'M1' }).getAttribute('href')).toBe('/research/eiabbix1ieb?focus=M1');
-    const comparison = await screen.findByRole('region', { name: '本业务主要对手' });
+    const comparison = await screen.findByRole('region', { name: '横向竞争格局' });
     const cards = within(comparison).getAllByRole('article');
-    expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual(['甲对手', '低威胁样本', '未定级对手']);
+    expect(cards.map((card) => within(card).getByRole('heading', { level: 4, name: card.getAttribute('aria-label') ?? '' }).textContent)).toEqual(['甲对手', '低威胁样本', '未定级对手']);
     expect(within(cards[0]).getByText('0%')).toBeTruthy();
     expect(within(cards[0]).getByText('7%')).toBeTruthy();
-    expect(within(cards[1]).getByText('未挂产业链节点')).toBeTruthy();
-    fireEvent.click(within(cards[0]).getByRole('button', { name: 'V2 · 本公司节点' }));
-    expect(await screen.findByRole('heading', { name: '本公司节点' })).toBeTruthy();
+    const nodeOption = screen.getByRole('button', { name: '下游设备节点' });
+    fireEvent.click(nodeOption);
+    expect(await screen.findByRole('heading', { name: '下游设备节点' })).toBeTruthy();
 
     const lists = (table: string) => request.mock.calls.filter(([call]) => call.path === `/research/data/${table}/list`
       && call.json.filter.business_id === business.id);
     expect(lists('vi_competitor')[0]?.[0].json).toMatchObject({
       filter: { company_id: business.company_id, business_id: business.id },
-      appends: ['facts', 'source', 'value_chains'],
+      appends: ['facts', 'source'],
     });
     const initialChainReads = lists('vi_value_chain').length;
     const initialPeerReads = lists('vi_competitor').length;
@@ -247,15 +275,15 @@ describe('analysis overviews', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /保\s*存/ }));
     expect(await within(comparison).findByRole('heading', { name: '改名后的对手' })).toBeTruthy();
     expect(lists('vi_competitor')).toHaveLength(initialPeerReads + 1);
-    expect(lists('vi_value_chain')).toHaveLength(initialChainReads + 1);
-    expect(screen.getByRole('heading', { name: '本公司节点' })).toBeTruthy();
+    expect(lists('vi_value_chain')).toHaveLength(initialChainReads);
+    expect(screen.getByRole('heading', { name: '下游设备节点' })).toBeTruthy();
   });
 
   it('falls back to the new business node when the old focus cannot be found', async () => {
     request.mockImplementation(async ({ path, json }) => ({
       data: path.includes('/vi_value_chain/') ? [{
         id: json.filter.business_id, code: json.filter.business_id === business.id ? 'V1' : 'V5',
-        participant: json.filter.business_id === business.id ? '旧业务节点' : '新业务节点', position: '本公司环节',
+        participant: json.filter.business_id === business.id ? '旧业务节点' : '新业务节点', position: '上游供给',
       }] : [],
     }));
     renderOverview('i9r038m23ia?business=B1&focus=V1', <>

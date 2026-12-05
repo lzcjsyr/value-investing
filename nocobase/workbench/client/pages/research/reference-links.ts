@@ -46,7 +46,7 @@ for (const group of layout.menu) {
   }
 }
 
-export type AnalysisPageTitle = '商业模式' | '产业链与五力' | '竞争壁垒' | '风险分析' | '假设依据';
+export type AnalysisPageTitle = '商业模式' | '产业与竞争' | '竞争壁垒' | '风险分析' | '假设依据';
 export type ValuationPageTitle = '① 资产价值' | '② 盈利能力' | '③ 增长价值' | '④ 独立资产';
 
 export function companyPageId(currentPageId: string, title: '定性事实' | '定量指标' | AnalysisPageTitle | ValuationPageTitle): string | undefined {
@@ -85,7 +85,7 @@ export function analysisLink(currentPageId: string, title: AnalysisPageTitle, ro
   const pageId = companyPageId(currentPageId, title);
   const key = row.id ?? row.code;
   if (!pageId || key == null) return undefined;
-  const scope = business && (title === '商业模式' || title === '产业链与五力')
+  const scope = business && (title === '商业模式' || title === '产业与竞争')
     ? `&business=${encodeURIComponent(business)}` : '';
   return `/research/${pageId}?focus=${encodeURIComponent(String(key))}${scope}`;
 }

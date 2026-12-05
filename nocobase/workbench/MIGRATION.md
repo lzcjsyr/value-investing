@@ -57,6 +57,8 @@ docker compose --profile legacy up -d app
 - 页面菜单、标签、表格配置在 `client/pages/research/layout.json`，定制 JSX 和图表配置在同目录的 `blocks/`。图表 SQL 在 `server/research/charts.json`。这些文件是应用源码的一部分。
 - `server/research/catalog.json` 定义数据库接口可访问的研究数据及字段。表格关联读写使用原外键和中间表。需要变更业务模型时，先维护 `../framework/spec.py` 和 SQL，再更新目录或页面。
 - 已有 3.x 研究库可在本目录执行 `../psql.sh < ../framework/sql/migrations/2026-11-28_source_classification.sql`，添加来源类别和新版可靠性，并补录腾讯音乐。旧分级留在原列，研究推导记录保存在底表。
+- 2026-12-05 分析前三页结构升级可用 `../psql.sh < ../framework/sql/migrations/2026-12-05_analysis_boundaries.sql` 应用于已有研究库。升级前备份研究库。迁移事务将旧底稿文本与原始关系保存到 `vi_analysis_legacy_archive`，新建库使用五格种子直接初始化。
+- 已升级分析前三页的研究库可执行 `../psql.sh < ../framework/sql/migrations/2026-12-05b_analysis_followup.sql`，恢复 G04 的增长前置条件，并把小米 M7 归入手机 × AIoT。
 - `scripts/import-v2-layout.py` 是一次性布局迁移工具。输入为 V2 的 `desktopRoutes`、`flowModels`、`flowModelTreePath` 中 `depth=1` 的记录、`vi_*` 的 `fields`、`collections`，按表分别导出的 JSON 数组。还需要 `information_schema.columns` 中公开 `vi_*` 对象的 `table_name,column_name,column_default,is_nullable` 数组，以及 `vi_company` 的 `id → code` 对象。导出的 V2 元数据只在本机迁移目录留存。重新生成前先提交现有改动，生成后审阅 JSX、SQL 和页面差异。
 - V2 的腾讯音乐增长假设、其他公司的资产表按集团归属的划分、引用和估值均复用迁移时数据库的定义。原 V2 的资产表里有四家公司的旧筛选引用了已删除的 `business_id`，这里按现有分类改为经营资产/负债与独立资产两组。
 - 验收脚本 `scripts/verify-research.mjs` 使用独立浏览器会话，检查未登录请求、五家公司、图表和表格数据请求，并在腾讯音乐待办页创建、编辑、删除一条临时记录。运行前导出同一环境的管理员凭证。修改 `VI_TEST_URL` 可以验收其它端口。

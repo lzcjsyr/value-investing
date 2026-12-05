@@ -1078,79 +1078,141 @@ INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt
 SELECT x.id, y.id, now(), now() FROM (VALUES ('J-COST', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('J-PAYOUT', '2026—2030 年分红承诺不低于 70%'), ('J-PAYOUT', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%')) v(k1, k2)
 JOIN vi_judgment_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
 
-INSERT INTO vi_biz_model_base (company_id, code, element, title, content, trend, business_id) VALUES
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B1', '客户细分', '两大电网公司，电量最终送往长三角、珠三角和华中', '电卖给国家电网、南方电网，终端在受电省份：三峡丰水期送广东、华东各半，枯水期广东 16%、华东 32%、华中 52%；溪洛渡送浙江、广东，向家坝送上海，乌东德送广东、广西并留存云南，白鹤滩送江苏、浙江并留存四川、云南。
+INSERT INTO vi_business_base (company_id,code,name,boundary,research_market,competition_summary,capital_basis,sort)
+SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),v.* FROM (VALUES
+('B1', '长江干流水电', '六座梯级电站的发电与售电。对外持股归资产负债桥。', '长江干流水电及外送受电省份的电力市场', '外送电在受电省份与本地煤电、核电、风光争取消纳和交易电量。其他流域水电可对标，雅下是长期潜在新增供给。', '企业', 0)) AS v(code,name,boundary,market,summary,capital_basis,sort)
+ON CONFLICT (company_id,code) DO UPDATE SET
+  research_market=coalesce(vi_business_base.research_market,EXCLUDED.research_market),
+  competition_summary=EXCLUDED.competition_summary;
 
-关键数字：受电区域是全国电价最高的长三角、珠三角', '外送电与受电省份的本地电源（煤电、核电、新能源）在价格上可比，受电省份电价下行会传导到倒推电价和市场化电价（R2）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B2', '价值主张', '清洁、可调节的大规模电力', '年发电约 3,000 亿千瓦时，可满足 3 亿多人一年的用电。水电没有燃料成本、出力可快速调节，在新能源占比上升的电力系统里兼有电量、调峰与绿色价值；常规水电已纳入绿证核发。', '电力市场化后，调节价值（辅助服务、调峰）有望单独定价；电量价值则随受电省份电价走（V5、R2）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B3', '渠道通路', '特高压外送通道，不需要获客', '电量通过配套的特高压直流外送到华东、广东，属于国家“西电东送”的骨干电源，由电网保障消纳；没有营销与获客成本。
+INSERT INTO vi_biz_model_base (company_id,business_id,code,element,title,content,trend)
+SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.code,v.element,v.title,v.content,v.trend
+FROM (VALUES
+('B1', 'B1', '客户与产品价值', '向电网交付清洁可调节电力', '直接客户为国家电网和南方电网，受电需求来自长三角、珠三角和华中等地区。梯级水电提供大规模电量以及调峰等调节能力。', '分开跟踪电量交易与调节服务。'),
+('B1', 'B2', '获客、交付与留存', '合同、联合调度与电力交付', '中长期合同锁定主要电量，按月结算。梯级联合调度减少弃水，大坝和机组检修维持可发电量，电量经特高压通道外送。', '跟踪计划和市场化电量、调度执行、机组利用和送出量。'),
+('B1', 'B3', '收入与盈利公式', '可售电量乘以实现售电价', '收入由可售电量 × 实现售电价驱动，境内水电占主要收入。来水、库水位和调度影响量，合同组合、送达电价和市场交易影响价。国际发配售电和相关服务分开对账。', '按可比电站范围跟踪入库流量、利用小时、售电量和实现售价。'),
+('B1', 'B4', '成本结构与单位经济学', '固定成本和度电利润', '运行环节无燃料支出，折旧、人员和维护等固定成本占比较高，税费有随收入变化的部分。2025 年度电收入约 0.28 元、度电归母净利约 0.112 元。折旧约 0.064 元/千瓦时。', '按可比口径跟踪度电成本、折旧及期间费用。'),
+('B1', 'B5', '资本投入与现金循环', '重资产电站、扩张资本开支和现金留存', '六座大型电站构成主要经营资产，新增资本主要用于扩机、抽蓄和航运扩能。2025 年经营现金流 605.63 亿元、资本开支 184.88 亿元。用 J-CASH 从归母利润桥接可分配现金，区分不付现折旧、权益法收益与实际收回股息。', '区分维护与扩张开支，跟踪新项目资本投入、投产回报及融资现金流。')) AS v(business,code,element,title,content,trend)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business;
 
-关键数字：销售费用率约 0.2%—0.3%', '外送通道容量与电网调度决定送出上限；受电省份对外来电的接纳与价格谈判是唯一的“渠道”风险（V4、V5）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B4', '客户关系', '大宗中长期合同、按月结算，电价由政策机制决定', '与两大电网签大宗中长期合同、按月结算，客户只有两家，但电网保障消纳，不存在“丢客户”。电价按机制定：葛洲坝成本加成；三峡按受电省份落地电价倒推（落地价−输电价−线损）；金沙江四站为倒推电价加市场化电价，白鹤滩过渡期后全部市场化（事实摘录“电价机制”）。关系稳定来自管制，不来自公司自身（伪壁垒 M5）。
+INSERT INTO vi_value_chain_base (company_id,business_id,code,position,participant,role,power,effect,trend,profit_share,analysis,counter)
+SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.code,v.position,v.participant,v.role,v.power,v.effect,v.trend,v.profit_share,v.analysis,v.counter
+FROM (VALUES
+('B1', 'V2', '上游供给', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '水能', '强', '中性', '稳定', '水是免费的；水资源税、库区维护基金按发电量计缴', '水不受公司控制：来水决定年度发电量（偏枯年份发电 −10% 以上），发电服从防洪与航运调度。这是这门生意唯一的“上游”，也是年度波动的来源。', '六库联调能把一部分来水波动熨平（M3）；上游新建水库增加了全流域的调节能力。'),
+('B1', 'V3', '上游供给', '设备与工程：东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '水轮发电机组、更新改造与扩机；大坝与电站建成后注入', '弱', '有利', '稳定', '维持性资本开支约 55 亿元/年（模型假设，J-CB2026）', '电站建成后，对设备商的依赖只剩更新改造与扩机，金额小、可招标；最大的“供应商”其实是控股股东——它负责建设新电站，再按评估价注入公司。', '注入的定价与时机由控股股东主导，是少数股东要看住的环节（伪壁垒 M7、J-CAPEX）。'),
+('B1', 'V4', '下游客户', '国家电网、南方电网（单一买方）', '大宗中长期购电合同，按月结算', '中', '中性', '稳定', '—', '电网是唯一的买方，但不压价：电价由国家核定（三峡、葛洲坝）或从受电省份落地价倒推，电网按月结算，几乎没有坏账。', '电网的调度与外送通道安排决定能送出多少电；受电省份希望多用本地电源时，外来电的份额会被挤压。'),
+('B1', 'V5', '下游客户', '受电省份的电力市场（广东、江苏、浙江、上海、华中）', '市场化交易电量，以及倒推电价的参照', '中', '不利', '增强', '市场化电量约占 40%（年度长协价格见事实摘录）', '受电省份的电价是公司电价的“锚”：倒推电价跟着落地价走，乌东德、白鹤滩的电量全部参与市场化交易；2026 年沿海年度长协明显下降（论证见 R2）。', '2026 年上半年云川、川云平均电价同比基本持平（华泰）；三峡、葛洲坝电价不随市场变动。'),
+('B1', 'V9', '监管', '国家发改委（电价）、国家能源局、长江委（调度）、财政与税务', '电价核定、防洪调度、水资源税与库区基金、所得税优惠', '强', '中性', '稳定', '资源税、城建税等规费约占成本费用 7.2%（2024 年）', '电价由政府核定或按机制倒推，水资源税与库区维护基金按发电量计缴，所得税优惠按项目到期（乌东德、白鹤滩将退出减半期）：监管既保护了稳定，也封住了提价空间。', '政策方向是让水电的调节价值与绿色价值单独定价（辅助服务、绿证），对水电是增量。'),
+('B1', 'V10', '互补方', '抽水蓄能、金沙江下游水风光一体化新能源、特高压通道', '与水电互补的调节资源与外送能力', '中', '有利', '增强', '抽蓄在建约 800—900 万千瓦；资本金内部收益率约 6.5%', '公司在金沙江下游建设水风光一体化新能源，用水电的调节能力打捆外送；抽水蓄能是新的调节资产，2028 年起陆续投产。', '新能源与抽蓄的回报率低于存量水电，规模越大，整体回报越被摊薄（J-CAPEX）。')) AS v(business,code,position,participant,role,power,effect,trend,profit_share,analysis,counter)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business;
 
-关键数字：客户 2 家（国家电网、南方电网）；按月结算', '市场化电量占比上升后，价格更多随受电省份的年度交易均价走（2026 年广东、江苏、浙江年度长协均下降，R2）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B5', '收入来源', '发电量×电价：境内水电约 88%，来水决定年度波动', '收入＝发电量×上网电价（发电量＝装机×利用小时）。2025 年：境内水电 756.6 亿元（毛利率 65.8%）；其他行业 103.2 亿元（毛利率 31.5%），主要是秘鲁路德斯公司（配售电）、国内配售电与新能源；投资收益 49.59 亿元不在营收里（B8）。单价与利用率：综合电价 0.2807 元/千瓦时，利用小时约 4,280（3071.94 亿千瓦时÷7169.5 万千瓦）。驱动：短期发电量随来水波动（2022 年枯水、2026 年三季度偏枯），六库联调平滑一部分（M3）；长期装机已基本到顶，新增只来自扩机增容（约 437.5 万千瓦）和抽水蓄能（2028 年起才有收入，J-CAPEX）。
+INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,scale_label,scale_value,scale_unit,paying_rate,price_point,gross_margin,growth,as_of,strategy,vs_us,threat,trend,source_id)
+SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.name,v.ticker,v.relation,v.segment,v.scale_label,v.scale_value::double precision,v.scale_unit,v.paying_rate::double precision,v.price_point,v.gross_margin::double precision,v.growth::double precision,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
+FROM (VALUES
+('B1', '华能水电', '600025.SH', '标杆对标', '澜沧江流域水电（送深圳、广东，留云南）', '水电装机', 2811.58, '万千瓦', NULL, '上游送深圳按落地倒推（3 年一核定）；下游送广东按年度协议；留云南参与省内市场化交易', 0.57, 0.069, '2025-12-31', '澜沧江流域独家开发，“云电外送”核心企业；上游仍有可开发的大水电，推进水风光一体化。', '强项：国内唯一还有大规模水电增量的上市公司。弱项：装机约为长江电力的 39%；留云南的电量随省内供需定价，波动更大；ROE 约 10.4%。', '低', '上升', '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）'),
+('B1', '国投电力（雅砻江水电）', '600886.SH', '标杆对标', '雅砻江流域水电（锦官电源部分外送江苏）', '雅砻江水电利用小时', 4539, '小时', NULL, '外送江苏部分按落地倒推、与江苏电价联动；留四川执行丰枯电价', 0.411, -0.083, '2025-12-31', '以雅砻江流域水电为核心，中游卡拉、孟底沟等电站在建，两河口混蓄、道孚抽蓄同步推进。', '强项：利用小时高于长江电力（约 4,280）。弱项：单一流域集中、来水敏感（2026 年上半年水电发电量 −17.4%）；合并口径含火电，ROE 约 10.2%。外送江苏的电量与长江电力在同一市场。', '低', '稳定', '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）'),
+('B1', '桂冠电力', '600236.SH', '标杆对标', '红水河流域水电（留广西、外送广东）', '装机', 847.3, '万千瓦', NULL, '省内标杆电价；外送部分与广东协商', 0.54, 0.083, '2025-12-31', '大唐集团红水河平台，龙滩电站调节库容大；市场化电量占比多在 20% 以下；2025 年底集团注入西藏清洁能源资产。', '强项：来水偏丰年份 ROE 约 15.8%、市场化比例低。弱项：体量约为长江电力的 12%，利润随来水大幅波动（2025 年归母 +43.6%）。', '低', '稳定', '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）'),
+('B1', '川投能源', '600674.SH', '标杆对标', '水电投资平台（雅砻江 48%、大渡河 20%）', '雅砻江水电持股', 48, '%', NULL, NULL, 0.507, 0.036, '2025-12-31', '投资控股平台：利润主要来自参股雅砻江水电和大渡河水电的投资收益（2025 年投资净收益 48.70 亿元，营收只有 16.68 亿元）。', '和长江电力的“参股投资”部分相似，但没有自主运营的大电站；长江电力也是它的股东之一。', '低', '稳定', '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）'),
+('B1', '南网储能', '600995.SH', '标杆对标', '抽水蓄能与新型储能（南方五省区）', '抽蓄在运装机', 1268, '万千瓦', NULL, '两部制电价（容量电价按经营期定价法核定）', 0.508, 0.195, '2025-12-31', '南方电网旗下抽蓄平台：在运 1268 万千瓦、在建 1200 万千瓦，“十五五”末目标 2100 万千瓦。', '对照意义：抽水蓄能是长江电力的新方向（在建约 800—900 万千瓦，2028 年起投产）；南网储能已在运，ROE 只有约 7.5%，说明抽蓄是“受管制的合理回报”。', '低', '上升', '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）'),
+('B1', '中国雅江集团（雅下水电）', NULL, '潜在进入者', '外送东部的清洁电量', '规划装机', 6000, '万千瓦', NULL, NULL, NULL, NULL, '2025-07-19', '雅鲁藏布江下游 5 座梯级电站，截弯取直、隧洞引水，总投资约 1.2 万亿元，电力以外送消纳为主。', '强项：规模约等于长江电力全部发电量，同为国家工程。弱项：单位造价约 2 万元/千瓦，是三峡的两倍多，需要更高电价；建设期长，外送方向与通道未定。', '低', '上升', '卖方与行业研究：长江电力定价机制、消纳区域、折旧到期、扩机、抽蓄与来水（首创、开源、华泰、国信、广发、长江、南京证券等，2025-05—2026-10）'),
+('B1', '受电省份的煤电与新能源（以江苏、广东为例）', NULL, '替代品', '受电省份的本地电量', NULL, NULL, NULL, NULL, '2026 年年度交易均价：江苏 0.344、广东 0.372 元/千瓦时', NULL, NULL, '2026-01-04', '煤电按煤价报价；新能源装机快速增长，午间电价下行；两者共同决定受电省份的市场化电价。', '强项：本地电源、规模大，决定市场价格。弱项：煤电有燃料成本、新能源出力不稳定；水电成本最低、可调节，在电量排序里靠前。', '中', '上升', '广东、江苏、浙江 2026 年度电力交易结果（电力交易中心，卖方转引）')) AS v(business,name,ticker,relation,segment,scale_label,scale_value,scale_unit,paying_rate,price_point,gross_margin,growth,as_of,strategy,vs_us,threat,trend,source_title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title=v.source_title ORDER BY id LIMIT 1) s ON true;
 
-关键数字：2025 年：发电量 3071.94 亿千瓦时、综合电价 0.2807 元/千瓦时、营收 862.42 亿元；境内水电占营收约 88%、占毛利约 94%；2023—2025 年发电量 2762.63 / 2959.04 / 3071.94 亿千瓦时', '收入端取决于来水（R1）和电价（R2），度电收入受市场化电价压制；国际与配售电业务毛利率低，受汇率与当地监管影响；气候变化与连续枯水是主要的不确定性；资产注入式的增长已基本结束（M7）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B6', '核心资源', '长江干流六座梯级电站', '六座梯级电站（三峡、白鹤滩、溪洛渡、乌东德、向家坝、葛洲坝）沿长江干流 1,800 多公里排列，水位落差 900 多米，开发权与坝址不可复制（M1）。电站由三峡集团建成后注入公司（2016 年溪洛渡、向家坝，2023 年乌东德、白鹤滩）；同一条河上的六座水库可以联合调度（M3）。
+INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+SELECT x.id,f.id FROM (VALUES
+('B1', 'B1', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'),
+('B1', 'B1', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
+('B1', 'B2', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'),
+('B1', 'B2', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
+('B1', 'B2', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
+('B1', 'B3', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%'),
+('B1', 'B3', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'),
+('B1', 'B3', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'),
+('B1', 'B3', '2026 年上半年经营要点'),
+('B1', 'B3', '2026 年前三季度发电量 −4.28%'),
+('B1', 'B3', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'),
+('B1', 'B3', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'),
+('B1', 'B3', '扩机增容空间约 437.5 万千瓦（葛洲坝、向家坝、溪洛渡）'),
+('B1', 'B3', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'),
+('B1', 'B4', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'),
+('B1', 'B4', '2025 年现金流补充项'),
+('B1', 'B4', '2026 年上半年经营要点'),
+('B1', 'B4', '2026—2030 年分红承诺不低于 70%'),
+('B1', 'B4', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'),
+('B1', 'B4', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'),
+('B1', 'B4', '折旧政策：大坝 40—60 年、机电设备 5—32 年'),
+('B1', 'B4', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'),
+('B1', 'B5', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'),
+('B1', 'B5', '2025 年现金流补充项'),
+('B1', 'B5', '2026 年上半年经营要点'),
+('B1', 'B5', '2026—2030 年分红承诺不低于 70%'),
+('B1', 'B5', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'),
+('B1', 'B5', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'),
+('B1', 'B5', '投资收益：2025 年 49.59 亿元，2020 年以来每年约 40—55 亿元'),
+('B1', 'B5', '折旧政策：大坝 40—60 年、机电设备 5—32 年'),
+('B1', 'B5', '控股股东增持 44.99 亿元'),
+('B1', 'B5', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'),
+('B1', 'B5', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化')) AS v(business,key,title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code=v.key AND x.business_id=b.id
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-关键数字：水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦；全球前 12 大水电站占 5 座（价值手册）', '资产注入是历史上最大的增长来源，2016、2023 年两轮之后已基本完成；之后看扩机、抽蓄（M8）与参股企业的投产（J-CAPEX）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B7', '关键业务', '梯级联合调度、电站运维，转向抽蓄与扩机建设', '电站运行与六库联合调度（多蓄水、少弃水，提高水能利用率）、大坝与机组的检修维护、库区管理；扩机增容与抽水蓄能建设；对外股权投资与国际配售电运营。
+INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+SELECT x.id,f.id FROM (VALUES
+('B1', 'B2', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）')) AS v(business,key,title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code=v.key AND x.business_id=b.id
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-关键数字：六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%', '运营上的提升空间有限，未来几年的重点从“运营”转向“建设”（抽蓄、葛洲坝航运扩能），资本开支上升（B9）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B8', '重要合作', '控股股东三峡集团、参股上下游能源企业', '控股股东三峡集团建设电站再注入公司（B6），2026 年增持 44.99 亿元。参股受电区域和长江上游的能源企业（如国投电力、川投能源），投资收益在枯水年平滑利润（事实摘录“投资收益”）。
+INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
+SELECT x.id,f.id FROM (VALUES
+('B1', 'V10', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'),
+('B1', 'V2', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'),
+('B1', 'V2', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'),
+('B1', 'V2', '投资收益：2025 年 49.59 亿元，2020 年以来每年约 40—55 亿元'),
+('B1', 'V2', '控股股东增持 44.99 亿元'),
+('B1', 'V3', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'),
+('B1', 'V4', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
+('B1', 'V5', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
+('B1', 'V5', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
+('B1', 'V9', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'),
+('B1', 'V9', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期')) AS v(business,key,title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code=v.key AND x.business_id=b.id
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-关键数字：2025 年投资收益 49.59 亿元（权益法 46.16 亿元），2020 年以来每年约 40—55 亿元', '参股企业的投产与分红决定投资收益的增长（J-CAPEX）；权益法收益只有一部分以现金分回（B9）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'B9', '成本结构', '没有燃料，成本约八成固定；现金远多于利润', '成本约八成是固定的：2024 年成本费用中折旧约 38.6%、财务费用约 22.1%、资源税与城建税等规费约 7.2%、材料、薪酬与库区维护基金等约 32%。折旧、利息不随发电量变化，规费随收入变化，所以利润对发电量和电价高度敏感（经营杠杆高），对成本几乎不敏感。所得税：母公司 25%，川云（溪洛渡、向家坝）15%，云川（乌东德、白鹤滩）减半期 7.5%。单位利润：每度电收入约 0.28 元、归母净利约 0.112 元（345.03 亿÷3071.94 亿千瓦时），其中折旧约 0.064 元/千瓦时是非现金成本。现金：折旧不付现，2025 年经营现金流 605.63 亿元，是归母净利的 1.76 倍；资本开支 184.88 亿元（含扩张），分红约 245 亿元（派息率 70.9%），净还债约 95 亿元。权益法收益 46.16 亿元里只有 26.35 亿元以现金分红收回，所以归母利润与可分配现金之间要做桥接（J-CASH）。
+INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+SELECT x.id,f.id FROM (VALUES
+('B1', '中国雅江集团（雅下水电）', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元'),
+('B1', '华能水电', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
+('B1', '南网储能', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
+('B1', '受电省份的煤电与新能源（以江苏、广东为例）', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
+('B1', '国投电力（雅砻江水电）', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
+('B1', '川投能源', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
+('B1', '桂冠电力', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%')) AS v(business,key,title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-关键数字：2025 年：毛利率 61.7%、归母净利 345.03 亿元、折旧 195.29 亿元、财务费用 93.71 亿元（−17.60 亿元）；度电收入 0.281 元、度电归母净利 0.112 元；经营现金流÷归母净利 1.76；资本开支÷经营现金流 0.31', '折旧到期与还债降息让成本逐年下降、度电利润上升（M2），卖方测算未来五到十年 EPS 年化约 4%；乌东德、白鹤滩将退出所得税减半期，税率会上升（待办清单 Q11）；2026—2030 年扩张资本开支（抽蓄、葛洲坝航运扩能）会抬高资本开支，现金桥接显示部分年份 FCFE 低于计划股息（J-CB2026、J-CASH）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1'));
+INSERT INTO vi_lnk_business_competition_facts (business_id,fact_id)
+SELECT x.id,f.id FROM (VALUES
+('B1', 'B1', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
+('B1', 'B1', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
+('B1', 'B1', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元')) AS v(business,key,title)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
+JOIN vi_business_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code=v.key AND x.id=b.id
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id, fact_id, "createdAt", "updatedAt")
-SELECT x.id, y.id, now(), now() FROM (VALUES ('B1', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('B2', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('B2', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('B3', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('B4', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('B4', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('B5', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'), ('B5', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('B5', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('B5', '2026 年上半年经营要点'), ('B5', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('B5', '扩机增容空间约 437.5 万千瓦（葛洲坝、向家坝、溪洛渡）'), ('B5', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'), ('B5', '2026 年前三季度发电量 −4.28%'), ('B5', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%'), ('B6', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('B6', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('B6', '投资收益：2025 年 49.59 亿元，2020 年以来每年约 40—55 亿元'), ('B6', '控股股东增持 44.99 亿元'), ('B7', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('B8', '投资收益：2025 年 49.59 亿元，2020 年以来每年约 40—55 亿元'), ('B8', '控股股东增持 44.99 亿元'), ('B9', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'), ('B9', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('B9', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'), ('B9', '折旧政策：大坝 40—60 年、机电设备 5—32 年'), ('B9', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('B9', '2026 年上半年经营要点'), ('B9', '2025 年现金流补充项'), ('B9', '2026—2030 年分红承诺不低于 70%')) v(k1, k2)
-JOIN vi_biz_model_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
-
-INSERT INTO vi_value_chain_base (company_id, code, position, participant, role, force, power, effect, trend, profit_share, analysis, counter, business_id) VALUES
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V1', '本公司环节', '长江电力：六座梯级电站的运行、联合调度与检修', '发电、梯级联合调度、电站运维', '不适用', '中', '中性', '稳定', '境内水电毛利率 65.8%（2025 年）', '公司是产业链里唯一拥有长江干流水能的一环；利润由“电价×发电量−固定成本”决定，运营上能做的是联合调度多发电、控制成本与财务费用。', '电价不由公司决定（V5、V9），超额利润主要来自资源与成本，而不是议价。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V2', '上游供给', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '水能', '不适用', '强', '中性', '稳定', '水是免费的；水资源税、库区维护基金按发电量计缴', '水不受公司控制：来水决定年度发电量（偏枯年份发电 −10% 以上），发电服从防洪与航运调度。这是这门生意唯一的“上游”，也是年度波动的来源。', '六库联调能把一部分来水波动熨平（M3）；上游新建水库增加了全流域的调节能力。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V3', '上游供给', '设备与工程：东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '水轮发电机组、更新改造与扩机；大坝与电站建成后注入', '供应商议价能力', '弱', '有利', '稳定', '维持性资本开支约 55 亿元/年（模型假设，J-CB2026）', '电站建成后，对设备商的依赖只剩更新改造与扩机，金额小、可招标；最大的“供应商”其实是控股股东——它负责建设新电站，再按评估价注入公司。', '注入的定价与时机由控股股东主导，是少数股东要看住的环节（伪壁垒 M7、J-CAPEX）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V4', '下游客户', '国家电网、南方电网（单一买方）', '大宗中长期购电合同，按月结算', '买方议价能力', '中', '中性', '稳定', '—', '电网是唯一的买方，但不压价：电价由国家核定（三峡、葛洲坝）或从受电省份落地价倒推，电网按月结算，几乎没有坏账。', '电网的调度与外送通道安排决定能送出多少电；受电省份希望多用本地电源时，外来电的份额会被挤压。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V5', '下游客户', '受电省份的电力市场（广东、江苏、浙江、上海、华中）', '市场化交易电量，以及倒推电价的参照', '买方议价能力', '中', '不利', '增强', '市场化电量约占 40%（年度长协价格见事实摘录）', '受电省份的电价是公司电价的“锚”：倒推电价跟着落地价走，乌东德、白鹤滩的电量全部参与市场化交易；2026 年沿海年度长协明显下降（论证见 R2）。', '2026 年上半年云川、川云平均电价同比基本持平（华泰）；三峡、葛洲坝电价不随市场变动。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V6', NULL, '受电省份的本地电源：煤电、核电、风电与光伏', '同一电网里竞争电量与价格', '替代品威胁', '中', '不利', '增强', '—', '新能源装机快速增长，午间电价下行、现货价格波动加大；煤价下行也降低了煤电报价。水电成本最低、可调节，在电量排序里总在前面，但价格要跟市场走。', '新能源越多，可调节电源越稀缺：水电的调峰、调频价值有望通过辅助服务市场单独定价（发改价格〔2024〕196 号）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V7', NULL, '新的大型水电基地：雅鲁藏布江下游（中国雅江集团），以及金沙江上游、澜沧江上游', '同样以外送为主的清洁电量', '新进入者威胁', '弱', '中性', '增强', '雅下工程的发电量约等于公司全部发电量', '长江干流的坝址已开发完，没有人能在长江上再建一座三峡；但西部新的大水电基地建成后同样外送东部，会和公司争夺受电省份“外来清洁电”的份额与输电通道（规模与造价见竞争对手：中国雅江集团）。', '新基地造价高、建设期十年以上，外送方向未定（见竞争对手）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V8', NULL, '其他流域的大水电：华能水电（澜沧江）、雅砻江水电（国投电力、川投能源）、桂冠电力（红水河）', '各自流域独立经营', '行业内竞争', '弱', '有利', '稳定', '同业 2025 年毛利率 41%—57%；长江电力 61.7%', '水电资源按流域割据，彼此不抢客户，同业更多是“对照组”（对比见竞争对手）。外送到同一受电省份时（如雅砻江锦官电源送江苏），在市场化电量上有间接竞争。', '雅砻江水电利用小时更高（2025 年 4,539 小时），单位资产的发电效率并不输公司；华能水电还有大水电增量。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V9', '监管', '国家发改委（电价）、国家能源局、长江委（调度）、财政与税务', '电价核定、防洪调度、水资源税与库区基金、所得税优惠', '不适用', '强', '中性', '稳定', '资源税、城建税等规费约占成本费用 7.2%（2024 年）', '电价由政府核定或按机制倒推，水资源税与库区维护基金按发电量计缴，所得税优惠按项目到期（乌东德、白鹤滩将退出减半期）：监管既保护了稳定，也封住了提价空间。', '政策方向是让水电的调节价值与绿色价值单独定价（辅助服务、绿证），对水电是增量。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'V10', '互补方', '抽水蓄能、金沙江下游水风光一体化新能源、特高压通道', '与水电互补的调节资源与外送能力', '不适用', '中', '有利', '增强', '抽蓄在建约 800—900 万千瓦；资本金内部收益率约 6.5%', '公司在金沙江下游建设水风光一体化新能源，用水电的调节能力打捆外送；抽水蓄能是新的调节资产，2028 年起陆续投产。', '新能源与抽蓄的回报率低于存量水电，规模越大，整体回报越被摊薄（J-CAPEX）。', (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1'));
-
-INSERT INTO vi_lnk_value_chain_facts (value_chain_id, fact_id, "createdAt", "updatedAt")
-SELECT x.id, y.id, now(), now() FROM (VALUES ('V1', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'), ('V2', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('V2', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'), ('V3', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'), ('V4', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('V5', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('V5', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('V6', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('V7', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元'), ('V8', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('V9', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'), ('V9', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('V10', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿')) v(k1, k2)
-JOIN vi_value_chain_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
-
-INSERT INTO vi_competitor_base (company_id, name, ticker, relation, segment, scale_label, scale_value, scale_unit, paying_rate, price_point, gross_margin, growth, as_of, strategy, vs_us, threat, trend, source_id, business_id) VALUES
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '华能水电', '600025.SH', '同业对标', '澜沧江流域水电（送深圳、广东，留云南）', '水电装机', 2811.58, '万千瓦', NULL, '上游送深圳按落地倒推（3 年一核定）；下游送广东按年度协议；留云南参与省内市场化交易', 0.57, 0.069, '2025-12-31', '澜沧江流域独家开发，“云电外送”核心企业；上游仍有可开发的大水电，推进水风光一体化。', '强项：国内唯一还有大规模水电增量的上市公司。弱项：装机约为长江电力的 39%；留云南的电量随省内供需定价，波动更大；ROE 约 10.4%。', '低', '上升', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '国投电力（雅砻江水电）', '600886.SH', '同业对标', '雅砻江流域水电（锦官电源部分外送江苏）', '雅砻江水电利用小时', 4539, '小时', NULL, '外送江苏部分按落地倒推、与江苏电价联动；留四川执行丰枯电价', 0.411, -0.083, '2025-12-31', '以雅砻江流域水电为核心，中游卡拉、孟底沟等电站在建，两河口混蓄、道孚抽蓄同步推进。', '强项：利用小时高于长江电力（约 4,280）。弱项：单一流域集中、来水敏感（2026 年上半年水电发电量 −17.4%）；合并口径含火电，ROE 约 10.2%。外送江苏的电量与长江电力在同一市场。', '低', '稳定', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '桂冠电力', '600236.SH', '同业对标', '红水河流域水电（留广西、外送广东）', '装机', 847.3, '万千瓦', NULL, '省内标杆电价；外送部分与广东协商', 0.54, 0.083, '2025-12-31', '大唐集团红水河平台，龙滩电站调节库容大；市场化电量占比多在 20% 以下；2025 年底集团注入西藏清洁能源资产。', '强项：来水偏丰年份 ROE 约 15.8%、市场化比例低。弱项：体量约为长江电力的 12%，利润随来水大幅波动（2025 年归母 +43.6%）。', '低', '稳定', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '川投能源', '600674.SH', '同业对标', '水电投资平台（雅砻江 48%、大渡河 20%）', '雅砻江水电持股', 48, '%', NULL, NULL, 0.507, 0.036, '2025-12-31', '投资控股平台：利润主要来自参股雅砻江水电和大渡河水电的投资收益（2025 年投资净收益 48.70 亿元，营收只有 16.68 亿元）。', '和长江电力的“参股投资”部分相似，但没有自主运营的大电站；长江电力也是它的股东之一。', '低', '稳定', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '南网储能', '600995.SH', '同业对标', '抽水蓄能与新型储能（南方五省区）', '抽蓄在运装机', 1268, '万千瓦', NULL, '两部制电价（容量电价按经营期定价法核定）', 0.508, 0.195, '2025-12-31', '南方电网旗下抽蓄平台：在运 1268 万千瓦、在建 1200 万千瓦，“十五五”末目标 2100 万千瓦。', '对照意义：抽水蓄能是长江电力的新方向（在建约 800—900 万千瓦，2028 年起投产）；南网储能已在运，ROE 只有约 7.5%，说明抽蓄是“受管制的合理回报”。', '低', '上升', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '同业 2025 年年报利润表与同业对比（华能水电、国投电力、桂冠电力、川投能源、南网储能）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '中国雅江集团（雅下水电）', NULL, '潜在进入者', '外送东部的清洁电量', '规划装机', 6000, '万千瓦', NULL, NULL, NULL, NULL, '2025-07-19', '雅鲁藏布江下游 5 座梯级电站，截弯取直、隧洞引水，总投资约 1.2 万亿元，电力以外送消纳为主。', '强项：规模约等于长江电力全部发电量，同为国家工程。弱项：单位造价约 2 万元/千瓦，是三峡的两倍多，需要更高电价；建设期长，外送方向与通道未定。', '低', '上升', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '卖方与行业研究：长江电力定价机制、消纳区域、折旧到期、扩机、抽蓄与来水（首创、开源、华泰、国信、广发、长江、南京证券等，2025-05—2026-10）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1')),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '受电省份的煤电与新能源（以江苏、广东为例）', NULL, '替代品', '受电省份的本地电量', NULL, NULL, NULL, NULL, '2026 年年度交易均价：江苏 0.344、广东 0.372 元/千瓦时', NULL, NULL, '2026-01-04', '煤电按煤价报价；新能源装机快速增长，午间电价下行；两者共同决定受电省份的市场化电价。', '强项：本地电源、规模大，决定市场价格。弱项：煤电有燃料成本、新能源出力不稳定；水电成本最低、可调节，在电量排序里靠前。', '中', '上升', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '广东、江苏、浙江 2026 年度电力交易结果（电力交易中心，卖方转引）' LIMIT 1), (SELECT id FROM vi_business_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND code = 'B1'));
-
-INSERT INTO vi_lnk_competitor_facts (competitor_id, fact_id, "createdAt", "updatedAt")
-SELECT x.id, y.id, now(), now() FROM (VALUES ('华能水电', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('国投电力（雅砻江水电）', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('桂冠电力', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('川投能源', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('南网储能', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('中国雅江集团（雅下水电）', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元'), ('受电省份的煤电与新能源（以江苏、广东为例）', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时')) v(k1, k2)
-JOIN vi_competitor_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.name = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
-
-INSERT INTO vi_lnk_value_chain_competitors (value_chain_id, competitor_id, "createdAt", "updatedAt")
-SELECT x.id, y.id, now(), now() FROM (VALUES ('V5', '受电省份的煤电与新能源（以江苏、广东为例）'), ('V6', '受电省份的煤电与新能源（以江苏、广东为例）'), ('V7', '中国雅江集团（雅下水电）'), ('V8', '华能水电'), ('V8', '国投电力（雅砻江水电）'), ('V8', '桂冠电力'), ('V8', '川投能源'), ('V10', '南网储能')) v(k1, k2)
-JOIN vi_value_chain_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_competitor_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.name = v.k2;
-
-INSERT INTO vi_moat_base (company_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M1', '长江干流六座梯级电站的开发权与坝址（不可复制的水能资源）', '牌照与资源', '真实壁垒', '强', '稳定', '长江干流的坝址已全部开发，由公司（经三峡集团注入）持有，没有对手能再建一座三峡；大坝按 40—60 年折旧，实际寿命以百年计。', '境内水电毛利率 65.8%（2025 年）；ROE 长期约 15%—16%，高于其他水电（约 10%—16%）且更稳定（对比见竞争对手）。', '境内装机 7169.5 万千瓦，约占全国水电 16%，是全球最大的水电上市公司；毛利率与 ROE 稳居同业之首（竞争对手）。', '稀缺资产不等于定价权：电价由政府核定或随受电省份市场走（V5、V9）；来水决定年度波动（论证见 M1、R1）。', '不可复制：坝址唯一；新建同等规模的水电造价高得多、要十年以上（V7）。对照对手：华能水电、国投电力（雅砻江水电）、中国雅江集团（雅下水电）。', '气候变化与连续枯水；核定电价下调或税费提高；机组更新改造的资本开支。', '毛利率', '<', 0.5, 2),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M2', '零燃料成本与折旧到期后的成本优势', '成本优势', '真实壁垒', '强', '增强', '水电没有燃料成本，成本约八成是折旧与利息这类固定成本；机组折旧到期、债务偿还后，同一座电站的度电成本继续下降，电站仍在发电。', '度电归母净利约 0.112 元、折旧约 0.064 元/千瓦时（2025 年）；财务费用 2023—2025 年 125.56 → 93.71 亿元；经营现金流是归母净利的 1.76 倍。', '三峡右岸机组 2025—2026 年、地下机组 2029—2030 年折旧到期，之后溪洛渡、向家坝接续（事实摘录）。', '折旧到期提升利润但不等额增加现金（还要更新改造，J-DA）；新项目会重新抬高折旧与利息（论证见 M2）。', '对手无法复制已建成、已折旧的资产成本；新建电站的度电成本远高于存量电站。对照对手：受电省份的煤电与新能源。', '更新改造与扩机的资本开支；抽蓄、新能源等新项目的折旧与利息。', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M3', '六库联合调度', '工艺与组织', '局部优势', '中', '增强', '同一条江上的六座水库由一家公司统一调度：上游水库蓄放水服务下游电站，减少弃水、抬高水头，同样的来水多发电（“一滴水发六次电”）。', '2025 年节水增发电量 140.1 亿千瓦时（按 0.28 元/千瓦时约合 39 亿元收入），水能利用提高率 4.68%；年际发电量波动明显降低。', '2026 年上半年三峡来水偏丰、乌东德偏枯，合计发电量仍 +4.81%。', '联合调度只能熨平、不能创造来水：2026 年三季度发电量仍 −14.89%；防洪、航运优先时调度空间受限（论证见 R1）。', '只有拥有整条梯级的公司才能做；其他流域的公司（雅砻江、澜沧江）在自己的流域里也在做。对照对手：华能水电。', '长江委统一调度与防洪要求；上游其他公司水库的调度不受公司控制。', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M4', '央企信用与低成本融资', '规模经济', '局部优势', '中', '稳定', '稳定的现金流与央企信用让公司能以接近国债的利率借钱，低息置换存量债务，降低资本成本，新项目的回报门槛也更低。', '财务费用 2023—2025 年下降 31.85 亿元（125.56 → 93.71），2025 年同比 −17.60 亿元。', '新发中票、超短融的票面利率约 1.3%—2.1%，低于存量债务成本（事实摘录）。', '大型央企都有相近的融资成本，不是公司独有的优势；利率上行时优势收窄（论证见 M2）。', '其他央企与地方能源国企都能拿到相近的利率。', '利率上行；信用政策收紧。', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M5', '伪壁垒：管制电价与计划电量带来的“稳定”', '牌照与资源', '伪壁垒', '无', '削弱', '三峡、葛洲坝的电价由国家核定、不参与市场化交易，看起来是“受保护的价格”。', '—（电价稳定，但也封住了提价：2023—2025 年综合电价 0.2827 → 0.2856 → 0.2807 元）', '市场化电量占比从 2023 年以前的 15% 以下升到约 40%；乌东德、白鹤滩全部参与市场化交易。', '管制同时保护下行、封住上行；它是监管安排，可以被调整，不是公司自己建立的优势（论证见 R2）。', '—', '电力市场化改革继续推进，计划电量减少。', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M6', '伪壁垒：“全球最大水电公司”的规模标签', '规模经济', '伪壁垒', '无', '稳定', '规模本身不带来定价权或更低的度电成本；真正的优势来自坝址资源（M1）和联合调度（M3），而不是“最大”。', '—', '雅砻江水电体量只有公司的三分之一左右，但利用小时更高（4,539 小时）；桂冠电力 ROE 也能到 15.8%。', '规模让联合调度和低成本融资更容易（已计入 M3、M4）。', '—', '—', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M7', '伪壁垒：控股股东三峡集团的资产注入', '生态与渠道', '伪壁垒', '无', '削弱', '控股股东建好电站再注入公司（B6），看起来是“取之不尽的增长来源”。', '—（注入按评估价，用公司的股本和借款支付，回报取决于收购价格，不是竞争优势）', '2023 年收购乌东德、白鹤滩后，当年净借款 +295 亿元，财务费用随之升到 125.56 亿元；长江干流已没有大型待注入电站。', '若关联交易定价对少数股东有利，注入也能创造价值；集团 2026 年增持 44.99 亿元，利益基本一致。', '—', '关联交易定价。', NULL, NULL, NULL, NULL),
-((SELECT id FROM vi_company_base WHERE code = '600900.SH'), 'M8', '抽水蓄能的资源储备与先发优势', '牌照与资源', '待验证', '弱', '增强', '锁定抽蓄资源近 4000 万千瓦、在建约 800—900 万千瓦，借助大水电的建设与运营经验进入新的调节资源赛道。', '容量电价按经营期定价法核定，资本金内部收益率约 6.5%；已在运的南网储能 ROE 约 7.5%。', '2025 年完成河南巩义、江西寻乌投资决策，收购河北青龙等 4 个项目公司；受托运维长龙山抽蓄（210 万千瓦）。', '抽蓄是“受管制的合理回报”，不是超额回报，规模越大整体 ROE 越被摊薄（论证见 J-CAPEX）。', '南网储能、国网新源都在大规模建设；项目资源由地方政府配置，谁都能拿。', '容量电价政策调整；建设超支与延期。', NULL, NULL, NULL, NULL);
+INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M1', '长江干流六座梯级电站的开发权与坝址（不可复制的水能资源）', '牌照与资源', '真实壁垒', '强', '稳定', '长江干流的坝址已全部开发，由公司（经三峡集团注入）持有，没有对手能再建一座三峡；大坝按 40—60 年折旧，实际寿命以百年计。', '境内水电毛利率 65.8%（2025 年）；ROE 长期约 15%—16%，高于其他水电（约 10%—16%）且更稳定（对比见竞争对手）。', '境内装机 7169.5 万千瓦，约占全国水电 16%，是全球最大的水电上市公司；毛利率与 ROE 稳居同业之首（竞争对手）。', '稀缺资产不等于定价权：电价由政府核定或随受电省份市场走（V5、V9）；来水决定年度波动（论证见 M1、R1）。', '不可复制：坝址唯一；新建同等规模的水电造价高得多、要十年以上（V7）。对照对手：华能水电、国投电力（雅砻江水电）、中国雅江集团（雅下水电）。', '气候变化与连续枯水；核定电价下调或税费提高；机组更新改造的资本开支。', '毛利率', '<', 0.5, 2),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M2', '零燃料成本与折旧到期后的成本优势', '成本优势', '真实壁垒', '强', '增强', '水电没有燃料成本，成本约八成是折旧与利息这类固定成本；机组折旧到期、债务偿还后，同一座电站的度电成本继续下降，电站仍在发电。', '度电归母净利约 0.112 元、折旧约 0.064 元/千瓦时（2025 年）；财务费用 2023—2025 年 125.56 → 93.71 亿元；经营现金流是归母净利的 1.76 倍。', '三峡右岸机组 2025—2026 年、地下机组 2029—2030 年折旧到期，之后溪洛渡、向家坝接续（事实摘录）。', '折旧到期提升利润但不等额增加现金（还要更新改造，J-DA）；新项目会重新抬高折旧与利息（论证见 M2）。', '对手无法复制已建成、已折旧的资产成本；新建电站的度电成本远高于存量电站。对照对手：受电省份的煤电与新能源。', '更新改造与扩机的资本开支；抽蓄、新能源等新项目的折旧与利息。', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M3', '六库联合调度', '工艺与组织', '局部优势', '中', '增强', '同一条江上的六座水库由一家公司统一调度：上游水库蓄放水服务下游电站，减少弃水、抬高水头，同样的来水多发电（“一滴水发六次电”）。', '2025 年节水增发电量 140.1 亿千瓦时（按 0.28 元/千瓦时约合 39 亿元收入），水能利用提高率 4.68%；年际发电量波动明显降低。', '2026 年上半年三峡来水偏丰、乌东德偏枯，合计发电量仍 +4.81%。', '联合调度只能熨平、不能创造来水：2026 年三季度发电量仍 −14.89%；防洪、航运优先时调度空间受限（论证见 R1）。', '只有拥有整条梯级的公司才能做；其他流域的公司（雅砻江、澜沧江）在自己的流域里也在做。对照对手：华能水电。', '长江委统一调度与防洪要求；上游其他公司水库的调度不受公司控制。', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M4', '央企信用与低成本融资', '规模经济', '局部优势', '中', '稳定', '稳定的现金流与央企信用让公司能以接近国债的利率借钱，低息置换存量债务，降低资本成本，新项目的回报门槛也更低。', '财务费用 2023—2025 年下降 31.85 亿元（125.56 → 93.71），2025 年同比 −17.60 亿元。', '新发中票、超短融的票面利率约 1.3%—2.1%，低于存量债务成本（事实摘录）。', '大型央企都有相近的融资成本，不是公司独有的优势；利率上行时优势收窄（论证见 M2）。', '其他央企与地方能源国企都能拿到相近的利率。', '利率上行；信用政策收紧。', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M5', '伪壁垒：管制电价与计划电量带来的“稳定”', '牌照与资源', '伪壁垒', '无', '削弱', '三峡、葛洲坝的电价由国家核定、不参与市场化交易，看起来是“受保护的价格”。', '—（电价稳定，但也封住了提价：2023—2025 年综合电价 0.2827 → 0.2856 → 0.2807 元）', '市场化电量占比从 2023 年以前的 15% 以下升到约 40%；乌东德、白鹤滩全部参与市场化交易。', '管制同时保护下行、封住上行；它是监管安排，可以被调整，不是公司自己建立的优势（论证见 R2）。', '—', '电力市场化改革继续推进，计划电量减少。', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M6', '伪壁垒：“全球最大水电公司”的规模标签', '规模经济', '伪壁垒', '无', '稳定', '规模本身不带来定价权或更低的度电成本；真正的优势来自坝址资源（M1）和联合调度（M3），而不是“最大”。', '—', '雅砻江水电体量只有公司的三分之一左右，但利用小时更高（4,539 小时）；桂冠电力 ROE 也能到 15.8%。', '规模让联合调度和低成本融资更容易（已计入 M3、M4）。', '—', '—', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M7', '伪壁垒：控股股东三峡集团的资产注入', '生态与渠道', '伪壁垒', '无', '削弱', '控股股东建好电站再注入公司（B6），看起来是“取之不尽的增长来源”。', '—（注入按评估价，用公司的股本和借款支付，回报取决于收购价格，不是竞争优势）', '2023 年收购乌东德、白鹤滩后，当年净借款 +295 亿元，财务费用随之升到 125.56 亿元；长江干流已没有大型待注入电站。', '若关联交易定价对少数股东有利，注入也能创造价值；集团 2026 年增持 44.99 亿元，利益基本一致。', '—', '关联交易定价。', NULL, NULL, NULL, NULL),
+((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M8', '抽水蓄能的资源储备与先发优势', '牌照与资源', '待验证', '弱', '增强', '锁定抽蓄资源近 4000 万千瓦、在建约 800—900 万千瓦，借助大水电的建设与运营经验进入新的调节资源赛道。', '容量电价按经营期定价法核定，资本金内部收益率约 6.5%；已在运的南网储能 ROE 约 7.5%。', '2025 年完成河南巩义、江西寻乌投资决策，收购河北青龙等 4 个项目公司；受托运维长龙山抽蓄（210 万千瓦）。', '抽蓄是“受管制的合理回报”，不是超额回报，规模越大整体 ROE 越被摊薄（论证见 J-CAPEX）。', '南网储能、国网新源都在大规模建设；项目资源由地方政府配置，谁都能拿。', '容量电价政策调整；建设超支与延期。', NULL, NULL, NULL, NULL);
 
 INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('M1', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'), ('M1', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('M2', '三峡机组折旧到期：右岸 15—26 号 2025—2026 年，地下 27—32 号 2029—2030 年'), ('M2', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('M2', '折旧政策：大坝 40—60 年、机电设备 5—32 年'), ('M3', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('M3', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'), ('M3', '2026 年上半年经营要点'), ('M4', '新发债务成本约 1.3%—2.1%'), ('M5', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('M5', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('M6', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('M7', '控股股东增持 44.99 亿元'), ('M8', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'), ('M8', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%')) v(k1, k2)
@@ -12978,5 +13040,10 @@ UPDATE vi_judgment_base SET
   counter_evidence = replace(counter_evidence, '（事实摘录“估值”）', '（定性事实“估值参照 / 估值倍数与分位”）')
 WHERE company_id = 1 AND code = 'J-R';
 
+
+INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+SELECT x.id,m.id FROM vi_biz_model_base x JOIN vi_metric_base m ON m.company_id=x.company_id
+WHERE x.company_id=1 AND x.code='B5' AND m.name IN ('经营活动现金流量净额','资本开支')
+ON CONFLICT DO NOTHING;
 
 COMMIT;

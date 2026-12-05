@@ -1427,7 +1427,9 @@
       "company_id",
       "business_id"
     ],
-    "required": [],
+    "required": [
+      "element"
+    ],
     "fields": {
       "id": {
         "title": "ID",
@@ -1437,7 +1439,7 @@
       "code": {
         "title": "编号",
         "kind": "input",
-        "description": "B1—B9，按画布顺序；在公司和所属业务内唯一"
+        "description": "按要素顺序填写 B1—B5"
       },
       "business_id": {
         "title": "所属业务（ID）",
@@ -1447,52 +1449,32 @@
       "element": {
         "title": "要素",
         "kind": "select",
-        "description": "客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环。每个业务的每项要素仅保留一条。",
+        "description": "按顺序选择五项投研要素",
         "options": [
           {
-            "value": "客户细分",
-            "label": "客户细分",
+            "value": "客户与产品价值",
+            "label": "客户与产品价值",
             "color": "blue"
           },
           {
-            "value": "价值主张",
-            "label": "价值主张",
+            "value": "获客、交付与留存",
+            "label": "获客、交付与留存",
             "color": "green"
           },
           {
-            "value": "渠道通路",
-            "label": "渠道通路",
+            "value": "收入与盈利公式",
+            "label": "收入与盈利公式",
             "color": "orange"
           },
           {
-            "value": "客户关系",
-            "label": "客户关系",
+            "value": "成本结构与单位经济学",
+            "label": "成本结构与单位经济学",
             "color": "purple"
           },
           {
-            "value": "收入来源",
-            "label": "收入来源",
+            "value": "资本投入与现金循环",
+            "label": "资本投入与现金循环",
             "color": "cyan"
-          },
-          {
-            "value": "核心资源",
-            "label": "核心资源",
-            "color": "gold"
-          },
-          {
-            "value": "关键业务",
-            "label": "关键业务",
-            "color": "magenta"
-          },
-          {
-            "value": "重要合作",
-            "label": "重要合作",
-            "color": "geekblue"
-          },
-          {
-            "value": "成本结构",
-            "label": "成本结构",
-            "color": "lime"
           }
         ]
       },
@@ -1507,9 +1489,9 @@
         "description": ""
       },
       "trend": {
-        "title": "变化与风险",
+        "title": "经营跟踪重点",
         "kind": "textarea",
-        "description": ""
+        "description": "记录可比口径和经营观察项；下行风险事件归入风险分析"
       },
       "company_id": {
         "title": "公司（ID）",
@@ -1749,7 +1731,8 @@
       "check_latest_year",
       "check_latest_value",
       "check_result",
-      "updated_at"
+      "updated_at",
+      "business_id"
     ],
     "writable": [
       "code",
@@ -1769,7 +1752,8 @@
       "check_op",
       "check_threshold",
       "check_years",
-      "company_id"
+      "company_id",
+      "business_id"
     ],
     "required": [],
     "fields": {
@@ -2157,11 +2141,28 @@
           "label": "title",
           "readOnly": true
         }
+      },
+      "business_id": {
+        "title": "所属业务（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "business": {
+        "title": "所属业务",
+        "kind": "m2o",
+        "description": "留空表示集团级共性壁垒",
+        "relation": {
+          "target": "vi_business",
+          "foreignKey": "business_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
       }
     }
   },
   "vi_value_chain": {
-    "title": "产业链与五力",
+    "title": "纵向产业链",
     "label": "participant",
     "columns": [
       "id",
@@ -2169,7 +2170,6 @@
       "position",
       "participant",
       "role",
-      "force",
       "power",
       "effect",
       "trend",
@@ -2178,14 +2178,14 @@
       "counter",
       "company_id",
       "updated_at",
-      "business_id"
+      "business_id",
+      "source_id"
     ],
     "writable": [
       "code",
       "position",
       "participant",
       "role",
-      "force",
       "power",
       "effect",
       "trend",
@@ -2193,9 +2193,12 @@
       "analysis",
       "counter",
       "company_id",
-      "business_id"
+      "business_id",
+      "source_id"
     ],
-    "required": [],
+    "required": [
+      "position"
+    ],
     "fields": {
       "id": {
         "title": "ID",
@@ -2210,12 +2213,12 @@
       "code": {
         "title": "编号",
         "kind": "input",
-        "description": "V1 固定是本公司环节，其余各方从 V2 起编"
+        "description": "外部参与方编号，如 V2"
       },
       "position": {
         "title": "环节",
         "kind": "select",
-        "description": "只填写产业链或生态位置。纯竞争角色可留空，并在五力归类中选择对应力量。",
+        "description": "仅填写外部参与方",
         "options": [
           {
             "value": "上游供给",
@@ -2223,8 +2226,8 @@
             "color": "blue"
           },
           {
-            "value": "本公司环节",
-            "label": "本公司环节",
+            "value": "渠道与流量",
+            "label": "渠道与流量",
             "color": "green"
           },
           {
@@ -2233,19 +2236,14 @@
             "color": "orange"
           },
           {
-            "value": "渠道与流量",
-            "label": "渠道与流量",
-            "color": "purple"
-          },
-          {
             "value": "互补方",
             "label": "互补方",
-            "color": "cyan"
+            "color": "purple"
           },
           {
             "value": "监管",
             "label": "监管",
-            "color": "lime"
+            "color": "cyan"
           }
         ]
       },
@@ -2259,45 +2257,8 @@
         "kind": "textarea",
         "description": ""
       },
-      "force": {
-        "title": "五力归类",
-        "kind": "select",
-        "description": "",
-        "options": [
-          {
-            "value": "供应商议价能力",
-            "label": "供应商议价能力",
-            "color": "blue"
-          },
-          {
-            "value": "买方议价能力",
-            "label": "买方议价能力",
-            "color": "green"
-          },
-          {
-            "value": "新进入者威胁",
-            "label": "新进入者威胁",
-            "color": "orange"
-          },
-          {
-            "value": "替代品威胁",
-            "label": "替代品威胁",
-            "color": "purple"
-          },
-          {
-            "value": "行业内竞争",
-            "label": "行业内竞争",
-            "color": "cyan"
-          },
-          {
-            "value": "不适用",
-            "label": "不适用",
-            "color": "gold"
-          }
-        ]
-      },
       "power": {
-        "title": "力量强弱",
+        "title": "议价力",
         "kind": "select",
         "description": "",
         "options": [
@@ -2409,21 +2370,6 @@
           "label": "title"
         }
       },
-      "competitors": {
-        "title": "相关对手",
-        "kind": "m2m",
-        "description": "",
-        "relation": {
-          "target": "vi_competitor",
-          "foreignKey": "value_chain_id",
-          "through": "vi_lnk_value_chain_competitors",
-          "otherKey": "competitor_id",
-          "sourceKey": "id",
-          "targetKey": "id",
-          "type": "belongsToMany",
-          "label": "name"
-        }
-      },
       "basis_metrics": {
         "title": "依据指标",
         "kind": "m2m",
@@ -2454,6 +2400,23 @@
           "targetKey": "id",
           "type": "belongsTo",
           "label": "name"
+        }
+      },
+      "source_id": {
+        "title": "数据来源（ID）",
+        "kind": "integer",
+        "description": ""
+      },
+      "source": {
+        "title": "数据来源",
+        "kind": "m2o",
+        "description": "",
+        "relation": {
+          "target": "vi_source",
+          "foreignKey": "source_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "title"
         }
       }
     }
@@ -2505,7 +2468,9 @@
       "source_id",
       "business_id"
     ],
-    "required": [],
+    "required": [
+      "relation"
+    ],
     "fields": {
       "id": {
         "title": "ID",
@@ -2535,7 +2500,7 @@
       "relation": {
         "title": "关系",
         "kind": "select",
-        "description": "同业对标＝同行业、不直接抢客户的对照公司（如不同流域的水电）",
+        "description": "标杆对标涵盖境内外用于比较的企业",
         "options": [
           {
             "value": "直接竞争",
@@ -2543,34 +2508,19 @@
             "color": "blue"
           },
           {
-            "value": "同业对标",
-            "label": "同业对标",
-            "color": "green"
-          },
-          {
             "value": "替代品",
             "label": "替代品",
-            "color": "orange"
+            "color": "green"
           },
           {
             "value": "潜在进入者",
             "label": "潜在进入者",
+            "color": "orange"
+          },
+          {
+            "value": "标杆对标",
+            "label": "标杆对标",
             "color": "purple"
-          },
-          {
-            "value": "海外对标",
-            "label": "海外对标",
-            "color": "cyan"
-          },
-          {
-            "value": "上游",
-            "label": "上游",
-            "color": "gold"
-          },
-          {
-            "value": "下游与渠道",
-            "label": "下游与渠道",
-            "color": "magenta"
           }
         ]
       },
@@ -2715,21 +2665,6 @@
           "targetKey": "id",
           "type": "belongsToMany",
           "label": "title"
-        }
-      },
-      "value_chains": {
-        "title": "产业链环节",
-        "kind": "m2m",
-        "description": "",
-        "relation": {
-          "target": "vi_value_chain",
-          "foreignKey": "competitor_id",
-          "through": "vi_lnk_value_chain_competitors",
-          "otherKey": "value_chain_id",
-          "sourceKey": "id",
-          "targetKey": "id",
-          "type": "belongsToMany",
-          "label": "id"
         }
       },
       "business_id": {
@@ -4675,7 +4610,8 @@
       "capital_basis",
       "company_id",
       "updated_at",
-      "research_market"
+      "research_market",
+      "competition_summary"
     ],
     "writable": [
       "code",
@@ -4685,7 +4621,8 @@
       "sort",
       "company_id",
       "capital_basis",
-      "research_market"
+      "research_market",
+      "competition_summary"
     ],
     "required": [],
     "fields": {
@@ -4761,7 +4698,42 @@
       "research_market": {
         "title": "竞争市场",
         "kind": "input",
-        "description": "填写实际竞争市场，商业模式和产业链与五力会使用这项业务。留空则仅保留业务记录。"
+        "description": "填写实际竞争市场后，该业务会出现在商业模式和产业与竞争的业务选择器中。"
+      },
+      "competition_summary": {
+        "title": "竞争格局概述",
+        "kind": "textarea",
+        "description": "填写行业集中度、竞争烈度或价格变化"
+      },
+      "competition_facts": {
+        "title": "竞争格局依据事实",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "business_id",
+          "through": "vi_lnk_business_competition_facts",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "competition_metrics": {
+        "title": "竞争格局依据指标",
+        "kind": "m2m",
+        "description": "",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "business_id",
+          "through": "vi_lnk_business_competition_metrics",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
       }
     }
   },

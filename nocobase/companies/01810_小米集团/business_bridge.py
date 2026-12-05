@@ -21,37 +21,22 @@ BUSINESSES = [
      '直接估值沿用既有整体口径；未来投入及集团现金支持的重叠问题保留在 M8/J-AI，不因本次结构调整视作已解决。'),
 ]
 
-# 每行：画布要点、机制、关键数字、变化与风险。证据按业务主题选择，并引用该分部既有估值事实。
-CANVASES = {'S4': [('汽车消费用户', '面向汽车消费者，用户可能来自小米设备生态之外；沿用集团画布与现有汽车事实。', None, '不能以手机月活直接推算汽车销量。'),
-        ('汽车产品与智能体验', '以汽车产品、交付质量及使用体验竞争，与手机硬件和互联网服务分别估值。', None, '产品竞争、价格战与质量反馈。'),
-        ('汽车销售、交付及服务渠道', '汽车有专门门店与交付服务体系，同时使用集团品牌和部分渠道能力。', None, '扩张速度与渠道效率。'),
-        ('购车到交付后的持续服务', '客户关系跨越订单、交付和车辆使用周期；手机用户关系不能直接替代汽车关系。', None, '订单转交付、服务与口碑。'),
-        ('收入＝交付量×平均售价＋相关收入', '沿用汽车稳态经营假设，收入和利润中剔出 AI 等创新业务。', '业务估值 S4；稳态年份 2030', '交付规模、ASP 和稳态利润率。'),
-        ('汽车产品、工厂与组织能力', '工厂与生产设施为业务创造利润，其价值包含在稳态盈利与期间现金流中。', '资产边界登记 A4：已含业务估值', '生产、供应链与质量管理仍需验证。'),
-        ('产品研发、制造与交付服务', '沿用现有汽车自建工厂及量产描述，资本开支和营运资本沿用原模型。', None, '爬坡中的产能利用率与资金需求。'),
-        ('电池与汽车供应链伙伴', '沿用现有电池及供应链证据，供应集中与交付能力影响经营。', None, '供应依赖与零部件成本。'),
-        ('汽车毛利减汽车本身费用',
-         '汽车经营费用与 AI 投入按 J-EV-SPLIT 拆开；稳态价值加期间现金流，不再加汽车工厂账面价值。',
-         '估值参数 S4；拆分依据 J-EV-SPLIT',
-         'AI 拆分估计、价格战和执行风险。')]}
-ELEMENTS = ['客户细分','价值主张','渠道通路','客户关系','收入来源','核心资源','关键业务','重要合作','成本结构']
-EVIDENCE = {'E1': {'B1': ['2026 年二季度手机出货', '2026 年二季度中国大陆：', 'AIoT 连接设备', '全球月活 2026', '2025 年广告收入'],
-        'B2': ['2026 年二季度手机出货', 'AIoT 连接设备', '互联网服务：'],
-        'B3': ['小米之家：', '全球月活（12 月）'],
-        'B4': ['全球月活（12 月）', 'AIoT 连接设备'],
-        'B5': ['2025 年 IoT 收入', '2026 年二季度 IoT', '互联网服务：', '2025 年广告收入'],
-        'B6': ['AIoT 连接设备', '全球月活 2026', '管理层：未来三年 AI', 'MiMo-V2.5'],
-        'B7': ['2025 年研发', '互联网服务：', '管理层：未来三年 AI'],
-        'B8': ['存储成本：'],
-        'B9': ['生态营业费用率', '2026 年上半年分业务：']},
- 'S4': {'B1': ['新一代 SU7'],
-        'B2': ['2025 年交付'],
-        'B3': ['小米之家：'],
-        'B4': ['新一代 SU7'],
-        'B5': ['2025 年交付', '2026 年二季度汽车及 AI'],
-        'B6': ['2026 年上半年资本开支'],
-        'B7': ['2026 年上半年资本开支'],
-        'B9': ['汽车及 AI 分部经营开支：']}}
+EVIDENCE = {
+    'E1': {
+        'B1': ['2026 年二季度手机出货', '2026 年二季度中国大陆：', 'AIoT 连接设备'],
+        'B2': ['小米之家：', '全球月活（12 月）', '互联网服务：'],
+        'B3': ['2025 年 IoT 收入', '2026 年二季度 IoT', '互联网服务：', '2025 年广告收入'],
+        'B4': ['生态营业费用率', '2026 年上半年分业务：', '存储成本：'],
+        'B5': ['2025 年研发', '2026 年上半年资本开支'],
+    },
+    'S4': {
+        'B1': ['新一代 SU7'],
+        'B2': ['小米之家：', '新一代 SU7'],
+        'B3': ['2025 年交付', '2026 年二季度汽车及 AI'],
+        'B4': ['汽车及 AI 分部经营开支：', '2026 年分部转亏'],
+        'B5': ['2026 年上半年资本开支'],
+    },
+}
 
 def lit(value):
     return 'NULL' if value is None else "'" + str(value).replace("'", "''") + "'"
@@ -59,19 +44,15 @@ def lit(value):
 def sql():
     out = []
     for sort, (code, name, boundary, cost, assets) in enumerate(BUSINESSES, 1):
-        out.append(f"INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort) VALUES ({CO},{lit(code)},{lit(name)},{lit(boundary)},{lit(assets)},{sort}) ON CONFLICT (company_id,code) DO NOTHING;")
-        business = f"(SELECT id FROM vi_business_base WHERE company_id={CO} AND code={lit(code)})"
-        for n, (title, content, metric, trend) in enumerate(CANVASES.get(code, []), 1):
-            if metric and metric.strip() not in content:
-                content += '\n\n关键数字：' + metric.strip()
-            out.append(f"INSERT INTO vi_biz_model_base(company_id,business_id,code,element,title,content,trend) VALUES ({CO},{business},'B{n}',{lit(ELEMENTS[n-1])},{lit(title)},{lit(content)},{lit(trend)}) ON CONFLICT ON CONSTRAINT vi_biz_model_uniq DO NOTHING;")
+        out.append(f"""INSERT INTO vi_business_base(company_id,code,name,boundary,asset_boundary,sort)
+VALUES ({CO},{lit(code)},{lit(name)},{lit(boundary)},{lit(assets)},{sort})
+ON CONFLICT (company_id,code) DO UPDATE SET asset_boundary=coalesce(vi_business_base.asset_boundary,EXCLUDED.asset_boundary);""")
     pairs = [(code,element,prefix) for code,items in EVIDENCE.items() for element,prefixes in items.items() for prefix in prefixes]
     values = ','.join('('+','.join(map(lit,pair))+')' for pair in pairs)
     out.append(f"""INSERT INTO vi_lnk_biz_model_facts(biz_model_id,fact_id,"createdAt","updatedAt")
 SELECT DISTINCT canvas.id,f.id,now(),now() FROM (VALUES {values}) e(business_code,canvas_code,fact_prefix)
-LEFT JOIN vi_business_base b ON b.company_id={CO} AND b.code=e.business_code
-JOIN vi_biz_model_base canvas ON canvas.company_id={CO} AND canvas.code=e.canvas_code
-  AND (canvas.business_id=b.id OR (b.id IS NULL AND e.business_code='E1' AND canvas.business_id IS NULL))
+JOIN vi_business_base b ON b.company_id={CO} AND b.code=e.business_code
+JOIN vi_biz_model_base canvas ON canvas.business_id=b.id AND canvas.code=e.canvas_code
 JOIN vi_fact_base f ON f.company_id=canvas.company_id AND f.title LIKE e.fact_prefix||'%'
 ON CONFLICT DO NOTHING;""")
     out.append(f"""INSERT INTO vi_change_log_base(company_id,change_date,title,target,old_value,new_value,reason,basis,verification)

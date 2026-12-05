@@ -106,7 +106,7 @@ describe('Tencent Music table notes', () => {
       const businessTable = canvas.tabs[1].rows.flat().flatMap(({ blocks }) => blocks)
         .find((block) => block.type === 'table' && block.collection === 'vi_business');
       expect(businessTable?.fold).toBe('业务范围');
-      const chain = layout.pages[analysis!.find(({ title }) => title === '产业链与五力')!.id];
+      const chain = layout.pages[analysis!.find(({ title }) => title === '产业与竞争')!.id];
       expect(chain.tabs.map(({ title }) => title)).toEqual(['概览', '明细（编辑）']);
       expect(chain.tabs[0].rows[0][0].blocks[0].type).toBe('chainOverview');
       expect(chain.tabs[1].rows.flat().flatMap(({ blocks }) => blocks).map((block) => block.type === 'table' && block.fold))
@@ -169,7 +169,8 @@ describe('Tencent Music table notes', () => {
     expect(find('信息来源').outgoing).toEqual([]);
     expect(find('信息来源').incoming.filter((ref) => ref.method === 'association').map(({ location }) => location)).toEqual([
       { group: '资料与事实', page: '定性事实', tab: '全部事实' },
-      { group: '分析与假设', page: '产业链与五力', tab: '明细（编辑）' },
+      { group: '分析与假设', page: '产业与竞争', tab: '明细（编辑）' },
+      { group: '分析与假设', page: '产业与竞争', tab: '明细（编辑）' },
       { group: '宏观数据', page: '高频数据', tab: undefined },
       { group: '框架与后台 › 采集', page: '数据（全部指标）', tab: undefined },
     ]);

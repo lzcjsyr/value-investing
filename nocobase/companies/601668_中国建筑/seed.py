@@ -14,6 +14,7 @@ import json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'framework'))
+import analysis_seed
 import data_layer_seed
 DATA = HERE / 'data'
 CODE = '601668.SH'
@@ -23,13 +24,6 @@ SHARES = 413.2039          # 亿股（41,320,390,444 股）
 
 BUSINESS = f"(SELECT id FROM vi_business_base WHERE company_id = {CO} AND code = 'B1')"
 
-COMPETITIVE_ROLES = {'替代品': '替代品威胁', '潜在进入者': '新进入者威胁', '同业竞争': '行业内竞争'}
-
-
-def canvas_content(content, metric):
-    if metric and metric.strip() not in content:
-        return content + '\n\n关键数字：' + metric.strip()
-    return content
 
 
 def lit(v):
@@ -674,19 +668,10 @@ FACTS.extend(BIZ_FACTS)
 
 
 def business():
-    ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=canvas_content(b[3], b[4]), trend=b[5], business_id=Raw(BUSINESS)) for b in BIZ])
-    link('biz_model', 'facts', 'fact', [(b[0], f) for b in BIZ for f in b[6]], 'code', 'title')
-    ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=None if v[1] in COMPETITIVE_ROLES else v[1], participant=v[2], role=v[3], force=COMPETITIVE_ROLES.get(v[1], v[4]), power=v[5], effect=v[6],
-                             trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10], business_id=Raw(BUSINESS)) for v in CHAIN])
-    link('value_chain', 'facts', 'fact', [(v[0], f) for v in CHAIN for f in v[11]], 'code', 'title')
-    ins('competitor', [dict(company_id=Raw(CO), name=c[0], ticker=c[1], relation=c[2], segment=c[3], scale_label=c[4], scale_value=c[5],
-                            scale_unit=c[6], paying_rate=c[7], price_point=c[8], gross_margin=c[9], growth=c[10], as_of=c[11], strategy=c[12],
-                            vs_us=c[13], threat=c[14], trend=c[15], source_id=src(c[16]), business_id=Raw(BUSINESS)) for c in COMPETITORS])
-    link('competitor', 'facts', 'fact', [(c[0], f) for c in COMPETITORS for f in c[17]], 'name', 'title')
-    link('value_chain', 'competitors', 'competitor', [(v[0], c) for v in CHAIN for c in v[12]], 'code', 'name')
+    OUT.extend(analysis_seed.statements(CODE, CO, lit, BIZ, CHAIN, COMPETITORS))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
-    ins('moat', [dict(company_id=Raw(CO), **{k: m.get(k) for k in keys}) for m in MOATS])
+    ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
     ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
 
@@ -880,6 +865,7 @@ if __name__ == '__main__':
     OUT.extend(data_layer_seed.track_statements(CO, HERE / 'data' / 'track.json'))   # 跟踪脚本的快照（行业高频、同业对比；track.py）
     OUT.append((HERE / 'research_20261105.sql').read_text())   # 研究增强：行业高频与同业对比、三季报核对、待办（放在跟踪数据之后）
     OUT.append((HERE / 'facts_events_20261105.sql').read_text())   # 定性事实精简，按“事项 → 侧面”组织（放最后）
+    OUT.extend(analysis_seed.metric_statements(CODE, CO, lit))
     OUT.append('COMMIT;')
     (HERE / 'seed.sql').write_text('\n\n'.join(OUT) + '\n')
     print('seed.sql written,', sum(s.count('\n') for s in OUT), 'lines')

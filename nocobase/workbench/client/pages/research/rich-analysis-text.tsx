@@ -5,7 +5,7 @@ import { analysisLink, factReferenceLink, type AnalysisPageTitle } from './refer
 
 const destinations: Record<string, AnalysisPageTitle> = {
   B: '商业模式',
-  V: '产业链与五力',
+  V: '产业与竞争',
   M: '竞争壁垒',
   R: '风险分析',
   J: '假设依据',

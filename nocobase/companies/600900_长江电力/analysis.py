@@ -11,22 +11,15 @@
   seed.py 在末尾（序列重置之后）把同一段 SQL 写进 seed.sql，空库重建得到同样的结果。
 """
 import pathlib
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'framework'))
+import analysis_seed
 CODE = '600900.SH'
 CO = f"(SELECT id FROM vi_company_base WHERE code = '{CODE}')"
 TODAY = '2026-10-23'
 
-
-BUSINESS = f"(SELECT id FROM vi_business_base WHERE company_id = {CO} AND code = 'B1')"
-
-COMPETITIVE_ROLES = {'替代品': '替代品威胁', '潜在进入者': '新进入者威胁', '同业竞争': '行业内竞争'}
-
-
-def canvas_content(content, metric):
-    if metric and metric.strip() not in content:
-        return content + '\n\n关键数字：' + metric.strip()
-    return content
 
 
 def lit(v):
@@ -557,19 +550,10 @@ def statements(verification=None):
     out.append(_link('judgment', 'facts', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
     # 竞争壁垒
     # 商业模式、产业链、竞争对手、竞争壁垒、适配度
-    out.append(_ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=canvas_content(b[3], b[4]), trend=b[5], business_id=Raw(BUSINESS)) for b in BIZ]))
-    out.append(_link('biz_model', 'facts', 'fact', [(b[0], f) for b in BIZ for f in b[6]], 'code', 'title'))
-    out.append(_ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=None if v[1] in COMPETITIVE_ROLES else v[1], participant=v[2], role=v[3], force=COMPETITIVE_ROLES.get(v[1], v[4]), power=v[5], effect=v[6],
-                                         trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10], business_id=Raw(BUSINESS)) for v in CHAIN]))
-    out.append(_link('value_chain', 'facts', 'fact', [(v[0], f) for v in CHAIN for f in v[11]], 'code', 'title'))
-    out.append(_ins('competitor', [dict(company_id=Raw(CO), name=c[0], ticker=c[1], relation=c[2], segment=c[3], scale_label=c[4], scale_value=c[5],
-                                        scale_unit=c[6], paying_rate=c[7], price_point=c[8], gross_margin=c[9], growth=c[10], as_of=c[11], strategy=c[12],
-                                        vs_us=c[13], threat=c[14], trend=c[15], source_id=_src(c[16]), business_id=Raw(BUSINESS)) for c in COMPETITORS]))
-    out.append(_link('competitor', 'facts', 'fact', [(c[0], f) for c in COMPETITORS for f in c[17]], 'name', 'title'))
-    out.append(_link('value_chain', 'competitors', 'competitor', [(v[0], c) for v in CHAIN for c in v[12]], 'code', 'name'))
+    out.extend(analysis_seed.statements('600900.SH', CO, lit, BIZ, CHAIN, COMPETITORS))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
-    out.append(_ins('moat', [dict(company_id=Raw(CO), **{k: m.get(k) for k in keys}) for m in MOATS]))
+    out.append(_ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope('600900.SH', CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS]))
     out.append(_link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title'))
     out.append(_ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)]))
     # 风险分析
@@ -584,6 +568,6 @@ def statements(verification=None):
 
 
 if __name__ == '__main__':
-    sql = ['BEGIN;'] + statements() + ['COMMIT;']
+    sql = ['BEGIN;'] + statements() + analysis_seed.metric_statements(CODE, CO, lit) + ['COMMIT;']
     (HERE / 'analysis.sql').write_text('\n\n'.join(sql) + '\n')
     print('analysis.sql written,', sum(s.count('\n') + 1 for s in sql), 'lines')

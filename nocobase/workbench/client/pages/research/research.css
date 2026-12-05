@@ -1025,19 +1025,22 @@
   font-weight: 650;
   overflow-wrap: anywhere;
 }
-.research-chain-lanes, .research-chain-forces {
+.research-chain-lanes, .research-chain-ecosystem {
   display: grid;
   gap: 0.45rem;
 }
 .research-chain-lanes {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.research-chain-lanes > div, .research-chain-forces > div {
+.research-chain-ecosystem { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0.45rem; }
+.research-chain-lanes > div, .research-chain-ecosystem > div {
   min-width: 0;
   padding: 0.5rem;
   background: var(--muted);
   border-radius: 0.35rem;
 }
+.research-chain-lanes > .research-chain-anchor { background: var(--accent); border: 1px solid var(--border); }
+.research-chain-anchor p { margin: 0; font-size: 0.82rem; overflow-wrap: anywhere; }
 .research-chain-section h3, .research-chain-detail h3 {
   margin: 0 0 0.25rem;
   font-size: 0.85rem;
@@ -1072,8 +1075,11 @@
 @media (max-width: 900px) {
   .research-chain-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 1200px) {
+  .research-chain-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 520px) {
-  .research-chain-lanes { grid-template-columns: minmax(0, 1fr); }
+  .research-chain-lanes, .research-chain-ecosystem { grid-template-columns: minmax(0, 1fr); }
 }
 
 .research-fit-header,
@@ -1909,7 +1915,9 @@
   color: var(--card-foreground);
   overflow-wrap: anywhere;
 }
-.research-competitor-card h3 { margin: 0; }
+.research-competitor-card h4 { margin: 0; }
+.research-competitor-group { margin-top: 1rem; }
+.research-competition-summary { white-space: pre-wrap; }
 .research-competitor-card .research-analysis-field { margin-top: 0.3rem; }
 .research-competitor-measures {
   display: flex;
@@ -1923,5 +1931,3 @@
   font-size: 0.78rem;
 }
 .research-competitor-measures dd { margin: 0; }
-.research-competitor-nodes { margin-top: auto; padding-top: 0.3rem; }
-.research-competitor-nodes button { max-width: 100%; white-space: normal; }

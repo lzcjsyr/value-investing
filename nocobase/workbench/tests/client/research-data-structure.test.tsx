@@ -26,11 +26,11 @@ describe('DataStructureView', () => {
     const parsed = parseDataStructure(realContent);
     expect(parsed).not.toBeNull();
     expect(parsed?.stats.businessTables).toBe(24);
-    expect(parsed?.stats.supportTables).toBe(2);
-    expect(parsed?.stats.linkTables).toBe(19);
+    expect(parsed?.stats.supportTables).toBe(3);
+    expect(parsed?.stats.linkTables).toBe(20);
     expect(parsed?.stats.views).toBe(46);
     expect(parsed?.stats.matViews).toBe(2);
-    expect(parsed?.tables).toHaveLength(26);
+    expect(parsed?.tables).toHaveLength(27);
 
     const company = parsed?.tables.find((t) => t.name === 'vi_company_base');
     expect(company?.fields.length).toBeGreaterThan(20);
@@ -45,7 +45,7 @@ describe('DataStructureView', () => {
     expect(canvas?.fields).toHaveLength(10);
     expect(canvas?.fields.some(({ key }) => key === 'metric')).toBe(false);
     const position = parsed?.tables.find(({ name }) => name === 'vi_value_chain_base')?.fields.find(({ key }) => key === 'position');
-    expect(position?.options).toEqual(['上游供给', '本公司环节', '下游客户', '渠道与流量', '互补方', '监管']);
+    expect(position?.options).toEqual(['上游供给', '渠道与流量', '下游客户', '互补方', '监管']);
 
     expect(parsed?.mappingSections.length).toBe(2);
     expect(parsed?.flowSteps.length).toBe(4);

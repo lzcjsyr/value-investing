@@ -10,7 +10,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'sql'
 T = spec.all_tables()
 # The analysis scope fields were appended by migration to keep earlier view positions stable.
-VIEW_SCOPE_COLUMNS = {'business': 'research_market', 'value_chain': 'business_id', 'competitor': 'business_id'}
+VIEW_SCOPE_COLUMNS = {
+    'business': ('research_market', 'competition_summary'),
+    'value_chain': ('business_id', 'source_id'),
+    'competitor': ('business_id',),
+    'moat': ('business_id',),
+}
 
 
 def lit(s):
@@ -46,7 +51,7 @@ BEGIN NEW.updated_at := now(); RETURN NEW; END $$;''']
         out.append(f"CREATE TRIGGER {base}_touch BEFORE UPDATE ON {base} FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();")
     for t in spec.TABLES:  # 外键放在全部表建好之后（公司↔指标互相引用）
         for f in spec.m2o_fields(t):
-            if t['code'] in ('value_chain', 'competitor') and f['name'] == 'business':
+            if t['code'] in ('value_chain', 'competitor', 'moat') and f['name'] == 'business':
                 continue  # business_rules.sql supplies the composite company/business FK.
             out.append(f"ALTER TABLE vi_{t['code']}_base ADD FOREIGN KEY ({f['name']}_id) "
                        f"REFERENCES vi_{f['target']}_base(id) ON DELETE SET NULL;")
@@ -79,10 +84,9 @@ def ui():
         defaults = {f['name']: f['default'] for f in spec.scalar_fields(t) if 'default' in f}
         write_values = {c: f"COALESCE(NEW.{c}, {lit(defaults[c])})" if c in defaults else f'NEW.{c}' for c in editable}
         calc = [f['name'] for f in t.get('calc', [])]
-        trailing = VIEW_SCOPE_COLUMNS.get(code)
-        sel = ['b.id'] + [f'b.{c}' for c in editable if c != trailing] + [f'c.{c}' for c in calc] + ['b.updated_at']
-        if trailing:
-            sel.append(f'b.{trailing}')
+        trailing = VIEW_SCOPE_COLUMNS.get(code, ())
+        sel = ['b.id'] + [f'b.{c}' for c in editable if c not in trailing] + [f'c.{c}' for c in calc] + ['b.updated_at']
+        sel.extend(f'b.{c}' for c in trailing)
         frm = f'vi_{code}_base b' + (f' LEFT JOIN vi_{code}_calc c ON c.id = b.id' if calc else '')
         out.append(f'DROP VIEW IF EXISTS vi_{code} CASCADE;')
         out.append(f'CREATE VIEW vi_{code} AS\nSELECT ' + ',\n       '.join(sel) + f'\nFROM {frm};')

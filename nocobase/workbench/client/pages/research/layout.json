@@ -49,7 +49,7 @@
             },
             {
               "id": "i9r038m23ia",
-              "title": "产业链与五力",
+              "title": "产业与竞争",
               "icon": "AppstoreOutlined"
             },
             {
@@ -174,7 +174,7 @@
             },
             {
               "id": "z6rj69mo2q5",
-              "title": "产业链与五力",
+              "title": "产业与竞争",
               "icon": "TableOutlined"
             },
             {
@@ -299,7 +299,7 @@
             },
             {
               "id": "93hyi0fv9rr",
-              "title": "产业链与五力",
+              "title": "产业与竞争",
               "icon": "TableOutlined"
             },
             {
@@ -424,7 +424,7 @@
             },
             {
               "id": "lnhyoqyc2f5",
-              "title": "产业链与五力",
+              "title": "产业与竞争",
               "icon": "TableOutlined"
             },
             {
@@ -549,7 +549,7 @@
             },
             {
               "id": "9bs71o36lbi",
-              "title": "产业链与五力",
+              "title": "产业与竞争",
               "icon": "TableOutlined"
             },
             {
@@ -917,7 +917,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：按业务维护画布要素。收入来源可逐行写「名称：收入驱动」。\n② 数据库基本表：vi_biz_model_base。\n③ 引用来源：所属业务在本页「业务范围」维护，依据事实与指标引用「资料与事实」。",
+                    "description": "五个要素说明内部赚钱机制。成本与单位经济学看单位盈利，资本投入与现金循环解释 AV 与 RONIC。经营跟踪重点记录观察项和口径。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -975,7 +975,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "view": [
                         "name",
@@ -984,7 +987,10 @@
                         "capital_basis",
                         "code",
                         "updated_at",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "edit": [
                         "code",
@@ -994,7 +1000,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "delete": true
                     },
@@ -1121,7 +1130,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1245,7 +1254,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：按业务维护画布要素。收入来源可逐行写「名称：收入驱动」。\n② 数据库基本表：vi_biz_model_base。\n③ 引用来源：所属业务在本页「业务范围」维护，依据事实与指标引用「资料与事实」。",
+                    "description": "五个要素说明内部赚钱机制。成本与单位经济学看单位盈利，资本投入与现金循环解释 AV 与 RONIC。经营跟踪重点记录观察项和口径。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1303,7 +1312,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "view": [
                         "name",
@@ -1312,7 +1324,10 @@
                         "capital_basis",
                         "code",
                         "updated_at",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "edit": [
                         "code",
@@ -1322,7 +1337,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "delete": true
                     },
@@ -1449,7 +1467,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1573,7 +1591,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：按业务维护画布要素。收入来源可逐行写「名称：收入驱动」。\n② 数据库基本表：vi_biz_model_base。\n③ 引用来源：所属业务在本页「业务范围」维护，依据事实与指标引用「资料与事实」。",
+                    "description": "五个要素说明内部赚钱机制。成本与单位经济学看单位盈利，资本投入与现金循环解释 AV 与 RONIC。经营跟踪重点记录观察项和口径。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1631,7 +1649,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "view": [
                         "name",
@@ -1640,7 +1661,10 @@
                         "capital_basis",
                         "code",
                         "updated_at",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "edit": [
                         "code",
@@ -1650,7 +1674,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "delete": true
                     },
@@ -1777,7 +1804,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1901,7 +1928,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：按业务维护画布要素。收入来源可逐行写「名称：收入驱动」。\n② 数据库基本表：vi_biz_model_base。\n③ 引用来源：所属业务在本页「业务范围」维护，依据事实与指标引用「资料与事实」。",
+                    "description": "五个要素说明内部赚钱机制。成本与单位经济学看单位盈利，资本投入与现金循环解释 AV 与 RONIC。经营跟踪重点记录观察项和口径。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1959,7 +1986,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "view": [
                         "name",
@@ -1968,7 +1998,10 @@
                         "capital_basis",
                         "code",
                         "updated_at",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "edit": [
                         "code",
@@ -1978,7 +2011,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "delete": true
                     },
@@ -2105,7 +2141,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -2229,7 +2265,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：按业务维护画布要素。收入来源可逐行写「名称：收入驱动」。\n② 数据库基本表：vi_biz_model_base。\n③ 引用来源：所属业务在本页「业务范围」维护，依据事实与指标引用「资料与事实」。",
+                    "description": "五个要素说明内部赚钱机制。成本与单位经济学看单位盈利，资本投入与现金循环解释 AV 与 RONIC。经营跟踪重点记录观察项和口径。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -2287,7 +2323,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "view": [
                         "name",
@@ -2296,7 +2335,10 @@
                         "capital_basis",
                         "code",
                         "updated_at",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "edit": [
                         "code",
@@ -2306,7 +2348,10 @@
                         "sort",
                         "capital_basis",
                         "company",
-                        "research_market"
+                        "research_market",
+                        "competition_summary",
+                        "competition_facts",
+                        "competition_metrics"
                       ],
                       "delete": true
                     },
@@ -2433,7 +2478,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -3839,8 +3884,8 @@
     },
     "z6rj69mo2q5": {
       "id": "z6rj69mo2q5",
-      "title": "产业链与五力",
-      "documentTitle": "太阳纸业 · 产业链与五力",
+      "title": "产业与竞争",
+      "documentTitle": "太阳纸业 · 产业与竞争",
       "tabs": [
         {
           "title": "概览",
@@ -3881,10 +3926,6 @@
                         "width": 280
                       },
                       {
-                        "field": "force",
-                        "width": 140
-                      },
-                      {
                         "field": "power",
                         "width": 140
                       },
@@ -3908,7 +3949,6 @@
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -3918,14 +3958,13 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors"
+                        "source"
                       ],
                       "view": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -3934,14 +3973,16 @@
                         "counter",
                         "company",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts",
+                        "basis_metrics",
+                        "source"
                       ],
                       "edit": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -3951,12 +3992,12 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors",
-                        "business"
+                        "business",
+                        "source"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：产业链上下游各方对公司的议价力强弱。\n② 数据库基本表：vi_value_chain_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「相关对手」列 → 分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手\n④ 被引用情况：无\n\n当前业务由页首切换。新增时自动带入所属业务。",
+                    "description": "记录外部参与方提供或购买什么、利润池与成本占比、议价力、影响和趋势。关联依据事实、指标与来源。由页首选择所属业务。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4087,7 +4128,8 @@
                         "company",
                         "source",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts"
                       ],
                       "edit": [
                         "name",
@@ -4113,7 +4155,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：具体竞争对手的规模、打法和威胁。\n② 数据库基本表：vi_competitor_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「信息来源」列 → 资料与事实 / 信息来源\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n④ 被引用情况：\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「相关对手」列\n\n当前业务由页首切换。新增时自动带入所属业务。切到「全公司」可查看公司完整对手库，也可编辑对手的所属业务。",
+                    "description": "按直接竞争、替代品、潜在进入者、标杆对标维护规模、盈利或增速、相对优劣、威胁和势头。切到「全公司」可查看对手库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4147,8 +4189,8 @@
     },
     "93hyi0fv9rr": {
       "id": "93hyi0fv9rr",
-      "title": "产业链与五力",
-      "documentTitle": "中国建筑 · 产业链与五力",
+      "title": "产业与竞争",
+      "documentTitle": "中国建筑 · 产业与竞争",
       "tabs": [
         {
           "title": "概览",
@@ -4189,10 +4231,6 @@
                         "width": 280
                       },
                       {
-                        "field": "force",
-                        "width": 140
-                      },
-                      {
                         "field": "power",
                         "width": 140
                       },
@@ -4216,7 +4254,6 @@
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4226,14 +4263,13 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors"
+                        "source"
                       ],
                       "view": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4242,14 +4278,16 @@
                         "counter",
                         "company",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts",
+                        "basis_metrics",
+                        "source"
                       ],
                       "edit": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4259,12 +4297,12 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors",
-                        "business"
+                        "business",
+                        "source"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：产业链上下游各方对公司的议价力强弱。\n② 数据库基本表：vi_value_chain_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「相关对手」列 → 分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手\n④ 被引用情况：无\n\n当前业务由页首切换。新增时自动带入所属业务。",
+                    "description": "记录外部参与方提供或购买什么、利润池与成本占比、议价力、影响和趋势。关联依据事实、指标与来源。由页首选择所属业务。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4395,7 +4433,8 @@
                         "company",
                         "source",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts"
                       ],
                       "edit": [
                         "name",
@@ -4421,7 +4460,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：具体竞争对手的规模、打法和威胁。\n② 数据库基本表：vi_competitor_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「信息来源」列 → 资料与事实 / 信息来源\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n④ 被引用情况：\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「相关对手」列\n\n当前业务由页首切换。新增时自动带入所属业务。切到「全公司」可查看公司完整对手库，也可编辑对手的所属业务。",
+                    "description": "按直接竞争、替代品、潜在进入者、标杆对标维护规模、盈利或增速、相对优劣、威胁和势头。切到「全公司」可查看对手库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4455,8 +4494,8 @@
     },
     "lnhyoqyc2f5": {
       "id": "lnhyoqyc2f5",
-      "title": "产业链与五力",
-      "documentTitle": "腾讯音乐 · 产业链与五力",
+      "title": "产业与竞争",
+      "documentTitle": "腾讯音乐 · 产业与竞争",
       "tabs": [
         {
           "title": "概览",
@@ -4497,10 +4536,6 @@
                         "width": 280
                       },
                       {
-                        "field": "force",
-                        "width": 140
-                      },
-                      {
                         "field": "power",
                         "width": 140
                       },
@@ -4524,7 +4559,6 @@
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4534,14 +4568,13 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors"
+                        "source"
                       ],
                       "view": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4550,14 +4583,16 @@
                         "counter",
                         "company",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts",
+                        "basis_metrics",
+                        "source"
                       ],
                       "edit": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4567,12 +4602,12 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors",
-                        "business"
+                        "business",
+                        "source"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：产业链上下游各方对公司的议价力强弱。\n② 数据库基本表：vi_value_chain_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「相关对手」列 → 分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手\n④ 被引用情况：无\n\n当前业务由页首切换。新增时自动带入所属业务。",
+                    "description": "记录外部参与方提供或购买什么、利润池与成本占比、议价力、影响和趋势。关联依据事实、指标与来源。由页首选择所属业务。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4703,7 +4738,8 @@
                         "company",
                         "source",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts"
                       ],
                       "edit": [
                         "name",
@@ -4729,7 +4765,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：具体竞争对手的规模、打法和威胁。\n② 数据库基本表：vi_competitor_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「信息来源」列 → 资料与事实 / 信息来源\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n④ 被引用情况：\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「相关对手」列\n\n当前业务由页首切换。新增时自动带入所属业务。切到「全公司」可查看公司完整对手库，也可编辑对手的所属业务。",
+                    "description": "按直接竞争、替代品、潜在进入者、标杆对标维护规模、盈利或增速、相对优劣、威胁和势头。切到「全公司」可查看对手库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4763,8 +4799,8 @@
     },
     "9bs71o36lbi": {
       "id": "9bs71o36lbi",
-      "title": "产业链与五力",
-      "documentTitle": "小米集团 · 产业链与五力",
+      "title": "产业与竞争",
+      "documentTitle": "小米集团 · 产业与竞争",
       "tabs": [
         {
           "title": "概览",
@@ -4805,10 +4841,6 @@
                         "width": 280
                       },
                       {
-                        "field": "force",
-                        "width": 140
-                      },
-                      {
                         "field": "power",
                         "width": 140
                       },
@@ -4832,7 +4864,6 @@
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4842,14 +4873,13 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors"
+                        "source"
                       ],
                       "view": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4858,14 +4888,16 @@
                         "counter",
                         "company",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts",
+                        "basis_metrics",
+                        "source"
                       ],
                       "edit": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -4875,12 +4907,12 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors",
-                        "business"
+                        "business",
+                        "source"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：产业链上下游各方对公司的议价力强弱。\n② 数据库基本表：vi_value_chain_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「相关对手」列 → 分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手\n④ 被引用情况：无\n\n当前业务由页首切换。新增时自动带入所属业务。",
+                    "description": "记录外部参与方提供或购买什么、利润池与成本占比、议价力、影响和趋势。关联依据事实、指标与来源。由页首选择所属业务。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -5011,7 +5043,8 @@
                         "company",
                         "source",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts"
                       ],
                       "edit": [
                         "name",
@@ -5037,7 +5070,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：具体竞争对手的规模、打法和威胁。\n② 数据库基本表：vi_competitor_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「信息来源」列 → 资料与事实 / 信息来源\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n④ 被引用情况：\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「相关对手」列\n\n当前业务由页首切换。新增时自动带入所属业务。切到「全公司」可查看公司完整对手库，也可编辑对手的所属业务。",
+                    "description": "按直接竞争、替代品、潜在进入者、标杆对标维护规模、盈利或增速、相对优劣、威胁和势头。切到「全公司」可查看对手库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -5071,8 +5104,8 @@
     },
     "i9r038m23ia": {
       "id": "i9r038m23ia",
-      "title": "产业链与五力",
-      "documentTitle": "长江电力 · 产业链与五力",
+      "title": "产业与竞争",
+      "documentTitle": "长江电力 · 产业与竞争",
       "tabs": [
         {
           "title": "概览",
@@ -5113,10 +5146,6 @@
                         "width": 280
                       },
                       {
-                        "field": "force",
-                        "width": 140
-                      },
-                      {
                         "field": "power",
                         "width": 140
                       },
@@ -5140,7 +5169,6 @@
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -5150,14 +5178,13 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors"
+                        "source"
                       ],
                       "view": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -5166,14 +5193,16 @@
                         "counter",
                         "company",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts",
+                        "basis_metrics",
+                        "source"
                       ],
                       "edit": [
                         "code",
                         "position",
                         "participant",
                         "role",
-                        "force",
                         "power",
                         "effect",
                         "trend",
@@ -5183,12 +5212,12 @@
                         "company",
                         "facts",
                         "basis_metrics",
-                        "competitors",
-                        "business"
+                        "business",
+                        "source"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：产业链上下游各方对公司的议价力强弱。\n② 数据库基本表：vi_value_chain_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「相关对手」列 → 分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手\n④ 被引用情况：无\n\n当前业务由页首切换。新增时自动带入所属业务。",
+                    "description": "记录外部参与方提供或购买什么、利润池与成本占比、议价力、影响和趋势。关联依据事实、指标与来源。由页首选择所属业务。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -5319,7 +5348,8 @@
                         "company",
                         "source",
                         "updated_at",
-                        "business"
+                        "business",
+                        "facts"
                       ],
                       "edit": [
                         "name",
@@ -5345,7 +5375,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：具体竞争对手的规模、打法和威胁。\n② 数据库基本表：vi_competitor_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属业务」列 → 分析与假设 / 商业模式 / 明细（编辑）/ 业务范围\n　「信息来源」列 → 资料与事实 / 信息来源\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n④ 被引用情况：\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「相关对手」列\n\n当前业务由页首切换。新增时自动带入所属业务。切到「全公司」可查看公司完整对手库，也可编辑对手的所属业务。",
+                    "description": "按直接竞争、替代品、潜在进入者、标杆对标维护规模、盈利或增速、相对优劣、威胁和势头。切到「全公司」可查看对手库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -7760,7 +7790,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业链与五力 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -7989,7 +8019,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业链与五力 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -8218,7 +8248,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业链与五力 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业链与五力 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -8447,7 +8477,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -8676,7 +8706,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 / 明细（编辑） 的「依据事实」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业链与五力 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 / 明细（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -10280,6 +10310,10 @@
                         "width": null
                       },
                       {
+                        "field": "business",
+                        "width": 150
+                      },
+                      {
                         "field": "moat_type",
                         "width": null
                       },
@@ -10322,7 +10356,8 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "view": [
                         "code",
@@ -10348,7 +10383,8 @@
                         "check_result",
                         "facts",
                         "basis_metrics",
-                        "updated_at"
+                        "updated_at",
+                        "business"
                       ],
                       "edit": [
                         "code",
@@ -10370,11 +10406,12 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：公司有哪些护城河，各靠什么机制成立。\n② 数据库基本表：vi_moat_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「最近年度」「最近值」「自动检查结果」列（自动）← 定量指标按年汇总（财务模型里的历史年度）\n④ 被引用情况：分析与假设 / 假设依据 的「依据壁垒」列",
+                    "description": "以差异化防御机制、正反证据、复制难度和证伪条件判断能否守住超额回报。所属业务留空表示集团级。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -10442,6 +10479,10 @@
                         "width": null
                       },
                       {
+                        "field": "business",
+                        "width": 150
+                      },
+                      {
                         "field": "moat_type",
                         "width": null
                       },
@@ -10484,7 +10525,8 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "view": [
                         "code",
@@ -10510,7 +10552,8 @@
                         "check_result",
                         "facts",
                         "basis_metrics",
-                        "updated_at"
+                        "updated_at",
+                        "business"
                       ],
                       "edit": [
                         "code",
@@ -10532,11 +10575,12 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：公司有哪些护城河，各靠什么机制成立。\n② 数据库基本表：vi_moat_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「最近年度」「最近值」「自动检查结果」列（自动）← 定量指标按年汇总（财务模型里的历史年度）\n④ 被引用情况：分析与假设 / 假设依据 的「依据壁垒」列",
+                    "description": "以差异化防御机制、正反证据、复制难度和证伪条件判断能否守住超额回报。所属业务留空表示集团级。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -10604,6 +10648,10 @@
                         "width": null
                       },
                       {
+                        "field": "business",
+                        "width": 150
+                      },
+                      {
                         "field": "moat_type",
                         "width": null
                       },
@@ -10646,7 +10694,8 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "view": [
                         "code",
@@ -10672,7 +10721,8 @@
                         "check_result",
                         "facts",
                         "basis_metrics",
-                        "updated_at"
+                        "updated_at",
+                        "business"
                       ],
                       "edit": [
                         "code",
@@ -10694,11 +10744,12 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：公司有哪些护城河，各靠什么机制成立。\n② 数据库基本表：vi_moat_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「最近年度」「最近值」「自动检查结果」列（自动）← 定量指标按年汇总（财务模型里的历史年度）\n④ 被引用情况：分析与假设 / 假设依据 的「依据壁垒」列",
+                    "description": "以差异化防御机制、正反证据、复制难度和证伪条件判断能否守住超额回报。所属业务留空表示集团级。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -10766,6 +10817,10 @@
                         "width": null
                       },
                       {
+                        "field": "business",
+                        "width": 150
+                      },
+                      {
                         "field": "moat_type",
                         "width": null
                       },
@@ -10808,7 +10863,8 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "view": [
                         "code",
@@ -10834,7 +10890,8 @@
                         "check_result",
                         "facts",
                         "basis_metrics",
-                        "updated_at"
+                        "updated_at",
+                        "business"
                       ],
                       "edit": [
                         "code",
@@ -10856,11 +10913,12 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：公司有哪些护城河，各靠什么机制成立。\n② 数据库基本表：vi_moat_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「最近年度」「最近值」「自动检查结果」列（自动）← 定量指标按年汇总（财务模型里的历史年度）\n④ 被引用情况：分析与假设 / 假设依据 的「依据壁垒」列",
+                    "description": "以差异化防御机制、正反证据、复制难度和证伪条件判断能否守住超额回报。所属业务留空表示集团级。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -10928,6 +10986,10 @@
                         "width": null
                       },
                       {
+                        "field": "business",
+                        "width": 150
+                      },
+                      {
                         "field": "moat_type",
                         "width": null
                       },
@@ -10970,7 +11032,8 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "view": [
                         "code",
@@ -10996,7 +11059,8 @@
                         "check_result",
                         "facts",
                         "basis_metrics",
-                        "updated_at"
+                        "updated_at",
+                        "business"
                       ],
                       "edit": [
                         "code",
@@ -11018,11 +11082,12 @@
                         "check_years",
                         "company",
                         "facts",
-                        "basis_metrics"
+                        "basis_metrics",
+                        "business"
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：公司有哪些护城河，各靠什么机制成立。\n② 数据库基本表：vi_moat_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「依据事实」列 → 资料与事实 / 定性事实 / 全部事实\n　「依据指标」列 → 资料与事实 / 定量指标\n　「最近年度」「最近值」「自动检查结果」列（自动）← 定量指标按年汇总（财务模型里的历史年度）\n④ 被引用情况：分析与假设 / 假设依据 的「依据壁垒」列",
+                    "description": "以差异化防御机制、正反证据、复制难度和证伪条件判断能否守住超额回报。所属业务留空表示集团级。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -15176,7 +15241,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：各公司共用的宏观指标（利率、汇率、商品价格），现有 11 个，如 中债国债10年到期收益率、10年国债到期收益率（中证口径）、纸浆期货收盘价（Wind 活跃合约）、纸浆期货最新价（新浪 SP0 连续）、港元兑人民币 等。点开一行看趋势与逐期数据。\n② 数据库基本表：vi_metric_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「最新值」「最新统计时间」「趋势」「数据条数」「状态」列（自动）← 本表点“查看”看到的逐期数据、资料与事实 / 财务报表（报表原值）\n　「使用公司」列（自动）← 框架与后台 / 公司\n④ 被引用情况：\n　框架与后台 / 公司 的「股价指标」列\n　框架与后台 / 公司 的「股价汇率指标」列\n　框架与后台 / 公司 的「订阅的宏观数据」列\n　各公司 / 分析与假设 / 商业模式、各公司 / 分析与假设 / 商业模式 / 明细（编辑） 的「依据指标」列\n　各公司 / 分析与假设 / 产业链与五力 / 产业链（编辑） 的「依据指标」列\n　各公司 / 分析与假设 / 竞争壁垒 的「依据指标」列\n　各公司 / 分析与假设 / 风险分析 的「预警指标」列\n　各公司 / 分析与假设 / 假设依据 的「依据指标」列\n　各公司 / 分析与假设 / 假设依据 的「跟踪指标」列\n　宏观数据 / 高频数据 的「指标」列\n　宏观数据 / 采集配置 的「写入指标」列\n　框架与后台 / 公司 的「最新股价（元）」「最新股价（原币）」「最新股价日期」「折算汇率」列（自动）\n　宏观数据 / 高频数据 的「单位」「来源方式」列（自动）\n　框架与后台 / 公司 的「用到的宏观数据」列（自动）",
+                    "description": "① 功能定位：各公司共用的宏观指标（利率、汇率、商品价格），现有 11 个，如 中债国债10年到期收益率、10年国债到期收益率（中证口径）、纸浆期货收盘价（Wind 活跃合约）、纸浆期货最新价（新浪 SP0 连续）、港元兑人民币 等。点开一行看趋势与逐期数据。\n② 数据库基本表：vi_metric_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「最新值」「最新统计时间」「趋势」「数据条数」「状态」列（自动）← 本表点“查看”看到的逐期数据、资料与事实 / 财务报表（报表原值）\n　「使用公司」列（自动）← 框架与后台 / 公司\n④ 被引用情况：\n　框架与后台 / 公司 的「股价指标」列\n　框架与后台 / 公司 的「股价汇率指标」列\n　框架与后台 / 公司 的「订阅的宏观数据」列\n　各公司 / 分析与假设 / 商业模式、各公司 / 分析与假设 / 商业模式 / 明细（编辑） 的「依据指标」列\n　各公司 / 分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据指标」列\n　各公司 / 分析与假设 / 竞争壁垒 的「依据指标」列\n　各公司 / 分析与假设 / 风险分析 的「预警指标」列\n　各公司 / 分析与假设 / 假设依据 的「依据指标」列\n　各公司 / 分析与假设 / 假设依据 的「跟踪指标」列\n　宏观数据 / 高频数据 的「指标」列\n　宏观数据 / 采集配置 的「写入指标」列\n　框架与后台 / 公司 的「最新股价（元）」「最新股价（原币）」「最新股价日期」「折算汇率」列（自动）\n　宏观数据 / 高频数据 的「单位」「来源方式」列（自动）\n　框架与后台 / 公司 的「用到的宏观数据」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -15495,7 +15560,7 @@
                 "blocks": [
                   {
                     "type": "markdown",
-                    "content": "# 使用说明\n\n> 2026-11-11 估值部分按 Greenwald 三层重构：旧的财务模型、估值模型、逐年假设、分部加总、统一估值引擎都已删除。表清单见「框架与后台 / 数据结构」，方法见「估值理论」。\n\n这是一套**可复用的价值投资研究框架**。每家公司都按同一条链研究：\n\n**数据来源 → 定性事实与指标 → 商业模式、产业链与竞争对手 → 竞争壁垒 → 风险分析 → 假设依据 → 三层估值（资产价值 → 盈利能力价值（调整后利润表）→ 增长价值 → 独立资产与调整 → 股权价值）→ 跟踪与证伪**\n\n先回答“这门生意凭什么持续赚钱”，再回答“值多少钱”。\n\n## 菜单怎么看\n- **每家公司一个顶层菜单**（现在有长江电力、太阳纸业、中国建筑、腾讯音乐、小米集团），点进去只看到这家公司的数据：驾驶舱，以及四组页面：**商业模式**（只放分析）、**经营与财务**（财务报表、定量指标、定性事实）、**预测与估值**（按「估值理论」：① 资产价值 → ② 盈利能力 → ③ 增长价值 → ④ 独立资产 → ⑤ 股权价值 → 假设依据）、**研究维护**（数据来源、质量自检、待办清单、变更日志）。各公司的数据在同一个数据库里，但页面互不混。\n- **宏观数据**（独立项目）：利率、汇率、大宗商品等不属于任何公司的数据（指标、高频数据、采集配置）。各公司按需使用：股价和折算汇率按公司设置读取；其他想看的在「框架与后台 / 公司」里勾选“订阅的宏观数据”。公司菜单里「定量指标」的高频经营标签只展示经营、水文和商品指标；股价、利率与汇率在驾驶舱及宏观数据查看。驾驶舱“立即采集一次”仍采这家公司需要的所有指标。\n- **框架与后台**：这三篇说明、公司列表（含订阅的宏观数据）、全部指标定义，以及自动采集（采集配置、采集运行、原始采集记录、全部数据）。\n\n## 每天/每周怎么用\n1. **<公司> / 驾驶舱**：看今天每股价值、市场价、隐含年化回报、经营财务趋势和质量自检。页底「价投适配度」可逐项查看并编辑八个维度的评分、理由与证据和反证。\n   想看估值怎么来的，按 **<公司> / 预测与估值** 的五页从上往下看：资产值多少、不增长时盈利值多少、增长能多值多少、经营之外的资产与索取权、最后汇成每股价值和隐含回报。\n2. **<公司> / 复核与维护 / 质量自检**：先看“阻断”和“提示”，它们说明结论能不能用。\n3. **<公司> / 经营与财务**：按“原始报表 → 定量指标 → 定性事实”排列。**财务报表**是季度完整三大报表（只读）；**定量指标**每个指标一行，“趋势”列是展示口径最近 12 期的小折线（展示口径不足两期时用数据最多的口径，下方写起止统计时间），点“查看”看大图、逐期数据并录入新一期，这家公司的全部指标分四个标签：“定期经营”是发电量、浆纸销量、合同额、开工面积、用户、设备数与单位售价，“高频经营”是水位、流量等自动采集的经营指标，“财务指标”是全部财务数（报表里有的科目与比率按报表公式实时算，报表外的分部收入、股息、净借款等在这里录入），“宏观与市场”是利率、汇率、商品价格和股价。想更新自动采集指标，可按驾驶舱的 **立即采集一次**；该按钮仍采集这家公司需要的全部数据源。\n4. 有新公告或财报：先在 **资料与事实 / 信息来源** 登记原件，按期数字录进对应指标，数字以外的事写 **定性事实**；结论有变化先更新相应壁垒或风险判断，需要改假设时写 **分析与假设 / 假设依据**，然后在对应那一层的编辑标签里改数（资产负债重估、盈利能力、增长），最后在 **变更日志** 记录旧值、新值与理由。\n   在公司菜单里新增记录时，表单里的“公司”要选这家公司，否则这条记录不会出现在它的页面里。\n\n## 时期指标与时点指标\n每个指标的展示口径决定逐期数据可用的时点或时期口径：\n- **时期指标（流量）**：一段时间内累计发生的量，如营业收入、利润、现金流、销量、回购金额；由它们算出的比率（毛利率、ARPPU）也算。同类时期可以相加（四个单季≈全年），口径选单季、半年累计、前三季度累计、全年、滚动四季度等。\n- **时点指标（存量）**：某一时刻的状态或规模，如现金、负债、负债率、股价、零售价、用户数。不能跨期相加，口径只能是“时点”。\n\n每期数据的“统计时间”两类都用：时期指标写这段时期（2026Q2＝第二季度，2025＝全年），时点指标写时点所在的报告期（2026Q2＝二季度末，2026M07＝7 月末）；“对应日期”精确到日。逐期统计口径与展示口径的类型不一致时，系统拒绝保存。\n\n## 商业模式分析（先于估值）\n价值投资的核心是识别竞争壁垒，而壁垒要从商业模式、产业链和竞争对手里找。在各公司「分析与假设」中，概览可查看并编辑当前记录，明细用于录入与维护。业务范围在「商业模式 / 明细（编辑）/ 业务范围」。\n1. **商业模式拆解**：用标准的商业模式画布，按集团或所属业务各写 9 项（B1—B9）：客户细分、价值主张、渠道通路、客户关系、收入来源、核心资源、关键业务、重要合作、成本结构。投资者关心的内容放进画布：盈利公式的收入一侧（量×价）、收入结构、单价、增长与周期写在**收入来源**；盈利公式的成本一侧、成本构成与经营杠杆、单位利润、资本需求与现金循环写在**成本结构**。\n2. **产业链与五力**：产业链位置包括上游、本业务、下游、渠道、互补方和监管。记录各方的角色、利润分配、力量强弱和趋势。替代品、潜在进入者、同业使用五力归类；纯竞争角色可以留空产业链位置。概览可展开相关对手，查看规模、增速、打法和相对强弱。\n3. **竞争对手**：直接对手、替代品、潜在进入者与海外对标；关键数字写截至日期，第三方估算在来源里注明。\n4. **竞争壁垒**：每项候选壁垒写机制、财务体现（更高 ROIC 或毛利率、更高留存、更低获客成本、更稳定的现金流）、证据、反证、复制难度。**看起来像壁垒、其实不是的（伪壁垒）也要列出来**。能量化的设自动检查（读历史年度）。\n5. **风险分析**：会让这笔投资亏钱的不利事件。每条写传导路径、可能性与冲击（系统按可能性×冲击自动定级为重大、重要、一般）、影响测算、缓冲因素、在估值里怎么处理（已计入估值输入、体现在主估值层或门槛、未计入）、预警信号与触发后应对。关联估值对应的假设依据，并在「预警指标」中关联需要持续观察的指标。\n证据在「资料与事实」，上层判断（商业模式、壁垒、假设依据、估值）用两种方式引用：**依据指标**——按期重复的数（经营数字、财务数字、股价、利率、水位）只放在 `vi_metric_base`（序列定义）和 `vi_observation_base`（每期值）里，引用指标就能看到趋势和逐期数据；**依据事实**——定性事实分两层：`vi_event_base`（事项，一件事：短名称＋简介）下挂若干 `vi_fact_base`（侧面，各有日期、来源、核验状态），在「资料与事实 / 定性事实」先看事项、点开看各侧面的时间线；上层引用具体侧面。定性事实写数字以外、会改变判断的事（制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作），以及卖方预测、可比估值、同业对比这类外部参照，不重复抄指标里的数。\n在「分析与假设 / 假设依据」按状态浏览决策链，查看证据、结论、数学传导、参数修改门槛、维持条件和反证。\n\n**每个判断只维护一处**。持久性、正反证据与检验条件写在竞争壁垒，外部冲击写在风险分析，参数调整规则写在假设依据。待办清单记录要补的数据或要核对的问题。\n\n质量自检 C14、C15、C19 检查壁垒依据及检验信号、适配度评分、风险估值处理和预警。\n\n## 估值：Greenwald 三层价值（按「框架与后台 / 估值地基」）\n- **资产价值**按全公司逐项重估经营资产与经营负债。**盈利能力**和**增长**按估值单元（业务）计算。独立计价的业务或资产按市价、交易价或账面计入资产负债桥。\n- **口径开关**（业务的“口径”）：企业口径＝利息前利润，有息负债在资产负债桥里扣；股权口径＝利息后利润，有息负债归为经营负债（银行、保险、地产开发等借钱就是生意本身）。\n- 三层价值并列：盈利能力价值远高于资产价值说明可能有壁垒（要有壁垒证据），低于资产价值说明资产没被用好；增长价值可正可负。每家公司在「⑤ 股权价值 / 估值设置」里选一层作**主估值层**并写依据，另两层做交叉检验。\n- **只用一个门槛**：投资回报率要求，全部公司共用，在「框架与后台 / 统一设置」里改。它既用来资本化经营收益，也用来判断隐含回报够不够；**隐含年化回报**＝按今天市价买入、假设成立时的年化回报（分不增长、含增长两种）。\n- **不设情景**：三层本身就是从保守到乐观的三种情形（资产值多少、不增长值多少、算上增长值多少），风险靠主估值层和价格与它的距离来覆盖。\n- 数据都在四张表里：资产负债重估（第一层＋独立资产与调整，全部报表科目账面合计＝归母股东权益）、调整后利润表（第二层，一行一个项目）、增长（第三层）、假设依据；估值设置在公司表。估值检查 G01—G09 在「⑤ 股权价值」和「复核与维护 / 质量自检」。\n\n## 改假设的规则\n- 在对应那一层的编辑标签里改：资产与资产负债桥改「资产负债重估」，第一层的估值口径与重建成本在「① 资产价值」设置，第二层改「调整后利润表」（每行的取值方式与数值），第三层改「增长」，截至日、股本、主估值层在「⑤ 股权价值」。结果自动计算，不能手改。\n- 每个数都要关联假设依据（G05）；折价或调整额不为零的资产负债行也要关联。\n- 空白表示“未知”，不是 0：缺参数的业务不输出价值。\n- 市场数据只供对照，不会自动改估值输入。\n\n## 研究一家新公司\n1. **框架与后台 / 公司**：新增一行（代码、名称、币种，业务量/单价的名称与单位只用于历史年度和图表）。\n2. **指标 + 采集配置**：加股价指标；采集配置选解析器 `tencent_quote`，参数填股票代码（如 `sz000651`，港股 `hk01698`）。港股、美股等外币报价：再加一个汇率指标（解析器 `tencent_fx`，参数如 `whHKDCNY`），在公司表的“股价汇率指标”里选它，估值与驾驶舱的市场价会按当天汇率折成记账币种。\n3. **资料与事实 / 财务报表**：季度完整三大报表，用 `framework/tools/fin_stmt.py` 从 akshare 取数并检验，不用手录。**资料与事实 / 定量指标**：这家公司的全部指标。\n4. 填**商业模式**九张表（见上一节）：先写清生意、产业链、对手和壁垒，在竞争壁垒写正反证据及检验条件，然后在分析与假设 / 假设依据里写参数怎么设。\n5. **三层估值**：写 `companies/<公司>/greenwald.py`（估值设置、业务口径、资产负债表逐科目归类与调整、调整后利润表、增长，每个数挂假设依据），`python3 framework/greenwald_seed.py <代码>` 生成并写入；以腾讯音乐为样板。\n6. 生成这家公司的菜单：在 framework 目录依次运行 `python3 build_pages.py <代码>`、`python3 build_greenwald.py <代码>`、`python3 build_overview.py`，最后排序菜单（见 framework/README.md）。\n\n## 不同生意，同一套表\n- **长江电力**（类债资产）：关键变量是来水、电价、利率；梯级电站资源与零燃料成本是真实壁垒。三层估值待填（2026-11-11 先只做腾讯音乐）。\n- **太阳纸业**（周期制造业、正在扩张）：盈利能力要用完整浆价周期的平均利润率；真实壁垒只有自制浆与林浆纸一体化。三层估值待填（2026-11-11 先只做腾讯音乐）。\n- **中国建筑**（总承包商＋地产，薄利、垫资）：借钱是生意的一部分，用**股权口径**；关键在利润能不能变成现金、减值会不会收敛；没有真实壁垒。三层估值待填（2026-11-11 先只做腾讯音乐）。\n- **腾讯音乐**（港股、人民币记账，净现金的轻资产平台）：三层估值的第一家（样板）。一块业务、企业口径；资产负债表 34 个科目逐项归类，资产负债桥（现金扣经营所需、对外投资七折、有息负债、汇出预提税、少数股东）约 357 亿元；主估值层＝盈利能力价值（资产说明不了价值，增长取决于优势能维持多久）。第二层的调整后利润表：收入 355 亿元 → 报表经营利润 101.4 → 加回七成收购摊销 → 调整后 107.7（30.3%）→ 税后 88.8 → E 86.1 亿元。每股（2026-11-11）：资产价值 13.3、盈利能力价值 57.9、含增长价值 63.6 元，现价 32.53 元，主估值层 盈利能力价值。上游议价权是真实壁垒。\n- **小米集团**（港股、几块业务处在不同阶段）：手机×AIoT 生态与智能汽车各算三层，AI、芯片与机器人没有可预测的盈利，适合作**参照估值**放在资产负债桥。三层估值待填（2026-11-11 先只做腾讯音乐）。\n\n> 研究提示，不是交易指令。所有新阈值都是研究预警，不是自动买卖规则。"
+                    "content": "# 使用说明\n\n本工作台使用 NocoBase 3 组织五家公司的研究底稿，估值采用 Greenwald 三层框架。\n\n**信息来源 → 财务报表 / 定量指标 / 定性事实 → 分析与假设 → 预测与估值 → 复核与维护**\n\n## 菜单怎么看\n\n- **驾驶舱**查看各公司的市价、可用估值、经营财务趋势和质量自检。页底「价投适配度」可更新八项评分、理由、证据与反证。\n- **资料与事实**包含信息来源、财务报表、定量指标、定性事实。季度三大报表在财务报表页查看，定量指标按宏观、经营、财务筛选。\n- **分析与假设**包含商业模式、产业与竞争、竞争壁垒、风险分析、假设依据。\n- **预测与估值**依次查看① 资产价值、② 盈利能力、③ 增长价值、④ 独立资产、⑤ 股权价值。\n- **复核与维护**包含质量自检、待办清单、变更日志。优先处理自检结果中的「阻断」和「提示」。\n\n**宏观数据**共用利率、汇率和商品等指标及采集配置。**框架与后台**提供估值理论、数据结构、模型公式、统一设置、公司、采集及研究设计与使用。\n\n## 有新资料时怎么更新\n\n1. 在「资料与事实 / 信息来源」登记原件。定性事实用「事项」聚合进展，在「全部事实」维护具体侧面、日期及来源。\n2. 在「定量指标」点「查看」核对趋势和逐期数据。营收和销量等时期指标要区分单季、年内累计、全年或滚动口径。现金、负债和用户数等时点指标按期末或具体日期登记。同口径的金额按标准单位记录，比率以小数保存。\n3. 把变化引用到相应的分析记录。影响估值输入时更新「假设依据」，关联事实、指标或壁垒，再到相应估值页调整参数，并在「复核与维护 / 变更日志」记录理由。\n4. 需要更新自动采集指标时，使用驾驶舱的采集入口，执行后复查相应数据和采集状态。\n\n## 分析与假设\n\n1. **商业模式**按业务写五项。B1 客户与产品价值，B2 获客、交付与留存，B3 收入与盈利公式，B4 成本结构与单位经济学，B5 资本投入与现金循环。「经营跟踪重点」记录经营观察项与可比口径。业务边界在「商业模式 / 明细（编辑）/ 业务范围」登记。\n2. **产业与竞争**纵向记录上游供给、渠道与流量、下游客户、互补方和监管，业务卡片自动读取已登记的范围。横向写业务竞争格局概述，再按直接竞争、替代品、潜在进入者和标杆对标维护对手。关键数字注明时期与来源。\n3. **竞争壁垒**按集团或业务维护防御机制、正反证据、复制难度和证伪条件。可量化的条件设年度检查，概览支持按归属筛选。\n4. **风险分析**写下行事件、传导路径、可能性、冲击、估值处理及预警。系统按可能性和冲击定级，重大及重要风险应有可复核的预警信号。\n5. **假设依据**记录证据、判断、参数传导、改参门槛和反证。概览显示依据已用于哪些估值层，量化序列与定性事实通过关联引用。\n\nC14 检查壁垒依据及证伪信号，C15 复核适配度，C19 检查风险评级、估值处理与预警。G04 对有分项收入预测或增长率大于零、且 RONIC 超过门槛的增长假设检查壁垒依据。有效支撑来自同业务或集团级的真实壁垒，且该壁垒未触发证伪。\n\n## Greenwald 三层估值\n\n- **① 资产价值**按公司逐项重估经营资产与经营负债。\n- **② 盈利能力**按业务编制调整后利润表，把正常化的可持续收益按统一回报门槛资本化。\n- **③ 增长价值**按业务维护增长率、新增投资回报率（RONIC）与优势年限。分项收入预测在支持该输入的增长编辑区维护。\n- **④ 独立资产**登记资产负债桥，包括现金、独立计价的投资、债务及其他索取权。\n- **⑤ 股权价值**汇总各层每股价值与隐含回报，维护估值日、股本和主估值层。G01–G09 也可在「复核与维护 / 质量自检」查看。\n\n企业口径以息前经营收益为起点，有息负债在资产负债桥扣除。股权口径以息后收益为起点，经营所需的有息负债归经营负债。回报门槛在「框架与后台 / 统一设置」维护。缺少必要输入时保留空白，证据及改参规则随各层输入关联。\n\n## 研究一家新公司\n\n1. 在「框架与后台 / 公司」登记代码、名称、记账币种及必要的市场数据口径。\n2. 配置股价和所需指标，外币报价需核对折算汇率。需要自动采集时，按来源配置现有解析器。\n3. 登记信息来源和定性事实，按披露口径准备财务报表快照和定量指标。仓库的 `framework/tools/fin_stmt.py` 支持已配置公司的拉取、校验和入库。\n4. 按业务记录五项商业模式和产业与竞争，再维护壁垒、风险和假设依据。\n5. 准备资产负债重估、调整后利润表、增长与公司估值设置，并关联依据。\n6. 在 NocoBase 3 工作台源码中配置公司菜单、页面和目录。菜单、标签和表格范围在 `workbench/client/pages/research/layout.json`，字段和关系在 `workbench/server/research/catalog.json`。部署与维护参见仓库中的 `workbench/MIGRATION.md`。\n\n## 不同生意，同一套表\n\n- **长江电力**是长江梯级水电运营商。关注来水、发电量、实现售电价、资本开支和现金回报，复核梯级电站资产的收益能力。\n- **太阳纸业**是林浆纸一体化制造商。用完整浆价周期看正常化吨纸利润，核对新增产能资本投入、自制浆的成本优势和回报。\n- **中国建筑**经营工程总承包与地产开发，建筑与地产（合并）采用股权口径。关注利润率、应收与回款、减值及营运资金占用。\n- **腾讯音乐**经营在线音乐与音频娱乐平台，采用企业口径。围绕订阅、营销及消费服务等收入来源正常化盈利，并分开核对内容成本、增长投入及独立资产。\n- **小米集团**的手机 × AIoT 和智能电动汽车各有研究范围。分别观察硬件和互联网变现、整车量价与单位经济性，AI、芯片与机器人关注投入和商业化证据。\n"
                   }
                 ]
               }
@@ -15518,7 +15583,7 @@
                 "blocks": [
                   {
                     "type": "markdown",
-                    "content": "> 2026-12-04 核对本地 NocoBase 3 工作台研究库。共有 **24 张业务基础表**、19 张多对多关联表、2 张系统辅助表，合计 45 张实体表。另有 46 个普通视图和 2 个计算缓存（物化视图）。\n\n## 基础表与前端页面怎么对应\n\n五家公司共用同一套基础表，页面通常按 `company_id` 显示各自的记录。一张表可以服务多个页面，一个页面也可以同时读取多张表。比如「① 资产价值」与「④ 独立资产」维护同一张资产负债重估表的不同类别。公司「定量指标」和「宏观数据 / 指标」维护同一张指标定义表的不同范围。\n\n页面一般通过 `vi_<名称>` 视图访问数据。以「定性事实」为例，页面通过 `vi_event` 和 `vi_fact` 查看、编辑，写入会落到 `vi_event_base` 和 `vi_fact_base`。页面上的「侧面数」由视图汇总。跨表引用通过外键或多对多关联表保存。\n\n### 各公司页面\n\n**驾驶舱。** 页底「价投适配度」维护 `vi_fit_score_base`。估值卡、质量自检和趋势图分别读取估值视图、检查视图及指标序列。股价和所用汇率指标由公司表指定。\n\n**资料与事实**\n\n- **信息来源**维护 `vi_source_base`。定性事实、逐期数据、财务报表都可以引用同一个来源。\n- **财务报表**只读 `vi_fin_stmt_base` 的报表科目和对应期间。报表记录可以关联信息来源，原值由导入流程维护。\n- **定量指标**维护 `vi_metric_base` 的单位、频率、展示口径和公式。打开指标详情，可查看汇总趋势和每期数值，并将手录值写入 `vi_observation_base`。财务公式计算值来自报表。\n- **定性事实**的「事项」维护 `vi_event_base`，点开可读相关事实。「全部事实」维护 `vi_fact_base`，一条事实可以关联一个事项和自己的来源。\n\n**分析与假设**\n\n- **商业模式 / 明细（编辑）/ 业务范围**维护 `vi_business_base`，供五家公司的商业模式、产业链和估值共用。填写 `research_market` 后，该业务会出现在分析页的业务选择器。\n- **商业模式**从 `vi_biz_model_base` 读取画布，按公司、所属业务和非空要素唯一，即使所属业务为空也只允许一个集团级要素。历史关键数字并入 `content`，可持续更新的数据通过 `basis_metrics` 引用。\n- **产业链与五力**通过 `business_id` 读取 `vi_value_chain_base` 和 `vi_competitor_base`。`position` 只描述六类产业链或生态位置，替代品、潜在进入者和同业竞争使用 `force` 归类，纯竞争角色允许位置为空。竞争对手的规模、口径和相对优劣在对手表维护，可关联到各节点；概览页下方同时横向对比本业务全部主要对手（含未挂节点对手）并支持快捷编辑。\n- **竞争壁垒、风险分析、假设依据**分别维护 `vi_moat_base`、`vi_risk_base`、`vi_judgment_base`。概览通过多对多关系展示依据事实、指标、关联壁垒、风险或假设；假设依据概览同时反向展示已用于哪些估值层（资产价值、独立资产、盈利能力、增长价值），并对已采纳但未入估值的假设给出提示。壁垒展示逐条自动检查结果，风险矩阵展示公司级 `vi_check.C19` 检查。五个分析总览均支持正文编号点击跳转与直接编辑当前记录。\n\n**预测与估值**\n\n- **① 资产价值、④ 独立资产**都维护 `vi_bs_item_base`。资产价值录入经营资产与负债，独立资产录入资产负债桥项目。腾讯音乐在第一层也有资产价值口径编辑入口，写入 `vi_company_base`。\n- **② 盈利能力**维护 `vi_epv_base` 的调整后利润表，通过所选业务读取资本口径。\n- **③ 增长价值**的增长假设存于 `vi_growth_base`。腾讯音乐使用专用编辑区，仍写入同一张表。\n- **⑤ 股权价值**维护 `vi_company_base` 的估值设置。各层总览读取 `vi_gw_unit`、`vi_gw_value` 等视图，全部公司从 `vi_setting_base` 读取统一门槛。\n\n**复核与维护。** 「质量自检」只读 `vi_check`，汇总证据、数据、估值和适配度检查。「待办清单」「变更日志」分别维护 `vi_issue_base` 和 `vi_change_log_base`。\n\n### 共用页面\n\n- **宏观数据**的「指标」「高频数据」「采集配置」分别对应 `vi_metric_base`、`vi_observation_base`、`vi_collector_base`，页面按宏观指标筛选。\n- **框架与后台**的「统一设置」「公司」分别维护 `vi_setting_base`、`vi_company_base`。「采集」下提供采集配置 `vi_collector_base`、采集运行 `vi_collect_run_base`、原始采集记录 `vi_raw_capture_base` 和全部逐期数据 `vi_observation_base` 的入口。一轮采集可有多条原始响应，解析后的期值落入逐期数据表。\n\n## 每张基础表的字段\n\n每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，通过中间表保存。最新股价、事项侧面数和每股价值由视图计算。\n\n### 公司 `vi_company_base`（27 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 证券代码。如 600900.SH |\n| `name` | 公司名称 |\n| `exchange` | 交易所 |\n| `industry` | 行业 |\n| `currency` | 记账币种。金额统一为该币种亿元 |\n| `volume_label` | 业务量名称。收入驱动的“量”，如发电量、销量 |\n| `volume_unit` | 业务量单位。如 亿千瓦时 |\n| `price_label` | 单价名称。收入驱动的“价”，如综合电价 |\n| `price_unit` | 单价单位。如 元/千瓦时。业务量×单价应等于收入（亿元） |\n| `is_default` | 原驾驶舱默认展示标记。每家公司现在通过自己的驾驶舱入口展示，旧标记仍随公司记录存储。 |\n| `profile` | 公司简介 |\n| `notes` | 备注 |\n| `price_metric_id` | 股价指标。关联指标定义。驾驶舱和估值结论读取的股价来自这个指标 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `price_fx_metric_id` | 股价汇率指标。关联指标定义。股价币种与记账币种不同时填写（如港股、美股）：该指标的值＝1 单位股价币种折合多少记账币种。不填＝股价不换算 |\n| `scope_breaks` | 口径变化年份。并表范围或披露口径变化的年份（如 2016、2023），历史年度里这些年与上一年不算同比 |\n| `pe_ttm` | 市盈率TTM。市场口径（A 股东方财富、港股百度股市通），由 tools/pe_pb.py 经 akshare 写入。驾驶舱顶部显示 |\n| `pb` | 市净率。同上，市场口径的最新市净率 |\n| `pe_pb_date` | 市盈率/市净率日期。上面两个数对应的交易日 |\n| `shares` | 股本（亿股）。估值用的普通股股数 |\n| `as_of` | 估值截至日。资产负债重估取这一天的资产负债表。价值算到这一天，再按门槛滚到今天 |\n| `value_layer` | 主估值层。以哪一层作结论（每股价值、隐含回报）。另两层做交叉检验。可选值为资产价值、盈利能力价值、含增长价值 |\n| `layer_reason` | 主估值层依据。为什么选这一层 |\n| `av_basis` | 资产价值口径。第一层怎么估（全公司）：调整后净资产＝资产负债重估里经营资产与经营负债的重估合计。重建成本＝下面填的重建成本。不适用＝资产说明不了价值。可选值为调整后净资产、重建成本、不适用 |\n| `repro_cost` | 重建成本（亿元）。资产价值口径为“重建成本”时用：今天重建同等竞争地位（全公司经营）要花多少 |\n\n多对多关联\n\n- 订阅的宏观数据 → 指标定义（`vi_lnk_company_macro_metrics`）\n\n### 信息来源 `vi_source_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `title` | 标题 |\n| `publisher` | 发布方 |\n| `publish_date` | 发布日期 |\n| `url` | 链接 |\n| `verify_status` | 核验状态。可选值为已读原文、数值已核对、待核验、仅定位入口 |\n| `summary` | 内容摘要 |\n| `notes` | 备注。可记录口径说明、数据局限、采集渠道或其他补充备注 |\n| `company_id` | 公司。关联公司。留空表示通用来源（如方法论、宏观数据） |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `classification` | 分类。按资料用途选择一个分类。可选值为财报、行情、公司公告、业绩交流、监管文件、行业资料、外部研究 |\n| `code` | 编号。系统分配的永久编号，例如 `01698.HK-S001` 或 `GLOBAL-S001`。 |\n\n### 事项 `vi_event_base`（8 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 事项。短名称，不带数字，如“喜马拉雅收购” |\n| `status` | 跟踪状态。可选值为跟踪中、已结束 |\n| `occurred_at` | 发生时间。发生或持续的时间，如 2026、2018—2025 |\n| `summary` | 简介。三五句讲清来龙去脉、关键条款和现状。细节看下面的各个侧面 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 定性事实 `vi_fact_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `title` | 侧面。短名称，说明是事项的哪个侧面，如“交易对价与商誉” |\n| `category` | 类别。可选值为宏观、经营、财务、治理与监管 |\n| `statement` | 陈述。写清这个侧面发生了什么、关键数字与出处 |\n| `occurred_at` | 发生时间。支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025） |\n| `verify_status` | 核验状态。可选值为已核验、待核验、建议值待核验 |\n| `notes` | 备注 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `source_id` | 数据来源。关联信息来源 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `event_id` | 所属事项。关联事项。这条事实是哪个事项的一个侧面。零散的一次性事实可以留空 |\n| `code` | 编号。系统分配的永久编号，例如 `01698.HK-F001`。 |\n\n### 业务划分 `vi_business_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 业务编号。编号：业务范围唯一编号（如 B1、E1、S4） |\n| `name` | 业务名称 |\n| `boundary` | 业务边界 |\n| `asset_boundary` | 经营资产与投入边界 |\n| `sort` | 排序 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `capital_basis` | 口径。企业＝利息前利润，有息负债在资产负债桥里扣。股权＝利息后利润，有息负债在资产负债重估里归为经营负债（银行、保险、地产开发等借钱就是生意本身）。可选值为企业、股权 |\n| `research_market` | 竞争市场。填写后纳入商业模式和产业链与五力的业务切换 |\n\n### 商业模式拆解 `vi_biz_model_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。B1—B9，按画布顺序。在公司和所属业务内唯一 |\n| `element` | 要素。客户细分：卖给谁｜价值主张：为什么买｜渠道通路：怎么触达和交付｜客户关系：怎么留住、合同与结算方式｜收入来源：收入公式（量×价）、结构、单价、增长与周期｜核心资源：不可或缺的资产与能力｜关键业务：公司自己做的事｜重要合作：控股股东、供应商、伙伴｜成本结构：成本构成、经营杠杆、单位利润、资本需求与现金循环。可选值为客户细分、价值主张、渠道通路、客户关系、收入来源、核心资源、关键业务、重要合作、成本结构 |\n| `title` | 要点 |\n| `content` | 说明 |\n| `trend` | 变化与风险 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。留空＝集团整体或共性。业务与本记录必须属于同一公司 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_biz_model_facts`）\n- 依据指标 → 指标定义（`vi_lnk_biz_model_basis_metrics`）\n\n### 产业链与五力 `vi_value_chain_base`（16 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。V1 固定是本公司环节，其余各方从 V2 起编 |\n| `position` | 环节。只填写产业链或生态位置。纯竞争角色可留空，由五力归类表示。可选值为上游供给、本公司环节、下游客户、渠道与流量、互补方、监管 |\n| `participant` | 参与者 |\n| `role` | 提供或购买什么 |\n| `force` | 五力归类。可选值为供应商议价能力、买方议价能力、新进入者威胁、替代品威胁、行业内竞争、不适用 |\n| `power` | 力量强弱。可选值为强、中、弱 |\n| `effect` | 对公司。可选值为有利、中性、不利 |\n| `trend` | 趋势。可选值为增强、稳定、减弱 |\n| `profit_share` | 利润池或成本占比。如 版权成本约占收入 45%—55% |\n| `analysis` | 分析 |\n| `counter` | 反面证据 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。按当前业务过滤 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_value_chain_facts`）\n- 依据指标 → 指标定义（`vi_lnk_value_chain_basis_metrics`）\n- 相关对手 → 竞争对手（`vi_lnk_value_chain_competitors`）\n\n### 竞争对手 `vi_competitor_base`（22 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 对手 |\n| `ticker` | 证券代码。未上市留空 |\n| `relation` | 关系。同业对标＝同行业、不直接抢客户的对照公司（如不同流域的水电）。可选值为直接竞争、同业对标、替代品、潜在进入者、海外对标、上游、下游与渠道 |\n| `segment` | 竞争领域 |\n| `scale_label` | 规模指标。如 月活 |\n| `scale_value` | 规模数值 |\n| `scale_unit` | 规模单位 |\n| `paying_rate` | 付费率或渗透率 |\n| `price_point` | 价格。如 会员 8 元/月 |\n| `gross_margin` | 毛利率 |\n| `growth` | 收入或用户增速 |\n| `as_of` | 截至 |\n| `strategy` | 打法 |\n| `vs_us` | 相对本公司的强项与弱项 |\n| `threat` | 威胁程度。可选值为高、中、低 |\n| `trend` | 势头。可选值为上升、稳定、下降 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `source_id` | 数据来源。关联信息来源 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。不同业务可引用同一对手档案 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_competitor_facts`）\n\n### 竞争壁垒 `vi_moat_base`（21 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 M1 |\n| `title` | 壁垒 |\n| `moat_type` | 类型。可选值为成本优势、品牌与定价权、转换成本、网络效应、规模经济、牌照与资源、工艺与组织、数据与算法、生态与渠道 |\n| `verdict` | 判定。可选值为真实壁垒、局部优势、伪壁垒、待验证 |\n| `strength` | 强度。可选值为强、中、弱、无 |\n| `trend` | 趋势。可选值为增强、稳定、削弱 |\n| `mechanism` | 机制。为什么能带来超额回报 |\n| `financial_link` | 财务体现。体现在哪个指标：更高 ROIC 或毛利率、更高留存、更低获客成本、更稳定的现金流 |\n| `evidence` | 证据 |\n| `counter` | 反证 |\n| `replication` | 复制难度。竞争者复制需要多少时间、资本、组织能力和客户验证 |\n| `threats` | 削弱因素。新技术、监管、竞争者行为 |\n| `check_metric` | 自动检查·指标。从历史年度取值。留空表示不做自动检查。可选值为业务量、单价、营业收入、归母净利润、派息率、财务费用、业务量同比、单价同比、营业收入同比、财务费用同比、毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA |\n| `check_op` | 自动检查·条件。可选值为<、<=、>、>= |\n| `check_threshold` | 自动检查·阈值。比率类填小数：-0.03 表示 -3% |\n| `check_years` | 自动检查·连续年数。最近连续几年都满足条件才算触发 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `review_conditions` | 检验条件。下一步要核对的证据及改变壁垒判定的条件 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_moat_facts`）\n- 依据指标 → 指标定义（`vi_lnk_moat_basis_metrics`）\n\n### 风险分析 `vi_risk_base`（18 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 R1 |\n| `title` | 风险。写成会发生的不利事件，如“连续枯水：年发电量两年以上低于 2,700 亿千瓦时” |\n| `category` | 类别。可选值为行业与竞争、技术与替代、经营与执行、财务与资产质量、政策与监管、治理与资本配置、宏观与环境、估值与市场 |\n| `mechanism` | 传导路径。从事件到收入、利润、现金、估值的路径 |\n| `probability` | 可能性。未来三年内发生的可能性。可选值为高、中、低 |\n| `impact` | 冲击。发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内。可选值为高、中、低 |\n| `horizon` | 时间窗口。可选值为1 年内、1—3 年、3 年以上 |\n| `trend` | 趋势。可选值为上升、稳定、下降 |\n| `impact_estimate` | 影响测算。能量化的写数：对利润、现金或每股价值的影响 |\n| `mitigants` | 缓冲因素。什么能限制损失 |\n| `treatment` | 估值处理。这项风险在估值里怎么体现。未计入的要在影响测算里说明为什么。可选值为已计入估值输入、体现在主估值层或门槛、未计入估值 |\n| `early_warning` | 预警信号。看什么、到什么程度算预警。能用数据看的，把指标关联到“预警指标”。没有指标的定性事项写成“持续跟踪：…” |\n| `response` | 触发后应对。复核哪个风险判断或假设依据、要不要改参数（研究预警，不是交易指令） |\n| `status` | 状态。可选值为监控中、已部分发生、已发生、已缓解、已解除 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 估值对应的假设依据 → 假设依据（`vi_lnk_risk_judgments`）\n- 预警指标 → 指标定义（`vi_lnk_risk_metrics`）\n- 依据事实 → 定性事实（`vi_lnk_risk_facts`）\n\n### 价投适配度 `vi_fit_score_base`（9 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `dimension` | 维度。可选值为长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性 |\n| `score` | 评分（0—5） |\n| `rationale` | 理由与证据 |\n| `counter` | 反证 |\n| `sort` | 排序 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 假设依据 `vi_judgment_base`（14 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 J-Q |\n| `title` | 判断主题 |\n| `fact_layer` | 事实层。需要观察到什么事实 |\n| `judgment` | 判断 |\n| `transmission` | 数学传导。参数变化如何传到利润、现金和估值 |\n| `parameter` | 影响参数 |\n| `change_threshold` | 修改门槛 |\n| `no_change_condition` | 不改模型的情况 |\n| `counter_evidence` | 反证或替代解释 |\n| `status` | 状态。可选值为研究规则、已形成建议、已采纳、已否决 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_judgment_facts`）\n- 依据指标 → 指标定义（`vi_lnk_judgment_basis_metrics`）\n- 依据壁垒 → 竞争壁垒（`vi_lnk_judgment_moats`）\n- 跟踪指标 → 指标定义（`vi_lnk_judgment_metrics`）\n\n### 财务报表 `vi_fin_stmt_base`（14 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `period` | 报告期。如 2025Q3。Q4 即年报口径 |\n| `period_end` | 期末日期 |\n| `stmt` | 报表。可选值为资产负债表、利润表、现金流量表 |\n| `item` | 科目。规范化后的报表科目名，用于跨期串联 |\n| `seq` | 行次。科目在报表内的顺序 |\n| `amount` | 数值。一般金额按亿元，每股数据按元/股 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `currency` | 列报币种。ISO 币种代码，如 CNY、USD、HKD |\n| `unit` | 单位。数值实际使用的单位，如 亿元、元/股。空表示待核对 |\n| `doc_id` | 信息来源。关联 `vi_source_base` 的报表出处。 |\n| `notes` | 备注。重点记录科目名称变更、措辞归并（如原报英文科目名）或分类调整等情况 |\n\n### 指标定义 `vi_metric_base`（16 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 指标代码。稳定的英文代码，如 600900.SH.PRICE |\n| `name` | 指标名称 |\n| `unit` | 单位。利率类直接存百分数值，如 1.65 表示 1.65% |\n| `category` | 类别。宏观包括行情、汇率和利率等。业务驱动选经营（合同额、合约销售额仍是业务）。收入/利润/现金及分部财务选财务。可选值为宏观、经营、财务 |\n| `source_name` | 取数说明。指标的取数渠道、口径或脚本说明。每期具体文档出处挂在逐期数据的「数据来源」上 |\n| `frequency` | 频率 |\n| `valid_min` | 合理下限。超出范围的观察标记为无效，不参与计算 |\n| `valid_max` | 合理上限 |\n| `notes` | 说明。指标口径、计算逻辑或变更说明。财务指标不直接引用 vi_fin_stmt_base（按期展开且复合比率无单行），而是通过本表 formula 定义指标名片，新财报入库后自动重算，供商业模式、壁垒、假设等上层统一引用 |\n| `company_id` | 所属公司。关联公司。留空＝宏观数据：不属于任何公司，各公司按需使用 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `source_kind` | 来源方式。报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数。可选值为自动采集、公司披露、年报、手工整理、报表计算 |\n| `display_basis` | 展示口径。最新值与趋势按这个口径取。每期数据自己的口径记在「数据」上。逐期数据的时点或时期类型须与展示口径一致。可选值为时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度 |\n| `formula` | 报表公式。报表计算的指标填：科目相加减，如“应收账款 + 合同资产”。比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致 |\n\n### 逐期数据 `vi_observation_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `obs_date` | 对应日期。精确到日：时期指标填这段时期的最后一天（2026Q2 → 2026-06-30）。时点指标填观察当天（股价、水位为交易日，期末余额为期末日） |\n| `value` | 数值 |\n| `metric_id` | 指标。关联指标定义 |\n| `raw_capture_id` | 原始采集记录。关联原始采集记录。自动采集写入的观察会关联原始响应（采集时间见原始采集记录） |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `period` | 统计时间。时期指标写这段时期：2026Q2（第二季度）、2026H1（上半年）、2025（全年）、2026M07（7 月）。时点指标写时点所在的报告期：2026Q2＝二季度末、2026M07＝7 月末。日度数据可留空，以对应日期为准 |\n| `summary` | 说明。可记录单期数据的口径、来源细节或补充备注 |\n| `doc_id` | 数据来源。关联信息来源。公司披露和历史补数关联数据来源 |\n| `basis` | 口径。这一期数值覆盖的范围。时点指标只能用“时点”（某一天的值或期末余额）。时期指标用其余几种：单季、半年累计、前三季度累计、全年、年初至今累计（月度简报用）、滚动四季度（最近四个季度合计）。可选值为时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度 |\n\n### 资产负债重估 `vi_bs_item_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `category` | 类别。经营资产、经营负债进第一层的经营资本。现金与投资、参照估值（不自己建模、按市价交易价账面计的业务或资产）、有息负债、其他索取权进资产负债桥。经营资产、现金与投资、参照估值计正，其余计负。股权口径的公司把有息负债归为经营负债。可选值为经营资产、经营负债、现金与投资、参照估值、有息负债、其他索取权 |\n| `line_item` | 报表科目。与「财务报表」资产负债表的科目名完全一致。留空＝报表外的研究项目 |\n| `name` | 项目。显示名称。留空＝报表科目 |\n| `haircut` | 折价。对账面打的折扣：对外投资的持有折价与处置税费。商誉不计入资产价值填 100% |\n| `adjustment` | 调整额（亿元）。在“账面×(1−折价)”之上加减，与本行方向一致（负债行填正数＝负债更多）。研究项目的金额填这里 |\n| `basis` | 依据。为什么这样归类、调整。金额推导写清 |\n| `sort` | 排序 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_bs_item_judgments`）\n\n### 调整后利润表 `vi_epv_base`（15 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `sort` | 排序 |\n| `name` | 项目 |\n| `section` | 段落。收入相加、成本费用相减得报表经营利润。税前调整、税后调整按方向加减。所得税、少数股东按比率。不计入＝只作对照（如利息收入、投资收益，它们在资产负债桥里单独计价）。可选值为收入、成本费用、税前调整、所得税、税后调整、少数股东、不计入 |\n| `direction` | 方向。税前调整、税后调整用：加回还是扣除。可选值为加、减 |\n| `formula` | 报表公式。历年数从「财务报表」按公式算：科目相加减，如“营运支出”“购建固定资产 + 购建无形资产及其他资产”。同名科目在多张报表时写“现金流量表：科目”。留空＝没有历史数（研究调整） |\n| `method` | 取值方式。正常化值怎么取：金额＝填数（亿元）。占收入比例＝比例×正常化收入。最新年度、滚动四季度＝报表公式的最近一年或最近四个季度。历史平均＝起止年份的平均金额。历史平均占收入＝起止年份占收入比例的平均×正常化收入（周期业务的正常化）。比率＝所得税、少数股东的比率。可选值为金额、占收入比例、最新年度、滚动四季度、历史平均、历史平均占收入、比率 |\n| `value` | 数值。金额（亿元）或比例、比率（小数） |\n| `from_year` | 起始年。历史平均用 |\n| `to_year` | 结束年。历史平均用 |\n| `note` | 说明 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `business_id` | 业务。关联业务划分 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_epv_judgments`）\n\n### 增长 `vi_growth_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `growth` | 增长率。优势期内每年的增长 |\n| `ronic` | 新增投资回报率。为增长新投入资本的税后回报。增长率不为 0 时必填 |\n| `adv_years` | 优势年限。超额回报还能持续几年，之后增长不再创造价值。留空＝永续（要求增长率低于门槛） |\n| `note` | 说明 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `business_id` | 业务。关联业务划分 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `revenue_plan` | 分项收入预测。各收入行的两段增速与集团预测参数（JSON） |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_growth_judgments`）\n\n### 待办清单 `vi_issue_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号 |\n| `title` | 待办。写成要做的一件事或要补的一个缺口，不写成对公司的判断 |\n| `severity` | 级别。关键＝影响估值结论。一般＝影响局部数字。策略＝等你拍板的交易纪律。数据源＝待接通或待补齐的数据。可选值为关键、一般、策略、数据源 |\n| `impact` | 影响范围 |\n| `done_condition` | 完成条件 |\n| `status` | 状态。可选值为待处理、处理中、已解决、不处理 |\n| `progress` | 进展 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 变更日志 `vi_change_log_base`（12 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `change_date` | 日期 |\n| `title` | 变更 |\n| `target` | 对象 |\n| `old_value` | 旧值 |\n| `new_value` | 新值 |\n| `reason` | 理由 |\n| `basis` | 依据 |\n| `verification` | 验证 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 统一设置 `vi_setting_base`（6 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 设置。固定为“全局” |\n| `hurdle` | 投资回报率要求（门槛）。自己的机会成本：低于它的回报不值得买 |\n| `note` | 说明。为什么定这个数、什么时候改 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 采集配置 `vi_collector_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 名称 |\n| `url` | 采集地址 |\n| `parser` | 解析器。tencent_quote＝腾讯行情（A 股、港股）。tencent_fx＝腾讯外汇行情。chinabond_curve＝中债收益率曲线。cjh_reservoir＝长江水文网水情。sina_future＝新浪期货行情。可选值为tencent_quote、tencent_fx、chinabond_curve、cjh_reservoir、sina_future |\n| `parser_param` | 解析参数。腾讯：股票代码如 sh600900、hk01698。腾讯外汇：货币对如 whHKDCNY。中债：期限如 10年。水文：站码:字段，如 60106980:z（z＝水位）。新浪期货：合约如 SP0（纸浆连续） |\n| `enabled` | 启用 |\n| `max_lag_days` | 允许观察滞后（天） |\n| `last_selfcheck` | 最近自检 |\n| `selfcheck_result` | 自检结果 |\n| `notes` | 说明 |\n| `metric_id` | 写入指标。关联指标定义 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 采集运行 `vi_collect_run_base`（7 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `label` | 运行。例如：手动｜2026-10-21 23:50 |\n| `trigger_source` | 发起方式。可选值为手动、定时 |\n| `status` | 状态。可选值为排队、运行中、完成 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `company_id` | 公司。关联公司。只采这家公司和通用指标（利率、汇率等）的数据源。留空＝全部公司。驾驶舱的按钮会自动填上 |\n\n### 原始采集记录 `vi_raw_capture_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `run_label` | 运行标识 |\n| `collected_at` | 采集时间 |\n| `status` | 处理状态。可选值为采集中、待入库、抓取失败、已入库、重复未入库、校验失败 |\n| `raw_response` | 原始响应 |\n| `collector_id` | 采集配置。关联采集配置 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `fetch_result` | 抓取结果（原文）。采集工作流写入：HTTP 状态码，或连接错误原文 |\n| `run_id` | 采集运行。关联采集运行 |\n\n## 系统辅助表的字段\n\n### 定性事实编号计数 `vi_fact_number_counter`（2 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `prefix` | 编号前缀，计数表的主键 |\n| `last_value` | 此编号前缀已分配到的序号 |\n\n### 信息来源编号计数 `vi_source_number_counter`（2 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `prefix` | 编号前缀，计数表的主键 |\n| `last_value` | 此编号前缀已分配到的序号 |\n\n## 简化建议\n\n### 哪些表值得复核\n\n- **最适合合并的是两张后台编号计数表。** 它们的行结构相同，可共用一张按编号类型和公司前缀计数的表。合并前应迁移两套现有计数，保留各自的 F、S 编号空间，并验证并发分配及删除记录后的序号行为。这项合并只少一张系统表。\n- **业务基础表暂未发现可以直接删除的表。** 事项和定性事实承担主题聚合及逐条举证，指标定义和逐期数据分别保存序列口径及历史值。采集运行保存整轮运行信息，原始采集记录保存每个采集项的响应并为逐期数据提供溯源。这三组都需要保留各自的一对多关系。\n\n### 哪些字段值得复核\n\n- **`vi_company_base.is_default` 可优先退役。** 五家公司的驾驶舱各有独立入口。旧标记仍出现在公司表单和界面视图中，应先清理这些引用，再考虑删列。\n- **保留 `vi_raw_capture_base.run_label`。** 这个字段记录单次采集项的标识，`vi_collect_run_base.label` 记录整轮运行；已有原始记录也可能缺少 `run_id`。目前两个字段各自有实际用途。\n\n## 数字和估值怎么流\n\n- **指标**。三大报表原值经指标公式进入 `vi_series`。按同一指标、统计期间及口径录入的值优先于公式值。时期指标如收入支持单季、累计、全年和滚动口径，时点指标如股价、现金使用时点口径。\n- **资产价值**。报表余额提供账面起点。经营资产及负债的重估形成第一层价值，现金与投资、有息负债和其他索取权等进入资产负债桥。\n- **盈利与增长**。调整后利润表用报表公式取历年数，正常化后得到可持续收益 E。E 除以门槛得到盈利能力价值。增长层再读取增长率、新增投资回报率和优势年限。企业口径用息前收益，资产负债桥扣有息负债；股权口径用息后收益。\n- **股权价值及检查**。各层价值通过资产负债桥折成股权价值，再按股本得出每股价值。视图 `vi_gw_unit` 汇总业务，`vi_gw_value` 汇总公司，`vi_check` 给出质量检查。具体公式见「框架与后台 / 模型公式」。\n"
+                    "content": "> 2026-12-05 核对本地 NocoBase 3 工作台研究库。共有 **24 张业务基础表**、20 张多对多关联表、3 张系统辅助表，合计 47 张实体表。另有 46 个普通视图和 2 个计算缓存（物化视图）。\n\n## 基础表与前端页面怎么对应\n\n五家公司共用同一套基础表，页面通常按 `company_id` 显示各自的记录。一张表可以服务多个页面，一个页面也可以同时读取多张表。比如「① 资产价值」与「④ 独立资产」维护同一张资产负债重估表的不同类别。公司「定量指标」和「宏观数据 / 指标」维护同一张指标定义表的不同范围。\n\n页面一般通过 `vi_<名称>` 视图访问数据。以「定性事实」为例，页面通过 `vi_event` 和 `vi_fact` 查看、编辑，写入会落到 `vi_event_base` 和 `vi_fact_base`。页面上的「侧面数」由视图汇总。跨表引用通过外键或多对多关联表保存。\n\n### 各公司页面\n\n**驾驶舱。** 页底「价投适配度」维护 `vi_fit_score_base`。估值卡、质量自检和趋势图分别读取估值视图、检查视图及指标序列。股价和所用汇率指标由公司表指定。\n\n**资料与事实**\n\n- **信息来源**维护 `vi_source_base`。定性事实、逐期数据、财务报表都可以引用同一个来源。\n- **财务报表**只读 `vi_fin_stmt_base` 的报表科目和对应期间。报表记录可以关联信息来源，原值由导入流程维护。\n- **定量指标**维护 `vi_metric_base` 的单位、频率、展示口径和公式。打开指标详情，可查看汇总趋势和每期数值，并将手录值写入 `vi_observation_base`。财务公式计算值来自报表。\n- **定性事实**的「事项」维护 `vi_event_base`，点开可读相关事实。「全部事实」维护 `vi_fact_base`，一条事实可以关联一个事项和自己的来源。\n\n**分析与假设**\n\n- **商业模式 / 明细（编辑）/ 业务范围**维护 `vi_business_base`。填写 `research_market` 后，该业务出现在商业模式和产业与竞争的业务选择器。\n- **商业模式**解释内部赚钱机制。`vi_biz_model_base` 按公司、业务和要素唯一，B1–B5 依次为客户与产品价值、获客交付与留存、收入与盈利公式、成本与单位经济学、资本投入与现金循环。B5 为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。「经营跟踪重点」写经营口径与观察项。\n- **产业与竞争**解释外部利润分配和竞争。纵向从 `vi_value_chain_base` 读取上游供给、渠道与流量、下游客户、互补方和监管，业务锚点来自 `vi_business_base`。横向从 `vi_competitor_base` 读取直接竞争、替代品、潜在进入者和标杆对标，业务级 `competition_summary` 可关联支持行业总评的事实和指标。\n- **竞争壁垒**解释在既定格局中守住超额回报的防御机制及证伪条件。`vi_moat_base.business_id` 留空表示集团级。G04 对有分项收入预测或增长率大于零、且 RONIC 高于门槛的增长假设检查其依据是否关联同业务或集团级的真实壁垒，并检查证伪状态。\n- **风险分析与假设依据**分别维护 `vi_risk_base` 和 `vi_judgment_base`。下行风险事件归风险分析。假设依据反向显示已用于哪些估值层，并提示已采纳但尚未用于估值的判断。风险矩阵展示 `vi_check.C19`。\n\n**预测与估值**\n\n- **① 资产价值、④ 独立资产**都维护 `vi_bs_item_base`。资产价值录入经营资产与负债，独立资产录入资产负债桥项目。腾讯音乐在第一层也有资产价值口径编辑入口，写入 `vi_company_base`。\n- **② 盈利能力**维护 `vi_epv_base` 的调整后利润表，通过所选业务读取资本口径。\n- **③ 增长价值**的增长假设存于 `vi_growth_base`。腾讯音乐使用专用编辑区，仍写入同一张表。\n- **⑤ 股权价值**维护 `vi_company_base` 的估值设置。各层总览读取 `vi_gw_unit`、`vi_gw_value` 等视图，全部公司从 `vi_setting_base` 读取统一门槛。\n\n**复核与维护。** 「质量自检」只读 `vi_check`，汇总证据、数据、估值和适配度检查。「待办清单」「变更日志」分别维护 `vi_issue_base` 和 `vi_change_log_base`。\n\n### 共用页面\n\n- **宏观数据**的「指标」「高频数据」「采集配置」分别对应 `vi_metric_base`、`vi_observation_base`、`vi_collector_base`，页面按宏观指标筛选。\n- **框架与后台**的「统一设置」「公司」分别维护 `vi_setting_base`、`vi_company_base`。「采集」下提供采集配置 `vi_collector_base`、采集运行 `vi_collect_run_base`、原始采集记录 `vi_raw_capture_base` 和全部逐期数据 `vi_observation_base` 的入口。一轮采集可有多条原始响应，解析后的期值落入逐期数据表。\n\n## 每张基础表的字段\n\n每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，通过中间表保存。最新股价、事项侧面数和每股价值由视图计算。\n\n### 公司 `vi_company_base`（27 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 证券代码。如 600900.SH |\n| `name` | 公司名称 |\n| `exchange` | 交易所 |\n| `industry` | 行业 |\n| `currency` | 记账币种。金额统一为该币种亿元 |\n| `volume_label` | 业务量名称。收入驱动的“量”，如发电量、销量 |\n| `volume_unit` | 业务量单位。如 亿千瓦时 |\n| `price_label` | 单价名称。收入驱动的“价”，如综合电价 |\n| `price_unit` | 单价单位。如 元/千瓦时。业务量×单价应等于收入（亿元） |\n| `is_default` | 原驾驶舱默认展示标记。每家公司现在通过自己的驾驶舱入口展示，旧标记仍随公司记录存储。 |\n| `profile` | 公司简介 |\n| `notes` | 备注 |\n| `price_metric_id` | 股价指标。关联指标定义。驾驶舱和估值结论读取的股价来自这个指标 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `price_fx_metric_id` | 股价汇率指标。关联指标定义。股价币种与记账币种不同时填写（如港股、美股）：该指标的值＝1 单位股价币种折合多少记账币种。不填＝股价不换算 |\n| `scope_breaks` | 口径变化年份。并表范围或披露口径变化的年份（如 2016、2023），历史年度里这些年与上一年不算同比 |\n| `pe_ttm` | 市盈率TTM。市场口径（A 股东方财富、港股百度股市通），由 tools/pe_pb.py 经 akshare 写入。驾驶舱顶部显示 |\n| `pb` | 市净率。同上，市场口径的最新市净率 |\n| `pe_pb_date` | 市盈率/市净率日期。上面两个数对应的交易日 |\n| `shares` | 股本（亿股）。估值用的普通股股数 |\n| `as_of` | 估值截至日。资产负债重估取这一天的资产负债表。价值算到这一天，再按门槛滚到今天 |\n| `value_layer` | 主估值层。以哪一层作结论（每股价值、隐含回报）。另两层做交叉检验。可选值为资产价值、盈利能力价值、含增长价值 |\n| `layer_reason` | 主估值层依据。为什么选这一层 |\n| `av_basis` | 资产价值口径。第一层怎么估（全公司）：调整后净资产＝资产负债重估里经营资产与经营负债的重估合计。重建成本＝下面填的重建成本。不适用＝资产说明不了价值。可选值为调整后净资产、重建成本、不适用 |\n| `repro_cost` | 重建成本（亿元）。资产价值口径为“重建成本”时用：今天重建同等竞争地位（全公司经营）要花多少 |\n\n多对多关联\n\n- 订阅的宏观数据 → 指标定义（`vi_lnk_company_macro_metrics`）\n\n### 信息来源 `vi_source_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `title` | 标题 |\n| `publisher` | 发布方 |\n| `publish_date` | 发布日期 |\n| `url` | 链接 |\n| `verify_status` | 核验状态。可选值为已读原文、数值已核对、待核验、仅定位入口 |\n| `summary` | 内容摘要 |\n| `notes` | 备注。可记录口径说明、数据局限、采集渠道或其他补充备注 |\n| `company_id` | 公司。关联公司。留空表示通用来源（如方法论、宏观数据） |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `classification` | 分类。按资料用途选择一个分类。可选值为财报、行情、公司公告、业绩交流、监管文件、行业资料、外部研究 |\n| `code` | 编号。系统分配的永久编号，例如 `01698.HK-S001` 或 `GLOBAL-S001`。 |\n\n### 事项 `vi_event_base`（8 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 事项。短名称，不带数字，如“喜马拉雅收购” |\n| `status` | 跟踪状态。可选值为跟踪中、已结束 |\n| `occurred_at` | 发生时间。发生或持续的时间，如 2026、2018—2025 |\n| `summary` | 简介。三五句讲清来龙去脉、关键条款和现状。细节看下面的各个侧面 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 定性事实 `vi_fact_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `title` | 侧面。短名称，说明是事项的哪个侧面，如“交易对价与商誉” |\n| `category` | 类别。可选值为宏观、经营、财务、治理与监管 |\n| `statement` | 陈述。写清这个侧面发生了什么、关键数字与出处 |\n| `occurred_at` | 发生时间。支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025） |\n| `verify_status` | 核验状态。可选值为已核验、待核验、建议值待核验 |\n| `notes` | 备注 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `source_id` | 数据来源。关联信息来源 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `event_id` | 所属事项。关联事项。这条事实是哪个事项的一个侧面。零散的一次性事实可以留空 |\n| `code` | 编号。系统分配的永久编号，例如 `01698.HK-F001`。 |\n\n### 业务划分 `vi_business_base`（12 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 业务编号。编号：业务范围唯一编号（如 B1、E1、S4） |\n| `name` | 业务名称 |\n| `boundary` | 业务边界 |\n| `asset_boundary` | 经营资产与投入边界 |\n| `sort` | 排序 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `capital_basis` | 口径。企业＝利息前利润，有息负债在资产负债桥里扣。股权＝利息后利润，有息负债在资产负债重估里归为经营负债（银行、保险、地产开发等借钱就是生意本身）。可选值为企业、股权 |\n| `research_market` | 竞争市场。填写后纳入商业模式和产业与竞争的业务切换 |\n| `competition_summary` | 竞争格局概述。简述集中度、竞争烈度或价格战，放在产业与竞争的横向区 |\n\n多对多关联\n\n- 竞争格局依据事实 → 定性事实（`vi_lnk_business_competition_facts`）\n- 竞争格局依据指标 → 指标定义（`vi_lnk_business_competition_metrics`）\n\n### 商业模式拆解 `vi_biz_model_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。按要素顺序使用 B1—B5 |\n| `element` | 要素。五项投研要素，按 B1—B5 顺序。可选值为客户与产品价值、获客、交付与留存、收入与盈利公式、成本结构与单位经济学、资本投入与现金循环 |\n| `title` | 要点 |\n| `content` | 说明 |\n| `trend` | 经营跟踪重点。写口径锚点和经营观察项。下行风险事件写到风险分析 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。留空＝集团整体或共性。业务与本记录必须属于同一公司 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_biz_model_facts`）\n- 依据指标 → 指标定义（`vi_lnk_biz_model_basis_metrics`）\n\n### 纵向产业链 `vi_value_chain_base`（16 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。外部参与方编号，如 V2 |\n| `position` | 环节。仅记录外部参与方：上游供给、渠道与流量、下游客户、互补方、监管。可选值为上游供给、渠道与流量、下游客户、互补方、监管 |\n| `participant` | 参与者 |\n| `role` | 提供或购买什么 |\n| `power` | 议价力。强、中、弱。可选值为强、中、弱 |\n| `effect` | 对公司。可选值为有利、中性、不利 |\n| `trend` | 趋势。可选值为增强、稳定、减弱 |\n| `profit_share` | 利润池或成本占比。如 版权成本约占收入 45%—55% |\n| `analysis` | 分析 |\n| `counter` | 反面证据 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。按当前业务过滤 |\n| `source_id` | 数据来源。关联信息来源 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_value_chain_facts`）\n- 依据指标 → 指标定义（`vi_lnk_value_chain_basis_metrics`）\n\n### 竞争对手 `vi_competitor_base`（22 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 对手 |\n| `ticker` | 证券代码。未上市留空 |\n| `relation` | 关系。标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司。可选值为直接竞争、替代品、潜在进入者、标杆对标 |\n| `segment` | 竞争领域 |\n| `scale_label` | 规模指标。如 月活 |\n| `scale_value` | 规模数值 |\n| `scale_unit` | 规模单位 |\n| `paying_rate` | 付费率或渗透率 |\n| `price_point` | 价格。如 会员 8 元/月 |\n| `gross_margin` | 毛利率 |\n| `growth` | 收入或用户增速 |\n| `as_of` | 截至 |\n| `strategy` | 打法 |\n| `vs_us` | 相对本公司的强项与弱项 |\n| `threat` | 威胁程度。可选值为高、中、低 |\n| `trend` | 势头。可选值为上升、稳定、下降 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `source_id` | 数据来源。关联信息来源 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `business_id` | 所属业务。关联业务划分。不同业务可引用同一对手档案 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_competitor_facts`）\n\n### 竞争壁垒 `vi_moat_base`（22 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 M1 |\n| `title` | 壁垒 |\n| `moat_type` | 类型。可选值为成本优势、品牌与定价权、转换成本、网络效应、规模经济、牌照与资源、工艺与组织、数据与算法、生态与渠道 |\n| `verdict` | 判定。可选值为真实壁垒、局部优势、伪壁垒、待验证 |\n| `strength` | 强度。可选值为强、中、弱、无 |\n| `trend` | 趋势。可选值为增强、稳定、削弱 |\n| `mechanism` | 机制。为什么能带来超额回报 |\n| `financial_link` | 财务体现。体现在哪个指标：更高 ROIC 或毛利率、更高留存、更低获客成本、更稳定的现金流 |\n| `evidence` | 证据 |\n| `counter` | 反证 |\n| `replication` | 复制难度。竞争者复制需要多少时间、资本、组织能力和客户验证 |\n| `threats` | 削弱因素。新技术、监管、竞争者行为 |\n| `check_metric` | 自动检查·指标。从历史年度取值。留空表示不做自动检查。可选值为业务量、单价、营业收入、归母净利润、派息率、财务费用、业务量同比、单价同比、营业收入同比、财务费用同比、毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA |\n| `check_op` | 自动检查·条件。可选值为<、<=、>、>= |\n| `check_threshold` | 自动检查·阈值。比率类填小数：-0.03 表示 -3% |\n| `check_years` | 自动检查·连续年数。最近连续几年都满足条件才算触发 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `review_conditions` | 检验条件。下一步要核对的证据及改变壁垒判定的条件 |\n| `business_id` | 所属业务。关联业务划分。留空＝集团级共性壁垒。填写时必须属于同一公司 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_moat_facts`）\n- 依据指标 → 指标定义（`vi_lnk_moat_basis_metrics`）\n\n### 风险分析 `vi_risk_base`（18 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 R1 |\n| `title` | 风险。写成会发生的不利事件，如“连续枯水：年发电量两年以上低于 2,700 亿千瓦时” |\n| `category` | 类别。可选值为行业与竞争、技术与替代、经营与执行、财务与资产质量、政策与监管、治理与资本配置、宏观与环境、估值与市场 |\n| `mechanism` | 传导路径。从事件到收入、利润、现金、估值的路径 |\n| `probability` | 可能性。未来三年内发生的可能性。可选值为高、中、低 |\n| `impact` | 冲击。发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内。可选值为高、中、低 |\n| `horizon` | 时间窗口。可选值为1 年内、1—3 年、3 年以上 |\n| `trend` | 趋势。可选值为上升、稳定、下降 |\n| `impact_estimate` | 影响测算。能量化的写数：对利润、现金或每股价值的影响 |\n| `mitigants` | 缓冲因素。什么能限制损失 |\n| `treatment` | 估值处理。这项风险在估值里怎么体现。未计入的要在影响测算里说明为什么。可选值为已计入估值输入、体现在主估值层或门槛、未计入估值 |\n| `early_warning` | 预警信号。看什么、到什么程度算预警。能用数据看的，把指标关联到“预警指标”。没有指标的定性事项写成“持续跟踪：…” |\n| `response` | 触发后应对。复核哪个风险判断或假设依据、要不要改参数（研究预警，不是交易指令） |\n| `status` | 状态。可选值为监控中、已部分发生、已发生、已缓解、已解除 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 估值对应的假设依据 → 假设依据（`vi_lnk_risk_judgments`）\n- 预警指标 → 指标定义（`vi_lnk_risk_metrics`）\n- 依据事实 → 定性事实（`vi_lnk_risk_facts`）\n\n### 价投适配度 `vi_fit_score_base`（9 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `dimension` | 维度。可选值为长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性 |\n| `score` | 评分（0—5） |\n| `rationale` | 理由与证据 |\n| `counter` | 反证 |\n| `sort` | 排序 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 假设依据 `vi_judgment_base`（14 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号。如 J-Q |\n| `title` | 判断主题 |\n| `fact_layer` | 事实层。需要观察到什么事实 |\n| `judgment` | 判断 |\n| `transmission` | 数学传导。参数变化如何传到利润、现金和估值 |\n| `parameter` | 影响参数 |\n| `change_threshold` | 修改门槛 |\n| `no_change_condition` | 不改模型的情况 |\n| `counter_evidence` | 反证或替代解释 |\n| `status` | 状态。可选值为研究规则、已形成建议、已采纳、已否决 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_judgment_facts`）\n- 依据指标 → 指标定义（`vi_lnk_judgment_basis_metrics`）\n- 依据壁垒 → 竞争壁垒（`vi_lnk_judgment_moats`）\n- 跟踪指标 → 指标定义（`vi_lnk_judgment_metrics`）\n\n### 财务报表 `vi_fin_stmt_base`（14 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `period` | 报告期。如 2025Q3。Q4 即年报口径 |\n| `period_end` | 期末日期 |\n| `stmt` | 报表。可选值为资产负债表、利润表、现金流量表 |\n| `item` | 科目。规范化后的报表科目名，用于跨期串联 |\n| `seq` | 行次。科目在报表内的顺序 |\n| `amount` | 数值。一般金额按亿元，每股数据按元/股 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `currency` | 列报币种。ISO 币种代码，如 CNY、USD、HKD |\n| `unit` | 单位。数值实际使用的单位，如 亿元、元/股。空表示待核对 |\n| `doc_id` | 信息来源。关联 `vi_source_base` 的报表出处。 |\n| `notes` | 备注。重点记录科目名称变更、措辞归并（如原报英文科目名）或分类调整等情况 |\n\n### 指标定义 `vi_metric_base`（16 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 指标代码。稳定的英文代码，如 600900.SH.PRICE |\n| `name` | 指标名称 |\n| `unit` | 单位。利率类直接存百分数值，如 1.65 表示 1.65% |\n| `category` | 类别。宏观包括行情、汇率和利率等。业务驱动选经营（合同额、合约销售额仍是业务）。收入/利润/现金及分部财务选财务。可选值为宏观、经营、财务 |\n| `source_name` | 取数说明。指标的取数渠道、口径或脚本说明。每期具体文档出处挂在逐期数据的「数据来源」上 |\n| `frequency` | 频率 |\n| `valid_min` | 合理下限。超出范围的观察标记为无效，不参与计算 |\n| `valid_max` | 合理上限 |\n| `notes` | 说明。指标口径、计算逻辑或变更说明。财务指标不直接引用 vi_fin_stmt_base（按期展开且复合比率无单行），而是通过本表 formula 定义指标名片，新财报入库后自动重算，供商业模式、壁垒、假设等上层统一引用 |\n| `company_id` | 所属公司。关联公司。留空＝宏观数据：不属于任何公司，各公司按需使用 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `source_kind` | 来源方式。报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数。可选值为自动采集、公司披露、年报、手工整理、报表计算 |\n| `display_basis` | 展示口径。最新值与趋势按这个口径取。每期数据自己的口径记在「数据」上。逐期数据的时点或时期类型须与展示口径一致。可选值为时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度 |\n| `formula` | 报表公式。报表计算的指标填：科目相加减，如“应收账款 + 合同资产”。比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致 |\n\n### 逐期数据 `vi_observation_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `obs_date` | 对应日期。精确到日：时期指标填这段时期的最后一天（2026Q2 → 2026-06-30）。时点指标填观察当天（股价、水位为交易日，期末余额为期末日） |\n| `value` | 数值 |\n| `metric_id` | 指标。关联指标定义 |\n| `raw_capture_id` | 原始采集记录。关联原始采集记录。自动采集写入的观察会关联原始响应（采集时间见原始采集记录） |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `period` | 统计时间。时期指标写这段时期：2026Q2（第二季度）、2026H1（上半年）、2025（全年）、2026M07（7 月）。时点指标写时点所在的报告期：2026Q2＝二季度末、2026M07＝7 月末。日度数据可留空，以对应日期为准 |\n| `summary` | 说明。可记录单期数据的口径、来源细节或补充备注 |\n| `doc_id` | 数据来源。关联信息来源。公司披露和历史补数关联数据来源 |\n| `basis` | 口径。这一期数值覆盖的范围。时点指标只能用“时点”（某一天的值或期末余额）。时期指标用其余几种：单季、半年累计、前三季度累计、全年、年初至今累计（月度简报用）、滚动四季度（最近四个季度合计）。可选值为时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度 |\n\n### 资产负债重估 `vi_bs_item_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `category` | 类别。经营资产、经营负债进第一层的经营资本。现金与投资、参照估值（不自己建模、按市价交易价账面计的业务或资产）、有息负债、其他索取权进资产负债桥。经营资产、现金与投资、参照估值计正，其余计负。股权口径的公司把有息负债归为经营负债。可选值为经营资产、经营负债、现金与投资、参照估值、有息负债、其他索取权 |\n| `line_item` | 报表科目。与「财务报表」资产负债表的科目名完全一致。留空＝报表外的研究项目 |\n| `name` | 项目。显示名称。留空＝报表科目 |\n| `haircut` | 折价。对账面打的折扣：对外投资的持有折价与处置税费。商誉不计入资产价值填 100% |\n| `adjustment` | 调整额（亿元）。在“账面×(1−折价)”之上加减，与本行方向一致（负债行填正数＝负债更多）。研究项目的金额填这里 |\n| `basis` | 依据。为什么这样归类、调整。金额推导写清 |\n| `sort` | 排序 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_bs_item_judgments`）\n\n### 调整后利润表 `vi_epv_base`（15 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `sort` | 排序 |\n| `name` | 项目 |\n| `section` | 段落。收入相加、成本费用相减得报表经营利润。税前调整、税后调整按方向加减。所得税、少数股东按比率。不计入＝只作对照（如利息收入、投资收益，它们在资产负债桥里单独计价）。可选值为收入、成本费用、税前调整、所得税、税后调整、少数股东、不计入 |\n| `direction` | 方向。税前调整、税后调整用：加回还是扣除。可选值为加、减 |\n| `formula` | 报表公式。历年数从「财务报表」按公式算：科目相加减，如“营运支出”“购建固定资产 + 购建无形资产及其他资产”。同名科目在多张报表时写“现金流量表：科目”。留空＝没有历史数（研究调整） |\n| `method` | 取值方式。正常化值怎么取：金额＝填数（亿元）。占收入比例＝比例×正常化收入。最新年度、滚动四季度＝报表公式的最近一年或最近四个季度。历史平均＝起止年份的平均金额。历史平均占收入＝起止年份占收入比例的平均×正常化收入（周期业务的正常化）。比率＝所得税、少数股东的比率。可选值为金额、占收入比例、最新年度、滚动四季度、历史平均、历史平均占收入、比率 |\n| `value` | 数值。金额（亿元）或比例、比率（小数） |\n| `from_year` | 起始年。历史平均用 |\n| `to_year` | 结束年。历史平均用 |\n| `note` | 说明 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `business_id` | 业务。关联业务划分 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_epv_judgments`）\n\n### 增长 `vi_growth_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `growth` | 增长率。优势期内每年的增长 |\n| `ronic` | 新增投资回报率。为增长新投入资本的税后回报。增长率不为 0 时必填 |\n| `adv_years` | 优势年限。超额回报还能持续几年，之后增长不再创造价值。留空＝永续（要求增长率低于门槛） |\n| `note` | 说明 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `business_id` | 业务。关联业务划分 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `revenue_plan` | 分项收入预测。各收入行的两段增速与集团预测参数（JSON） |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_growth_judgments`）\n\n### 待办清单 `vi_issue_base`（11 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `code` | 编号 |\n| `title` | 待办。写成要做的一件事或要补的一个缺口，不写成对公司的判断 |\n| `severity` | 级别。关键＝影响估值结论。一般＝影响局部数字。策略＝等你拍板的交易纪律。数据源＝待接通或待补齐的数据。可选值为关键、一般、策略、数据源 |\n| `impact` | 影响范围 |\n| `done_condition` | 完成条件 |\n| `status` | 状态。可选值为待处理、处理中、已解决、不处理 |\n| `progress` | 进展 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 变更日志 `vi_change_log_base`（12 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `change_date` | 日期 |\n| `title` | 变更 |\n| `target` | 对象 |\n| `old_value` | 旧值 |\n| `new_value` | 新值 |\n| `reason` | 理由 |\n| `basis` | 依据 |\n| `verification` | 验证 |\n| `company_id` | 公司。关联公司。这条记录属于哪家公司 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 统一设置 `vi_setting_base`（6 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 设置。固定为“全局” |\n| `hurdle` | 投资回报率要求（门槛）。自己的机会成本：低于它的回报不值得买 |\n| `note` | 说明。为什么定这个数、什么时候改 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 采集配置 `vi_collector_base`（13 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `name` | 名称 |\n| `url` | 采集地址 |\n| `parser` | 解析器。tencent_quote＝腾讯行情（A 股、港股）。tencent_fx＝腾讯外汇行情。chinabond_curve＝中债收益率曲线。cjh_reservoir＝长江水文网水情。sina_future＝新浪期货行情。可选值为tencent_quote、tencent_fx、chinabond_curve、cjh_reservoir、sina_future |\n| `parser_param` | 解析参数。腾讯：股票代码如 sh600900、hk01698。腾讯外汇：货币对如 whHKDCNY。中债：期限如 10年。水文：站码:字段，如 60106980:z（z＝水位）。新浪期货：合约如 SP0（纸浆连续） |\n| `enabled` | 启用 |\n| `max_lag_days` | 允许观察滞后（天） |\n| `last_selfcheck` | 最近自检 |\n| `selfcheck_result` | 自检结果 |\n| `notes` | 说明 |\n| `metric_id` | 写入指标。关联指标定义 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n\n### 采集运行 `vi_collect_run_base`（7 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `label` | 运行。例如：手动｜2026-10-21 23:50 |\n| `trigger_source` | 发起方式。可选值为手动、定时 |\n| `status` | 状态。可选值为排队、运行中、完成 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `company_id` | 公司。关联公司。只采这家公司和通用指标（利率、汇率等）的数据源。留空＝全部公司。驾驶舱的按钮会自动填上 |\n\n### 原始采集记录 `vi_raw_capture_base`（10 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `id` | 记录主键 |\n| `run_label` | 运行标识 |\n| `collected_at` | 采集时间 |\n| `status` | 处理状态。可选值为采集中、待入库、抓取失败、已入库、重复未入库、校验失败 |\n| `raw_response` | 原始响应 |\n| `collector_id` | 采集配置。关联采集配置 |\n| `created_at` | 创建时间 |\n| `updated_at` | 最后修改时间 |\n| `fetch_result` | 抓取结果（原文）。采集工作流写入：HTTP 状态码，或连接错误原文 |\n| `run_id` | 采集运行。关联采集运行 |\n\n## 系统辅助表的字段\n\n### vi_analysis_legacy_archive `vi_analysis_legacy_archive`（3 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `collection` | collection |\n| `record_id` | record_id |\n| `snapshot` | snapshot |\n\n### 定性事实编号计数 `vi_fact_number_counter`（2 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `prefix` | 编号前缀，计数表的主键 |\n| `last_value` | 此编号前缀已分配到的序号 |\n\n### 信息来源编号计数 `vi_source_number_counter`（2 个字段）\n\n| 字段 | 用途 |\n|---|---|\n| `prefix` | 编号前缀，计数表的主键 |\n| `last_value` | 此编号前缀已分配到的序号 |\n\n## 简化建议\n\n### 哪些表值得复核\n\n- **最适合合并的是两张后台编号计数表。** 它们的行结构相同，可共用一张按编号类型和公司前缀计数的表。合并前应迁移两套现有计数，保留各自的 F、S 编号空间，并验证并发分配及删除记录后的序号行为。这项合并只少一张系统表。\n- **业务基础表暂未发现可以直接删除的表。** 事项和定性事实承担主题聚合及逐条举证，指标定义和逐期数据分别保存序列口径及历史值。采集运行保存整轮运行信息，原始采集记录保存每个采集项的响应并为逐期数据提供溯源。这三组都需要保留各自的一对多关系。\n\n### 哪些字段值得复核\n\n- **`vi_company_base.is_default` 可优先退役。** 五家公司的驾驶舱各有独立入口。旧标记仍出现在公司表单和界面视图中，应先清理这些引用，再考虑删列。\n- **保留 `vi_raw_capture_base.run_label`。** 这个字段记录单次采集项的标识，`vi_collect_run_base.label` 记录整轮运行；已有原始记录也可能缺少 `run_id`。目前两个字段各自有实际用途。\n\n## 数字和估值怎么流\n\n- **指标**。三大报表原值经指标公式进入 `vi_series`。按同一指标、统计期间及口径录入的值优先于公式值。时期指标如收入支持单季、累计、全年和滚动口径，时点指标如股价、现金使用时点口径。\n- **资产价值**。报表余额提供账面起点。经营资产及负债的重估形成第一层价值，现金与投资、有息负债和其他索取权等进入资产负债桥。\n- **盈利与增长**。调整后利润表用报表公式取历年数，正常化后得到可持续收益 E。E 除以门槛得到盈利能力价值。增长层再读取增长率、新增投资回报率和优势年限。企业口径用息前收益，资产负债桥扣有息负债；股权口径用息后收益。\n- **股权价值及检查**。各层价值通过资产负债桥折成股权价值，再按股本得出每股价值。视图 `vi_gw_unit` 汇总业务，`vi_gw_value` 汇总公司，`vi_check` 给出质量检查。具体公式见「框架与后台 / 模型公式」。\n"
                   }
                 ]
               }

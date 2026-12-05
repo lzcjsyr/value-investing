@@ -1276,7 +1276,8 @@ WITH m AS (
       WHERE g.company_id = m.company_id AND (g.revenue_plan IS NOT NULL OR coalesce(g.growth, 0) > 0) AND g.ronic > m.h
         AND NOT EXISTS (SELECT 1 FROM vi_lnk_growth_judgments gj
                           JOIN vi_lnk_judgment_moats jm ON jm.judgment_id = gj.judgment_id
-                          JOIN vi_moat_base mo ON mo.id = jm.moat_id AND mo.company_id = g.company_id AND mo.verdict = '真实壁垒'
+                          JOIN vi_moat_base mo ON mo.id = jm.moat_id AND mo.company_id = g.company_id
+                            AND (mo.business_id IS NULL OR mo.business_id = g.business_id) AND mo.verdict = '真实壁垒'
                           JOIN vi_moat_calc mc ON mc.id = mo.id
                          WHERE gj.growth_id = g.id AND mc.check_result NOT LIKE '已触发%')) AS ronic_unbacked,
     (SELECT count(*) FROM vi_epv_base e WHERE e.company_id = m.company_id AND e.section <> '不计入'
@@ -1352,9 +1353,9 @@ FROM g CROSS JOIN LATERAL (VALUES
   (23, 'G03', '永续增长低于门槛', CASE WHEN bad_g IS NULL THEN '通过' ELSE '阻断' END,
       coalesce('优势年限留空（永续增长）但增长率不低于门槛 ' || vi_pct(h, 1) || '：' || bad_g, '永续增长的业务，增长率都低于门槛 ' || vi_pct(h, 1))),
   (24, 'G04', '超额回报有壁垒支撑', CASE WHEN ronic_unbacked IS NULL THEN '通过' ELSE '提示' END,
-      CASE WHEN n_ronic_high = 0 THEN '没有高于门槛的新增投资回报：增长不创造价值（保守默认）'
-           ELSE coalesce('新增投资回报率高于门槛，但依据未关联通过当前证据复核的真实壁垒：' || ronic_unbacked,
-                         n_ronic_high || ' 块业务的新增投资回报高于门槛，依据已关联当前判定为真实且未触发检查的壁垒') END),
+      CASE WHEN n_ronic_high = 0 THEN '暂无采用高于门槛 RONIC 的增长假设'
+           ELSE coalesce('新增投资回报率高于门槛，但依据未关联合格的同业务或集团级真实壁垒：' || ronic_unbacked,
+                         n_ronic_high || ' 块业务的新增投资回报高于门槛，依据已关联同业务或集团级真实壁垒，且未触发证伪') END),
   (25, 'G05', '每个数都有依据', CASE WHEN n_input_nojudg = 0 AND bs_nojudg IS NULL THEN '通过' ELSE '阻断' END,
       concat_ws('；', CASE WHEN n_input_nojudg > 0 THEN n_input_nojudg || ' 行调整后利润表或增长没有关联假设依据' END,
                 '有折价或调整额但没有关联假设依据：' || bs_nojudg)

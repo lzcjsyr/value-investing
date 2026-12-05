@@ -16,6 +16,7 @@ import json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'framework'))
+import analysis_seed
 import data_layer_seed
 DATA = HERE / 'data'
 CODE = '01810.HK'
@@ -25,13 +26,6 @@ SHARES = 257.0944              # 亿股：6 月末已发行 257.8537 亿股，�
 PRICE_METRIC, FX_METRIC = '01810.HK.PRICE', 'HKDCNY'   # 港元兑人民币归宏观数据项目（macro/），这里只引用
 
 
-COMPETITIVE_ROLES = {'替代品': '替代品威胁', '潜在进入者': '新进入者威胁', '同业竞争': '行业内竞争'}
-
-
-def canvas_content(content, metric):
-    if metric and metric.strip() not in content:
-        return content + '\n\n关键数字：' + metric.strip()
-    return content
 
 
 def lit(v):
@@ -739,7 +733,7 @@ CHAIN = [
      '电池约占整车成本三成（行业估计）', 'SU7/YU7 电池宁德时代占比曾达八成左右，供应集中；正在引入第二供应商。', '电池价格过去两年下降，供应商议价力被行业价格战削弱。', [F_EV_EXP], []),
     ('V5', '渠道与流量', '自有新零售（小米之家、小米商城）、电商平台、境外运营商与分销', '把产品卖到消费者手里', '买方议价能力', '中', '中性', '稳定',
      '销售费用率约 7%', '自有渠道降低对平台的依赖，也承担了门店成本；境外仍依赖运营商与分销商。', '门店扩张过快会拖累费用率（2025 年四季度生态费用率 17.4%）。', [F_RETAIL, F_ECO_OPEX], []),
-    ('V6', '下游客户', '大众与中高端消费者、家庭用户', '手机、IoT、汽车、互联网服务', '买方议价能力', '中', '不利', '稳定',
+    ('V6', '下游客户', '手机和 IoT 消费者及家庭用户', '手机、IoT 与互联网服务', '买方议价能力', '中', '不利', '稳定',
      '—', '手机换机周期长、转换成本低，价格敏感；家居设备接进米家后转换成本高；国补退坡后需求回落（IoT 二季度 −19%）。', '高端用户更看重体验，价格敏感度低。', [F_IOT], []),
     ('V7', '互补方', '谷歌（境外安卓与谷歌服务）、应用开发者、广告主', '系统服务、内容与广告预算', '不适用', '中', '中性', '稳定',
      '境外互联网收入 126 亿元（2025 年）', '境外变现依赖谷歌框架下的预装与分成；国内依靠自有应用商店、浏览器与广告。', '谷歌政策或监管变化会影响境外收入。', [F_AD], []),
@@ -750,8 +744,14 @@ CHAIN = [
      '同行上半年毛利率 9.5%—23%', '国内乘用车需求疲软（二季度零售 −22%），价格战；新势力里只有零跑、小鹏规模接近或超过小米。', '小米品牌与保值率领先（YU7 一年保值率 82.8%）。', [F_PEER_EV, F_LEAP, F_LI], ['比亚迪', '理想汽车', '零跑汽车', '鸿蒙智行（赛力斯等）']),
     ('V10', '替代品', 'AI 原生入口：字节、阿里、苹果与华为的 AI 助手', '以对话与智能体替代应用分发', '替代品威胁', '中', '不利', '增强',
      '—', '若用户通过 AI 助手完成任务，应用商店、浏览器、预装等互联网变现入口会被绕开；小米的应对是自研 MiMo 与系统级 Agent。', '系统级权限是手机厂商的优势，第三方 AI 难以完全绕开。', [F_AI, F_NET], ['苹果', '华为']),
-    ('V11', '监管', '国补与以旧换新、购置税、印度税务外汇、数据与智驾法规', '需求刺激与经营约束', '不适用', '中', '不利', '稳定',
-     '—', '国补 2025 年上半年拉动 IoT 与手机，退坡后回落；购置税减免减半压低汽车 ASP；印度约 35 亿元资金被冻结。', '政策也可能再次刺激消费。', [F_IOT, F_INDIA], []),
+    ('V11', '监管', '消费品国补、以旧换新与境外监管', '需求补贴与境外经营约束', None, '中', '不利', '稳定',
+     '—', '国补拉动手机与 IoT 需求，退坡后回落；印度税务与外汇调查限制当地资金使用。', '补贴范围可能随政策调整。', [F_IOT, F_INDIA], []),
+    ('V13', '下游客户', '智能电动车消费者', '采购轿车、SUV 等新能源车及相关服务', None, '中', '中性', '稳定',
+     '—', '按价格带与使用场景比较替代选择，跟踪订单与交付转化。', '性能、品牌及智能体验会改变同价位车型的可替代性。', [F_EV25, F_EV_Q2], []),
+    ('V14', '渠道与流量', '汽车门店、线上入口与交付网络', '咨询、试驾、下单及交付', None, None, None, None,
+     '—', '自有门店和线上入口承担获客，区域交付能力影响订单转化。', '扩店效果取决于区域密度和实际交付规模。', [F_RETAIL], []),
+    ('V15', '监管', '新能源车购置税、数据与智驾法规', '购车成本及合规要求', None, None, None, None,
+     '—', '购置税政策影响终端成交价和需求，数据与智驾法规约束功能交付。', '政策影响随车型、地区与交付时点变化。', [], []),
 ]
 
 COMPETITORS = [
@@ -876,19 +876,10 @@ FIT = [
 
 
 def business():
-    ins('biz_model', [dict(company_id=Raw(CO), code=b[0], element=b[1], title=b[2], content=canvas_content(b[3], b[4]), trend=b[5]) for b in BIZ])
-    link('biz_model', 'facts', 'fact', [(b[0], f) for b in BIZ for f in b[6]], 'code', 'title')
-    ins('value_chain', [dict(company_id=Raw(CO), code=v[0], position=None if v[1] in COMPETITIVE_ROLES else v[1], participant=v[2], role=v[3], force=COMPETITIVE_ROLES.get(v[1], v[4]), power=v[5], effect=v[6],
-                             trend=v[7], profit_share=v[8], analysis=v[9], counter=v[10]) for v in CHAIN])
-    link('value_chain', 'facts', 'fact', [(v[0], f) for v in CHAIN for f in v[11]], 'code', 'title')
-    ins('competitor', [dict(company_id=Raw(CO), name=c[0], ticker=c[1], relation=c[2], segment=c[3], scale_label=c[4], scale_value=c[5],
-                            scale_unit=c[6], paying_rate=c[7], price_point=c[8], gross_margin=c[9], growth=c[10], as_of=c[11], strategy=c[12],
-                            vs_us=c[13], threat=c[14], trend=c[15], source_id=src(c[16])) for c in COMPETITORS])
-    link('competitor', 'facts', 'fact', [(c[0], f) for c in COMPETITORS for f in c[17]], 'name', 'title')
-    link('value_chain', 'competitors', 'competitor', [(v[0], c) for v in CHAIN for c in v[12]], 'code', 'name')
+    OUT.extend(analysis_seed.statements(CODE, CO, lit, BIZ, CHAIN, COMPETITORS))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
-    ins('moat', [dict(company_id=Raw(CO), **{k: m.get(k) for k in keys}) for m in MOATS])
+    ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
     ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
 
@@ -1337,6 +1328,7 @@ if __name__ == '__main__':
     OUT.extend(data_layer_seed.track_statements(CO, HERE / 'data' / 'track.json'))   # 跟踪脚本的快照（汽车、手机同业毛利率；track.py）
     OUT.append((HERE / 'research_20261105.sql').read_text())   # 研究增强：同业对比、待办（放在跟踪数据之后）
     OUT.append((HERE / 'facts_events_20261105.sql').read_text())   # 定性事实精简，按“事项 → 侧面”组织（放最后）
+    OUT.extend(analysis_seed.metric_statements(CODE, CO, lit))
     OUT.append('COMMIT;')
     (HERE / 'seed.sql').write_text('\n\n'.join(OUT) + '\n')
     print('seed.sql written,', sum(s.count('\n') for s in OUT), 'lines')

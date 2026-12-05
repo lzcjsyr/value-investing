@@ -10,10 +10,11 @@ import { RichAnalysisText } from './rich-analysis-text.js';
 import { analysisLink, type AnalysisPageTitle } from './reference-links.js';
 
 const appendsByCollection = {
+  vi_business: [],
   vi_biz_model: ['facts', 'basis_metrics'],
-  vi_value_chain: ['facts', 'basis_metrics', 'competitors'],
-  vi_competitor: ['facts', 'source', 'value_chains'],
-  vi_moat: ['facts', 'basis_metrics', 'judgments'],
+  vi_value_chain: ['facts', 'basis_metrics', 'source'],
+  vi_competitor: ['facts', 'source'],
+  vi_moat: ['facts', 'basis_metrics', 'judgments', 'business'],
   vi_risk: ['judgments', 'metrics', 'facts'],
   vi_judgment: ['facts', 'basis_metrics', 'metrics', 'moats', 'risks', 'bs_items', 'epvs', 'growths'],
 };

@@ -8,9 +8,8 @@ import { QuickEdit, relationRows, useAnalysisRows, useOverviewFocus } from './an
 import { RichAnalysisText } from './rich-analysis-text.js';
 
 const sections = [
-  { id: 'value', title: '客户与价值', subtitle: '为谁创造什么价值', elements: ['客户细分', '价值主张', '客户关系'] },
-  { id: 'delivery', title: '交付与资源', subtitle: '如何交付与支撑', elements: ['渠道通路', '核心资源', '关键业务', '重要合作'] },
-  { id: 'economics', title: '收入与成本', subtitle: '钱怎么来与怎么花', elements: ['收入来源', '成本结构'] },
+  { id: 'operations', title: '客户与运营', elements: ['客户与产品价值', '获客、交付与留存'] },
+  { id: 'economics', title: '经济引擎', elements: ['收入与盈利公式', '成本结构与单位经济学', '资本投入与现金循环'] },
 ] as const;
 
 type Tone = 'value' | 'delivery' | 'income' | 'cost';
@@ -19,16 +18,15 @@ type StreamLine = { name: string; description: string };
 const str = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const idStr = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 
-function elementTone(element: string): Tone {
-  if (element === '收入来源') return 'income';
-  if (element === '成本结构') return 'cost';
-  if (['客户细分', '价值主张', '客户关系'].includes(element)) return 'value';
-  return 'delivery';
-}
+const tones: Record<string, Tone> = {
+  客户与产品价值: 'value',
+  '获客、交付与留存': 'delivery',
+  收入与盈利公式: 'income',
+  成本结构与单位经济学: 'cost',
+  资本投入与现金循环: 'cost',
+};
 
-function sectionTitleFor(element: string): string {
-  return sections.find((section) => (section.elements as readonly string[]).includes(element))?.title ?? '';
-}
+const elementTone = (element: string) => tones[element] ?? 'value';
 
 function parseStreams(content: string): StreamLine[] {
   return content
@@ -49,12 +47,11 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const detailElement = str((items.find((item) => item.element === selected)
-    ?? items.find((item) => item.element === '价值主张')
-    ?? items.find((item) => item.element === '收入来源')
+    ?? items.find((item) => item.element === '客户与产品价值')
+    ?? items.find((item) => item.element === '收入与盈利公式')
     ?? items[0]).element);
   const details = items.filter((item) => str(item.element) === detailElement);
   const detailTone = elementTone(detailElement);
-  const detailSection = sectionTitleFor(detailElement);
 
   const selectElement = (element: string, shouldScrollMobile = true) => {
     setSelected(element);
@@ -64,8 +61,8 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
   };
 
   return <div className='research-canvas-grid'>
-      <div className='research-canvas-elements' role='navigation' aria-label='商业模式九要素'>
-        {sections.map(({ id, title, subtitle, elements }) => {
+      <div className='research-canvas-elements' role='navigation' aria-label='商业模式五要素'>
+        {sections.map(({ id, title, elements }) => {
           const groupItems = elements.flatMap((element) => {
             const rows = items.filter((row) => row.element === element);
             return rows.length ? [{ element, rows }] : [];
@@ -73,9 +70,8 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
           if (groupItems.length === 0) return null;
           return <section className='research-canvas-group' key={id} data-zone={id}>
             <div className='research-canvas-group-head'>
-              <span className='research-canvas-zone-dot' data-tone={id === 'economics' ? 'income' : id} aria-hidden='true' />
+              <span className='research-canvas-zone-dot' data-tone={id === 'economics' ? 'income' : 'value'} aria-hidden='true' />
               <h3>{title}</h3>
-              <span className='research-canvas-group-sub'>{subtitle}</span>
             </div>
             <div className='research-canvas-group-list'>
               {groupItems.map(({ element, rows }) => {
@@ -110,7 +106,6 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
         <div className='research-canvas-detail-head'>
           <div className='research-canvas-detail-badges'>
             <span className='research-canvas-detail-pill' data-tone={detailTone}>{detailElement}</span>
-            {detailSection && <span className='research-canvas-detail-group'>{detailSection}</span>}
           </div>
         </div>
         {details.map((detail) => <CanvasEntry key={idStr(detail.id)} detail={detail} editBlock={editBlock} refresh={refresh} />)}
@@ -123,7 +118,7 @@ function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: 
   const trend = str(detail.trend);
   const metrics = relationRows(detail.basis_metrics);
   const facts = relationRows(detail.facts);
-  const incomeLines = detail.element === '收入来源' ? parseStreams(text) : [];
+  const incomeLines = detail.element === '收入与盈利公式' ? parseStreams(text) : [];
   return <div className='research-canvas-entry'>
     <div className='research-analysis-detail-heading'>
       <h3>{str(detail.title) || str(detail.element)}</h3>
@@ -143,21 +138,21 @@ function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: 
     {trend && <div className='research-canvas-observe'>
       <div className='research-canvas-observe-head'>
         <Eye size={14} aria-hidden='true' />
-        <h4>跟踪重点</h4>
+        <h4>经营跟踪重点</h4>
       </div>
       <p><RichAnalysisText text={trend} facts={facts} /></p>
     </div>}
     <MetricReferences values={metrics} />
     <FactReferences values={facts} />
     {!trend && !metrics.length && !facts.length && (
-      <p className='research-canvas-empty-hint'>暂未关联跟踪重点、依据事实或指标，可切至「明细（编辑）」补充。</p>
+      <p className='research-canvas-empty-hint'>暂未关联经营跟踪重点、依据事实或指标，可切至「明细（编辑）」补充。</p>
     )}
   </div>;
 }
 
 export function BusinessCanvas({ business, editBlock }: { business: ResearchBusiness; editBlock?: TableBlock }) {
   const { rows: items, error, refresh } = useAnalysisRows('vi_biz_model', { companyId: business.company_id, businessId: business.id });
-  const [selected, setSelected] = useState('价值主张');
+  const [selected, setSelected] = useState('客户与产品价值');
   const focus = useOverviewFocus();
   const linked = items?.find(focus.matches) ?? items?.find((item) => item.element === focus.focus);
   const selectElement = (element: string) => {

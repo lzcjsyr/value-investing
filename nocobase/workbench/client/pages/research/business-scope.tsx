@@ -19,6 +19,7 @@ export function useBusinessScope(config?: Page['businessAnalysis'], revision = 0
     let active = true;
     void list(api, 'vi_business', {
       filter: { company_id: { $eq: { companyCode } }, research_market: { $notEmpty: true } },
+      appends: ['competition_facts', 'competition_metrics'],
       sort: ['sort', 'id'],
       pageSize: 100,
     }).then(({ data }) => {

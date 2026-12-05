@@ -58,8 +58,8 @@ const xiaomiItems = [
   {
     id: 359,
     business_id: 35,
-    code: 'B2',
-    element: '价值主张',
+    code: 'B1',
+    element: '客户与产品价值',
     title: '硬件体验与跨设备协同',
     content: '手机靠价格、影像、性能和品牌分层竞争。',
     trend: '用复购、使用频率和实际变现检验协同。',
@@ -80,8 +80,8 @@ const xiaomiItems = [
   {
     id: 362,
     business_id: 35,
-    code: 'B5',
-    element: '收入来源',
+    code: 'B3',
+    element: '收入与盈利公式',
     title: '硬件销售与互联网变现',
     content: '智能手机：出货量 × 平均售价。\nIoT 与生活消费产品：按品类加总销售收入。',
     trend: '收入结构引用定量指标。',
@@ -93,8 +93,8 @@ const xiaomiItems = [
   {
     id: 395,
     business_id: 4,
-    code: 'B2',
-    element: '价值主张',
+    code: 'B1',
+    element: '客户与产品价值',
     title: '整车产品与智能体验',
     content: '整车性能、安全、设计和车内体验决定购车价值。',
     trend: '',
@@ -104,8 +104,8 @@ const xiaomiItems = [
   {
     id: 398,
     business_id: 4,
-    code: 'B5',
-    element: '收入来源',
+    code: 'B3',
+    element: '收入与盈利公式',
     title: '整车交付与相关服务',
     content: '新能源汽车：交付量 × 均价。\n售后服务：车辆使用周期产生。',
     trend: '对账时引用新能源汽车收入。',
@@ -164,20 +164,20 @@ describe('BusinessCanvas', () => {
     // Does not duplicate revenue streams in a separate top strip
     expect(screen.queryByRole('region', { name: '收入驱动' })).toBeNull();
 
-    // Selecting 收入来源 renders structured stream descriptions inside the detail panel (not hidden)
-    fireEvent.click(screen.getByRole('button', { name: /收入来源/ }));
+    // Selecting 收入与盈利公式 renders structured stream descriptions inside the detail panel (not hidden)
+    fireEvent.click(screen.getByRole('button', { name: /收入与盈利公式/ }));
     const detail = screen.getByRole('region', { name: '画布要素详情' });
     expect(within(detail).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
     expect(within(detail).getByText('出货量 × 平均售价。')).toBeTruthy();
     expect(within(detail).getByText('421.19 亿元')).toBeTruthy();
 
-    // Switching to 智能电动汽车 keeps 收入来源 selected for side-by-side comparison
+    // Switching to 智能电动汽车 keeps 收入与盈利公式 selected for side-by-side comparison
     fireEvent.click(screen.getByText('智能电动汽车'));
     await waitFor(() => expect(screen.getByRole('heading', { name: '智能电动汽车' })).toBeTruthy());
     const carDetail = screen.getByRole('region', { name: '画布要素详情' });
     expect(within(carDetail).getByRole('heading', { name: '整车交付与相关服务' })).toBeTruthy();
     expect(within(carDetail).getByText('104,199 辆')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: '产业链与五力' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '产业与竞争' })).toBeNull();
     expect(screen.getByText('?business=S4')).toBeTruthy();
     expect(sessionStorage.getItem('research-business:01810.HK')).toBe('S4');
   });
@@ -197,7 +197,7 @@ describe('BusinessCanvas', () => {
     });
 
     expect(screen.queryByText('业务')).toBeNull();
-    expect(screen.queryByRole('link', { name: '产业链与五力' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '产业与竞争' })).toBeNull();
   });
 
   it('shows all records for an element when an older server returns duplicates', async () => {
@@ -217,9 +217,9 @@ describe('BusinessCanvas', () => {
   });
 
 
-  it.each(['B5', '362', '收入来源'])('selects a canvas entry from focus %s and renders references within revenue and follow-up text', async (focus) => {
+  it.each(['B3', '362', '收入与盈利公式'])('selects a canvas entry from focus %s and renders references within revenue and follow-up text', async (focus) => {
     requestMock.mockResolvedValue({ data: [xiaomiItems[0], {
-      ...xiaomiItems[1], content: '智能手机：见 V1。\nAIoT：参见 B2。', trend: '跟踪 R2。',
+      ...xiaomiItems[1], content: '智能手机：见 V2。\nAIoT：参见 B1。', trend: '跟踪 R2。',
     }] });
     render(<MemoryRouter initialEntries={[`/research/7huo06w2xp0?focus=${encodeURIComponent(focus)}&business=E1`]}>
       <BusinessCanvas business={xiaomiBusinesses[0]} />
@@ -227,10 +227,10 @@ describe('BusinessCanvas', () => {
 
     const region = await screen.findByRole('region', { name: '画布要素详情' });
     expect(within(region).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
-    expect(within(region).getByRole('link', { name: 'V1' }).getAttribute('href')).toBe('/research/9bs71o36lbi?focus=V1&business=E1');
-    expect(within(region).getByRole('link', { name: 'B2' }).getAttribute('href')).toBe('/research/7huo06w2xp0?focus=B2&business=E1');
+    expect(within(region).getByRole('link', { name: 'V2' }).getAttribute('href')).toBe('/research/9bs71o36lbi?focus=V2&business=E1');
+    expect(within(region).getByRole('link', { name: 'B1' }).getAttribute('href')).toBe('/research/7huo06w2xp0?focus=B1&business=E1');
     expect(within(region).getByRole('link', { name: 'R2' }).getAttribute('href')).toBe('/research/tmik34w2yp2?focus=R2');
-    fireEvent.click(screen.getByRole('button', { name: /价值主张/ }));
+    fireEvent.click(screen.getByRole('button', { name: /客户与产品价值/ }));
     expect(within(region).getByRole('heading', { name: '硬件体验与跨设备协同' })).toBeTruthy();
   });
 

@@ -62,7 +62,7 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
       if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
       if (entry.collection === 'vi_business') purpose = '每块研究或建模采用的业务一行，统一定义边界和资本口径。填写竞争市场后，该业务出现在商业模式与产业链的业务选择器。';
       if (entry.collection === 'vi_biz_model') purpose = '按业务维护九项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
-      if (entry.collection === 'vi_value_chain') purpose = '按业务维护产业链节点。纯竞争角色可留空环节，由五力归类展示。';
+      if (entry.collection === 'vi_value_chain') purpose = '按业务维护外部参与方。环节必填，涵盖上游供给、渠道与流量、下游客户、互补方和监管。';
       if (entry.collection === 'vi_competitor') purpose = '维护当前业务的竞争对手。概览可展开节点关联的对手，查看规模、毛利、增速和相对强弱。';
       if (entry.collection === 'vi_judgment') purpose = '维护从事实依据到估值参数的完整决策链。概览可按状态筛选，并跳转到所引用的壁垒、风险和证据。';
       if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';

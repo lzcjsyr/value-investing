@@ -14,6 +14,7 @@ import analysis   # 商业模式分析，按业务键写入
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'framework'))
+import analysis_seed
 import data_layer_seed   # 关注（假设依据、风险关联的指标）与数据底稿补充
 DATA = HERE / 'data'
 CO = 1  # 公司 id
@@ -96,6 +97,7 @@ END LOOP; END $$;''')
     OUT.extend(data_layer_seed.track_statements(str(CO), DATA / 'track.json'))   # 跟踪脚本的快照（四家水电同口径对比；track.py）
     OUT.append((HERE / 'research_20261105.sql').read_text())   # 研究增强：同业对比、三季报核对、待办（放在跟踪数据之后）
     OUT.append((HERE / 'facts_events_20261105.sql').read_text())   # 定性事实精简，按“事项 → 侧面”组织（放最后）
+    OUT.extend(analysis_seed.metric_statements('600900.SH', str(CO), lit))
     OUT.append('COMMIT;')
     (HERE / 'seed.sql').write_text('\n\n'.join(OUT) + '\n')
     print('seed.sql written,', sum(s.count('\n') for s in OUT), 'lines')
