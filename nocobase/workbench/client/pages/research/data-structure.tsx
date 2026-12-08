@@ -71,6 +71,19 @@ function InlineRichText({
 
 type ViewTab = 'tables' | 'mapping' | 'flow' | 'review';
 
+const TYPE_CATEGORIES: [RegExp, string][] = [
+  [/^(单行文本|多行文本|文本|链接)$/, 'text'],
+  [/^(数字|比率|整数|年份)$/, 'number'],
+  [/^(日期|日期时间)$/, 'time'],
+  [/^(布尔值|单选)$/, 'enum'],
+  [/^关联$/, 'relation'],
+  [/^JSON$/, 'json'],
+];
+
+function typeCategory(dataType: string): string {
+  return TYPE_CATEGORIES.find(([pattern]) => pattern.test(dataType))?.[1] ?? 'text';
+}
+
 export function DataStructureView({ content }: { content: string }) {
   const parsed = useMemo(() => parseDataStructure(content), [content]);
   if (!parsed) {
@@ -127,6 +140,8 @@ function DataStructureContent({ parsed }: { parsed: ParsedDataStructure }) {
             field.description,
             field.relationTitle ?? '',
             field.options.join(' '),
+            field.dataType,
+            field.required ? '必填' : '',
           ]
             .join(' ')
             .toLowerCase();
@@ -247,7 +262,7 @@ function DataStructureContent({ parsed }: { parsed: ParsedDataStructure }) {
             <Input
               allowClear
               prefix={<SearchOutlined />}
-              placeholder='搜索表名、字段名、中文名称或可选值（如 vi_fact、classification、门槛）'
+              placeholder='搜索表名、字段名、中文名称、可选值、类型或必填（如 vi_fact、classification、布尔值、必填）'
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className='research-ds-search'
@@ -393,6 +408,7 @@ function DataStructureContent({ parsed }: { parsed: ParsedDataStructure }) {
                         <tr>
                           <th style={{ width: '13rem' }}>字段名</th>
                           <th style={{ width: '9.5rem' }}>名称</th>
+                          <th style={{ width: '8.5rem' }}>类型</th>
                           <th>说明与约束</th>
                         </tr>
                       </thead>
@@ -419,6 +435,20 @@ function DataStructureContent({ parsed }: { parsed: ParsedDataStructure }) {
                                 </div>
                               </td>
                               <td className='research-ds-col-label'>{field.label}</td>
+                              <td className='research-ds-col-type'>
+                                <div className='research-ds-type-wrap'>
+                                  {field.dataType ? (
+                                    <span className={`research-ds-type is-${typeCategory(field.dataType)}`}>
+                                      {field.dataType}
+                                    </span>
+                                  ) : (
+                                    <span className='research-ds-empty-desc'>—</span>
+                                  )}
+                                  {field.required && field.kind !== 'pk' && (
+                                    <span className='research-ds-required'>必填</span>
+                                  )}
+                                </div>
+                              </td>
                               <td className='research-ds-col-desc'>
                                 <div className='research-ds-desc-body'>
                                   {field.relationTitle && (

@@ -90,8 +90,68 @@ CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, bus
 CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
   ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
-  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
-ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
-  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
+  CHECK (element IS NOT NULL AND element IN ('产品价值','获客交付','盈利公式','成本结构','资本循环'));
+-- Both analysis maps belong to a business. The scoped self-FK also guards parent edits.
+ALTER TABLE vi_value_chain_base
+  ALTER COLUMN company_id SET NOT NULL,
+  ALTER COLUMN business_id SET NOT NULL,
+  ALTER COLUMN position SET NOT NULL,
+  ADD CONSTRAINT vi_value_chain_position_check
+    CHECK (position IS NOT NULL AND position IN ('上游','下游','监管','互补方')),
+  ADD CONSTRAINT vi_value_chain_trend_check CHECK (trend IS NULL OR trend IN ('向好','稳定','承压')),
+  ADD CONSTRAINT vi_value_chain_no_self_parent CHECK (parent_id IS NULL OR parent_id <> id),
+  ADD CONSTRAINT vi_value_chain_scope_id_uniq UNIQUE (company_id, business_id, id),
+  ADD CONSTRAINT vi_value_chain_parent_fk FOREIGN KEY (company_id, business_id, parent_id)
+    REFERENCES vi_value_chain_base (company_id, business_id, id) ON DELETE SET NULL (parent_id);
+CREATE INDEX vi_value_chain_parent_idx ON vi_value_chain_base (parent_id);
+
+CREATE OR REPLACE FUNCTION vi_value_chain_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  ancestor vi_value_chain_base%ROWTYPE;
+  next_id bigint;
+  visited bigint[] := ARRAY[NEW.id];
+BEGIN
+  IF btrim(NEW.profit_share, E' \t\r\n　') IN ('', '—', '-') THEN
+    NEW.profit_share := NULL;
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF ROW(NEW.company_id, NEW.business_id, NEW.position, NEW.parent_id)
+       IS NOT DISTINCT FROM ROW(OLD.company_id, OLD.business_id, OLD.position, OLD.parent_id) THEN
+      RETURN NEW;
+    END IF;
+    IF NEW.position IS DISTINCT FROM OLD.position AND EXISTS (
+      SELECT 1 FROM vi_value_chain_base
+      WHERE parent_id = NEW.id AND position IN ('上游','下游') AND position <> NEW.position
+    ) THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点与交易方向不一致';
+    END IF;
+  END IF;
+
+  next_id := NEW.parent_id;
+  WHILE next_id IS NOT NULL LOOP
+    IF next_id = ANY(visited) THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点不能形成循环';
+    END IF;
+    -- Lock ancestors through commit so concurrent edge writes cannot create a cycle.
+    SELECT * INTO ancestor FROM vi_value_chain_base WHERE id = next_id FOR NO KEY UPDATE;
+    IF NOT FOUND OR ROW(ancestor.company_id, ancestor.business_id)
+        IS DISTINCT FROM ROW(NEW.company_id, NEW.business_id) THEN
+      RAISE EXCEPTION USING ERRCODE = '23503', MESSAGE = '产业链衔接节点必须属于同一公司与业务';
+    END IF;
+    IF next_id = NEW.parent_id AND NEW.position IN ('上游','下游') AND ancestor.position <> NEW.position THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点与交易方向不一致';
+    END IF;
+    visited := array_append(visited, next_id);
+    next_id := ancestor.parent_id;
+  END LOOP;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER vi_value_chain_parent_guard BEFORE INSERT OR UPDATE ON vi_value_chain_base
+  FOR EACH ROW EXECUTE FUNCTION vi_value_chain_parent_guard();
+
+ALTER TABLE vi_competitor_base
+  ALTER COLUMN company_id SET NOT NULL,
+  ALTER COLUMN business_id SET NOT NULL,
+  ALTER COLUMN relation SET NOT NULL;
 ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
   CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));

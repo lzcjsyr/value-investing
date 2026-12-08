@@ -1,4 +1,4 @@
-"""正文编号引用体检：商业模式、风险、假设依据等正文里写的编号（B3、V2、M1、R2、J-WC、Q11……），
+"""正文编号引用体检：商业模式、风险、假设依据等正文里写的编号（B3、M1、R2、J-WC、Q11……），
 是否在这家公司的对应表里存在。只读在线库，不改任何数据。
 
   python3 tools/ref_audit.py            全部公司
@@ -7,17 +7,18 @@
 “每个观点只写一处”靠编号互相引用；编号改了、删了，正文里的引用不会自动更新，用这个脚本找断链。
 结构化关联（多对多）不在这里查，它们由外键保证。
 """
+import json
 import pathlib, re, subprocess, sys
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # 编号前缀 → (表, 编号列)
-TARGETS = {'B': ('biz_model', 'code'), 'V': ('value_chain', 'code'), 'M': ('moat', 'code'),
+TARGETS = {'B': ('biz_model', 'code'), 'M': ('moat', 'code'),
            'R': ('risk', 'code'), 'J': ('judgment', 'code'), 'Q': ('issue', 'code')}
 # 被扫描的正文列（表 → 列）
 TEXT = {
-    'biz_model': ['title', 'content', 'metric', 'trend'],
-    'value_chain': ['role', 'analysis', 'counter', 'profit_share'],
+    'biz_model': ['title', 'content', 'trend'],
+    'value_chain': ['analysis', 'counter', 'profit_share'],
     'competitor': ['strategy', 'vs_us'],
     'moat': ['mechanism', 'financial_link', 'evidence', 'counter', 'replication', 'threats'],
     'risk': ['mechanism', 'impact_estimate', 'mitigants', 'early_warning', 'response'],
@@ -25,13 +26,13 @@ TEXT = {
     'judgment': ['fact_layer', 'judgment', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence'],
 }
 # J-XXX 的假设依据编号；其余是“字母＋数字”。前后不能紧挨字母数字（避免 B2B、5G、M2 芯片型号之类误报时仍可人工判断）
-PAT = re.compile(r'(?<![A-Za-z0-9-])(J-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*|[BVMTRQ]\d{1,2})(?![A-Za-z0-9])')
-SEP = '\x1f'
+PAT = re.compile(r'(?<![A-Za-z0-9-])(J-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*|[BMRQ]\d{1,2})(?![A-Za-z0-9])')
 
 
 def psql(sql):
-    p = subprocess.run([str(ROOT / 'psql.sh'), '-At', '-F', SEP, '-c', sql], capture_output=True, text=True, check=True)
-    return [line.split(SEP) for line in p.stdout.splitlines() if line]
+    p = subprocess.run([str(ROOT / 'psql.sh'), '-At', '-c', f'SELECT row_to_json(x) FROM ({sql}) x'],
+                       capture_output=True, text=True, check=True)
+    return [list(json.loads(line).values()) for line in p.stdout.splitlines() if line]
 
 
 def main(only=None):
@@ -46,9 +47,9 @@ def main(only=None):
                 have[t].add(v)
         broken = defaultdict(set)       # 编号 → 出现在哪些行
         for t, cols in TEXT.items():
-            label = 'name' if t == 'competitor' else 'dimension' if t == 'fit_score' else 'code'
-            for row in psql(f"SELECT {label}, {', '.join(f'coalesce({c}, {chr(39)}{chr(39)})' for c in cols)} FROM vi_{t}_base WHERE company_id = {cid}"):
-                key, text = row[0], ' '.join(row[1:])
+            label = {'competitor': 'name', 'fit_score': 'dimension', 'value_chain': 'participant'}.get(t, 'code')
+            for row in psql(f"SELECT {label}, {', '.join(cols)} FROM vi_{t}_base WHERE company_id = {cid}"):
+                key, text = row[0], ' '.join(value for value in row[1:] if value)
                 for ref in set(PAT.findall(text)):
                     tbl = TARGETS['J' if ref.startswith('J-') else ref[0]][0]
                     if ref not in have[tbl]:

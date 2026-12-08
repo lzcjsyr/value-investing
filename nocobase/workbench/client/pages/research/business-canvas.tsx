@@ -1,16 +1,20 @@
-import { Alert, Empty, Skeleton } from 'antd';
+import { Alert, Skeleton } from 'antd';
 import { Eye } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { failure, type Row, type TableBlock } from './model.js';
+import { useLocation } from 'react-router';
+import { catalog, failure, type Row, type TableBlock } from './model.js';
 import type { ResearchBusiness } from './business-scope.js';
 import { FactReferences, MetricReferences } from './evidence-references.js';
 import { QuickEdit, relationRows, useAnalysisRows, useOverviewFocus } from './analysis-overview.js';
+import { RecordDialog } from './record-table.js';
 import { RichAnalysisText } from './rich-analysis-text.js';
 
 const sections = [
-  { id: 'operations', title: '客户与运营', elements: ['客户与产品价值', '获客、交付与留存'] },
-  { id: 'economics', title: '经济引擎', elements: ['收入与盈利公式', '成本结构与单位经济学', '资本投入与现金循环'] },
+  { id: 'operations', title: '客户与运营', elements: ['产品价值', '获客交付'] },
+  { id: 'economics', title: '经济引擎', elements: ['盈利公式', '成本结构', '资本循环'] },
 ] as const;
+
+const fallbackSection = { id: 'other', title: '其他要素', elements: [] as string[] };
 
 type Tone = 'value' | 'delivery' | 'income' | 'cost';
 type StreamLine = { name: string; description: string };
@@ -19,23 +23,24 @@ const str = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const idStr = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 
 const tones: Record<string, Tone> = {
-  客户与产品价值: 'value',
-  '获客、交付与留存': 'delivery',
-  收入与盈利公式: 'income',
-  成本结构与单位经济学: 'cost',
-  资本投入与现金循环: 'cost',
-};
-
-const shortLabels: Record<string, string> = {
-  客户与产品价值: '产品价值',
-  '获客、交付与留存': '获客交付',
-  收入与盈利公式: '盈利公式',
-  成本结构与单位经济学: '成本结构',
-  资本投入与现金循环: '资本循环',
+  产品价值: 'value',
+  获客交付: 'delivery',
+  盈利公式: 'income',
+  成本结构: 'cost',
+  资本循环: 'cost',
 };
 
 const elementTone = (element: string) => tones[element] ?? 'value';
-const elementShortLabel = (element: string) => shortLabels[element] ?? element;
+
+// 单一真相源：标准要素顺序与编号均来自 catalog（上游为 framework/spec.py 的 CANVAS）
+const elementOptions = catalog.vi_biz_model?.fields?.element?.options ?? [];
+const standardElements = elementOptions.map((option) => String(option.value));
+const trendTitle = catalog.vi_biz_model?.fields?.trend?.title ?? '经营跟踪重点';
+
+const defaultCode = (element: string) => {
+  const index = elementOptions.findIndex((option) => String(option.value) === element);
+  return index >= 0 ? `B${index + 1}` : '';
+};
 
 function parseStreams(content: string): StreamLine[] {
   return content
@@ -55,10 +60,31 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
   items: Row[]; selected: string; setSelected: (element: string) => void; editBlock?: TableBlock; refresh: () => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
-  const detailElement = str((items.find((item) => item.element === selected)
-    ?? items.find((item) => item.element === '客户与产品价值')
-    ?? items.find((item) => item.element === '收入与盈利公式')
-    ?? items[0]).element);
+  const { pathname } = useLocation();
+  const [adding, setAdding] = useState(false);
+
+  const groups = useMemo(() => {
+    const known = new Set<string>(sections.flatMap(({ elements }) => elements));
+    const ordered = [...new Set([
+      ...(standardElements.length ? standardElements : [...known]),
+      ...items.map((item) => str(item.element)).filter(Boolean),
+    ])];
+    const grouped = sections.map((section) => ({
+      ...section,
+      elements: ordered.filter((element) => (section.elements as readonly string[]).includes(element)),
+    }));
+    const extra = ordered.filter((element) => !known.has(element));
+    return [...grouped, ...(extra.length ? [{ ...fallbackSection, elements: extra }] : [])];
+  }, [items]);
+
+  const orderedElements = useMemo(() => groups.flatMap(({ elements }) => elements), [groups]);
+
+  const detailElement = useMemo(() => {
+    if (selected && orderedElements.includes(selected)) return selected;
+    return orderedElements.find((element) => items.some((item) => str(item.element) === element))
+      ?? orderedElements[0] ?? '';
+  }, [items, orderedElements, selected]);
+
   const details = items.filter((item) => str(item.element) === detailElement);
   const detailTone = elementTone(detailElement);
 
@@ -71,19 +97,14 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
 
   return <div className='research-canvas-grid'>
       <div className='research-canvas-elements' role='navigation' aria-label='商业模式五要素'>
-        {sections.map(({ id, title, elements }) => {
-          const groupItems = elements.flatMap((element) => {
-            const rows = items.filter((row) => row.element === element);
-            return rows.length ? [{ element, rows }] : [];
-          });
-          if (groupItems.length === 0) return null;
-          return <section className='research-canvas-group' key={id} data-zone={id}>
+        {groups.map(({ id, title, elements }) => <section className='research-canvas-group' key={id} data-zone={id}>
             <div className='research-canvas-group-head'>
               <span className='research-canvas-zone-dot' data-tone={id === 'economics' ? 'income' : 'value'} aria-hidden='true' />
               <h3>{title}</h3>
             </div>
             <div className='research-canvas-group-list'>
-              {groupItems.map(({ element, rows }) => {
+              {elements.map((element) => {
+                const rows = items.filter((row) => str(row.element) === element);
                 const factCount = new Set(rows.flatMap((row) => relationRows(row.facts).map(({ id }) => id))).size;
                 const metricCount = new Set(rows.flatMap((row) => relationRows(row.basis_metrics).map(({ id }) => id))).size;
                 const tone = elementTone(element);
@@ -91,21 +112,22 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
                   factCount > 0 ? `${factCount} 事实` : '',
                   metricCount > 0 ? `${metricCount} 指标` : '',
                 ].filter(Boolean);
+                const rowTitle = rows.map((item) => str(item.title)).filter(Boolean).join(' · ');
                 return <button type='button' key={element} className='research-canvas-row'
                   data-tone={tone}
+                  data-empty={rows.length ? undefined : 'true'}
                   aria-pressed={detailElement === element}
                   aria-controls='research-canvas-detail'
                   onClick={() => selectElement(element)}>
-                  <span className='research-canvas-tag' data-tone={tone} title={element}>{elementShortLabel(element)}</span>
-                  <strong className='research-canvas-row-title'>{rows.map((item) => str(item.title)).filter(Boolean).join(' · ') || element}</strong>
+                  <span className='research-canvas-tag' data-tone={tone} title={element}>{element}</span>
+                  <strong className='research-canvas-row-title'>{rowTitle || (rows.length ? element : '待补充')}</strong>
                   {metaParts.length > 0 && <span className='research-canvas-row-meta'>
                     <span className='research-canvas-row-counts'>{metaParts.join(' · ')}</span>
                   </span>}
                 </button>;
               })}
             </div>
-          </section>;
-        })}
+          </section>)}
       </div>
 
       <section ref={panelRef} className='research-canvas-detail' id='research-canvas-detail'
@@ -115,8 +137,19 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
             <span className='research-canvas-detail-pill' data-tone={detailTone}>{detailElement}</span>
           </div>
         </div>
-        {details.map((detail) => <CanvasEntry key={idStr(detail.id)} detail={detail} editBlock={editBlock} refresh={refresh} />)}
+        {details.length > 0
+          ? details.map((detail) => <CanvasEntry key={idStr(detail.id)} detail={detail} editBlock={editBlock} refresh={refresh} />)
+          : <div className='research-canvas-entry'>
+              <p className='research-canvas-empty-hint'>该要素尚未录入，可在此直接补充。</p>
+              {editBlock?.actions.add && <button type='button' className='research-canvas-add'
+                onClick={() => setAdding(true)}>补充此要素</button>}
+            </div>}
       </section>
+      {adding && editBlock && <RecordDialog block={editBlock}
+        dialog={{ mode: 'add', row: { element: detailElement, code: defaultCode(detailElement) } }}
+        currentPageId={pathname.split('/').filter(Boolean).at(-1) ?? ''}
+        onClose={() => setAdding(false)}
+        onSaved={() => { setAdding(false); refresh(); }} />}
     </div>;
 }
 
@@ -125,7 +158,8 @@ function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: 
   const trend = str(detail.trend);
   const metrics = relationRows(detail.basis_metrics);
   const facts = relationRows(detail.facts);
-  const incomeLines = detail.element === '收入与盈利公式' ? parseStreams(text) : [];
+  const streamLines = parseStreams(text);
+  const structured = streamLines.length > 1 && streamLines.every((line) => line.name !== '');
   return <div className='research-canvas-entry'>
     <div className='research-analysis-detail-heading'>
       <h3>{str(detail.title) || str(detail.element)}</h3>
@@ -134,9 +168,9 @@ function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: 
         <QuickEdit block={editBlock} row={detail} onSaved={refresh} />
       </div>
     </div>
-    {incomeLines.length > 1 ? <div className='research-canvas-detail-streams'>
-      {incomeLines.map((stream, index) => (
-        <div className='research-canvas-detail-stream' key={index}>
+    {structured ? <div className='research-canvas-detail-streams'>
+      {streamLines.map((stream) => (
+        <div className='research-canvas-detail-stream' key={`${stream.name}：${stream.description}`}>
           {stream.name && <strong><RichAnalysisText text={stream.name} facts={facts} /></strong>}
           <span><RichAnalysisText text={stream.description} facts={facts} /></span>
         </div>
@@ -145,21 +179,21 @@ function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: 
     {trend && <div className='research-canvas-observe'>
       <div className='research-canvas-observe-head'>
         <Eye size={14} aria-hidden='true' />
-        <h4>经营跟踪重点</h4>
+        <h4>{trendTitle}</h4>
       </div>
       <p><RichAnalysisText text={trend} facts={facts} /></p>
     </div>}
     <MetricReferences values={metrics} />
     <FactReferences values={facts} />
     {!trend && !metrics.length && !facts.length && (
-      <p className='research-canvas-empty-hint'>暂未关联经营跟踪重点、依据事实或指标，可切至「明细（编辑）」补充。</p>
+      <p className='research-canvas-empty-hint'>暂未关联{trendTitle}、依据事实或指标，可点击右上角「编辑」补充。</p>
     )}
   </div>;
 }
 
 export function BusinessCanvas({ business, editBlock }: { business: ResearchBusiness; editBlock?: TableBlock }) {
   const { rows: items, error, refresh } = useAnalysisRows('vi_biz_model', { companyId: business.company_id, businessId: business.id });
-  const [selected, setSelected] = useState('客户与产品价值');
+  const [selected, setSelected] = useState('');
   const focus = useOverviewFocus();
   const linked = items?.find(focus.matches) ?? items?.find((item) => item.element === focus.focus);
   const selectElement = (element: string) => {
@@ -184,7 +218,6 @@ export function BusinessCanvas({ business, editBlock }: { business: ResearchBusi
 
   if (error) return <Alert type='error' showIcon message='商业模式画布读取失败' description={failure(error)} />;
   if (!items) return <Skeleton active paragraph={{ rows: 8 }} />;
-  if (!items.length) return <Empty description='可在明细中添加该业务的画布要素' />;
 
   const boundary = str(business.boundary);
 

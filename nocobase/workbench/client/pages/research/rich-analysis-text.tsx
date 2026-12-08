@@ -5,14 +5,13 @@ import { analysisLink, factReferenceLink, type AnalysisPageTitle } from './refer
 
 const destinations: Record<string, AnalysisPageTitle> = {
   B: '商业模式',
-  V: '产业与竞争',
   M: '竞争壁垒',
   R: '风险分析',
   J: '假设依据',
 };
 
 // Consume URLs whole before looking for codes, including in a URL's query string.
-const references = /(?:https?:\/\/|www\.)[^\s<>"'，。；、！？（）【】《》]+|(?<![A-Za-z0-9_./-])([BMRVJ]\d{1,2}|J-[A-Z0-9]+(?:-[A-Z0-9]+)*|(?:[A-Z]{2,6}|[0-9A-Z]+\.[A-Z]+)-F\d+|F\d{2,3})(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])/gi;
+const references = /(?:https?:\/\/|www\.)[^\s<>"'，。；、！？（）【】《》]+|(?<![A-Za-z0-9_./-])([BMRJ]\d{1,2}|J-[A-Z0-9]+(?:-[A-Z0-9]+)*|(?:[A-Z]{2,6}|[0-9A-Z]+\.[A-Z]+)-F\d+|F\d{2,3})(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])/gi;
 
 function isMoneySupply(text: string, offset: number, code: string) {
   if (code !== 'M1' && code !== 'M2') return false;

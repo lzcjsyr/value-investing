@@ -111,4 +111,78 @@ BEGIN
   IF check_status = '阻断' THEN RAISE EXCEPTION 'G07 should accept debt classified as operating liabilities'; END IF;
 END $$;
 
+DO $$
+DECLARE
+  company bigint;
+  business bigint;
+  other_business bigint;
+  foreign_company bigint;
+  foreign_business bigint;
+  a bigint;
+  b bigint;
+  c bigint;
+  next_business bigint;
+  next_company bigint;
+  downstream bigint;
+  rule bigint;
+  test record;
+BEGIN
+  SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='002078.SZ' AND s.code='B1';
+  SELECT c.id, s.id INTO STRICT foreign_company, foreign_business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='01810.HK' AND s.code='E1';
+  INSERT INTO vi_business_base (company_id, code, name)
+  VALUES (company, 'TEST-CHAIN', '产业链边界测试') RETURNING id INTO other_business;
+
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (company,business,'上游','测试 A') RETURNING id INTO a;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (company,business,'上游','测试 B') RETURNING id INTO b;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (company,business,'上游','测试 C') RETURNING id INTO c;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (company,other_business,'上游','跨业务测试') RETURNING id INTO next_business;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (foreign_company,foreign_business,'上游','跨公司测试') RETURNING id INTO next_company;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
+  VALUES (company,business,'下游','跨方向测试') RETURNING id INTO downstream;
+  INSERT INTO vi_value_chain (company_id,business_id,position,participant,parent_id)
+  VALUES (company,business,'监管','规则测试',a) RETURNING id INTO rule;
+
+  UPDATE vi_value_chain SET parent_id=a, profit_share=' — ' WHERE id=b;
+  IF EXISTS (SELECT 1 FROM vi_value_chain WHERE id=b AND profit_share IS NOT NULL) THEN
+    RAISE EXCEPTION '关键量级空白占位符应归一为 NULL';
+  END IF;
+  UPDATE vi_value_chain SET parent_id=b WHERE id=c;
+  FOR test IN
+    SELECT * FROM (VALUES
+      ('拒绝自指', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',a,a), '23514'),
+      ('拒绝二节点成环', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',b,a), '23514'),
+      ('拒绝三节点成环', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',c,a), '23514'),
+      ('拒绝跨业务', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',next_business,a), '23503'),
+      ('拒绝跨公司', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',next_company,a), '23503'),
+      ('拒绝跨交易方向', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',downstream,a), '23514'),
+      ('拒绝改父节点方向使子节点跨方向', format('UPDATE vi_value_chain SET position=''下游'' WHERE id=%s',a), '23514'),
+      ('拒绝非法方向', format('UPDATE vi_value_chain SET position=''内部'' WHERE id=%s',downstream), '23514'),
+      ('拒绝非法变化方向', format('UPDATE vi_value_chain SET trend=''增强'' WHERE id=%s',a), '23514')
+    ) AS cases(label, sql, state)
+  LOOP
+    BEGIN
+      EXECUTE test.sql;
+    EXCEPTION WHEN foreign_key_violation OR check_violation THEN
+      IF SQLSTATE <> test.state THEN RAISE; END IF;
+      RAISE NOTICE '%（%）', test.label, SQLERRM;
+      CONTINUE;
+    END;
+    RAISE EXCEPTION '产业链写入校验失败：%',test.label;
+  END LOOP;
+
+  DELETE FROM vi_value_chain WHERE id = a;
+  IF EXISTS (SELECT 1 FROM vi_value_chain WHERE id IN (b,rule) AND parent_id IS NOT NULL)
+    OR NOT EXISTS (SELECT 1 FROM vi_value_chain WHERE id=c AND parent_id=b) THEN
+    RAISE EXCEPTION '删除父节点应解除直接衔接，并保留后续分支';
+  END IF;
+  RAISE NOTICE '监管可挂接交易节点；删除父节点后直接衔接置空，后续分支保留';
+END $$;
+
 ROLLBACK;

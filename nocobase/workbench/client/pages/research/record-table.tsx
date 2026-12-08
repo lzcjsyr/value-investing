@@ -1,7 +1,7 @@
 import { useApiClient, type ApiClient } from '@nocobase/app-client';
 import { useTranslation } from '@nocobase/i18n/client';
 import { Alert, Button, Card, Checkbox, Descriptions, Form, Input, InputNumber, Modal, Segmented, Select, Space, Table, Tag, type TableColumnsType } from 'antd';
-import { Check, Copy } from 'lucide-react';
+import { Check, CircleHelp, Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { ScriptBlock } from './blocks.js';
@@ -81,9 +81,13 @@ function companyCode(scope?: Row): string | undefined {
   return undefined;
 }
 
-function RelationSelect({ api, field, owner, value, onChange, id }: {
-  api: ApiClient; field: Field; owner: unknown; value?: unknown; onChange?: (value: unknown) => void; id?: string;
-}) {
+type InputFieldProps = {
+  api: ApiClient; field: Field; owner: unknown; businessId?: unknown; recordId?: unknown;
+  parentPosition?: '上游' | '下游';
+  value?: unknown; onChange?: (value: unknown) => void; id?: string;
+};
+
+function RelationSelect({ api, field, owner, businessId, recordId, parentPosition, value, onChange, id }: InputFieldProps) {
   const relation = field.relation!;
   const target = catalog[relation.target];
   const [options, setOptions] = useState<EnumOption[]>([]);
@@ -97,6 +101,15 @@ function RelationSelect({ api, field, owner, value, onChange, id }: {
         conditions.push(relation.target === 'vi_metric'
           ? { $or: [{ company_id: owner }, { company_id: null }] }
           : { company_id: owner });
+      }
+      if (relation.target === 'vi_value_chain') {
+        if (businessId == null) {
+          setOptions([]);
+          return;
+        }
+        conditions.push({ business_id: businessId });
+        if (recordId != null) conditions.push({ id: { $ne: recordId } });
+        if (parentPosition) conditions.push({ position: parentPosition });
       }
       const label = relation.label;
       if (search.trim() && target.fields[label] && !target.fields[label].relation) {
@@ -131,14 +144,14 @@ function RelationSelect({ api, field, owner, value, onChange, id }: {
           setOptions((previous) => {
             const merge = new Map(previous.map((item) => [item.value, item]));
             for (const item of fetched) merge.set(item.value, item);
-            return search.trim() ? fetched : [...merge.values()];
+            return search.trim() || relation.target === 'vi_value_chain' ? fetched : [...merge.values()];
           });
           setError(undefined);
         })
         .catch((error: unknown) => { if (active) setError(error); });
     }, search ? 200 : 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [api, owner, relation, search, target]);
+  }, [api, businessId, owner, parentPosition, recordId, relation, search, target]);
 
   const values = Array.isArray(value) ? value : value == null ? [] : [value];
   const missing = values.filter((item) => !options.some((option) => option.value === item));
@@ -157,10 +170,9 @@ function RelationSelect({ api, field, owner, value, onChange, id }: {
   />;
 }
 
-function InputField({ api, field, owner, value, onChange, id }: {
-  api: ApiClient; field: Field; owner: unknown; value?: unknown; onChange?: (value: unknown) => void; id?: string;
-}) {
-  if (field.relation) return <RelationSelect {...{ api, field, owner, value, onChange, id }} />;
+function InputField(props: InputFieldProps) {
+  const { field, value, onChange, id } = props;
+  if (field.relation) return <RelationSelect {...props} />;
   if (field.options?.length) {
     const { options, commonOptions } = field;
     const choices = commonOptions ? [
@@ -245,7 +257,7 @@ function FactDetail({ row, names }: { row: Row; names: string[] }) {
 }
 
 export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose, onSaved }: {
-  block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; currentPageId: string; onClose: () => void; onSaved: () => void;
+  block: TableBlock; dialog: Dialog; detailNote?: NonNullable<ReturnType<typeof tableNote>>['detail']; currentPageId: string; onClose: () => void; onSaved: (id?: number) => void;
 }) {
   const api = useApiClient();
   const { t } = useTranslation();
@@ -264,6 +276,10 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
     });
   const row = useMemo(() => dialog.row ?? {}, [dialog.row]);
   const owner = Form.useWatch('company', form) ?? row.company_id ?? block.createValues?.company_id;
+  const businessId = Form.useWatch('business', form) ?? row.business_id ?? block.createValues?.business_id;
+  const watchedPosition: unknown = Form.useWatch('position', form);
+  const position = watchedPosition ?? (form.isFieldTouched('position') ? undefined : row.position);
+  const isChain = block.collection === 'vi_value_chain';
   useEffect(() => {
     if (dialog.mode !== 'add') return;
     const code = companyCode(block.scope);
@@ -276,10 +292,29 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
     }
   }, [api, block.scope, dialog.mode, form, names.join(',')]);
 
+  // 商业模式新增：选择要素后自动带出 B1—B5，仅当编号为空或仍为上次自动值时更新，避免覆盖用户手写编号
+  const elementOptions = useMemo(() => collection.fields.element?.options ?? [], [collection.fields.element?.options]);
+  const hasCodeField = names.includes('code');
+  const watchedElement: unknown = Form.useWatch('element', form);
+  const initialElementIndex = elementOptions.findIndex((option) => String(option.value) === row.element);
+  const initialAutoCode = initialElementIndex >= 0 && row.code === `B${initialElementIndex + 1}` ? `B${initialElementIndex + 1}` : undefined;
+  const autoCodeRef = useRef<string | undefined>(initialAutoCode);
+  useEffect(() => {
+    if (dialog.mode !== 'add' || block.collection !== 'vi_biz_model' || !hasCodeField) return;
+    const index = elementOptions.findIndex((option) => String(option.value) === watchedElement);
+    if (index < 0) return;
+    const nextCode = `B${index + 1}`;
+    const current: unknown = form.getFieldValue('code');
+    if (current == null || current === '' || current === autoCodeRef.current) {
+      form.setFieldValue('code', nextCode);
+      autoCodeRef.current = nextCode;
+    }
+  }, [block.collection, dialog.mode, elementOptions, form, hasCodeField, watchedElement]);
+
   const initialValues = Object.fromEntries(names.map((name) => {
     const field = collection.fields[name];
     const rel = field.relation;
-    if (rel?.type === 'belongsTo') return [name, row[rel.foreignKey]];
+    if (rel?.type === 'belongsTo') return [name, row[rel.foreignKey] ?? block.createValues?.[rel.foreignKey]];
     if (rel?.type === 'belongsToMany') return [name, Array.isArray(row[name]) ? (row[name] as Row[]).map((item) => item.id) : undefined];
     return [name, dialog.mode === 'add' ? row[name] ?? field.defaultValue : row[name]];
   }));
@@ -308,9 +343,9 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
           values.company_id = data[0].id;
         }
       }
-      await save(api, block.collection, dialog.mode === 'add' ? { ...values, ...block.createValues } : values,
+      const saved = await save(api, block.collection, dialog.mode === 'add' ? { ...values, ...block.createValues } : values,
         dialog.mode === 'edit' ? row.id : undefined);
-      onSaved();
+      onSaved(saved?.data?.id);
     } catch (error) {
       if (!error || typeof error !== 'object' || !('errorFields' in error)) setError(error);
     } finally {
@@ -335,15 +370,26 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
           ? <CopyCodeBadge code={block.collection === 'vi_metric' ? metricDisplayCode(row) : row[name]} />
           : valueLabel(groupedValue(block, name, row[name]), collection.fields[name], true, currentPageId),
       }))} />}
-    </> : <Form form={form} initialValues={initialValues} layout="vertical" className="research-form">
+    </> : <Form form={form} initialValues={initialValues} layout="vertical" className="research-form"
+      onValuesChange={isChain ? ({ position: next }) => {
+        if ((next === '上游' || next === '下游') && next !== position && form.getFieldValue('parent') != null) {
+          form.setFields([{ name: 'parent', value: null, touched: true }]);
+        }
+      } : undefined}>
       {names.map((name) => {
         const field = collection.fields[name];
         const groups = block.filters?.find((filter) => filter.field === name)?.options;
+        const parentPosition = field.relation?.target === 'vi_value_chain' && (position === '上游' || position === '下游')
+          ? position : undefined;
         return <Form.Item key={name} name={name} label={field.title}
           getValueProps={groups ? (value: unknown) => ({ value: groupedValue(block, name, value) }) : undefined}
-          tooltip={groups ? undefined : field.description || undefined} className={field.kind === 'textarea' ? 'research-long-field' : undefined}
+          tooltip={groups || !field.description ? undefined : {
+            title: field.description,
+            icon: <CircleHelp size={14} aria-hidden="true" />,
+          }} className={field.kind === 'textarea' ? 'research-long-field' : undefined}
           rules={collection.required.includes(field.relation?.foreignKey ?? name) ? [{ required: true, message: '请填写' + field.title }] : undefined}>
-          <InputField api={api} field={groups ? { ...field, options: groups } : field} owner={owner} />
+          <InputField key={parentPosition} api={api} field={groups ? { ...field, options: groups } : field}
+            owner={owner} businessId={businessId} recordId={row.id} parentPosition={parentPosition} />
         </Form.Item>;
       })}
     </Form>}

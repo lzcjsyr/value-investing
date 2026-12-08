@@ -1,7 +1,6 @@
 """只读核验数据库目录，生成《字段字典》。"""
 import collections
 import datetime
-import re
 from zoneinfo import ZoneInfo
 import spec
 
@@ -24,12 +23,43 @@ TABLE_TITLES = {
     'vi_fact_number_counter': '定性事实编号计数',
     'vi_source_number_counter': '信息来源编号计数',
 }
-FIELD_NOTES = {
-    ('vi_source_base', 'code'): ('编号', '系统分配的永久编号，例如 `01698.HK-S001` 或 `GLOBAL-S001`。'),
-    ('vi_fact_base', 'code'): ('编号', '系统分配的永久编号，例如 `01698.HK-F001`。'),
-    ('vi_fin_stmt_base', 'doc_id'): ('信息来源', '关联 `vi_source_base` 的报表出处。'),
-    ('vi_company_base', 'is_default'): ('原驾驶舱默认展示标记', '每家公司现在通过自己的驾驶舱入口展示，旧标记仍随公司记录存储。'),
+# spec.py 语义类型 → 文档类型
+KIND_TYPES = {
+    'text': '单行文本',
+    'long': '多行文本',
+    'num': '数字',
+    'pct': '比率',
+    'int': '整数',
+    'year': '年份',
+    'date': '日期',
+    'ts': '日期时间',
+    'url': '链接',
+    'bool': '布尔值',
+    'select': '单选',
+    'm2o': '关联',
+    'json': 'JSON',
 }
+# PostgreSQL 列类型 → 文档类型（系统字段、扩展列与系统辅助表兜底）
+PG_TYPES = {
+    'bigint': '整数',
+    'integer': '整数',
+    'smallint': '整数',
+    'double precision': '数字',
+    'real': '数字',
+    'boolean': '布尔值',
+    'date': '日期',
+    'json': 'JSON',
+    'jsonb': 'JSON',
+    'text': '文本',
+}
+PG_TYPE_PREFIXES = [
+    ('numeric', '数字'),
+    ('decimal', '数字'),
+    ('character varying', '文本'),
+    ('character', '文本'),
+    ('timestamp', '日期时间'),
+    ('time', '日期时间'),
+]
 
 
 def today():
@@ -40,7 +70,8 @@ def catalogue(q):
     objects = q("""SELECT json_agg(json_build_object('name',c.relname,'kind',c.relkind) ORDER BY c.relname)
         FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relname LIKE 'vi\\_%' AND c.relkind IN ('r','v','m')""")
     columns = q("""SELECT json_agg(json_build_object('table',c.relname,'name',a.attname,
-        'description',col_description(c.oid,a.attnum)) ORDER BY c.relname,a.attnum)
+        'description',col_description(c.oid,a.attnum),
+        'pg_type',format_type(a.atttypid,a.atttypmod),'not_null',a.attnotnull) ORDER BY c.relname,a.attnum)
         FROM pg_class c JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
         WHERE c.relnamespace='public'::regnamespace AND c.relname LIKE 'vi\\_%' AND c.relkind IN ('r','v','m')""")
     return {'objects': objects or [], 'columns': columns or []}
@@ -54,20 +85,34 @@ def cell(s):
     return str(s or '').replace('|', '／').replace('\n', ' ').replace('；', '。')
 
 
-def explain(f, comment, title):
-    """说明栏：优先 spec 的说明；没有时取数据库注释里“名称：”之后的部分，去掉重复的可选值与关联。"""
-    text = (f.get('desc') or re.sub(r'（(可选|关联)[^）]*）', '', comment or '')).strip()
-    if text.startswith(title):
-        text = text[len(title):].lstrip('：。 ')
+def explain(f, text):
+    """正文来自列注释。枚举和关联信息取自字段定义。"""
     parts = [text.rstrip('。')] if text else []
     if f.get('kind') == 'm2o':
         parts.insert(0, f"关联{table_title('vi_' + f['target'] + '_base')}")
     if f.get('options'):
-        parts.append('可选值为' + '、'.join(map(str, f['options'])))
+        parts.append('可选值为' + '｜'.join(map(str, f['options'])))
     return '。'.join(parts)
 
 
-def field_sections(cat, workbench_fields, tables, heading):
+def data_type(f, column):
+    """spec.py 语义类型优先，PostgreSQL 列类型兜底，一律输出可读中文。"""
+    pg_type = column.get('pg_type') or ''
+    # 列注释声明存的是 JSON 文本时，按 JSON 展示（spec.py 用 long 承载这类内容）
+    if 'JSON' in (column.get('description') or '') and pg_type.startswith(('text', 'json')):
+        return 'JSON'
+    if f.get('kind') in KIND_TYPES:
+        return KIND_TYPES[f['kind']]
+    base = pg_type.split('(')[0].strip()
+    if base in PG_TYPES:
+        return PG_TYPES[base]
+    for prefix, label in PG_TYPE_PREFIXES:
+        if base.startswith(prefix):
+            return label
+    return '文本'
+
+
+def field_sections(cat, tables, heading):
     cols = collections.defaultdict(list)
     for c in cat['columns']:
         cols[c['table']].append(c)
@@ -76,16 +121,16 @@ def field_sections(cat, workbench_fields, tables, heading):
     for name in tables:
         t = TABLES.get(name, {'fields': []})
         fields = {f['name'] + ('_id' if f['kind'] == 'm2o' else ''): f for f in t['fields'] if f['kind'] != 'm2m'}
-        ui_fields = workbench_fields.get(name.removesuffix('_base'), {}).get('fields', {})
-        out += [f"{heading} {table_title(name)} `{name}`（{len(cols[name])} 个字段）", '', '| 字段 | 用途 |', '|---|---|']
+        out += [f"{heading} {table_title(name)} `{name}`（{len(cols[name])} 个字段）", '',
+                '| 字段 | 类型 | 必填 | 用途 |', '|---|---|---|---|']
         for c in cols[name]:
             key = c['name']
             f = fields.get(key, {})
-            ui = ui_fields.get(key, {})
-            title = SYSTEM_COLUMNS.get(key) or f.get('title') or ui.get('title') or re.split(r'[：（]', c['description'] or key)[0]
-            detail = '' if key in SYSTEM_COLUMNS else explain(f, c['description'] or ui.get('description'), title)
-            title, detail = FIELD_NOTES.get((name, key), (title, detail))
-            out.append(f"| `{key}` | {cell('。'.join(filter(None, [title, detail])))} |")
+            label, _, description = (c['description'] or '').partition('：')
+            title = SYSTEM_COLUMNS.get(key) or label or f.get('title', key)
+            detail = '' if key in SYSTEM_COLUMNS else explain(f, description)
+            required = '是' if c.get('not_null') else '—'
+            out.append(f"| `{key}` | {data_type(f, c)} | {required} | {cell('。'.join(filter(None, [title, detail])))} |")
         rels = [(f, spec.lnk_table(t, f)) for f in spec.m2m_fields(t) if spec.lnk_table(t, f) in existing]
         if rels:
             out += ['', '多对多关联', '']

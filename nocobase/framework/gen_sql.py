@@ -8,11 +8,10 @@ import spec
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / 'sql'
-T = spec.all_tables()
 # Keep the positions of existing view columns stable across migrations.
 VIEW_SCOPE_COLUMNS = {
     'company': ('capital_basis',),
-    'value_chain': ('business_id', 'source_id'),
+    'value_chain': ('business_id', 'parent_id'),
     'competitor': ('business_id',),
     'moat': ('business_id',),
 }
@@ -25,12 +24,23 @@ def lit(s):
 
 
 def col_comment(f):
-    text = f['title'] + ('：' + f['desc'] if f.get('desc') else '')
-    if f['kind'] == 'select':
-        text += '（可选：' + '、'.join(f['options']) + '）'
-    if f['kind'] == 'pct':
-        text += '（小数，0.05＝5%）'
-    return text
+    return f"{f['title']}：{f['desc']}" if f['desc'] else f['title']
+
+
+def base_fields(table):
+    return [(f['name'], f) for f in spec.scalar_fields(table)] + [
+        (f"{f['name']}_id", f) for f in spec.m2o_fields(table)
+    ]
+
+
+def column_comments(relation, fields):
+    return [f'COMMENT ON COLUMN {relation}.{name} IS {lit(col_comment(field))};' for name, field in fields]
+
+
+def base_comments(table, schema_prefix=''):
+    base = f"{schema_prefix}vi_{table['code']}_base"
+    return [f"COMMENT ON TABLE {base} IS {lit(table['title'] + '：' + spec.purpose(table))};",
+            *column_comments(base, base_fields(table))]
 
 
 def schema():
@@ -47,16 +57,14 @@ BEGIN NEW.updated_at := now(); RETURN NEW; END $$;''']
         cols += [f"{f['name']}_id bigint" for f in spec.m2o_fields(t)]
         cols += ['created_at timestamptz NOT NULL DEFAULT now()', 'updated_at timestamptz NOT NULL DEFAULT now()']
         out.append(f'CREATE TABLE {base} (\n  ' + ',\n  '.join(cols) + '\n);')
-        out.append(f"COMMENT ON TABLE {base} IS {lit(t['title'] + '：' + spec.purpose(t))};")
-        for f in spec.scalar_fields(t):
-            out.append(f"COMMENT ON COLUMN {base}.{f['name']} IS {lit(col_comment(f))};")
-        for f in spec.m2o_fields(t):
-            out.append(f"COMMENT ON COLUMN {base}.{f['name']}_id IS {lit(f['title'] + '（关联 ' + T[f['target']]['title'] + '）')};")
+        out.extend(base_comments(t))
         out.append(f"CREATE TRIGGER {base}_touch BEFORE UPDATE ON {base} FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();")
     for t in spec.TABLES:  # 外键放在全部表建好之后（公司↔指标互相引用）
         for f in spec.m2o_fields(t):
             if t['code'] in ('value_chain', 'competitor', 'moat') and f['name'] == 'business':
                 continue  # business_rules.sql supplies the composite company/business FK.
+            if t['code'] == 'value_chain' and f['name'] == 'parent':
+                continue  # business_rules.sql supplies the scoped self reference.
             out.append(f"ALTER TABLE vi_{t['code']}_base ADD FOREIGN KEY ({f['name']}_id) "
                        f"REFERENCES vi_{f['target']}_base(id) ON DELETE SET NULL;")
             out.append(f"CREATE INDEX ON vi_{t['code']}_base ({f['name']}_id);")
@@ -95,6 +103,7 @@ def ui():
         out.append(f'DROP VIEW IF EXISTS vi_{code} CASCADE;')
         out.append(f'CREATE VIEW vi_{code} AS\nSELECT ' + ',\n       '.join(sel) + f'\nFROM {frm};')
         out.append(f"COMMENT ON VIEW vi_{code} IS {lit(t['title'] + '（界面视图：输入列＋自动计算列）')};")
+        out.extend(column_comments(f'vi_{code}', base_fields(t) + [(f['name'], f) for f in t.get('calc', [])]))
         cols = ', '.join(editable)
         out.append(f'''CREATE OR REPLACE FUNCTION vi_{code}_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -115,7 +124,12 @@ END $$;''')
     (OUT / '03_ui.sql').write_text('\n\n'.join(out) + '\n')
 
 
-if __name__ == '__main__':
+def generate():
     OUT.mkdir(exist_ok=True)
-    schema(); ui()
+    schema()
+    ui()
     print('generated 01_schema.sql 03_ui.sql')
+
+
+if __name__ == '__main__':
+    generate()

@@ -7,6 +7,8 @@ export type ParsedField = {
   relationTitle?: string;
   options: string[];
   kind: FieldKind;
+  dataType: string;
+  required: boolean;
   rawPurpose: string;
 };
 
@@ -123,7 +125,12 @@ function extractCodeTokens(text: string): string[] {
   return Array.from(new Set(Array.from(matches, (m) => m[1])));
 }
 
-function parseFieldPurpose(key: string, rawPurpose: string): ParsedField {
+function parseFieldPurpose(
+  key: string,
+  rawPurpose: string,
+  dataType = '',
+  required = false,
+): ParsedField {
   const cleaned = rawPurpose.trim();
   const sentences = cleaned
     .split('。')
@@ -144,7 +151,7 @@ function parseFieldPurpose(key: string, rawPurpose: string): ParsedField {
     const optMatch = /^可选值为(.+)$/.exec(part);
     if (optMatch && options.length === 0) {
       options = optMatch[1]
-        .split('、')
+        .split(optMatch[1].includes('｜') ? '｜' : '、')
         .map((item) => item.trim())
         .filter(Boolean);
       continue;
@@ -168,6 +175,8 @@ function parseFieldPurpose(key: string, rawPurpose: string): ParsedField {
     relationTitle,
     options,
     kind,
+    dataType: dataType.trim(),
+    required,
     rawPurpose: cleaned,
   };
 }
@@ -190,9 +199,24 @@ function parseTableSections(body: string, category: 'business' | 'support'): Par
 
     for (const line of lines.slice(1)) {
       const trimmed = line.trim();
-      const rowMatch = /^\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|$/.exec(trimmed);
+      const rowMatch = /^\|\s*`([^`]+)`\s*\|(.+)\|$/.exec(trimmed);
       if (rowMatch) {
-        fields.push(parseFieldPurpose(rowMatch[1].trim(), rowMatch[2].trim()));
+        // 4 列：类型 | 必填 | 用途；3 列：类型 | 用途；2 列：用途（历史文档）
+        const cells = rowMatch[2].split('|').map((cell) => cell.trim());
+        let dataType = '';
+        let required = false;
+        let rawPurpose: string;
+        if (cells.length >= 3) {
+          dataType = cells[0];
+          required = cells[1] === '是';
+          rawPurpose = cells.slice(2).join(' | ');
+        } else if (cells.length === 2) {
+          dataType = cells[0];
+          rawPurpose = cells[1];
+        } else {
+          rawPurpose = cells[0] ?? '';
+        }
+        fields.push(parseFieldPurpose(rowMatch[1].trim(), rawPurpose, dataType, required));
         continue;
       }
       const relMatch = /^-\s*(.+?)\s*→\s*(.+?)（`([^`]+)`）$/.exec(trimmed);

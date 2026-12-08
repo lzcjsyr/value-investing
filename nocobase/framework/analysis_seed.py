@@ -63,14 +63,12 @@ MOAT_SCOPES = {
     '01810.HK': {'M1': 'E1', 'M5': 'S4', 'M6': 'E1', 'M7': 'E1'},
     '01698.HK': dict.fromkeys(('M1', 'M2', 'M3', 'M5', 'M6', 'M7', 'M9'), 'B1'),
 }
-VERTICAL = ('上游供给', '渠道与流量', '下游客户', '互补方', '监管')
 CANVAS_FACTS = ((1, 2), (3, 4, 7), (5,), (9,), (6, 9))
-XIAOMI_AUTO_NODES = {'V4', 'V9', 'V12', 'V13', 'V14', 'V15'}
-XIAOMI_AUTO_PEERS = {'比亚迪', '理想汽车', '零跑汽车', '鸿蒙智行（赛力斯等）'}
 
 
-def statements(company, co, lit, canvas, chain, peers):
-    """Emit scoped canvas, vertical chain and horizontal evidence using stable codes."""
+
+def statements(company, co, lit, canvas, chain, peers, internal_chain_facts):
+    """Emit scoped canvas, vertical nodes and horizontal peers with evidence."""
     def values(rows):
         return ',\n'.join('(' + ', '.join(lit(x) for x in row) + ')' for row in rows)
 
@@ -89,37 +87,25 @@ FROM {relation(rows, 'business,code,element,title,content,trend')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business;""")
     single = company != '01810.HK'
 
-    def node_scope(code):
-        return 'B1' if single else ('S4' if code in XIAOMI_AUTO_NODES else 'E1')
-
-    def peer_scope(peer):
-        if single:
-            return 'B1'
-        if peer[0] in XIAOMI_AUTO_PEERS:
-            return 'S4'
-        return 'S5' if peer[0] in {'DeepSeek','MiniMax','智谱','月之暗面（Kimi）','百川智能','阶跃星辰'} else 'E1'
-
-    vertical = [v for v in chain if v[1] in VERTICAL]
-    rows = values((node_scope(v[0]), *v[:4], *v[5:11]) for v in vertical)
-    out.append(f"""INSERT INTO vi_value_chain_base (company_id,business_id,code,position,participant,role,power,effect,trend,profit_share,analysis,counter)
-SELECT {co},b.id,v.code,v.position,v.participant,v.role,v.power,v.effect,v.trend,v.profit_share,v.analysis,v.counter
-FROM {relation(rows, 'business,code,position,participant,role,power,effect,trend,profit_share,analysis,counter')}
+    node_fields = 'position,stage,participant,trend,profit_share,analysis,counter'
+    rows = values((scope, position, stage, name, trend, share, analysis, counter)
+                  for scope, position, stage, name, _, trend, share, analysis, counter, _ in chain)
+    out.append(f"""INSERT INTO vi_value_chain_base (company_id,business_id,{node_fields})
+SELECT {co},b.id,{','.join('v.'+field for field in node_fields.split(','))}
+FROM {relation(rows, f'business,{node_fields}')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business;""")
 
-    for peer in (p for p in peers if p[2] in ('上游','下游与渠道')):
-        node = next((v for v in vertical if peer[0] in v[2]), None)
-        if node:
-            out.append(f"""UPDATE vi_value_chain_base v
-SET source_id=s.id, analysis=concat_ws(E'\\n\\n',v.analysis,{lit(peer[12])}),
-    counter=concat_ws(E'\\n\\n',v.counter,{lit(peer[13])})
-FROM vi_source_base s WHERE s.company_id={co} AND s.title={lit(peer[16])}
-  AND v.company_id={co} AND v.code={lit(node[0])};""")
+    edges = values((scope, name, parent) for scope, _, _, name, parent, *_ in chain if parent)
+    if edges:
+        out.append(f"""UPDATE vi_value_chain_base child SET parent_id=parent.id
+FROM {relation(edges, 'business,participant,parent')}
+JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
+JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
+WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;""")
 
-    horizontal = [p for p in peers if p[2] not in ('上游','下游与渠道')]
-    rows = values((peer_scope(p), *p[:2], '标杆对标' if p[2] in ('同业对标','海外对标') else p[2], *p[3:17]) for p in horizontal)
-    fields = 'name,ticker,relation,segment,scale_label,scale_value,scale_unit,paying_rate,price_point,gross_margin,growth,as_of,strategy,vs_us,threat,trend'
-    select_fields = ','.join('v.'+field+('::date' if field == 'as_of' else '::double precision'
-                              if field in ('scale_value','paying_rate','gross_margin','growth') else '') for field in fields.split(','))
+    rows = values(peer[:-1] for peer in peers)
+    fields = 'name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend'
+    select_fields = ','.join('v.'+field+('::date' if field == 'as_of' else '') for field in fields.split(','))
     out.append(f"""INSERT INTO vi_competitor_base (company_id,business_id,{fields},source_id)
 SELECT {co},b.id,{select_fields},s.id
 FROM {relation(rows, f'business,{fields},source_title')}
@@ -142,20 +128,15 @@ JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTH
         fact_links('biz_model','facts','code', ((scope, f'B{i}', f) for i, parts in enumerate(CANVAS_FACTS, 1)
                    for b in canvas if int(b[0][1:]) in parts for f in b[6]
                    if single or (scope == 'S4') == any(word in f for word in ('汽车','整车','单车','新势力','分部转亏'))))
-    node_facts = [(node_scope(v[0]),v[0],f) for v in vertical for f in v[11]]
-    for scope in sorted({node_scope(v[0]) for v in vertical}):
-        partner = next((v for v in vertical if node_scope(v[0]) == scope and v[1] == '上游供给'), None)
+    node_facts = [(node[0], node[3], fact) for node in chain for fact in node[-1]]
+    for scope in sorted({node[0] for node in chain}):
+        partner = next((node for node in chain if node[0] == scope and node[1] == '上游'), None)
         if partner:
-            node_facts.extend((scope,partner[0],f) for b in canvas if b[0] == 'B8' for f in b[6]
+            node_facts.extend((scope, partner[3], f) for b in canvas if b[0] == 'B8' for f in b[6]
                               if single or (scope == 'S4') == any(word in f for word in ('汽车','整车','电池','单车')))
-        fact_links('biz_model','facts','code',((scope,'B2',f) for v in chain
-                   if node_scope(v[0]) == scope and v[1] == '本公司环节' for f in v[11]))
-    for peer in (p for p in peers if p[2] in ('上游','下游与渠道')):
-        node = next((v for v in vertical if peer[0] in v[2]), None)
-        if node:
-            node_facts.extend((node_scope(node[0]), node[0], f) for f in peer[17])
-    fact_links('value_chain','facts','code',node_facts)
-    fact_links('competitor','facts','name',((peer_scope(p),p[0],f) for p in horizontal for f in p[17]))
+    fact_links('biz_model', 'facts', 'code', ((scope, 'B2', f) for scope, facts in internal_chain_facts for f in facts))
+    fact_links('value_chain', 'facts', 'participant', node_facts)
+    fact_links('competitor', 'facts', 'name', ((peer[0], peer[1], f) for peer in peers for f in peer[-1]))
     return out
 
 

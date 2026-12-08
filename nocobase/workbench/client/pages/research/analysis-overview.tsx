@@ -12,7 +12,7 @@ import { analysisLink, type AnalysisPageTitle } from './reference-links.js';
 const appendsByCollection = {
   vi_business: [],
   vi_biz_model: ['facts', 'basis_metrics'],
-  vi_value_chain: ['facts', 'basis_metrics', 'source'],
+  vi_value_chain: ['facts', 'parent'],
   vi_competitor: ['facts', 'source'],
   vi_moat: ['facts', 'basis_metrics', 'judgments', 'business'],
   vi_risk: ['judgments', 'metrics', 'facts'],
@@ -47,7 +47,8 @@ export function useAnalysisRows(collection: keyof typeof appendsByCollection, sc
         ...(businessId == null ? {} : { business_id: businessId }),
       };
       const pageSize = 200;
-      const input = { filter, appends: appendsByCollection[collection], sort: collection === 'vi_competitor' ? 'name' : 'code', pageSize };
+      const sort = collection === 'vi_value_chain' ? 'id' : collection === 'vi_competitor' ? 'name' : 'code';
+      const input = { filter, appends: appendsByCollection[collection], sort, pageSize };
       const first = await list(api, collection, { ...input, count: true });
       const rows = [...first.data];
       for (let page = 2; active && rows.length < (first.total ?? 0); page++) {
@@ -55,7 +56,9 @@ export function useAnalysisRows(collection: keyof typeof appendsByCollection, sc
         if (!next.data.length) break;
         rows.push(...next.data);
       }
-      return rows.sort((a, b) => String(a.code ?? '').localeCompare(String(b.code ?? ''), 'zh-CN', { numeric: true }));
+      return sort === 'code'
+        ? rows.sort((a, b) => String(a.code ?? '').localeCompare(String(b.code ?? ''), 'zh-CN', { numeric: true }))
+        : rows;
     }
     void load().then((rows) => {
       if (active) setState({ key, rows });

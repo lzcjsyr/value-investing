@@ -15,7 +15,6 @@ import database_documentation as documentation
 FRAMEWORK = Path(__file__).resolve().parent
 ROOT = FRAMEWORK.parent
 LAYOUT = ROOT / 'workbench/client/pages/research/layout.json'
-CATALOG = ROOT / 'workbench/server/research/catalog.json'
 FIELDS_MARKER = '<!-- 表清单与字段 -->'
 
 
@@ -42,9 +41,8 @@ def render_documents(cat=None):
         f"共有 **{len(tables)} 张业务基础表**、{len(links)} 张多对多关联表、{len(support)} 张系统辅助表，"
         f"合计 {len(physical)} 张实体表。另有 {counts['v']} 个普通视图和 {counts['m']} 个计算缓存（物化视图）。"
     )
-    workbench_fields = json.loads(CATALOG.read_text())
-    fields = documentation.field_sections(cat, workbench_fields, tables, '###')
-    support_fields = documentation.field_sections(cat, workbench_fields, support, '###')
+    fields = documentation.field_sections(cat, tables, '###')
+    support_fields = documentation.field_sections(cat, support, '###')
     outline = (
         '## 每张基础表的字段\n\n'
         '每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，'

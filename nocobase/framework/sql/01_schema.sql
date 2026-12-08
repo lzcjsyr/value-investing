@@ -38,55 +38,55 @@ CREATE TABLE vi_company_base (
 
 COMMENT ON TABLE vi_company_base IS '公司：研究的公司：股价取数、业务量口径与估值设置（截至日、股本、主估值层）；引用【指标】；各表都按公司归属。研究对象。业务量/单价的名称和单位用于历史年度与图表；资产价值口径和重建成本在「① 资产价值」维护，其余估值设置在「⑤ 股权价值」维护。';
 
-COMMENT ON COLUMN vi_company_base.code IS '证券代码：如 600900.SH';
+COMMENT ON COLUMN vi_company_base.code IS '证券代码：登记交易所后缀的证券标识，如 600900.SH';
 
-COMMENT ON COLUMN vi_company_base.name IS '公司名称';
+COMMENT ON COLUMN vi_company_base.name IS '公司名称：用于公司导航、驾驶舱和估值结论的展示名称';
 
-COMMENT ON COLUMN vi_company_base.exchange IS '交易所';
+COMMENT ON COLUMN vi_company_base.exchange IS '交易所：登记公司所选证券代码对应的上市交易场所';
 
-COMMENT ON COLUMN vi_company_base.industry IS '行业';
+COMMENT ON COLUMN vi_company_base.industry IS '行业：标明主营业务归属，用于对比同业与经营环境';
 
 COMMENT ON COLUMN vi_company_base.currency IS '记账币种：金额统一为该币种亿元';
 
 COMMENT ON COLUMN vi_company_base.volume_label IS '业务量名称：收入驱动的“量”，如发电量、销量';
 
-COMMENT ON COLUMN vi_company_base.volume_unit IS '业务量单位：如 亿千瓦时';
+COMMENT ON COLUMN vi_company_base.volume_unit IS '业务量单位：注明经营量的计量单位，如亿千瓦时或万吨';
 
 COMMENT ON COLUMN vi_company_base.price_label IS '单价名称：收入驱动的“价”，如综合电价';
 
-COMMENT ON COLUMN vi_company_base.price_unit IS '单价单位：如 元/千瓦时；业务量×单价应等于收入（亿元）';
+COMMENT ON COLUMN vi_company_base.price_unit IS '单价单位：填单价的计量单位，确保乘业务量可得到收入';
 
-COMMENT ON COLUMN vi_company_base.is_default IS '驾驶舱默认展示：已不再使用：每家公司在自己的菜单下都有驾驶舱';
+COMMENT ON COLUMN vi_company_base.is_default IS '驾驶舱默认展示：旧驾驶舱默认标记，现由各公司独立入口展示';
 
-COMMENT ON COLUMN vi_company_base.scope_breaks IS '口径变化年份：并表范围或披露口径变化的年份（如 2016、2023），历史年度里这些年与上一年不算同比';
+COMMENT ON COLUMN vi_company_base.scope_breaks IS '口径变化年份：填并表或披露口径变更年份，这些年份跳过同比';
 
-COMMENT ON COLUMN vi_company_base.pe_ttm IS '市盈率TTM：市场口径（A 股东方财富、港股百度股市通），由 tools/pe_pb.py 经 akshare 写入；驾驶舱顶部显示';
+COMMENT ON COLUMN vi_company_base.pe_ttm IS '市盈率TTM：由行情工具同步市场滚动市盈率，供驾驶舱展示';
 
-COMMENT ON COLUMN vi_company_base.pb IS '市净率：同上，市场口径的最新市净率';
+COMMENT ON COLUMN vi_company_base.pb IS '市净率：填与市盈率同交易日的市场口径最新值';
 
 COMMENT ON COLUMN vi_company_base.pe_pb_date IS '市盈率/市净率日期：上面两个数对应的交易日';
 
-COMMENT ON COLUMN vi_company_base.shares IS '股本（亿股）：估值用的普通股股数';
+COMMENT ON COLUMN vi_company_base.shares IS '股本（亿股）：填估值所用的普通股总数，单位为亿股';
 
-COMMENT ON COLUMN vi_company_base.as_of IS '估值截至日：资产负债重估取这一天的资产负债表；价值算到这一天，再按门槛滚到今天';
+COMMENT ON COLUMN vi_company_base.as_of IS '估值截至日：选取同日资产负债表，并作为估值滚算起点';
 
-COMMENT ON COLUMN vi_company_base.value_layer IS '主估值层：以哪一层作结论（每股价值、隐含回报）；另两层做交叉检验（可选：资产价值、盈利能力价值、含增长价值）';
+COMMENT ON COLUMN vi_company_base.value_layer IS '主估值层：决定以哪层得出每股价值和隐含回报结论';
 
-COMMENT ON COLUMN vi_company_base.layer_reason IS '主估值层依据：为什么选这一层';
+COMMENT ON COLUMN vi_company_base.layer_reason IS '主估值层依据：交代为何以所选价值层作为估值结论';
 
-COMMENT ON COLUMN vi_company_base.av_basis IS '资产价值口径：第一层怎么估（全公司）：调整后净资产＝资产负债重估里经营资产与经营负债的重估合计；重建成本＝下面填的重建成本；不适用＝资产说明不了价值（可选：调整后净资产、重建成本、不适用）';
+COMMENT ON COLUMN vi_company_base.av_basis IS '资产价值口径：全公司首层在重估净资产、重建成本和不适用之间选择';
 
-COMMENT ON COLUMN vi_company_base.capital_basis IS '估值口径：企业＝用息前利润，有息负债在资产负债桥里扣；股权＝用息后利润，有息负债归为经营负债。适用于全公司。（可选：企业、股权）';
+COMMENT ON COLUMN vi_company_base.capital_basis IS '估值口径：企业取息前利润并在桥里扣债，股权取息后并将债归经营';
 
-COMMENT ON COLUMN vi_company_base.repro_cost IS '重建成本（亿元）：资产价值口径为“重建成本”时用：今天重建同等竞争地位（全公司经营）要花多少';
+COMMENT ON COLUMN vi_company_base.repro_cost IS '重建成本（亿元）：填当前重建同等竞争地位的成本，仅用于重建成本法';
 
-COMMENT ON COLUMN vi_company_base.profile IS '公司简介';
+COMMENT ON COLUMN vi_company_base.profile IS '公司简介：概述主营业务、关键产品和经营区域，供驾驶舱展示';
 
-COMMENT ON COLUMN vi_company_base.notes IS '备注';
+COMMENT ON COLUMN vi_company_base.notes IS '备注：记录公司层的研究口径、长期风险或背景补充';
 
-COMMENT ON COLUMN vi_company_base.price_metric_id IS '股价指标（关联 指标）';
+COMMENT ON COLUMN vi_company_base.price_metric_id IS '股价指标：驾驶舱和估值结论读取的股价来自这个指标';
 
-COMMENT ON COLUMN vi_company_base.price_fx_metric_id IS '股价汇率指标（关联 指标）';
+COMMENT ON COLUMN vi_company_base.price_fx_metric_id IS '股价汇率指标：股价异币时填一单位报价币兑记账币的指标，留空不折算';
 
 CREATE TRIGGER vi_company_base_touch BEFORE UPDATE ON vi_company_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -106,27 +106,27 @@ CREATE TABLE vi_source_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【纵向产业链】【竞争对手】【财务报表】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
+COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【竞争对手】【财务报表】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
 
-COMMENT ON COLUMN vi_source_base.code IS '编号：系统分配的永久编号，例如 01698.HK-S001 或 GLOBAL-S001';
+COMMENT ON COLUMN vi_source_base.code IS '编号：系统分配永久编号，如 01698.HK-S001 或 GLOBAL-S001';
 
-COMMENT ON COLUMN vi_source_base.classification IS '分类：按资料用途选择一个分类（可选：财报、行情、公司公告、业绩交流、监管文件、行业资料、外部研究）';
+COMMENT ON COLUMN vi_source_base.classification IS '分类：按资料用途选择一个分类';
 
-COMMENT ON COLUMN vi_source_base.title IS '标题';
+COMMENT ON COLUMN vi_source_base.title IS '标题：使用原资料的可检索名称，便于识别具体版本';
 
-COMMENT ON COLUMN vi_source_base.publisher IS '发布方';
+COMMENT ON COLUMN vi_source_base.publisher IS '发布方：填写发布资料的机构或平台，用于定位原出处';
 
-COMMENT ON COLUMN vi_source_base.publish_date IS '发布日期';
+COMMENT ON COLUMN vi_source_base.publish_date IS '发布日期：记录资料首次公开或本次更新的实际日期';
 
-COMMENT ON COLUMN vi_source_base.url IS '链接';
+COMMENT ON COLUMN vi_source_base.url IS '链接：填写可直达原资料、公告或数据入口的地址';
 
-COMMENT ON COLUMN vi_source_base.verify_status IS '核验状态（可选：已读原文、数值已核对、待核验、仅定位入口）';
+COMMENT ON COLUMN vi_source_base.verify_status IS '核验状态：标记原文是否已核对，供引用时判断可信程度';
 
-COMMENT ON COLUMN vi_source_base.summary IS '内容摘要';
+COMMENT ON COLUMN vi_source_base.summary IS '内容摘要：概括资料覆盖的主题、报告期或关键内容';
 
 COMMENT ON COLUMN vi_source_base.notes IS '备注：可记录口径说明、数据局限、采集渠道或其他补充备注';
 
-COMMENT ON COLUMN vi_source_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_source_base.company_id IS '公司：留空表示通用来源（如方法论、宏观数据）';
 
 CREATE TRIGGER vi_source_base_touch BEFORE UPDATE ON vi_source_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -145,13 +145,13 @@ COMMENT ON TABLE vi_event_base IS '事项：一件事一行（并购、监管变
 
 COMMENT ON COLUMN vi_event_base.name IS '事项：短名称，不带数字，如“喜马拉雅收购”';
 
-COMMENT ON COLUMN vi_event_base.status IS '跟踪状态（可选：跟踪中、已结束）';
+COMMENT ON COLUMN vi_event_base.status IS '跟踪状态：标记事项当前的跟踪阶段，便于筛选待跟进事项';
 
-COMMENT ON COLUMN vi_event_base.occurred_at IS '发生时间：发生或持续的时间，如 2026、2018—2025';
+COMMENT ON COLUMN vi_event_base.occurred_at IS '发生时间：记录事件发生日或持续期间，如 2026 或 2018—2025';
 
-COMMENT ON COLUMN vi_event_base.summary IS '简介：三五句讲清来龙去脉、关键条款和现状；细节看下面的各个侧面';
+COMMENT ON COLUMN vi_event_base.summary IS '简介：概括事项背景、关键条款和现状，细节写入各个侧面';
 
-COMMENT ON COLUMN vi_event_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_event_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_event_base_touch BEFORE UPDATE ON vi_event_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -175,23 +175,23 @@ COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断�
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
-COMMENT ON COLUMN vi_fact_base.category IS '类别（可选：宏观、经营、财务、治理与监管）';
+COMMENT ON COLUMN vi_fact_base.category IS '类别：标记事实涉及的内容类别，供底稿筛选';
 
 COMMENT ON COLUMN vi_fact_base.statement IS '陈述：写清这个侧面发生了什么、关键数字与出处';
 
 COMMENT ON COLUMN vi_fact_base.occurred_at IS '发生时间：支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025）';
 
-COMMENT ON COLUMN vi_fact_base.verify_status IS '核验状态（可选：已核验、待核验、建议值待核验）';
+COMMENT ON COLUMN vi_fact_base.verify_status IS '核验状态：标记陈述及出处是否核对，区分未核实的建议值';
 
-COMMENT ON COLUMN vi_fact_base.notes IS '备注';
+COMMENT ON COLUMN vi_fact_base.notes IS '备注：补充核验经过、引用范围或陈述正文之外的局限';
 
-COMMENT ON COLUMN vi_fact_base.code IS '编号：系统分配的永久编号，例如 01698.HK-F001；首次编号后不可修改，删除记录不复用空号';
+COMMENT ON COLUMN vi_fact_base.code IS '编号：系统分配永久编号，如 01698.HK-F001，删除后不复用';
 
-COMMENT ON COLUMN vi_fact_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_fact_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_fact_base.event_id IS '所属事项（关联 事项）';
+COMMENT ON COLUMN vi_fact_base.event_id IS '所属事项：关联该事实所属事项，零散事实可留空';
 
-COMMENT ON COLUMN vi_fact_base.source_id IS '数据来源（关联 数据来源）';
+COMMENT ON COLUMN vi_fact_base.source_id IS '数据来源：关联可核对该条陈述的原始资料或数据出处';
 
 CREATE TRIGGER vi_fact_base_touch BEFORE UPDATE ON vi_fact_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -209,17 +209,17 @@ CREATE TABLE vi_business_base (
 
 COMMENT ON TABLE vi_business_base IS '业务分部：维护公司的业务划分、边界和独立分析范围；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【调整后利润表】【增长】引用。每块业务一行，涵盖独立分析业务及观察或期权业务。商业模式、产业与竞争和估值共用同一业务身份。';
 
-COMMENT ON COLUMN vi_business_base.code IS '业务编号';
+COMMENT ON COLUMN vi_business_base.code IS '业务编号：使用公司内稳定的短编号，供分析与估值引用';
 
-COMMENT ON COLUMN vi_business_base.name IS '业务名称';
+COMMENT ON COLUMN vi_business_base.name IS '业务名称：使用能识别经营活动的名称，供切换器展示';
 
-COMMENT ON COLUMN vi_business_base.boundary IS '业务边界';
+COMMENT ON COLUMN vi_business_base.boundary IS '业务边界：明确纳入及排除的产品、资产或经营活动';
 
-COMMENT ON COLUMN vi_business_base.in_analysis IS '纳入独立分析：勾选后纳入商业模式和产业与竞争分析；未勾选表示暂不单独建模的观察/期权业务';
+COMMENT ON COLUMN vi_business_base.in_analysis IS '纳入独立分析：勾选后进入独立分析切换器，留作观察时关闭';
 
-COMMENT ON COLUMN vi_business_base.sort IS '排序';
+COMMENT ON COLUMN vi_business_base.sort IS '排序：控制业务在切换器和列表中的展示顺序';
 
-COMMENT ON COLUMN vi_business_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_business_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_business_base_touch BEFORE UPDATE ON vi_business_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -236,86 +236,71 @@ CREATE TABLE vi_biz_model_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用五项投研要素解释内部赚钱机制；引用【定性事实】【业务分部】【指标】。每块业务每项一行。聚焦客户与产品价值、获客交付与留存、量价与盈利公式、成本和单位经济学，以及 CapEx、营运资本和现金循环。资本投入为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。';
+COMMENT ON TABLE vi_biz_model_base IS '商业模式拆解：用五项投研要素解释内部赚钱机制；引用【定性事实】【业务分部】【指标】。每块业务每项一行。依次解释产品价值、获客交付、盈利公式、成本结构与资本循环，覆盖量价、单位经济学、CapEx、营运资本和现金循环。资本循环为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。';
 
-COMMENT ON COLUMN vi_biz_model_base.code IS '编号：按要素顺序使用 B1—B5';
+COMMENT ON COLUMN vi_biz_model_base.code IS '编号：按画布要素的展示顺序使用 B1 到 B5';
 
-COMMENT ON COLUMN vi_biz_model_base.element IS '要素（可选：客户与产品价值、获客、交付与留存、收入与盈利公式、成本结构与单位经济学、资本投入与现金循环）';
+COMMENT ON COLUMN vi_biz_model_base.element IS '要素：指定经营解释对应的画布要素，按 B1 到 B5 排列';
 
-COMMENT ON COLUMN vi_biz_model_base.title IS '要点';
+COMMENT ON COLUMN vi_biz_model_base.title IS '要点：提炼成画布列表可快速扫读的一句话结论';
 
-COMMENT ON COLUMN vi_biz_model_base.content IS '说明';
+COMMENT ON COLUMN vi_biz_model_base.content IS '说明：解释该要素的经营机制，并交代关键证据口径';
 
-COMMENT ON COLUMN vi_biz_model_base.trend IS '经营跟踪重点：写口径锚点和经营观察项；下行风险事件写到风险分析';
+COMMENT ON COLUMN vi_biz_model_base.trend IS '经营跟踪重点：写经营口径和日常观察项，下行风险另记';
 
-COMMENT ON COLUMN vi_biz_model_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_biz_model_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_biz_model_base.business_id IS '所属业务（关联 业务分部）';
+COMMENT ON COLUMN vi_biz_model_base.business_id IS '所属业务：关联同公司业务，留空表示集团整体或共性';
 
 CREATE TRIGGER vi_biz_model_base_touch BEFORE UPDATE ON vi_biz_model_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_value_chain_base (
   id bigserial PRIMARY KEY,
-  code text,
   position text,
-  participant text,
-  role text,
-  power text,
-  effect text,
+  stage text,
+  participant text NOT NULL,
   trend text,
   profit_share text,
   analysis text,
   counter text,
   company_id bigint,
   business_id bigint,
-  source_id bigint,
+  parent_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_value_chain_base IS '纵向产业链：产业链上下游各方对公司的议价力强弱；引用【数据来源】【定性事实】【业务分部】【指标】。研究外部各方提供或购买什么、分走多少利润、议价力的强弱和变化，并记录正反依据。';
+COMMENT ON TABLE vi_value_chain_base IS '纵向产业链：沿交易链与外生力量追踪外部议价及利润分配；引用【定性事实】【业务分部】。上游、下游以衔接节点连到公司；监管与互补方可挂在受影响的节点。区分直接交易与间接瓶颈，在交易分析和反面证据中记录双面影响，用趋势标明边际变化。';
 
-COMMENT ON COLUMN vi_value_chain_base.code IS '编号：外部参与方编号，如 V2';
+COMMENT ON COLUMN vi_value_chain_base.position IS '方向：区分交易链、监管规则和互补生态';
 
-COMMENT ON COLUMN vi_value_chain_base.position IS '环节（可选：上游供给、渠道与流量、下游客户、互补方、监管）';
+COMMENT ON COLUMN vi_value_chain_base.stage IS '环节：用两至八字标记具体交易或影响环节';
 
-COMMENT ON COLUMN vi_value_chain_base.participant IS '参与者';
+COMMENT ON COLUMN vi_value_chain_base.participant IS '参与方：写明具体企业、机构或具有共同角色的参与方';
 
-COMMENT ON COLUMN vi_value_chain_base.role IS '提供或购买什么';
+COMMENT ON COLUMN vi_value_chain_base.trend IS '变化方向：以公司为主语判断未来的影响方向';
 
-COMMENT ON COLUMN vi_value_chain_base.power IS '议价力（可选：强、中、弱）';
+COMMENT ON COLUMN vi_value_chain_base.profit_share IS '关键量级 / 占比：写明关键数字、单位及口径，缺失时留空';
 
-COMMENT ON COLUMN vi_value_chain_base.effect IS '对公司（可选：有利、中性、不利）';
+COMMENT ON COLUMN vi_value_chain_base.analysis IS '交易与议价分析：解释交易结构、议价成因和对财报的传导';
 
-COMMENT ON COLUMN vi_value_chain_base.trend IS '趋势（可选：增强、稳定、减弱）';
+COMMENT ON COLUMN vi_value_chain_base.counter IS '反面证据 / 反转条件：写明冲突证据或主判断容易失效的条件';
 
-COMMENT ON COLUMN vi_value_chain_base.profit_share IS '利润池或成本占比：如 版权成本约占收入 45%—55%';
+COMMENT ON COLUMN vi_value_chain_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_value_chain_base.analysis IS '分析';
+COMMENT ON COLUMN vi_value_chain_base.business_id IS '所属业务：关联同公司的业务，供产业地图分业务展示';
 
-COMMENT ON COLUMN vi_value_chain_base.counter IS '反面证据';
-
-COMMENT ON COLUMN vi_value_chain_base.company_id IS '公司（关联 公司）';
-
-COMMENT ON COLUMN vi_value_chain_base.business_id IS '所属业务（关联 业务分部）';
-
-COMMENT ON COLUMN vi_value_chain_base.source_id IS '数据来源（关联 数据来源）';
+COMMENT ON COLUMN vi_value_chain_base.parent_id IS '衔接节点：选择同业务更靠近公司的一环，留空直接连到公司';
 
 CREATE TRIGGER vi_value_chain_base_touch BEFORE UPDATE ON vi_value_chain_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_competitor_base (
   id bigserial PRIMARY KEY,
-  name text,
+  name text NOT NULL,
   ticker text,
   relation text,
   segment text,
-  scale_label text,
-  scale_value double precision,
-  scale_unit text,
-  paying_rate double precision,
-  price_point text,
-  gross_margin double precision,
-  growth double precision,
+  key_metrics text,
   as_of date,
   strategy text,
   vs_us text,
@@ -330,43 +315,31 @@ CREATE TABLE vi_competitor_base (
 
 COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【数据来源】【定性事实】【业务分部】。直接对手、替代品、潜在进入者与标杆对标。关键数字写明截至日期；第三方估算在来源里注明。';
 
-COMMENT ON COLUMN vi_competitor_base.name IS '对手';
+COMMENT ON COLUMN vi_competitor_base.name IS '名称：使用读者可识别的企业、品牌或竞品名称';
 
-COMMENT ON COLUMN vi_competitor_base.ticker IS '证券代码：未上市留空';
+COMMENT ON COLUMN vi_competitor_base.ticker IS '证券代码：填写可定位上市对手的证券代码，未上市则留空';
 
-COMMENT ON COLUMN vi_competitor_base.relation IS '关系：标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司（可选：直接竞争、替代品、潜在进入者、标杆对标）';
+COMMENT ON COLUMN vi_competitor_base.relation IS '关系：标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司';
 
-COMMENT ON COLUMN vi_competitor_base.segment IS '竞争领域';
+COMMENT ON COLUMN vi_competitor_base.segment IS '竞争领域：注明比较涉及的产品、地理市场或客户群';
 
-COMMENT ON COLUMN vi_competitor_base.scale_label IS '规模指标：如 月活';
+COMMENT ON COLUMN vi_competitor_base.key_metrics IS '核心对标指标：每行填写一项指标名与数值，保留单位及统计口径';
 
-COMMENT ON COLUMN vi_competitor_base.scale_value IS '规模数值';
+COMMENT ON COLUMN vi_competitor_base.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
 
-COMMENT ON COLUMN vi_competitor_base.scale_unit IS '规模单位';
+COMMENT ON COLUMN vi_competitor_base.strategy IS '打法：概括对手的商业打法、扩张方向或竞争动作';
 
-COMMENT ON COLUMN vi_competitor_base.paying_rate IS '付费率或渗透率（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_competitor_base.vs_us IS '相对本公司的强项与弱项：对照本公司写明对手在哪些能力上更强或更弱';
 
-COMMENT ON COLUMN vi_competitor_base.price_point IS '价格：如 会员 8 元/月';
+COMMENT ON COLUMN vi_competitor_base.threat IS '威胁程度：判断对手对本业务利润或客户的威胁程度';
 
-COMMENT ON COLUMN vi_competitor_base.gross_margin IS '毛利率（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_competitor_base.trend IS '势头：标记对手竞争势头和对本业务压力的变化';
 
-COMMENT ON COLUMN vi_competitor_base.growth IS '收入或用户增速（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_competitor_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_competitor_base.as_of IS '截至';
+COMMENT ON COLUMN vi_competitor_base.business_id IS '所属业务：关联公司内被比较的业务，供对手按业务分组';
 
-COMMENT ON COLUMN vi_competitor_base.strategy IS '打法';
-
-COMMENT ON COLUMN vi_competitor_base.vs_us IS '相对本公司的强项与弱项';
-
-COMMENT ON COLUMN vi_competitor_base.threat IS '威胁程度（可选：高、中、低）';
-
-COMMENT ON COLUMN vi_competitor_base.trend IS '势头（可选：上升、稳定、下降）';
-
-COMMENT ON COLUMN vi_competitor_base.company_id IS '公司（关联 公司）';
-
-COMMENT ON COLUMN vi_competitor_base.business_id IS '所属业务（关联 业务分部）';
-
-COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源（关联 数据来源）';
+COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源：关联可核对对手规模、价格或打法的资料';
 
 CREATE TRIGGER vi_competitor_base_touch BEFORE UPDATE ON vi_competitor_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -397,25 +370,25 @@ CREATE TABLE vi_moat_base (
 
 COMMENT ON TABLE vi_moat_base IS '竞争壁垒：检验超额回报的防御机制和可持续性；引用【定性事实】【业务分部】【指标】【历史年度】；被【假设依据】【质量自检】引用。解释差异化机制如何维持 RONIC 高于门槛，记录复制难度、正反证据、证伪条件和常见伪壁垒。能量化时设置年度自动检查。';
 
-COMMENT ON COLUMN vi_moat_base.code IS '编号：如 M1';
+COMMENT ON COLUMN vi_moat_base.code IS '编号：使用稳定的公司内短编号，供估值依据引用，如 M1';
 
-COMMENT ON COLUMN vi_moat_base.title IS '壁垒';
+COMMENT ON COLUMN vi_moat_base.title IS '壁垒：用一句话点明公司优势及其依赖的经营能力';
 
-COMMENT ON COLUMN vi_moat_base.moat_type IS '类型（可选：成本优势、品牌与定价权、转换成本、网络效应、规模经济、牌照与资源、工艺与组织、数据与算法、生态与渠道）';
+COMMENT ON COLUMN vi_moat_base.moat_type IS '类型：选择支撑优势的机制类别，便于按类型比较';
 
-COMMENT ON COLUMN vi_moat_base.verdict IS '判定（可选：真实壁垒、局部优势、伪壁垒、待验证）';
+COMMENT ON COLUMN vi_moat_base.verdict IS '判定：判断现有证据能否支持该优势形成真实壁垒';
 
-COMMENT ON COLUMN vi_moat_base.strength IS '强度（可选：强、中、弱、无）';
+COMMENT ON COLUMN vi_moat_base.strength IS '强度：评估壁垒现有的保护力度，供不同壁垒比较';
 
-COMMENT ON COLUMN vi_moat_base.trend IS '趋势（可选：增强、稳定、削弱）';
+COMMENT ON COLUMN vi_moat_base.trend IS '趋势：标记壁垒正在增强、持平或被侵蚀的方向';
 
 COMMENT ON COLUMN vi_moat_base.mechanism IS '机制：为什么能带来超额回报';
 
-COMMENT ON COLUMN vi_moat_base.financial_link IS '财务体现：体现在哪个指标：更高 ROIC 或毛利率、更高留存、更低获客成本、更稳定的现金流';
+COMMENT ON COLUMN vi_moat_base.financial_link IS '财务体现：指明优势体现在哪项回报率、成本或现金流指标';
 
-COMMENT ON COLUMN vi_moat_base.evidence IS '证据';
+COMMENT ON COLUMN vi_moat_base.evidence IS '证据：归纳支持壁垒判断的关键事实与定量证据';
 
-COMMENT ON COLUMN vi_moat_base.counter IS '反证';
+COMMENT ON COLUMN vi_moat_base.counter IS '反证：归纳反例和削弱判断的证据，供证伪核对';
 
 COMMENT ON COLUMN vi_moat_base.replication IS '复制难度：竞争者复制需要多少时间、资本、组织能力和客户验证';
 
@@ -423,17 +396,17 @@ COMMENT ON COLUMN vi_moat_base.threats IS '削弱因素：新技术、监管、�
 
 COMMENT ON COLUMN vi_moat_base.review_conditions IS '检验条件：下一步要核对的证据及改变壁垒判定的条件';
 
-COMMENT ON COLUMN vi_moat_base.check_metric IS '自动检查·指标：从历史年度取值；留空表示不做自动检查（可选：业务量、单价、营业收入、归母净利润、派息率、财务费用、业务量同比、单价同比、营业收入同比、财务费用同比、毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA）';
+COMMENT ON COLUMN vi_moat_base.check_metric IS '自动检查·指标：选择用于阈值比较的历史年度指标，留空则跳过';
 
-COMMENT ON COLUMN vi_moat_base.check_op IS '自动检查·条件（可选：<、<=、>、>=）';
+COMMENT ON COLUMN vi_moat_base.check_op IS '自动检查·条件：设置历史指标与阈值比较时所用的关系符号';
 
-COMMENT ON COLUMN vi_moat_base.check_threshold IS '自动检查·阈值：比率类填小数：-0.03 表示 -3%';
+COMMENT ON COLUMN vi_moat_base.check_threshold IS '自动检查·阈值：填写触发检查的数值门槛，比率按小数填';
 
 COMMENT ON COLUMN vi_moat_base.check_years IS '自动检查·连续年数：最近连续几年都满足条件才算触发';
 
-COMMENT ON COLUMN vi_moat_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_moat_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_moat_base.business_id IS '所属业务（关联 业务分部）';
+COMMENT ON COLUMN vi_moat_base.business_id IS '所属业务：关联同公司业务，留空表示集团级共性壁垒';
 
 CREATE TRIGGER vi_moat_base_touch BEFORE UPDATE ON vi_moat_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -460,35 +433,35 @@ CREATE TABLE vi_risk_base (
 
 COMMENT ON TABLE vi_risk_base IS '风险分析：可能让这笔投资亏钱的事件；引用【定性事实】【假设依据】【指标】；被【质量自检】引用。会让这笔投资亏钱的不利事件：传导路径、可能性×冲击（自动定级）、量化影响、缓冲因素、在估值里怎么处理、预警信号与触发后应对。落到参数的关联假设依据，盯哪些数关联预警指标。';
 
-COMMENT ON COLUMN vi_risk_base.code IS '编号：如 R1';
+COMMENT ON COLUMN vi_risk_base.code IS '编号：使用公司内稳定短编号，供判断与变更记录引用';
 
-COMMENT ON COLUMN vi_risk_base.title IS '风险：写成会发生的不利事件，如“连续枯水：年发电量两年以上低于 2,700 亿千瓦时”';
+COMMENT ON COLUMN vi_risk_base.title IS '风险：用一句话写成可能发生且可验证的不利事件';
 
-COMMENT ON COLUMN vi_risk_base.category IS '类别（可选：行业与竞争、技术与替代、经营与执行、财务与资产质量、政策与监管、治理与资本配置、宏观与环境、估值与市场）';
+COMMENT ON COLUMN vi_risk_base.category IS '类别：按风险的主要来源分类，供风险矩阵和清单筛选';
 
 COMMENT ON COLUMN vi_risk_base.mechanism IS '传导路径：从事件到收入、利润、现金、估值的路径';
 
-COMMENT ON COLUMN vi_risk_base.probability IS '可能性：未来三年内发生的可能性（可选：高、中、低）';
+COMMENT ON COLUMN vi_risk_base.probability IS '可能性：未来三年内发生的可能性';
 
-COMMENT ON COLUMN vi_risk_base.impact IS '冲击：发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内（可选：高、中、低）';
+COMMENT ON COLUMN vi_risk_base.impact IS '冲击：发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内';
 
-COMMENT ON COLUMN vi_risk_base.horizon IS '时间窗口（可选：1 年内、1—3 年、3 年以上）';
+COMMENT ON COLUMN vi_risk_base.horizon IS '时间窗口：指明风险主要在哪个时间段暴露或需要复核';
 
-COMMENT ON COLUMN vi_risk_base.trend IS '趋势（可选：上升、稳定、下降）';
+COMMENT ON COLUMN vi_risk_base.trend IS '趋势：标记该项风险较上次研究是在上升或下降';
 
 COMMENT ON COLUMN vi_risk_base.impact_estimate IS '影响测算：能量化的写数：对利润、现金或每股价值的影响';
 
-COMMENT ON COLUMN vi_risk_base.mitigants IS '缓冲因素：什么能限制损失';
+COMMENT ON COLUMN vi_risk_base.mitigants IS '缓冲因素：写明能降低损失程度或发生概率的缓冲因素';
 
-COMMENT ON COLUMN vi_risk_base.treatment IS '估值处理：这项风险在估值里怎么体现；未计入的要在影响测算里说明为什么（可选：已计入估值输入、体现在主估值层或门槛、未计入估值）';
+COMMENT ON COLUMN vi_risk_base.treatment IS '估值处理：说明风险如何反映在估值中，未计入时交代原因';
 
-COMMENT ON COLUMN vi_risk_base.early_warning IS '预警信号：看什么、到什么程度算预警；能用数据看的，把指标关联到“预警指标”；没有指标的定性事项写成“持续跟踪：…”';
+COMMENT ON COLUMN vi_risk_base.early_warning IS '预警信号：写清预警指标或定性信号，以及何时视为触发';
 
-COMMENT ON COLUMN vi_risk_base.response IS '触发后应对：复核哪个风险判断或假设依据、要不要改参数（研究预警，不是交易指令）';
+COMMENT ON COLUMN vi_risk_base.response IS '触发后应对：说明触发后需复核的判断或估值参数';
 
-COMMENT ON COLUMN vi_risk_base.status IS '状态（可选：监控中、已部分发生、已发生、已缓解、已解除）';
+COMMENT ON COLUMN vi_risk_base.status IS '状态：记录风险仍待观察、已经发生或已消退的阶段';
 
-COMMENT ON COLUMN vi_risk_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_risk_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_risk_base_touch BEFORE UPDATE ON vi_risk_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -506,17 +479,17 @@ CREATE TABLE vi_fit_score_base (
 
 COMMENT ON TABLE vi_fit_score_base IS '价投适配度：按八个维度打分，看公司适不适合价值投资；被【质量自检】引用。长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性，各 0—5 分。总分 32—40 适合复利框架，22—31 合适，21 以下通常不符合价值投资标准。';
 
-COMMENT ON COLUMN vi_fit_score_base.dimension IS '维度（可选：长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性）';
+COMMENT ON COLUMN vi_fit_score_base.dimension IS '维度：选择本条评价对应的价值投资适配度维度';
 
-COMMENT ON COLUMN vi_fit_score_base.score IS '评分（0—5）';
+COMMENT ON COLUMN vi_fit_score_base.score IS '评分（0—5）：按证据给当前维度打零至五分，汇入适配度总分';
 
-COMMENT ON COLUMN vi_fit_score_base.rationale IS '理由与证据';
+COMMENT ON COLUMN vi_fit_score_base.rationale IS '理由与证据：说明为何给出当前分数，并列出主要支持证据';
 
-COMMENT ON COLUMN vi_fit_score_base.counter IS '反证';
+COMMENT ON COLUMN vi_fit_score_base.counter IS '反证：记录限制得分或可能推翻当前评分的事实';
 
-COMMENT ON COLUMN vi_fit_score_base.sort IS '排序';
+COMMENT ON COLUMN vi_fit_score_base.sort IS '排序：控制各适配维度在驾驶舱与列表中的次序';
 
-COMMENT ON COLUMN vi_fit_score_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_fit_score_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_fit_score_base_touch BEFORE UPDATE ON vi_fit_score_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -539,27 +512,27 @@ CREATE TABLE vi_judgment_base (
 
 COMMENT ON TABLE vi_judgment_base IS '假设依据：每个估值参数为什么这样设；引用【定性事实】【竞争壁垒】【指标】；被【风险分析】【资产负债重估】【调整后利润表】【增长】引用。事实 → 判断 → 参数：解释证据如何影响估值参数、何时调整，以及什么情况下维持原假设。';
 
-COMMENT ON COLUMN vi_judgment_base.code IS '编号：如 J-Q';
+COMMENT ON COLUMN vi_judgment_base.code IS '编号：使用稳定的假设编号，供估值参数双向追溯';
 
-COMMENT ON COLUMN vi_judgment_base.title IS '判断主题';
+COMMENT ON COLUMN vi_judgment_base.title IS '判断主题：点明本条判断影响哪个经营问题或估值假设';
 
-COMMENT ON COLUMN vi_judgment_base.fact_layer IS '事实层：需要观察到什么事实';
+COMMENT ON COLUMN vi_judgment_base.fact_layer IS '事实层：交代作出判断前需要核对的事实与数据';
 
-COMMENT ON COLUMN vi_judgment_base.judgment IS '判断';
+COMMENT ON COLUMN vi_judgment_base.judgment IS '判断：写清从已有证据得出的判断及其适用范围';
 
 COMMENT ON COLUMN vi_judgment_base.transmission IS '数学传导：参数变化如何传到利润、现金和估值';
 
-COMMENT ON COLUMN vi_judgment_base.parameter IS '影响参数';
+COMMENT ON COLUMN vi_judgment_base.parameter IS '影响参数：指明本条判断具体作用到哪些估值输入';
 
-COMMENT ON COLUMN vi_judgment_base.change_threshold IS '修改门槛';
+COMMENT ON COLUMN vi_judgment_base.change_threshold IS '修改门槛：写出足以调整假设或参数的证据门槛';
 
-COMMENT ON COLUMN vi_judgment_base.no_change_condition IS '不改模型的情况';
+COMMENT ON COLUMN vi_judgment_base.no_change_condition IS '不改模型的情况：列出即便条件变化也应暂时维持参数的情形';
 
-COMMENT ON COLUMN vi_judgment_base.counter_evidence IS '反证或替代解释';
+COMMENT ON COLUMN vi_judgment_base.counter_evidence IS '反证或替代解释：记录与主判断不符的证据或可检验的解释';
 
-COMMENT ON COLUMN vi_judgment_base.status IS '状态（可选：研究规则、已形成建议、已采纳、已否决）';
+COMMENT ON COLUMN vi_judgment_base.status IS '状态：标明判断从形成建议、采纳到失效的阶段';
 
-COMMENT ON COLUMN vi_judgment_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_judgment_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_judgment_base_touch BEFORE UPDATE ON vi_judgment_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -582,27 +555,27 @@ CREATE TABLE vi_fin_stmt_base (
 
 COMMENT ON TABLE vi_fin_stmt_base IS '财务报表：公司的季度三大报表原值；引用【数据来源】；被【资产负债重估】【调整后利润表】【历史年度】【指标数值】【质量自检】引用。季度完整三大报表（资产负债表、利润表、现金流量表），一行＝公司×报表×报告期×科目，金额为报表原值折亿元。合并报表科目以这里为准，由 tools/fin_stmt.py 取数检验后入库，不手录（A 股用新浪财报，小米用东方财富，均经 akshare；腾讯音乐用 SEC 文件及公司业绩公告）。空白科目＝该期未披露。资产负债表是时点余额；利润表/现金流量表是年初至报告期末的累计数。';
 
-COMMENT ON COLUMN vi_fin_stmt_base.period IS '报告期：如 2025Q3；Q4 即年报口径';
+COMMENT ON COLUMN vi_fin_stmt_base.period IS '报告期：填写披露期间代码，如 2025Q3，Q4 对应年报';
 
-COMMENT ON COLUMN vi_fin_stmt_base.period_end IS '期末日期';
+COMMENT ON COLUMN vi_fin_stmt_base.period_end IS '期末日期：填原披露对应的报告期末日期，供跨表对齐';
 
-COMMENT ON COLUMN vi_fin_stmt_base.stmt IS '报表（可选：资产负债表、利润表、现金流量表）';
+COMMENT ON COLUMN vi_fin_stmt_base.stmt IS '报表：归入资产负债表、利润表或现金流量表';
 
 COMMENT ON COLUMN vi_fin_stmt_base.item IS '科目：规范化后的报表科目名，用于跨期串联';
 
-COMMENT ON COLUMN vi_fin_stmt_base.seq IS '行次：科目在报表内的顺序';
+COMMENT ON COLUMN vi_fin_stmt_base.seq IS '行次：沿用原报表科目的行序，供明细按原顺序展示';
 
 COMMENT ON COLUMN vi_fin_stmt_base.amount IS '数值：一般金额按亿元，每股数据按元/股';
 
-COMMENT ON COLUMN vi_fin_stmt_base.currency IS '列报币种：ISO 币种代码，如 CNY、USD、HKD';
+COMMENT ON COLUMN vi_fin_stmt_base.currency IS '列报币种：填写原披露采用的币种代码，如 CNY 或 HKD';
 
-COMMENT ON COLUMN vi_fin_stmt_base.unit IS '单位：数值实际使用的单位，如 亿元、元/股；空表示待核对';
+COMMENT ON COLUMN vi_fin_stmt_base.unit IS '单位：注明原值的计量单位，如亿元或元每股，留空待核对';
 
-COMMENT ON COLUMN vi_fin_stmt_base.notes IS '备注：重点记录科目名称变更、措辞归并（如原报英文科目名）或分类调整等情况';
+COMMENT ON COLUMN vi_fin_stmt_base.notes IS '备注：记录科目更名、原文归并或分类调整的原因';
 
-COMMENT ON COLUMN vi_fin_stmt_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_fin_stmt_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_fin_stmt_base.doc_id IS '数据来源（关联 数据来源）';
+COMMENT ON COLUMN vi_fin_stmt_base.doc_id IS '数据来源：关联本期报表原值对应的原始财务披露文件';
 
 CREATE TRIGGER vi_fin_stmt_base_touch BEFORE UPDATE ON vi_fin_stmt_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -625,33 +598,33 @@ CREATE TABLE vi_metric_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【纵向产业链】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
+COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
 
-COMMENT ON COLUMN vi_metric_base.code IS '指标代码：稳定的英文代码，如 600900.SH.PRICE';
+COMMENT ON COLUMN vi_metric_base.code IS '指标代码：使用稳定的唯一代码，供图表与研究证据引用';
 
-COMMENT ON COLUMN vi_metric_base.name IS '指标名称';
+COMMENT ON COLUMN vi_metric_base.name IS '指标名称：使用图表和证据引用中可辨识的中文名称';
 
 COMMENT ON COLUMN vi_metric_base.unit IS '单位：利率类直接存百分数值，如 1.65 表示 1.65%';
 
-COMMENT ON COLUMN vi_metric_base.category IS '类别：宏观包括行情、汇率和利率等；业务驱动选经营（合同额、合约销售额仍是业务）；收入/利润/现金及分部财务选财务。（可选：宏观、经营、财务）';
+COMMENT ON COLUMN vi_metric_base.category IS '类别：区分宏观外部数据、经营驱动和财务结果';
 
-COMMENT ON COLUMN vi_metric_base.source_kind IS '来源方式：报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数（可选：自动采集、公司披露、年报、手工整理、报表计算）';
+COMMENT ON COLUMN vi_metric_base.source_kind IS '来源方式：报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数';
 
-COMMENT ON COLUMN vi_metric_base.display_basis IS '展示口径：最新值与趋势按这个口径取；每期数据自己的口径记在「数据」上。逐期数据的时点或时期类型须与展示口径一致（可选：时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度）';
+COMMENT ON COLUMN vi_metric_base.display_basis IS '展示口径：决定最新值及趋势取哪种口径，逐期值按同类口径录入';
 
-COMMENT ON COLUMN vi_metric_base.formula IS '报表公式：报表计算的指标填：科目相加减，如“应收账款 + 合同资产”；比率用“÷”，如“（营业收入 − 营业成本）÷ 营业收入”（结果为 %）。科目名与三大报表一致';
+COMMENT ON COLUMN vi_metric_base.formula IS '报表公式：用规范报表科目写加减或比率公式，除号用÷';
 
-COMMENT ON COLUMN vi_metric_base.source_name IS '取数说明：指标的取数渠道、口径或脚本说明；每期具体文档出处挂在逐期数据的「数据来源」上';
+COMMENT ON COLUMN vi_metric_base.source_name IS '取数说明：注明固定取数渠道或脚本，逐期出处另记';
 
-COMMENT ON COLUMN vi_metric_base.frequency IS '频率';
+COMMENT ON COLUMN vi_metric_base.frequency IS '频率：说明正常更新节奏，供采集与缺数提示判断';
 
 COMMENT ON COLUMN vi_metric_base.valid_min IS '合理下限：超出范围的观察标记为无效，不参与计算';
 
-COMMENT ON COLUMN vi_metric_base.valid_max IS '合理上限';
+COMMENT ON COLUMN vi_metric_base.valid_max IS '合理上限：高于此值的观察视为无效，排除在计算之外';
 
-COMMENT ON COLUMN vi_metric_base.notes IS '说明：指标口径、计算逻辑或变更说明。财务指标不直接引用 vi_fin_stmt_base（按期展开且复合比率无单行），而是通过本表 formula 定义指标名片，新财报入库后自动重算，供商业模式、壁垒、假设等上层统一引用';
+COMMENT ON COLUMN vi_metric_base.notes IS '说明：补充口径、计算或定义沿革，保留报表公式之外的信息';
 
-COMMENT ON COLUMN vi_metric_base.company_id IS '所属公司（关联 公司）';
+COMMENT ON COLUMN vi_metric_base.company_id IS '所属公司：留空＝宏观数据：不属于任何公司，各公司按需使用';
 
 CREATE TRIGGER vi_metric_base_touch BEFORE UPDATE ON vi_metric_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -671,21 +644,21 @@ CREATE TABLE vi_observation_base (
 
 COMMENT ON TABLE vi_observation_base IS '数据：每个指标每一期的数：统计时间、口径、数值、同比、数据来源和说明；引用【数据来源】【指标】【原始采集记录】；被【历史年度】【指标数值】【质量自检】引用。一行＝某个指标在某一期、某个口径下的一个数：自动采集的按天（股价、利率、水位），公司披露的按期（发电量、销量、新签合同额）。同一指标、同一口径、同一日期多次采集时取最后一次为“当前版本”；超出合理范围的为无效。报表计算的指标不在这里存数。出处只记一处：公司披露和历史补数关联“数据来源”，自动采集关联“原始采集记录”（只做解析与范围校验，不是财务核验）。';
 
-COMMENT ON COLUMN vi_observation_base.obs_date IS '对应日期：精确到日：时期指标填这段时期的最后一天（2026Q2 → 2026-06-30）；时点指标填观察当天（股价、水位为交易日，期末余额为期末日）';
+COMMENT ON COLUMN vi_observation_base.obs_date IS '对应日期：时期数据填期末日，时点数据填实际观察日';
 
-COMMENT ON COLUMN vi_observation_base.period IS '统计时间：时期指标写这段时期：2026Q2（第二季度）、2026H1（上半年）、2025（全年）、2026M07（7 月）；时点指标写时点所在的报告期：2026Q2＝二季度末、2026M07＝7 月末；日度数据可留空，以对应日期为准';
+COMMENT ON COLUMN vi_observation_base.period IS '统计时间：填写期间代码供分组，如 2026Q2，日度值可留空';
 
-COMMENT ON COLUMN vi_observation_base.basis IS '口径：这一期数值覆盖的范围。时点指标只能用“时点”（某一天的值或期末余额）；时期指标用其余几种：单季、半年累计、前三季度累计、全年、年初至今累计（月度简报用）、滚动四季度（最近四个季度合计）（可选：时点、单季、半年累计、前三季度累计、全年、年初至今累计、滚动四季度）';
+COMMENT ON COLUMN vi_observation_base.basis IS '口径：标记本期值的覆盖范围，时点数据使用时点口径';
 
-COMMENT ON COLUMN vi_observation_base.value IS '数值';
+COMMENT ON COLUMN vi_observation_base.value IS '数值：填该日期或期间的原始数值，单位沿用指标定义';
 
 COMMENT ON COLUMN vi_observation_base.summary IS '说明：可记录单期数据的口径、来源细节或补充备注';
 
-COMMENT ON COLUMN vi_observation_base.metric_id IS '指标（关联 指标）';
+COMMENT ON COLUMN vi_observation_base.metric_id IS '指标：关联定义本条数据的指标，复用其名称与单位';
 
-COMMENT ON COLUMN vi_observation_base.doc_id IS '数据来源（关联 数据来源）';
+COMMENT ON COLUMN vi_observation_base.doc_id IS '数据来源：公司披露和历史补数关联数据来源';
 
-COMMENT ON COLUMN vi_observation_base.raw_capture_id IS '原始采集记录（关联 原始采集记录）';
+COMMENT ON COLUMN vi_observation_base.raw_capture_id IS '原始采集记录：自动采集写入的观察会关联原始响应（采集时间见原始采集记录）';
 
 CREATE TRIGGER vi_observation_base_touch BEFORE UPDATE ON vi_observation_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -705,21 +678,21 @@ CREATE TABLE vi_bs_item_base (
 
 COMMENT ON TABLE vi_bs_item_base IS '资产负债重估：资产负债表逐科目归类与重估（全公司口径）：经营资产与经营负债＝经营资本（第一层），其余＝资产负债桥（独立资产与调整）；引用【假设依据】【财务报表】；被【三层价值·业务】【三层价值·结果】引用。一行一个报表科目或一项报表外研究调整，不分业务（负债往往是全公司共用的）。重估＝账面×(1−折价)＋调整额；资产计正，负债与索取权计负。报表科目行的账面合计＝归母股东权益（G01）。';
 
-COMMENT ON COLUMN vi_bs_item_base.category IS '类别：经营资产、经营负债进第一层的经营资本；现金与投资、参照估值（不自己建模、按市价交易价账面计的业务或资产）、有息负债、其他索取权进资产负债桥。经营资产、现金与投资、参照估值计正，其余计负；股权口径的公司把有息负债归为经营负债（可选：经营资产、经营负债、现金与投资、参照估值、有息负债、其他索取权）';
+COMMENT ON COLUMN vi_bs_item_base.category IS '类别：决定项目在经营资本或资产负债桥的位置与计入方向';
 
-COMMENT ON COLUMN vi_bs_item_base.line_item IS '报表科目：与「财务报表」资产负债表的科目名完全一致；留空＝报表外的研究项目';
+COMMENT ON COLUMN vi_bs_item_base.line_item IS '报表科目：填写资产负债表科目全名，留空为报表外研究项目';
 
-COMMENT ON COLUMN vi_bs_item_base.name IS '项目：显示名称；留空＝报表科目';
+COMMENT ON COLUMN vi_bs_item_base.name IS '项目：填写页面展示的项目名称，留空时沿用报表科目';
 
-COMMENT ON COLUMN vi_bs_item_base.haircut IS '折价：对账面打的折扣：对外投资的持有折价与处置税费；商誉不计入资产价值填 100%（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_bs_item_base.haircut IS '折价：按账面额扣除的比例，不计入的资产填百分之百';
 
-COMMENT ON COLUMN vi_bs_item_base.adjustment IS '调整额（亿元）：在“账面×(1−折价)”之上加减，与本行方向一致（负债行填正数＝负债更多）；研究项目的金额填这里';
+COMMENT ON COLUMN vi_bs_item_base.adjustment IS '调整额（亿元）：折价后再加减的金额，负债行填正数表示负债增加';
 
-COMMENT ON COLUMN vi_bs_item_base.basis IS '依据：为什么这样归类、调整；金额推导写清';
+COMMENT ON COLUMN vi_bs_item_base.basis IS '依据：交代资产归类、估值处理与入账金额的推导';
 
-COMMENT ON COLUMN vi_bs_item_base.sort IS '排序';
+COMMENT ON COLUMN vi_bs_item_base.sort IS '排序：控制资产重估和资产负债桥中各项目的展示次序';
 
-COMMENT ON COLUMN vi_bs_item_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_bs_item_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_bs_item_base_touch BEFORE UPDATE ON vi_bs_item_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -743,29 +716,29 @@ CREATE TABLE vi_epv_base (
 
 COMMENT ON TABLE vi_epv_base IS '调整后利润表：第二层：每块业务一张调整后利润表，一行一个项目，从报表利润一路算到可持续现金收益 E；引用【业务分部】【假设依据】【财务报表】；被【三层价值·业务】引用。收入 − 成本费用 ＝ 报表经营利润；± 税前调整 ＝ 调整后经营利润；− 所得税 ＝ 税后经营利润；± 税后调整（折旧摊销、维持性资本开支）；− 少数股东 ＝ E；盈利能力价值＝E÷门槛。每行的报表公式给出历年数，正常化值按取值方式算。';
 
-COMMENT ON COLUMN vi_epv_base.sort IS '排序';
+COMMENT ON COLUMN vi_epv_base.sort IS '排序：控制利润表分段内的项目排序与界面阅读顺序';
 
-COMMENT ON COLUMN vi_epv_base.name IS '项目';
+COMMENT ON COLUMN vi_epv_base.name IS '项目：使用可辨识的收入、成本、税费或调整项目名称';
 
-COMMENT ON COLUMN vi_epv_base.section IS '段落：收入相加、成本费用相减得报表经营利润；税前调整、税后调整按方向加减；所得税、少数股东按比率；不计入＝只作对照（如利息收入、投资收益，它们在资产负债桥里单独计价）（可选：收入、成本费用、税前调整、所得税、税后调整、少数股东、不计入）';
+COMMENT ON COLUMN vi_epv_base.section IS '段落：决定本行进入利润表的计算段落或仅供对照';
 
-COMMENT ON COLUMN vi_epv_base.direction IS '方向：税前调整、税后调整用：加回还是扣除（可选：加、减）';
+COMMENT ON COLUMN vi_epv_base.direction IS '方向：税前调整、税后调整用：加回还是扣除';
 
-COMMENT ON COLUMN vi_epv_base.formula IS '报表公式：历年数从「财务报表」按公式算：科目相加减，如“营运支出”“购建固定资产 + 购建无形资产及其他资产”；同名科目在多张报表时写“现金流量表：科目”。留空＝没有历史数（研究调整）';
+COMMENT ON COLUMN vi_epv_base.formula IS '报表公式：按规范报表科目写历史取数式，同名时加报表前缀';
 
-COMMENT ON COLUMN vi_epv_base.method IS '取值方式：正常化值怎么取：金额＝填数（亿元）；占收入比例＝比例×正常化收入；最新年度、滚动四季度＝报表公式的最近一年或最近四个季度；历史平均＝起止年份的平均金额；历史平均占收入＝起止年份占收入比例的平均×正常化收入（周期业务的正常化）；比率＝所得税、少数股东的比率（可选：金额、占收入比例、最新年度、滚动四季度、历史平均、历史平均占收入、比率）';
+COMMENT ON COLUMN vi_epv_base.method IS '取值方式：选择金额、收入比例或历史期数等正常化取值方式';
 
 COMMENT ON COLUMN vi_epv_base.value IS '数值：金额（亿元）或比例、比率（小数）';
 
-COMMENT ON COLUMN vi_epv_base.from_year IS '起始年：历史平均用';
+COMMENT ON COLUMN vi_epv_base.from_year IS '起始年：选定纳入历史平均计算的首个财务年度';
 
-COMMENT ON COLUMN vi_epv_base.to_year IS '结束年：历史平均用';
+COMMENT ON COLUMN vi_epv_base.to_year IS '结束年：选定纳入历史平均计算的末个财务年度';
 
-COMMENT ON COLUMN vi_epv_base.note IS '说明';
+COMMENT ON COLUMN vi_epv_base.note IS '说明：补充取值口径、历史代表性或正常化调整依据';
 
-COMMENT ON COLUMN vi_epv_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_epv_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_epv_base.business_id IS '业务（关联 业务分部）';
+COMMENT ON COLUMN vi_epv_base.business_id IS '业务：对应独立估值业务，决定本行计入哪张调整后利润表';
 
 CREATE TRIGGER vi_epv_base_touch BEFORE UPDATE ON vi_epv_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -784,19 +757,19 @@ CREATE TABLE vi_growth_base (
 
 COMMENT ON TABLE vi_growth_base IS '增长：第三层输入：每块业务一行，增长与新增投资回报；引用【业务分部】【假设依据】；被【三层价值·业务】引用。优势年限内每年增长 g、再投入 g÷新增投资回报率 的收益，之后增长不再创造价值；新增投资回报率等于门槛时增长一分不值。不填或增长率为 0＝含增长价值等于盈利能力价值。';
 
-COMMENT ON COLUMN vi_growth_base.growth IS '增长率：优势期内每年的增长（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_growth_base.growth IS '增长率：填写竞争优势期内采用的年增长率，使用小数';
 
-COMMENT ON COLUMN vi_growth_base.ronic IS '新增投资回报率：为增长新投入资本的税后回报；增长率不为 0 时必填（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_growth_base.ronic IS '新增投资回报率：填为增长新投入资本的税后回报率，增长非零时必填';
 
-COMMENT ON COLUMN vi_growth_base.adv_years IS '优势年限：超额回报还能持续几年，之后增长不再创造价值；留空＝永续（要求增长率低于门槛）';
+COMMENT ON COLUMN vi_growth_base.adv_years IS '优势年限：填超额回报维持年数，留空时永续增长须低于门槛';
 
-COMMENT ON COLUMN vi_growth_base.note IS '说明';
+COMMENT ON COLUMN vi_growth_base.note IS '说明：写明增长假设成立所需条件及尚待跟踪的变量';
 
 COMMENT ON COLUMN vi_growth_base.revenue_plan IS '分项收入预测：各收入行的两段增速与集团预测参数（JSON）';
 
-COMMENT ON COLUMN vi_growth_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_growth_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_growth_base.business_id IS '业务（关联 业务分部）';
+COMMENT ON COLUMN vi_growth_base.business_id IS '业务：对应使用这组增长假设的独立估值业务';
 
 CREATE TRIGGER vi_growth_base_touch BEFORE UPDATE ON vi_growth_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -816,21 +789,21 @@ CREATE TABLE vi_issue_base (
 
 COMMENT ON TABLE vi_issue_base IS '待办清单：做完即关的研究与工程待办：数据源、核验、模型缺口、待定的策略选择；不放对公司的判断。人工维护、做完即关的待办：数据源待接通、数值待核验、模型缺口、来源待核对，以及等你拍板的策略选择（如安全边际取哪一档）。壁垒的检验条件写在竞争壁垒，模型修改门槛写在假设依据；持续盯的数据在假设依据的「跟踪指标」和风险分析的「预警指标」，数据能自动判断的在“质量自检”。';
 
-COMMENT ON COLUMN vi_issue_base.code IS '编号';
+COMMENT ON COLUMN vi_issue_base.code IS '编号：使用公司内稳定的事项编号，供复核与变更记录引用';
 
 COMMENT ON COLUMN vi_issue_base.title IS '待办：写成要做的一件事或要补的一个缺口，不写成对公司的判断';
 
-COMMENT ON COLUMN vi_issue_base.severity IS '级别：关键＝影响估值结论；一般＝影响局部数字；策略＝等你拍板的交易纪律；数据源＝待接通或待补齐的数据（可选：关键、一般、策略、数据源）';
+COMMENT ON COLUMN vi_issue_base.severity IS '级别：区分影响估值结论、局部数字、策略和取数的优先级';
 
-COMMENT ON COLUMN vi_issue_base.impact IS '影响范围';
+COMMENT ON COLUMN vi_issue_base.impact IS '影响范围：交代未解决时会影响哪些判断、数字或操作';
 
-COMMENT ON COLUMN vi_issue_base.done_condition IS '完成条件';
+COMMENT ON COLUMN vi_issue_base.done_condition IS '完成条件：写清判定问题已解决所需的证据或交付结果';
 
-COMMENT ON COLUMN vi_issue_base.status IS '状态（可选：待处理、处理中、已解决、不处理）';
+COMMENT ON COLUMN vi_issue_base.status IS '状态：标记当前处理阶段，便于筛选未完成事项';
 
-COMMENT ON COLUMN vi_issue_base.progress IS '进展';
+COMMENT ON COLUMN vi_issue_base.progress IS '进展：记录已完成的步骤、当前障碍或下一项工作';
 
-COMMENT ON COLUMN vi_issue_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_issue_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_issue_base_touch BEFORE UPDATE ON vi_issue_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -851,23 +824,23 @@ CREATE TABLE vi_change_log_base (
 
 COMMENT ON TABLE vi_change_log_base IS '变更日志：每次改假设或数据的记录。每次修改假设或数据：旧值、新值、理由、依据、验证。';
 
-COMMENT ON COLUMN vi_change_log_base.change_date IS '日期';
+COMMENT ON COLUMN vi_change_log_base.change_date IS '日期：填写变更实际生效或被记录的日期';
 
-COMMENT ON COLUMN vi_change_log_base.title IS '变更';
+COMMENT ON COLUMN vi_change_log_base.title IS '变更：简述本次研究、数据或估值设置发生的变化';
 
-COMMENT ON COLUMN vi_change_log_base.target IS '对象';
+COMMENT ON COLUMN vi_change_log_base.target IS '对象：指出变更涉及的模型、参数、记录或功能';
 
-COMMENT ON COLUMN vi_change_log_base.old_value IS '旧值';
+COMMENT ON COLUMN vi_change_log_base.old_value IS '旧值：记下变更前的取值或做法，便于前后核对';
 
-COMMENT ON COLUMN vi_change_log_base.new_value IS '新值';
+COMMENT ON COLUMN vi_change_log_base.new_value IS '新值：记下变更后的取值或做法，供复现当前结果';
 
-COMMENT ON COLUMN vi_change_log_base.reason IS '理由';
+COMMENT ON COLUMN vi_change_log_base.reason IS '理由：解释此次变更要解决的问题或改变判断的原因';
 
-COMMENT ON COLUMN vi_change_log_base.basis IS '依据';
+COMMENT ON COLUMN vi_change_log_base.basis IS '依据：写明支持变更的来源、数据或推导过程';
 
-COMMENT ON COLUMN vi_change_log_base.verification IS '验证';
+COMMENT ON COLUMN vi_change_log_base.verification IS '验证：记录怎么复核本次变更及结果是否符合预期';
 
-COMMENT ON COLUMN vi_change_log_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_change_log_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 CREATE TRIGGER vi_change_log_base_touch BEFORE UPDATE ON vi_change_log_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -882,9 +855,9 @@ CREATE TABLE vi_setting_base (
 
 COMMENT ON TABLE vi_setting_base IS '统一设置：全部公司共用的研究参数（只有一行）；被【三层价值·结果】引用。投资回报率要求（门槛）对五家公司一视同仁：三层估值、统一估值引擎、股息贴现都用它资本化收益、判断隐含回报够不够、算最高买入价。各公司不再单独设门槛。';
 
-COMMENT ON COLUMN vi_setting_base.name IS '设置：固定为“全局”';
+COMMENT ON COLUMN vi_setting_base.name IS '设置：固定填写全局，用来定位共享的估值设置';
 
-COMMENT ON COLUMN vi_setting_base.hurdle IS '投资回报率要求（门槛）：自己的机会成本：低于它的回报不值得买（小数，0.05＝5%）';
+COMMENT ON COLUMN vi_setting_base.hurdle IS '投资回报率要求（门槛）：设置各层估值共用的要求回报率，使用小数';
 
 COMMENT ON COLUMN vi_setting_base.note IS '说明：为什么定这个数、什么时候改';
 
@@ -908,25 +881,25 @@ CREATE TABLE vi_collector_base (
 
 COMMENT ON TABLE vi_collector_base IS '采集配置：自动采集从哪里取数、写进哪个指标；引用【指标】；被【原始采集记录】【质量自检】引用。自动采集的数据源：地址、解析器与参数、写入哪个指标。新增股票或水文站只需加一行配置。';
 
-COMMENT ON COLUMN vi_collector_base.name IS '名称';
+COMMENT ON COLUMN vi_collector_base.name IS '名称：用来源与标的区分各个采集任务，供运维识别';
 
-COMMENT ON COLUMN vi_collector_base.url IS '采集地址';
+COMMENT ON COLUMN vi_collector_base.url IS '采集地址：填写每次自动采集实际请求的来源地址';
 
-COMMENT ON COLUMN vi_collector_base.parser IS '解析器：tencent_quote＝腾讯行情（A 股、港股）；tencent_fx＝腾讯外汇行情；chinabond_curve＝中债收益率曲线；cjh_reservoir＝长江水文网水情；sina_future＝新浪期货行情（可选：tencent_quote、tencent_fx、chinabond_curve、cjh_reservoir、sina_future）';
+COMMENT ON COLUMN vi_collector_base.parser IS '解析器：按响应格式选择行情、汇率、利率或水位解析器';
 
-COMMENT ON COLUMN vi_collector_base.parser_param IS '解析参数：腾讯：股票代码如 sh600900、hk01698；腾讯外汇：货币对如 whHKDCNY；中债：期限如 10年；水文：站码:字段，如 60106980:z（z＝水位）；新浪期货：合约如 SP0（纸浆连续）';
+COMMENT ON COLUMN vi_collector_base.parser_param IS '解析参数：输入与解析器匹配的证券、汇率或站点参数';
 
-COMMENT ON COLUMN vi_collector_base.enabled IS '启用';
+COMMENT ON COLUMN vi_collector_base.enabled IS '启用：打开后参与自动及手动批量采集，停用则跳过';
 
-COMMENT ON COLUMN vi_collector_base.max_lag_days IS '允许观察滞后（天）';
+COMMENT ON COLUMN vi_collector_base.max_lag_days IS '允许观察滞后（天）：设置观察日允许滞后的天数，供健康检查';
 
-COMMENT ON COLUMN vi_collector_base.last_selfcheck IS '最近自检';
+COMMENT ON COLUMN vi_collector_base.last_selfcheck IS '最近自检：保留上次批量自检写入时的时间戳';
 
-COMMENT ON COLUMN vi_collector_base.selfcheck_result IS '自检结果';
+COMMENT ON COLUMN vi_collector_base.selfcheck_result IS '自检结果：保留上次批量自检的结论和通知结果';
 
-COMMENT ON COLUMN vi_collector_base.notes IS '说明';
+COMMENT ON COLUMN vi_collector_base.notes IS '说明：记录来源限制、维护要求或取数故障处理经验';
 
-COMMENT ON COLUMN vi_collector_base.metric_id IS '写入指标（关联 指标）';
+COMMENT ON COLUMN vi_collector_base.metric_id IS '写入指标：指定解析后的数值写入哪一个指标的观察序列';
 
 CREATE TRIGGER vi_collector_base_touch BEFORE UPDATE ON vi_collector_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -942,13 +915,13 @@ CREATE TABLE vi_collect_run_base (
 
 COMMENT ON TABLE vi_collect_run_base IS '采集运行：每次手动触发采集的记录和结果；被【原始采集记录】引用。每按一次“立即采集”新增一行，触发“④ 手动采集”工作流跑完 采集→入库→自检；有公司时只采这家公司和通用指标，结果按本次的原始记录自动统计。';
 
-COMMENT ON COLUMN vi_collect_run_base.label IS '运行：例如：手动｜2026-10-21 23:50';
+COMMENT ON COLUMN vi_collect_run_base.label IS '运行：标识同一轮批量采集，供运行列表快速查找';
 
-COMMENT ON COLUMN vi_collect_run_base.trigger_source IS '发起方式（可选：手动、定时）';
+COMMENT ON COLUMN vi_collect_run_base.trigger_source IS '发起方式：区分由用户手动发起还是由计划任务发起';
 
-COMMENT ON COLUMN vi_collect_run_base.status IS '状态（可选：排队、运行中、完成）';
+COMMENT ON COLUMN vi_collect_run_base.status IS '状态：记录本轮批量采集从排队到结束的处理阶段';
 
-COMMENT ON COLUMN vi_collect_run_base.company_id IS '公司（关联 公司）';
+COMMENT ON COLUMN vi_collect_run_base.company_id IS '公司：限制为该公司使用的指标，留空时采集所有启用来源';
 
 CREATE TRIGGER vi_collect_run_base_touch BEFORE UPDATE ON vi_collect_run_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -967,19 +940,19 @@ CREATE TABLE vi_raw_capture_base (
 
 COMMENT ON TABLE vi_raw_capture_base IS '原始采集记录：每次采集拿到的原始响应；引用【采集配置】【采集运行】；被【数据】引用。每次采集保存完整原始响应；解析、校验、去重全部由 SQL 视图完成，可追溯。';
 
-COMMENT ON COLUMN vi_raw_capture_base.run_label IS '运行标识';
+COMMENT ON COLUMN vi_raw_capture_base.run_label IS '运行标识：记录当次采集的来源和发起方式，兼容旧记录';
 
-COMMENT ON COLUMN vi_raw_capture_base.collected_at IS '采集时间';
+COMMENT ON COLUMN vi_raw_capture_base.collected_at IS '采集时间：记录请求取得响应的时间，用于回溯采集过程';
 
-COMMENT ON COLUMN vi_raw_capture_base.status IS '处理状态（可选：采集中、待入库、抓取失败、已入库、重复未入库、校验失败）';
+COMMENT ON COLUMN vi_raw_capture_base.status IS '处理状态：记录响应处理阶段和最终入库或跳过原因';
 
 COMMENT ON COLUMN vi_raw_capture_base.fetch_result IS '抓取结果（原文）：采集工作流写入：HTTP 状态码，或连接错误原文';
 
-COMMENT ON COLUMN vi_raw_capture_base.raw_response IS '原始响应';
+COMMENT ON COLUMN vi_raw_capture_base.raw_response IS '原始响应：原样保留来源响应，供重新解析和核对取数';
 
-COMMENT ON COLUMN vi_raw_capture_base.collector_id IS '采集配置（关联 采集配置）';
+COMMENT ON COLUMN vi_raw_capture_base.collector_id IS '采集配置：关联这次请求使用的采集地址及解析配置';
 
-COMMENT ON COLUMN vi_raw_capture_base.run_id IS '采集运行（关联 采集运行）';
+COMMENT ON COLUMN vi_raw_capture_base.run_id IS '采集运行：关联本条响应所属的那一轮批量采集';
 
 CREATE TRIGGER vi_raw_capture_base_touch BEFORE UPDATE ON vi_raw_capture_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
@@ -1026,10 +999,6 @@ CREATE INDEX ON vi_biz_model_base (business_id);
 ALTER TABLE vi_value_chain_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
 CREATE INDEX ON vi_value_chain_base (company_id);
-
-ALTER TABLE vi_value_chain_base ADD FOREIGN KEY (source_id) REFERENCES vi_source_base(id) ON DELETE SET NULL;
-
-CREATE INDEX ON vi_value_chain_base (source_id);
 
 ALTER TABLE vi_competitor_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
@@ -1141,8 +1110,6 @@ ALTER TABLE vi_growth_base ADD CONSTRAINT vi_growth_uniq UNIQUE (business_id);
 
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_uniq UNIQUE NULLS NOT DISTINCT (company_id, business_id, code);
 
-ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_uniq UNIQUE (company_id, code);
-
 ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_uniq UNIQUE (company_id, name);
 
 ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_uniq UNIQUE (company_id, code);
@@ -1190,16 +1157,6 @@ CREATE TABLE vi_lnk_value_chain_facts (
 );
 
 COMMENT ON TABLE vi_lnk_value_chain_facts IS '纵向产业链 ↔ 依据事实（多对多）';
-
-CREATE TABLE vi_lnk_value_chain_basis_metrics (
-  value_chain_id bigint NOT NULL REFERENCES vi_value_chain_base(id) ON DELETE CASCADE,
-  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
-  "createdAt" timestamptz NOT NULL DEFAULT now(),
-  "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (value_chain_id, metric_id)
-);
-
-COMMENT ON TABLE vi_lnk_value_chain_basis_metrics IS '纵向产业链 ↔ 依据指标（多对多）';
 
 CREATE TABLE vi_lnk_competitor_facts (
   competitor_id bigint NOT NULL REFERENCES vi_competitor_base(id) ON DELETE CASCADE,
@@ -1423,9 +1380,69 @@ CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, bus
 CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
   ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
-  CHECK (element IS NOT NULL AND element IN ('客户与产品价值','获客、交付与留存','收入与盈利公式','成本结构与单位经济学','资本投入与现金循环'));
-ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_position_check
-  CHECK (position IS NOT NULL AND position IN ('上游供给','渠道与流量','下游客户','互补方','监管'));
+  CHECK (element IS NOT NULL AND element IN ('产品价值','获客交付','盈利公式','成本结构','资本循环'));
+-- Both analysis maps belong to a business. The scoped self-FK also guards parent edits.
+ALTER TABLE vi_value_chain_base
+  ALTER COLUMN company_id SET NOT NULL,
+  ALTER COLUMN business_id SET NOT NULL,
+  ALTER COLUMN position SET NOT NULL,
+  ADD CONSTRAINT vi_value_chain_position_check
+    CHECK (position IS NOT NULL AND position IN ('上游','下游','监管','互补方')),
+  ADD CONSTRAINT vi_value_chain_trend_check CHECK (trend IS NULL OR trend IN ('向好','稳定','承压')),
+  ADD CONSTRAINT vi_value_chain_no_self_parent CHECK (parent_id IS NULL OR parent_id <> id),
+  ADD CONSTRAINT vi_value_chain_scope_id_uniq UNIQUE (company_id, business_id, id),
+  ADD CONSTRAINT vi_value_chain_parent_fk FOREIGN KEY (company_id, business_id, parent_id)
+    REFERENCES vi_value_chain_base (company_id, business_id, id) ON DELETE SET NULL (parent_id);
+CREATE INDEX vi_value_chain_parent_idx ON vi_value_chain_base (parent_id);
+
+CREATE OR REPLACE FUNCTION vi_value_chain_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  ancestor vi_value_chain_base%ROWTYPE;
+  next_id bigint;
+  visited bigint[] := ARRAY[NEW.id];
+BEGIN
+  IF btrim(NEW.profit_share, E' \t\r\n　') IN ('', '—', '-') THEN
+    NEW.profit_share := NULL;
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF ROW(NEW.company_id, NEW.business_id, NEW.position, NEW.parent_id)
+       IS NOT DISTINCT FROM ROW(OLD.company_id, OLD.business_id, OLD.position, OLD.parent_id) THEN
+      RETURN NEW;
+    END IF;
+    IF NEW.position IS DISTINCT FROM OLD.position AND EXISTS (
+      SELECT 1 FROM vi_value_chain_base
+      WHERE parent_id = NEW.id AND position IN ('上游','下游') AND position <> NEW.position
+    ) THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点与交易方向不一致';
+    END IF;
+  END IF;
+
+  next_id := NEW.parent_id;
+  WHILE next_id IS NOT NULL LOOP
+    IF next_id = ANY(visited) THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点不能形成循环';
+    END IF;
+    -- Lock ancestors through commit so concurrent edge writes cannot create a cycle.
+    SELECT * INTO ancestor FROM vi_value_chain_base WHERE id = next_id FOR NO KEY UPDATE;
+    IF NOT FOUND OR ROW(ancestor.company_id, ancestor.business_id)
+        IS DISTINCT FROM ROW(NEW.company_id, NEW.business_id) THEN
+      RAISE EXCEPTION USING ERRCODE = '23503', MESSAGE = '产业链衔接节点必须属于同一公司与业务';
+    END IF;
+    IF next_id = NEW.parent_id AND NEW.position IN ('上游','下游') AND ancestor.position <> NEW.position THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '产业链衔接节点与交易方向不一致';
+    END IF;
+    visited := array_append(visited, next_id);
+    next_id := ancestor.parent_id;
+  END LOOP;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER vi_value_chain_parent_guard BEFORE INSERT OR UPDATE ON vi_value_chain_base
+  FOR EACH ROW EXECUTE FUNCTION vi_value_chain_parent_guard();
+
+ALTER TABLE vi_competitor_base
+  ALTER COLUMN company_id SET NOT NULL,
+  ALTER COLUMN business_id SET NOT NULL,
+  ALTER COLUMN relation SET NOT NULL;
 ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
   CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
 

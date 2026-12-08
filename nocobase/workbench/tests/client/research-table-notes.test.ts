@@ -84,6 +84,35 @@ describe('Tencent Music table notes', () => {
     expect(catalog.vi_metric_value.fields.doc_title.title).toBe('数据来源');
   });
 
+  it('keeps both industry editors aligned across all five companies', () => {
+    expect(catalog.vi_value_chain.required).toEqual(['position', 'participant']);
+    expect(catalog.vi_value_chain.fields.parent.relation).toMatchObject({
+      target: 'vi_value_chain', foreignKey: 'parent_id', label: 'participant',
+    });
+    expect(catalog.vi_competitor.required).toEqual(['name', 'relation']);
+    expect(catalog.vi_competitor.fields.key_metrics.kind).toBe('textarea');
+    for (const company of companies) {
+      const page = pages(company).find(({ title }) => title === '产业与竞争')!;
+      const tab = layout.pages[page.id].tabs.find(({ title }) => title === '明细（编辑）')!;
+      const tables = tab.rows.flat().flatMap(({ blocks }) => blocks).filter((block) => block.type === 'table');
+      expect(tables).toHaveLength(2);
+      const [chain, peers] = tables;
+      const chainColumns = ['position', 'stage', 'participant', 'parent', 'trend', 'profit_share'];
+      const chainFields = [...chainColumns, 'analysis', 'counter', 'facts'];
+      expect(chain.columns.map(({ field }) => field)).toEqual(chainColumns);
+      expect(chain.actions.add).toEqual(chainFields);
+      expect(chain.actions.edit).toEqual([...chainFields, 'business']);
+      expect(chain.actions.view).toEqual([...chainFields, 'business', 'company', 'updated_at']);
+      expect(peers.columns.map(({ field }) => field)).toEqual(['name', 'relation', 'segment', 'threat', 'trend', 'as_of']);
+      for (const mode of ['add', 'edit', 'view'] as const) {
+        expect(peers.actions[mode]).toEqual(expect.arrayContaining(['ticker', 'key_metrics', 'strategy', 'vs_us', 'source', 'facts']));
+        for (const table of tables) {
+          expect(table.actions[mode]?.every((field) => field in catalog[table.collection].fields)).toBe(true);
+        }
+      }
+    }
+  });
+
   it('uses a single business editor under analysis for every company', () => {
     expect(catalog.vi_business.title).toBe('业务划分');
     for (const company of companies) {
@@ -177,7 +206,6 @@ describe('Tencent Music table notes', () => {
     expect(find('信息来源').outgoing).toEqual([]);
     expect(find('信息来源').incoming.filter((ref) => ref.method === 'association').map(({ location }) => location)).toEqual([
       { group: '资料与事实', page: '定性事实', tab: '全部事实' },
-      { group: '分析与假设', page: '产业与竞争', tab: '明细（编辑）' },
       { group: '分析与假设', page: '产业与竞争', tab: '明细（编辑）' },
       { group: '宏观数据', page: '高频数据', tab: undefined },
       { group: '框架与后台 › 采集', page: '数据（全部指标）', tab: undefined },

@@ -62,8 +62,8 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
       if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
       if (entry.collection === 'vi_business') purpose = '每块业务一行，记录业务边界。勾选「纳入独立分析」后可在商业模式和产业与竞争中切换到该业务。';
       if (entry.collection === 'vi_biz_model') purpose = '按业务维护五项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
-      if (entry.collection === 'vi_value_chain') purpose = '按业务维护外部参与方。环节必填，涵盖上游供给、渠道与流量、下游客户、互补方和监管。';
-      if (entry.collection === 'vi_competitor') purpose = '按业务维护竞争对象。概览按直接竞争、替代品、潜在进入者与标杆对标分组，展示相对强弱和证据。';
+      if (entry.collection === 'vi_value_chain') purpose = '按业务维护上游、下游、监管和互补方。衔接节点指向更靠近公司的一环。';
+      if (entry.collection === 'vi_competitor') purpose = '按业务维护竞争对象。概览按关系分组，展示核心对标指标、相对强弱和依据事实。';
       if (entry.collection === 'vi_judgment') purpose = '维护从事实依据到估值参数的完整决策链。概览可按状态筛选，并跳转到所引用的壁垒、风险和证据。';
       if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
       if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'

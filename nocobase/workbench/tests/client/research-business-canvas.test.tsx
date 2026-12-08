@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from 'react-router';
 import { BusinessCanvas } from '../../client/pages/research/business-canvas.js';
 import { BusinessScopeHeader, useBusinessScope } from '../../client/pages/research/business-scope.js';
+import type { TableBlock } from '../../client/pages/research/model.js';
+import { RecordDialog } from '../../client/pages/research/record-table.js';
 
 import zhCN from '../../client/locales/zh-CN.js';
 
@@ -66,7 +68,7 @@ const xiaomiItems = [
     id: 359,
     business_id: 35,
     code: 'B1',
-    element: '客户与产品价值',
+    element: '产品价值',
     title: '硬件体验与跨设备协同',
     content: '手机靠价格、影像、性能和品牌分层竞争。',
     trend: '用复购、使用频率和实际变现检验协同。',
@@ -88,7 +90,7 @@ const xiaomiItems = [
     id: 362,
     business_id: 35,
     code: 'B3',
-    element: '收入与盈利公式',
+    element: '盈利公式',
     title: '硬件销售与互联网变现',
     content: '智能手机：出货量 × 平均售价。\nIoT 与生活消费产品：按品类加总销售收入。',
     trend: '收入结构引用定量指标。',
@@ -101,7 +103,7 @@ const xiaomiItems = [
     id: 395,
     business_id: 4,
     code: 'B1',
-    element: '客户与产品价值',
+    element: '产品价值',
     title: '整车产品与智能体验',
     content: '整车性能、安全、设计和车内体验决定购车价值。',
     trend: '',
@@ -112,7 +114,7 @@ const xiaomiItems = [
     id: 398,
     business_id: 4,
     code: 'B3',
-    element: '收入与盈利公式',
+    element: '盈利公式',
     title: '整车交付与相关服务',
     content: '新能源汽车：交付量 × 均价。\n售后服务：车辆使用周期产生。',
     trend: '对账时引用新能源汽车收入。',
@@ -125,11 +127,24 @@ const xiaomiItems = [
 
 const analysis = { companyCode: '01810.HK', relatedPageId: '9bs71o36lbi' };
 
+const canvasEditBlock: TableBlock = {
+  type: 'table',
+  collection: 'vi_biz_model',
+  description: '',
+  columns: [{ field: 'element' }],
+  actions: {
+    add: ['code', 'element', 'title', 'content', 'trend'],
+    edit: ['code', 'element', 'title', 'content', 'trend'],
+  },
+  createValues: { company_id: 21, business_id: 35 },
+  sort: [{ field: 'id', direction: 'asc' }],
+};
+
 function CanvasPage() {
   const scope = useBusinessScope(analysis);
   const { search } = useLocation();
   return <>
-    <BusinessScopeHeader id="7huo06w2xp0" config={analysis} scope={scope} />
+    <BusinessScopeHeader id='7huo06w2xp0' config={analysis} scope={scope} />
     <output>{search}</output>
     {scope.business && <BusinessCanvas business={scope.business} />}
   </>;
@@ -171,15 +186,15 @@ describe('BusinessCanvas', () => {
     // Does not duplicate revenue streams in a separate top strip
     expect(screen.queryByRole('region', { name: '收入驱动' })).toBeNull();
 
-    // Selecting 盈利公式 (收入与盈利公式) renders structured stream descriptions inside the detail panel (not hidden)
+    // Selecting 盈利公式 renders structured stream descriptions inside the detail panel (not hidden)
     fireEvent.click(screen.getByRole('button', { name: /盈利公式/ }));
     const detail = screen.getByRole('region', { name: '画布要素详情' });
-    expect(within(detail).getByText('收入与盈利公式')).toBeTruthy();
+    expect(within(detail).getByText('盈利公式')).toBeTruthy();
     expect(within(detail).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
     expect(within(detail).getByText('出货量 × 平均售价。')).toBeTruthy();
     expect(within(detail).getByText('421.19 亿元')).toBeTruthy();
 
-    // Switching to 智能电动汽车 keeps 收入与盈利公式 selected for side-by-side comparison
+    // Switching to 智能电动汽车 keeps 盈利公式 selected for side-by-side comparison
     fireEvent.click(screen.getByText('智能电动汽车'));
     await waitFor(() => expect(screen.getByRole('heading', { name: '智能电动汽车' })).toBeTruthy());
     const carDetail = screen.getByRole('region', { name: '画布要素详情' });
@@ -251,7 +266,7 @@ describe('BusinessCanvas', () => {
   });
 
 
-  it.each(['B3', '362', '收入与盈利公式'])('selects a canvas entry from focus %s and renders references within revenue and follow-up text', async (focus) => {
+  it.each(['B3', '362', '盈利公式'])('selects a canvas entry from focus %s and renders references within revenue and follow-up text', async (focus) => {
     requestMock.mockResolvedValue({ data: [xiaomiItems[0], {
       ...xiaomiItems[1], content: '智能手机：见 V2。\nAIoT：参见 B1。', trend: '跟踪 R2。',
     }] });
@@ -261,11 +276,131 @@ describe('BusinessCanvas', () => {
 
     const region = await screen.findByRole('region', { name: '画布要素详情' });
     expect(within(region).getByRole('heading', { name: '硬件销售与互联网变现' })).toBeTruthy();
-    expect(within(region).getByRole('link', { name: 'V2' }).getAttribute('href')).toBe('/research/9bs71o36lbi?focus=V2&business=E1');
+    expect(within(region).queryByRole('link', { name: 'V2' })).toBeNull();
+    expect(within(region).getByText(/V2/)).toBeTruthy();
     expect(within(region).getByRole('link', { name: 'B1' }).getAttribute('href')).toBe('/research/7huo06w2xp0?focus=B1&business=E1');
     expect(within(region).getByRole('link', { name: 'R2' }).getAttribute('href')).toBe('/research/tmik34w2yp2?focus=R2');
     fireEvent.click(screen.getByRole('button', { name: /产品价值/ }));
     expect(within(region).getByRole('heading', { name: '硬件体验与跨设备协同' })).toBeTruthy();
   });
 
+  it('keeps list tags and the detail pill identical to the 4-character element value', async () => {
+    requestMock.mockResolvedValue({ data: [xiaomiItems[0], xiaomiItems[1]] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const navigation = await screen.findByRole('navigation', { name: '商业模式五要素' });
+    for (const element of ['产品价值', '获客交付', '盈利公式', '成本结构', '资本循环']) {
+      expect(within(navigation).getByTitle(element).textContent).toBe(element);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /盈利公式/ }));
+    const detail = screen.getByRole('region', { name: '画布要素详情' });
+    expect(within(detail).getByText('盈利公式').textContent).toBe('盈利公式');
+  });
+
+  it('renders the full five-element skeleton and one-click backfill when elements are missing', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: false, addListener: vi.fn(), removeListener: vi.fn(),
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    requestMock.mockResolvedValue({ data: [xiaomiItems[0]] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} editBlock={canvasEditBlock} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const navigation = await screen.findByRole('navigation', { name: '商业模式五要素' });
+    expect(within(navigation).getAllByRole('button')).toHaveLength(5);
+    expect(within(navigation).getAllByText('待补充')).toHaveLength(4);
+
+    fireEvent.click(within(navigation).getByRole('button', { name: /成本结构/ }));
+    const detail = screen.getByRole('region', { name: '画布要素详情' });
+    expect(within(detail).getByText('成本结构')).toBeTruthy();
+    expect(within(detail).getByText('该要素尚未录入，可在此直接补充。')).toBeTruthy();
+
+    fireEvent.click(within(detail).getByRole('button', { name: '补充此要素' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('成本结构')).toBeTruthy();
+    expect(within(dialog).getByDisplayValue('B4')).toBeTruthy();
+  });
+
+  it('still renders the five-element skeleton when the business has no records at all', async () => {
+    requestMock.mockResolvedValue({ data: [] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const navigation = await screen.findByRole('navigation', { name: '商业模式五要素' });
+    expect(within(navigation).getAllByRole('button')).toHaveLength(5);
+    expect(within(navigation).getAllByText('待补充')).toHaveLength(5);
+    const detail = screen.getByRole('region', { name: '画布要素详情' });
+    expect(within(detail).getByText('产品价值')).toBeTruthy();
+  });
+
+  it('structures multi-line name:description content for any element, not only 盈利公式', async () => {
+    requestMock.mockResolvedValue({ data: [{
+      ...xiaomiItems[0],
+      element: '成本结构',
+      code: 'B4',
+      title: '硬件与服务毛利覆盖共享费用',
+      content: '手机：器件与组装占主要成本。\nIoT：品类毛利差异大。',
+      trend: '',
+    }] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const detail = await screen.findByRole('region', { name: '画布要素详情' });
+    expect(within(detail).getByText('手机')).toBeTruthy();
+    expect(within(detail).getByText('器件与组装占主要成本。')).toBeTruthy();
+    expect(detail.querySelector('.research-canvas-detail-streams')).toBeTruthy();
+  });
+
+  it('keeps unknown elements visible in a fallback group', async () => {
+    requestMock.mockResolvedValue({ data: [{
+      ...xiaomiItems[0],
+      id: 900,
+      code: 'B9',
+      element: '生态协同',
+      title: '跨业务协同机制',
+      content: '生态伙伴互相导流。',
+    }] });
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <BusinessCanvas business={xiaomiBusinesses[0]} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const navigation = await screen.findByRole('navigation', { name: '商业模式五要素' });
+    expect(within(navigation).getByText('其他要素')).toBeTruthy();
+    expect(within(navigation).getByTitle('生态协同')).toBeTruthy();
+    expect(within(navigation).getAllByRole('button')).toHaveLength(6);
+  });
+
+  it('auto-fills B1-B5 when switching element in add dialog without overwriting manual edits', async () => {
+    render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
+      <RecordDialog block={canvasEditBlock} dialog={{ mode: 'add' }}
+        currentPageId='7huo06w2xp0' onClose={vi.fn()} onSaved={vi.fn()} />
+    </MemoryRouter>, { wrapper: I18n });
+
+    const dialog = await screen.findByRole('dialog');
+    const select = within(dialog).getByRole('combobox', { name: '要素' });
+    const codeInput = within(dialog).getByRole('textbox', { name: '编号' });
+
+    fireEvent.mouseDown(select);
+    fireEvent.click(await screen.findByTitle('获客交付'));
+    await waitFor(() => expect(codeInput).toHaveValue('B2'));
+
+    fireEvent.mouseDown(select);
+    fireEvent.click(await screen.findByTitle('资本循环'));
+    await waitFor(() => expect(codeInput).toHaveValue('B5'));
+
+    // 手动修改为 B9 后，再切换要素不应覆盖用户手写编号
+    fireEvent.change(codeInput, { target: { value: 'B9' } });
+    expect(codeInput).toHaveValue('B9');
+
+    fireEvent.mouseDown(select);
+    fireEvent.click(await screen.findByTitle('产品价值'));
+    await waitFor(() => expect(within(dialog).getByTitle('产品价值')).toBeTruthy());
+    expect(codeInput).toHaveValue('B9');
+  });
 });
