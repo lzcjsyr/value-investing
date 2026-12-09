@@ -34,7 +34,7 @@ export function MetricReferences({ values, title }: { values: Row[]; title?: str
 
   return <div className='research-canvas-section'>
     <div className='research-canvas-section-head'>
-      <h4>{title ?? t('researchAnalysis.basisMetrics')}</h4>
+      <h4>{title ?? t('researchAnalysis.quantBasis')}</h4>
       <span className='research-canvas-count'>{values.length}</span>
     </div>
     <div className='research-canvas-metrics'>
@@ -78,7 +78,7 @@ export function FactReferences({ values }: { values: Row[] }) {
 
   return <div className='research-canvas-section'>
     <div className='research-canvas-section-head'>
-      <h4>{t('researchAnalysis.facts')}</h4>
+      <h4>{t('researchAnalysis.qualBasis')}</h4>
       <span className='research-canvas-count'>{values.length}</span>
     </div>
     <div className='research-canvas-facts'>

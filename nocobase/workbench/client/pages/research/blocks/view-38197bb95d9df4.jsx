@@ -199,7 +199,7 @@ const COVER = [
   ['稳定特许经营', '长江电力', 'B（永续）为主，A 用单位千瓦造价算重建成本做对照'],
   ['周期商品', '太阳纸业', 'B（周期平均）为主，A 用吨产能投资算重建成本做对照'],
   ['资产重、资产质量存疑', '中国建筑', '股权口径；A（调整后净资产）为主，B 做对照'],
-  ['轻资产平台', '腾讯音乐（已实现）', 'B 为主；C 必须经论点连到真实壁垒；A 只用来确认有壁垒'],
+  ['轻资产平台', '腾讯音乐（已实现）', 'B 为主；C 必须经论点连到强壁垒；A 只用来确认有壁垒'],
   ['多业务、含亏损新业务', '小米', '生态业务 B＋C；汽车 C；AI 用 D（参照估值）'],
   ['有限寿命资源', '矿山、收费公路', 'B（有限寿命用时再加盈利年限）'],
   ['金融', '银行、保险', '股权口径：A＝拨备调整后净资产，B＝正常化 ROE×净资产÷门槛'],
@@ -448,7 +448,7 @@ function Page() {
         ]} columns={[{ title: '表', render: (_, r) => <Text strong>{r[0]}</Text>, width: 170 },
                       { title: '内容', render: (_, r) => r[1] },
                       { title: '对应', render: (_, r) => r[2], width: 320 }]} />
-        <Paragraph type="secondary" style={{ marginTop: 10 }}>检查：G01 资产负债表对账、G02 输入完整、G03 永续增长低于门槛、G04 超额回报有壁垒支撑（依据→“成立”的论点→“真实壁垒”）、G05 每个数都有依据、G06 依据已采纳、G07 口径开关一致、G08 维持性投入已估、G09 主估值层（在页面 ⑤ 和「研究维护 / 质量自检」）。不设情景：三层本身就是从保守到乐观的三种情形。</Paragraph>
+        <Paragraph type="secondary" style={{ marginTop: 10 }}>检查：G01 资产负债表对账、G02 输入完整、G03 永续增长低于门槛、G04 超额回报有壁垒支撑（依据→“成立”的论点→“强壁垒”）、G05 每个数都有依据、G06 依据已采纳、G07 口径开关一致、G08 维持性投入已估、G09 主估值层（在页面 ⑤ 和「研究维护 / 质量自检」）。不设情景：三层本身就是从保守到乐观的三种情形。</Paragraph>
       </div>
       <Paragraph type="secondary" style={{ marginTop: 24 }}>方法基础：Greenwald 等《Value Investing: From Graham to Buffett and Beyond》，资产与 WD-40 示例见第一版第四、六章；第二版及《Competition Demystified》补充增长、回报与竞争分析。<Typography.Link href="https://dokumen.pub/value-investing-from-graham-to-buffett-and-beyond.html" target="_blank" rel="noopener noreferrer">所引原文</Typography.Link>。第一层以资产质量检查和实务重估为主、清算和重建按需采用，属于实用导向的改编；四个模块、口径开关、单一门槛、优势年限与页面设计也是本框架的落地约定。</Paragraph>
     </div>

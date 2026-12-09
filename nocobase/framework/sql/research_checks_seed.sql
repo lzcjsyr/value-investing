@@ -201,8 +201,8 @@ JOIN vi_judgment_base a ON a.company_id = c.id AND a.code = v.a
 JOIN vi_moat_base b ON b.company_id = c.id AND b.code = v.b
 ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_risk_judgments (risk_id, judgment_id, "createdAt", "updatedAt")
-SELECT a.id, b.id, now(), now()
+INSERT INTO vi_lnk_judgment_risks (judgment_id, risk_id, "createdAt", "updatedAt")
+SELECT b.id, a.id, now(), now()
 FROM (VALUES
     ('01698.HK', 'R1', 'J-EPV-MEMBER'),
     ('01698.HK', 'R2', 'J-EPV-COST'),

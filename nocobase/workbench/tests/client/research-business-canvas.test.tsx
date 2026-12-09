@@ -72,7 +72,7 @@ const xiaomiItems = [
     title: '硬件体验与跨设备协同',
     content: '手机靠价格、影像、性能和品牌分层竞争。',
     trend: '用复购、使用频率和实际变现检验协同。',
-    facts: [
+    qual_basis: [
       {
         id: 1,
         code: '01810.HK-F001',
@@ -84,7 +84,7 @@ const xiaomiItems = [
         as_of: '2026-06-30',
       },
     ],
-    basis_metrics: manyMetrics,
+    quant_basis: manyMetrics,
   },
   {
     id: 362,
@@ -94,8 +94,8 @@ const xiaomiItems = [
     title: '硬件销售与互联网变现',
     content: '智能手机：出货量 × 平均售价。\nIoT 与生活消费产品：按品类加总销售收入。',
     trend: '收入结构引用定量指标。',
-    facts: [],
-    basis_metrics: [
+    qual_basis: [],
+    quant_basis: [
       { id: 137, name: '智能手机收入', latest_value: 421.19, unit: '亿元', latest_period: '2026Q2', display_basis: '单季' },
     ],
   },
@@ -107,8 +107,8 @@ const xiaomiItems = [
     title: '整车产品与智能体验',
     content: '整车性能、安全、设计和车内体验决定购车价值。',
     trend: '',
-    facts: [],
-    basis_metrics: [],
+    qual_basis: [],
+    quant_basis: [],
   },
   {
     id: 398,
@@ -118,8 +118,8 @@ const xiaomiItems = [
     title: '整车交付与相关服务',
     content: '新能源汽车：交付量 × 均价。\n售后服务：车辆使用周期产生。',
     trend: '对账时引用新能源汽车收入。',
-    facts: [],
-    basis_metrics: [
+    qual_basis: [],
+    quant_basis: [
       { id: 149, name: '汽车交付量', latest_value: 104199, unit: '辆', latest_period: '2026Q2', display_basis: '单季' },
     ],
   },
@@ -253,7 +253,7 @@ describe('BusinessCanvas', () => {
     const first = xiaomiItems[0];
     requestMock.mockResolvedValue({ data: [
       first,
-      { ...first, id: 499, code: 'B10', title: '单独补充的要点', content: '第二条说明', facts: [], basis_metrics: [] },
+      { ...first, id: 499, code: 'B10', title: '单独补充的要点', content: '第二条说明', qual_basis: [], quant_basis: [] },
     ] });
     render(<MemoryRouter initialEntries={['/research/7huo06w2xp0']}>
       <BusinessCanvas business={xiaomiBusinesses[0]} />

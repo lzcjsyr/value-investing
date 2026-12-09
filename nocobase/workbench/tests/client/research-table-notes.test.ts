@@ -79,7 +79,8 @@ describe('Tencent Music table notes', () => {
     }
     expect(catalog.vi_source.title).toBe('数据来源');
     expect(catalog.vi_fact.fields.source.title).toBe('数据来源');
-    expect(catalog.vi_entity.fields.source.title).toBe('数据来源');
+    // 第一层分析表不再直连信息来源：关键企业的 source 已移除，溯源统一走依据。
+    expect(catalog.vi_entity.fields.source).toBeUndefined();
     expect(catalog.vi_observation.fields.doc.title).toBe('数据来源');
     expect(catalog.vi_metric_value.fields.doc_title.title).toBe('数据来源');
   });
@@ -101,14 +102,14 @@ describe('Tencent Music table notes', () => {
       expect(tables).toHaveLength(2);
       const [chain, peers] = tables;
       const chainColumns = ['position', 'name', 'participant', 'parent', 'trend', 'key_scale'];
-      const chainFields = [...chainColumns, 'analysis', 'facts'];
+      const chainFields = [...chainColumns, 'analysis', 'qual_basis', 'quant_basis'];
       expect(chain.columns.map(({ field }) => field)).toEqual(chainColumns);
       expect(chain.actions.add).toEqual(chainFields);
       expect(chain.actions.edit).toEqual([...chainFields, 'business']);
       expect(chain.actions.view).toEqual([...chainFields, 'business', 'company', 'updated_at']);
-      expect(peers.columns.map(({ field }) => field)).toEqual(['name', 'value_chain', 'relation', 'segment', 'threat', 'trend', 'as_of']);
+      expect(peers.columns.map(({ field }) => field)).toEqual(['name', 'value_chain', 'relation', 'segment', 'threat', 'trend']);
       for (const mode of ['add', 'edit', 'view'] as const) {
-        expect(peers.actions[mode]).toEqual(expect.arrayContaining(['ticker', 'value_chain', 'relation', 'key_metrics', 'strategy', 'vs_us', 'source', 'facts']));
+        expect(peers.actions[mode]).toEqual(expect.arrayContaining(['ticker', 'value_chain', 'relation', 'key_metrics', 'strategy', 'vs_us', 'qual_basis', 'quant_basis']));
         for (const table of tables) {
           expect(table.actions[mode]?.every((field) => field in catalog[table.collection].fields)).toBe(true);
         }
@@ -173,8 +174,9 @@ describe('Tencent Music table notes', () => {
       ]);
       const editBlock = (pageTitle: string) => layout.pages[analysis.find(({ title }) => title === pageTitle)!.id]
         .tabs[1].rows[0][0].blocks.find((block) => block.type === 'table')!;
-      expect(editBlock('风险分析').actions.view).toEqual(expect.arrayContaining(['judgments', 'metrics', 'facts']));
-      expect(editBlock('假设依据').actions.view).toEqual(expect.arrayContaining(['facts', 'basis_metrics', 'metrics', 'risks']));
+      expect(editBlock('竞争壁垒').actions.view).toEqual(expect.arrayContaining(['judgments', 'metrics', 'qual_basis', 'quant_basis']));
+      expect(editBlock('风险分析').actions.view).toEqual(expect.arrayContaining(['judgments', 'metrics', 'qual_basis', 'quant_basis']));
+      expect(editBlock('假设依据').actions.view).toEqual(expect.arrayContaining(['qual_basis', 'quant_basis', 'metrics', 'risks']));
       expect(editBlock('假设依据').actions.edit).toContain('risks');
       expect(editBlock('商业模式').actions.view).not.toContain('metric');
     }
@@ -209,7 +211,6 @@ describe('Tencent Music table notes', () => {
     expect(find('信息来源').outgoing).toEqual([]);
     expect(find('信息来源').incoming.filter((ref) => ref.method === 'association').map(({ location }) => location)).toEqual([
       { group: '资料与事实', page: '定性事实', tab: '全部事实' },
-      { group: '分析与假设', page: '产业与竞争', tab: '明细（编辑）' },
       { group: '宏观数据', page: '高频数据', tab: undefined },
       { group: '框架与后台 › 采集', page: '数据（全部指标）', tab: undefined },
     ]);
@@ -246,7 +247,7 @@ describe('Tencent Music table notes', () => {
   });
 
   it('uses the wall record for business tests and valuation evidence', () => {
-    expect(catalog.vi_moat.fields.review_conditions.title).toBe('检验条件');
+    expect(catalog.vi_moat.fields.monitoring.title).toBe('检验与跟踪');
     expect(catalog.vi_judgment.fields.moats.relation?.target).toBe('vi_moat');
     expect(find('假设依据', '明细（编辑）').outgoing).toContainEqual({
       fields: '依据壁垒',
@@ -269,7 +270,16 @@ describe('Tencent Music table notes', () => {
     }
     expect(catalog.vi_judgment.fields.metrics.relation?.target).toBe('vi_metric');
     expect(catalog.vi_risk.fields.metrics.relation?.target).toBe('vi_metric');
-    expect(catalog.vi_judgment.fields.facts.relation?.target).toBe('vi_fact');
+    expect(catalog.vi_moat.fields.metrics.relation?.target).toBe('vi_metric');
+    expect(catalog.vi_moat.fields.metrics.relation?.through).toBe('vi_lnk_moat_metrics');
+    expect(catalog.vi_judgment.fields.qual_basis.relation?.target).toBe('vi_fact');
+    expect(catalog.vi_judgment.fields.quant_basis.relation?.target).toBe('vi_metric');
+    for (const table of ['vi_biz_model', 'vi_value_chain', 'vi_entity', 'vi_moat', 'vi_risk', 'vi_judgment']) {
+      expect(catalog[table].fields.qual_basis.relation?.through).toBe(`vi_lnk_${table.slice(3)}_qual_basis`);
+      expect(catalog[table].fields.quant_basis.relation?.through).toBe(`vi_lnk_${table.slice(3)}_quant_basis`);
+    }
+    expect(catalog.vi_entity.fields.as_of).toBeUndefined();
+    expect(catalog.vi_entity.fields.source).toBeUndefined();
 
     for (const tab of ['定期经营', '高频经营', '财务指标', '宏观与市场']) {
       const note = find('定量指标', tab);

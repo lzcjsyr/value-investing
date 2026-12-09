@@ -20,8 +20,8 @@ TEXT = {
     'biz_model': ['title', 'content', 'trend'],
     'value_chain': ['analysis', 'key_scale'],
     'entity': ['strategy', 'vs_us'],
-    'moat': ['mechanism', 'financial_link', 'evidence', 'counter', 'replication', 'threats'],
-    'risk': ['mechanism', 'impact_estimate', 'mitigants', 'early_warning', 'response'],
+    'moat': ['analysis', 'financial_link', 'counter', 'monitoring'],
+    'risk': ['analysis', 'counter', 'monitoring'],
     'fit_score': ['rationale', 'counter'],
     'judgment': ['fact_layer', 'judgment', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence'],
 }

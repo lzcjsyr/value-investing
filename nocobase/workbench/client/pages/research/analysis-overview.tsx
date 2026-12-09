@@ -11,12 +11,12 @@ import { analysisLink, type AnalysisPageTitle } from './reference-links.js';
 
 const appendsByCollection = {
   vi_business: [],
-  vi_biz_model: ['facts', 'basis_metrics'],
-  vi_value_chain: ['facts', 'parent'],
-  vi_entity: ['facts', 'source', 'value_chain'],
-  vi_moat: ['facts', 'basis_metrics', 'judgments', 'business'],
-  vi_risk: ['judgments', 'metrics', 'facts'],
-  vi_judgment: ['facts', 'basis_metrics', 'metrics', 'moats', 'risks', 'bs_items', 'epvs', 'growths'],
+  vi_biz_model: ['qual_basis', 'quant_basis'],
+  vi_value_chain: ['qual_basis', 'quant_basis', 'parent'],
+  vi_entity: ['qual_basis', 'quant_basis', 'value_chain'],
+  vi_moat: ['qual_basis', 'quant_basis', 'metrics', 'judgments', 'business'],
+  vi_risk: ['judgments', 'metrics', 'qual_basis', 'quant_basis', 'business'],
+  vi_judgment: ['qual_basis', 'quant_basis', 'metrics', 'moats', 'risks', 'bs_items', 'epvs', 'growths'],
 };
 
 export type OverviewProps = { companyCode: string; editBlock?: TableBlock };

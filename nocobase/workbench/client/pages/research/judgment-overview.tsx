@@ -98,8 +98,8 @@ export function JudgmentOverview({ companyCode, editBlock }: OverviewProps) {
         <DetailHeading row={detail} edit={<QuickEdit block={editBlock} row={detail} onSaved={refresh} />} />
         <RecordTags row={detail} fields={['status']} />
         <RecordFields collection="vi_judgment" row={detail} fields={['fact_layer']} />
-        <FactReferences values={relationRows(detail.facts)} />
-        <MetricReferences values={relationRows(detail.basis_metrics)} />
+        <FactReferences values={relationRows(detail.qual_basis)} />
+        <MetricReferences values={relationRows(detail.quant_basis)} />
         <AnalysisReferences title={t('researchAnalysis.basisMoats')} destination="竞争壁垒" values={relationRows(detail.moats)} />
         <RecordFields collection="vi_judgment" row={detail}
           fields={['judgment', 'parameter', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence']} />

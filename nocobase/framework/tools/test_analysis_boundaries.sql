@@ -13,7 +13,6 @@ DECLARE
   judgment bigint;
   moat bigint;
   check_status text;
-  moat_status text;
   check_detail text;
 BEGIN
   SELECT id INTO STRICT company FROM vi_company_base WHERE code='01698.HK';
@@ -28,7 +27,7 @@ BEGIN
   END IF;
   INSERT INTO vi_judgment_base (company_id,code,title) VALUES (company,'TEST-G04','G04 test') RETURNING id INTO judgment;
   INSERT INTO vi_moat_base (company_id,business_id,code,title,verdict)
-  VALUES (company,business,'TEST-G04','G04 test','真实壁垒') RETURNING id INTO moat;
+  VALUES (company,business,'TEST-G04','G04 test','强壁垒') RETURNING id INTO moat;
 
   DELETE FROM vi_lnk_growth_judgments WHERE growth_id=growth_row;
   INSERT INTO vi_lnk_growth_judgments (growth_id,judgment_id,"createdAt","updatedAt") VALUES (growth_row,judgment,now(),now());
@@ -61,14 +60,12 @@ BEGIN
   SELECT result INTO STRICT check_status FROM vi_check WHERE company_id=company AND code='G04';
   IF check_status <> '提示' THEN RAISE EXCEPTION 'G04 accepted a false moat'; END IF;
 
-  UPDATE vi_moat_base SET verdict='真实壁垒',check_metric='营业收入',check_op='>',check_threshold=0,check_years=1
-  WHERE id=moat;
-  SELECT check_result INTO STRICT moat_status FROM vi_moat_calc WHERE id=moat;
+  -- 窄壁垒不是强壁垒：G04 只认强壁垒。
+  UPDATE vi_moat_base SET verdict='窄壁垒' WHERE id=moat;
   SELECT result INTO STRICT check_status FROM vi_check WHERE company_id=company AND code='G04';
-  IF moat_status NOT LIKE '已触发%' OR check_status <> '提示' THEN
-    RAISE EXCEPTION 'G04 should reject a moat after falsification';
-  END IF;
+  IF check_status <> '提示' THEN RAISE EXCEPTION 'G04 accepted a narrow moat'; END IF;
 
+  UPDATE vi_moat_base SET verdict='强壁垒' WHERE id=moat;
   UPDATE vi_growth_base SET ronic=vi_hurdle() WHERE id=growth_row;
   SELECT result INTO STRICT check_status FROM vi_check WHERE company_id=company AND code='G04';
   IF check_status <> '通过' THEN RAISE EXCEPTION 'G04 should allow a return equal to the hurdle'; END IF;
@@ -225,8 +222,8 @@ BEGIN
     RAISE EXCEPTION '关键企业表或界面视图缺失';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-    WHERE table_name='vi_lnk_entity_facts' AND column_name='entity_id') THEN
-    RAISE EXCEPTION '关联表列未改名为 entity_id';
+    WHERE table_name='vi_lnk_entity_qual_basis' AND column_name='entity_id') THEN
+    RAISE EXCEPTION '定性依据关联表列未改名为 entity_id';
   END IF;
 
   SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
@@ -294,6 +291,206 @@ BEGIN
   DELETE FROM vi_entity_base WHERE company_id=company AND name='纵向测试企业';
   DELETE FROM vi_value_chain_base WHERE id IN (node, other_node, foreign_node);
   RAISE NOTICE '关键企业必挂环节：本环节填关系、外部环节留空；环节跨业务、跨公司与删除均被拒绝';
+END $$;
+
+-- 第一层双轨证据：12 张关联表齐全，三张新增定量依据表可写入并级联删除。
+DO $$
+DECLARE
+  missing text;
+  company bigint;
+  business bigint;
+  node bigint;
+  entity_row bigint;
+  risk_row bigint;
+  metric_row bigint;
+BEGIN
+  SELECT string_agg(name, '、') INTO missing
+  FROM unnest(ARRAY[
+    'vi_lnk_biz_model_qual_basis','vi_lnk_value_chain_qual_basis','vi_lnk_entity_qual_basis',
+    'vi_lnk_moat_qual_basis','vi_lnk_risk_qual_basis','vi_lnk_judgment_qual_basis',
+    'vi_lnk_biz_model_quant_basis','vi_lnk_value_chain_quant_basis','vi_lnk_entity_quant_basis',
+    'vi_lnk_moat_quant_basis','vi_lnk_risk_quant_basis','vi_lnk_judgment_quant_basis'
+  ]) AS name
+  WHERE to_regclass('public.' || name) IS NULL;
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION '第一层双轨依据关联表缺失：%', missing;
+  END IF;
+
+  IF to_regclass('public.vi_lnk_biz_model_facts') IS NOT NULL
+     OR to_regclass('public.vi_lnk_moat_basis_metrics') IS NOT NULL THEN
+    RAISE EXCEPTION '旧关联表名应已重命名';
+  END IF;
+
+  IF to_regclass('public.vi_lnk_risk_metrics') IS NULL
+     OR to_regclass('public.vi_lnk_judgment_metrics') IS NULL THEN
+    RAISE EXCEPTION '预警指标与跟踪指标关联表不应被改动';
+  END IF;
+
+  SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='002078.SZ' AND s.code='B1';
+  SELECT id INTO STRICT node FROM vi_value_chain_base
+  WHERE company_id=company AND business_id=business AND position='本环节';
+  SELECT id INTO STRICT entity_row FROM vi_entity_base WHERE company_id=company LIMIT 1;
+  SELECT id INTO STRICT risk_row FROM vi_risk_base WHERE company_id=company LIMIT 1;
+  SELECT id INTO STRICT metric_row FROM vi_metric_base WHERE company_id=company LIMIT 1;
+
+  INSERT INTO vi_lnk_value_chain_quant_basis (value_chain_id, metric_id) VALUES (node, metric_row);
+  INSERT INTO vi_lnk_entity_quant_basis (entity_id, metric_id) VALUES (entity_row, metric_row);
+  INSERT INTO vi_lnk_risk_quant_basis (risk_id, metric_id) VALUES (risk_row, metric_row);
+
+  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node) <> 1
+     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row) <> 1
+     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row) <> 1 THEN
+    RAISE EXCEPTION '新增定量依据关联表写入失败';
+  END IF;
+
+  -- 删除被引用的指标应级联清理三条关联
+  DELETE FROM vi_metric_base WHERE id=metric_row;
+  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node) <> 0
+     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row) <> 0
+     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row) <> 0 THEN
+    RAISE EXCEPTION '新增定量依据关联表未配置级联删除';
+  END IF;
+
+  RAISE NOTICE '第一层 6 张分析表的定性依据与定量依据关联表齐全，写入与级联删除正常';
+END $$;
+
+-- 竞争壁垒与风险分析对称精简后的结构约束：跟踪指标关联表、4 档判定、risk 的业务归属。
+DO $$
+DECLARE
+  company bigint;
+  business bigint;
+  foreign_business bigint;
+  moat_row bigint;
+  risk_row bigint;
+  metric_row bigint;
+  cascaded boolean;
+BEGIN
+  IF to_regclass('public.vi_lnk_moat_metrics') IS NULL THEN
+    RAISE EXCEPTION 'vi_lnk_moat_metrics 应已创建';
+  END IF;
+  IF to_regclass('public.vi_moat_calc') IS NOT NULL OR to_regproc('public.vi_check_eval') IS NOT NULL THEN
+    RAISE EXCEPTION '年度自动检查的视图与函数应已删除';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'vi_moat_base'::regclass
+             AND attname IN ('strength','mechanism','evidence','replication','threats','review_conditions',
+                             'check_metric','check_op','check_threshold','check_years') AND NOT attisdropped) THEN
+    RAISE EXCEPTION 'vi_moat_base 仍残留已删除的列';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'vi_risk_base'::regclass
+             AND attname IN ('mechanism','impact_estimate','horizon','early_warning','response','mitigants') AND NOT attisdropped) THEN
+    RAISE EXCEPTION 'vi_risk_base 仍残留已删除的列';
+  END IF;
+  IF EXISTS (SELECT 1 FROM vi_moat_base WHERE verdict IS NOT NULL
+             AND verdict NOT IN ('强壁垒','窄壁垒','待验证','伪壁垒')) THEN
+    RAISE EXCEPTION 'vi_moat_base.verdict 出现 4 档以外的取值';
+  END IF;
+
+  SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='002078.SZ' AND s.code='B1';
+  SELECT b.id INTO STRICT foreign_business FROM vi_business_base b JOIN vi_company_base c ON c.id=b.company_id
+  WHERE c.code='01810.HK' AND b.code='E1';
+  SELECT id INTO STRICT moat_row FROM vi_moat_base WHERE company_id=company LIMIT 1;
+  SELECT id INTO STRICT risk_row FROM vi_risk_base WHERE company_id=company LIMIT 1;
+  SELECT id INTO STRICT metric_row FROM vi_metric_base WHERE company_id=company LIMIT 1;
+
+  INSERT INTO vi_lnk_moat_metrics (moat_id, metric_id) VALUES (moat_row, metric_row);
+  IF (SELECT count(*) FROM vi_lnk_moat_metrics WHERE moat_id=moat_row AND metric_id=metric_row) <> 1 THEN
+    RAISE EXCEPTION 'vi_lnk_moat_metrics 写入失败';
+  END IF;
+
+  -- risk 的所属业务可空（空＝集团级），但跨公司挂业务必须被拒。
+  UPDATE vi_risk_base SET business_id=business WHERE id=risk_row;
+  UPDATE vi_risk_base SET business_id=NULL WHERE id=risk_row;
+  BEGIN
+    UPDATE vi_risk_base SET business_id=foreign_business WHERE id=risk_row;
+    RAISE EXCEPTION 'A risk was assigned to another company';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  -- 删除被引用的指标应级联清理壁垒跟踪指标关联
+  DELETE FROM vi_metric_base WHERE id=metric_row;
+  SELECT EXISTS (SELECT 1 FROM vi_lnk_moat_metrics WHERE moat_id=moat_row) INTO cascaded;
+  IF cascaded THEN
+    RAISE EXCEPTION 'vi_lnk_moat_metrics 未配置级联删除';
+  END IF;
+
+  RAISE NOTICE '竞争壁垒与风险分析已对称精简：跟踪指标关联、4 档判定、风险业务归属约束均正常';
+END $$;
+
+-- 假设依据统一收口壁垒与风险：vi_lnk_judgment_risks 与 vi_lnk_judgment_moats 镜像对称。
+DO $$
+DECLARE
+  company bigint;
+  judgment_row bigint;
+  risk_row bigint;
+  stray text;
+BEGIN
+  IF to_regclass('public.vi_lnk_judgment_risks') IS NULL THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 应已创建';
+  END IF;
+  IF to_regclass('public.vi_lnk_judgment_moats') IS NULL THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_moats 不应被改动';
+  END IF;
+  -- 联结表必须与 spec.py 声明的 21 张一一对应：改名残留、已废弃的旧表都会被这条拦住。
+  SELECT string_agg(relname, '、' ORDER BY relname) INTO stray
+  FROM pg_class
+  WHERE relnamespace='public'::regnamespace AND relkind='r' AND relname LIKE 'vi\_lnk\_%'
+    AND relname <> ALL (ARRAY[
+      'vi_lnk_biz_model_qual_basis','vi_lnk_biz_model_quant_basis','vi_lnk_bs_item_judgments',
+      'vi_lnk_company_macro_metrics','vi_lnk_entity_qual_basis','vi_lnk_entity_quant_basis',
+      'vi_lnk_epv_judgments','vi_lnk_growth_judgments','vi_lnk_judgment_metrics',
+      'vi_lnk_judgment_moats','vi_lnk_judgment_qual_basis','vi_lnk_judgment_quant_basis',
+      'vi_lnk_judgment_risks','vi_lnk_moat_metrics','vi_lnk_moat_qual_basis',
+      'vi_lnk_moat_quant_basis','vi_lnk_risk_metrics','vi_lnk_risk_qual_basis',
+      'vi_lnk_risk_quant_basis','vi_lnk_value_chain_qual_basis','vi_lnk_value_chain_quant_basis'
+    ]);
+  IF stray IS NOT NULL THEN
+    RAISE EXCEPTION '库中存在 spec.py 未声明的联结表：%', stray;
+  END IF;
+  IF (SELECT pg_get_userbyid(relowner) FROM pg_class
+      WHERE relnamespace='public'::regnamespace AND relname='vi_lnk_judgment_risks') <> 'vi_workbench' THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 归属人应为 vi_workbench';
+  END IF;
+  IF (SELECT count(*) FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid=d.adrelid AND a.attnum=d.adnum
+      WHERE d.adrelid='vi_lnk_judgment_risks'::regclass AND a.attname IN ('createdAt','updatedAt')
+        AND pg_get_expr(d.adbin,d.adrelid)='now()') <> 2 THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 的 createdAt 与 updatedAt 应有 DEFAULT now()';
+  END IF;
+  IF (SELECT count(*) FROM pg_constraint
+      WHERE conrelid='vi_lnk_judgment_risks'::regclass AND contype='f') <> 2
+     OR EXISTS (SELECT 1 FROM pg_constraint
+                WHERE conrelid='vi_lnk_judgment_risks'::regclass AND contype='f' AND confdeltype<>'c') THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 应有两个级联删除的外键';
+  END IF;
+
+  SELECT id INTO STRICT company FROM vi_company_base WHERE code='002078.SZ';
+  INSERT INTO vi_judgment_base (company_id,code,title)
+  VALUES (company,'TEST-RISK-LINK','关联测试判断') RETURNING id INTO judgment_row;
+
+  -- 风险端删除应级联清理关联
+  INSERT INTO vi_risk_base (company_id,code,title)
+  VALUES (company,'TEST-RISK-LINK','关联测试风险') RETURNING id INTO risk_row;
+  INSERT INTO vi_lnk_judgment_risks (judgment_id,risk_id) VALUES (judgment_row,risk_row);
+  IF (SELECT count(*) FROM vi_lnk_judgment_risks WHERE judgment_id=judgment_row AND risk_id=risk_row) <> 1 THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 写入失败';
+  END IF;
+  DELETE FROM vi_risk_base WHERE id=risk_row;
+  IF (SELECT count(*) FROM vi_lnk_judgment_risks WHERE judgment_id=judgment_row) <> 0 THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 未随风险级联删除';
+  END IF;
+
+  -- 判断端删除应级联清理关联
+  INSERT INTO vi_risk_base (company_id,code,title)
+  VALUES (company,'TEST-RISK-LINK2','关联测试风险二') RETURNING id INTO risk_row;
+  INSERT INTO vi_lnk_judgment_risks (judgment_id,risk_id) VALUES (judgment_row,risk_row);
+  DELETE FROM vi_judgment_base WHERE id=judgment_row;
+  IF (SELECT count(*) FROM vi_lnk_judgment_risks WHERE risk_id=risk_row) <> 0 THEN
+    RAISE EXCEPTION 'vi_lnk_judgment_risks 未随假设依据级联删除';
+  END IF;
+
+  RAISE NOTICE '假设依据已统一收口：vi_lnk_judgment_risks 存在、旧表名已消失，写入与双向级联删除正常';
 END $$;
 
 ROLLBACK;

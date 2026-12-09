@@ -80,12 +80,24 @@ BEGIN
     ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_business_requires_company
       CHECK (business_id IS NULL OR company_id IS NOT NULL);
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_risk_business_company_fk') THEN
+    ALTER TABLE vi_risk_base ADD CONSTRAINT vi_risk_business_company_fk
+      FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
+    ALTER TABLE vi_risk_base ADD CONSTRAINT vi_risk_business_requires_company
+      CHECK (business_id IS NULL OR company_id IS NOT NULL);
+  END IF;
 END $$;
 
 CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
 CREATE INDEX IF NOT EXISTS vi_entity_business_idx ON vi_entity_base (company_id, business_id);
 
 CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
+CREATE INDEX IF NOT EXISTS vi_risk_business_idx ON vi_risk_base (company_id, business_id);
+
+-- 竞争壁垒判定收敛为四档：强壁垒 / 窄壁垒 / 待验证 / 伪壁垒。
+ALTER TABLE vi_moat_base DROP CONSTRAINT IF EXISTS vi_moat_verdict_check;
+ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_verdict_check
+  CHECK (verdict IS NULL OR verdict IN ('强壁垒','窄壁垒','待验证','伪壁垒'));
 
 CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
   ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;

@@ -27,8 +27,8 @@ describe('DataStructureView', () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.stats.businessTables).toBe(24);
     expect(parsed?.stats.supportTables).toBe(3);
-    expect(parsed?.stats.linkTables).toBe(17);
-    expect(parsed?.stats.views).toBe(46);
+    expect(parsed?.stats.linkTables).toBe(21);
+    expect(parsed?.stats.views).toBe(44);
     expect(parsed?.stats.matViews).toBe(2);
     expect(parsed?.tables).toHaveLength(27);
 
@@ -59,11 +59,15 @@ describe('DataStructureView', () => {
     expect(chain?.fields.find(({ key }) => key === 'position')?.options).toEqual(['上游', '本环节', '下游', '监管', '互补方']);
     expect(chain?.fields.find(({ key }) => key === 'trend')?.options).toEqual(['向好', '稳定', '承压']);
     expect(chain?.fields.find(({ key }) => key === 'parent_id')?.relationTitle).toBe('纵向产业链');
-    expect(chain?.relations.map(({ label }) => label)).toEqual(['依据事实']);
+    expect(chain?.relations.map(({ label }) => label)).toEqual(['定性依据', '定量依据']);
     const entity = parsed?.tables.find(({ name }) => name === 'vi_entity_base');
     expect(entity?.fields.find(({ key }) => key === 'key_metrics')?.label).toBe('核心指标');
     expect(entity?.fields.find(({ key }) => key === 'relation')?.label).toBe('关系');
     expect(entity?.fields.find(({ key }) => key === 'value_chain_id')?.relationTitle).toBe('纵向产业链');
+    // 关键企业已删除 as_of 与 source_id：期次写在 key_metrics 行内，溯源统一走依据。
+    expect(entity?.fields.find(({ key }) => key === 'as_of')).toBeUndefined();
+    expect(entity?.fields.find(({ key }) => key === 'source_id')).toBeUndefined();
+    expect(entity?.relations.map(({ label }) => label)).toEqual(['定性依据', '定量依据']);
 
     expect(parsed?.mappingSections.length).toBe(2);
     expect(parsed?.flowSteps.length).toBe(4);

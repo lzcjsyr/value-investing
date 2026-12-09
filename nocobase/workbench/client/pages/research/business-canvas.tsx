@@ -1,5 +1,5 @@
 import { Alert, Skeleton } from 'antd';
-import { Eye } from 'lucide-react';
+import { Eye, Layers, Sparkles } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { catalog, failure, type Row, type TableBlock } from './model.js';
@@ -17,7 +17,8 @@ const sections = [
 const fallbackSection = { id: 'other', title: '其他要素', elements: [] as string[] };
 
 type Tone = 'value' | 'delivery' | 'income' | 'cost';
-type StreamLine = { name: string; description: string };
+type StreamLine = { key: string; name: string; description: string };
+type KeyedParagraph = { key: string; text: string };
 
 const str = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const idStr = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
@@ -43,16 +44,32 @@ const defaultCode = (element: string) => {
 };
 
 function parseStreams(content: string): StreamLine[] {
+  const seen = new Map<string, number>();
   return content
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
       const separator = line.indexOf('：');
-      if (separator > 0 && separator <= 24) {
-        return { name: line.slice(0, separator).trim(), description: line.slice(separator + 1).trim() };
-      }
-      return { name: '', description: line };
+      const name = separator > 0 && separator <= 24 ? line.slice(0, separator).trim() : '';
+      const description = name ? line.slice(separator + 1).trim() : line;
+      const sig = `${name}：${description}`;
+      const count = (seen.get(sig) ?? 0) + 1;
+      seen.set(sig, count);
+      return { key: `${count}:${sig.slice(0, 48)}`, name, description };
+    });
+}
+
+function splitParagraphs(content: string): KeyedParagraph[] {
+  const seen = new Map<string, number>();
+  return content
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((text) => {
+      const count = (seen.get(text) ?? 0) + 1;
+      seen.set(text, count);
+      return { key: `${count}:${text.slice(0, 40)}`, text };
     });
 }
 
@@ -87,6 +104,7 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
 
   const details = items.filter((item) => str(item.element) === detailElement);
   const detailTone = elementTone(detailElement);
+  const detailGroup = groups.find(({ elements }) => elements.includes(detailElement))?.title;
 
   const selectElement = (element: string, shouldScrollMobile = true) => {
     setSelected(element);
@@ -101,13 +119,15 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
             <div className='research-canvas-group-head'>
               <span className='research-canvas-zone-dot' data-tone={id === 'economics' ? 'income' : 'value'} aria-hidden='true' />
               <h3>{title}</h3>
+              <span className='research-canvas-count'>{elements.filter((el) => items.some((row) => str(row.element) === el)).length}/{elements.length}</span>
             </div>
             <div className='research-canvas-group-list'>
               {elements.map((element) => {
                 const rows = items.filter((row) => str(row.element) === element);
-                const factCount = new Set(rows.flatMap((row) => relationRows(row.facts).map(({ id }) => id))).size;
-                const metricCount = new Set(rows.flatMap((row) => relationRows(row.basis_metrics).map(({ id }) => id))).size;
+                const factCount = new Set(rows.flatMap((row) => relationRows(row.qual_basis).map(({ id: fid }) => fid))).size;
+                const metricCount = new Set(rows.flatMap((row) => relationRows(row.quant_basis).map(({ id: mid }) => mid))).size;
                 const tone = elementTone(element);
+                const code = rows.map((item) => str(item.code)).find(Boolean) || defaultCode(element);
                 const metaParts = [
                   factCount > 0 ? `${factCount} 事实` : '',
                   metricCount > 0 ? `${metricCount} 指标` : '',
@@ -119,11 +139,14 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
                   aria-pressed={detailElement === element}
                   aria-controls='research-canvas-detail'
                   onClick={() => selectElement(element)}>
-                  <span className='research-canvas-tag' data-tone={tone} title={element}>{element}</span>
-                  <strong className='research-canvas-row-title'>{rowTitle || (rows.length ? element : '待补充')}</strong>
-                  {metaParts.length > 0 && <span className='research-canvas-row-meta'>
-                    <span className='research-canvas-row-counts'>{metaParts.join(' · ')}</span>
-                  </span>}
+                  <div className='research-canvas-row-lead'>
+                    {code && <span className='research-canvas-row-code'>{code}</span>}
+                    <span className='research-canvas-tag' data-tone={tone} title={element}>{element}</span>
+                  </div>
+                  <div className='research-canvas-row-main'>
+                    <strong className='research-canvas-row-title'>{rowTitle || (rows.length ? element : '待补充')}</strong>
+                    {metaParts.length > 0 && <span className='research-canvas-row-counts'>{metaParts.join(' · ')}</span>}
+                  </div>
                 </button>;
               })}
             </div>
@@ -132,17 +155,23 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
 
       <section ref={panelRef} className='research-canvas-detail' id='research-canvas-detail'
         data-tone={detailTone} aria-label='画布要素详情' aria-live='polite'>
-        <div className='research-canvas-detail-head'>
-          <div className='research-canvas-detail-badges'>
-            <span className='research-canvas-detail-pill' data-tone={detailTone}>{detailElement}</span>
-          </div>
-        </div>
         {details.length > 0
-          ? details.map((detail) => <CanvasEntry key={idStr(detail.id)} detail={detail} editBlock={editBlock} refresh={refresh} />)
+          ? details.map((detail) => (
+              <CanvasEntry key={idStr(detail.id)} detail={detail} element={detailElement}
+                group={detailGroup} tone={detailTone} editBlock={editBlock} refresh={refresh} />
+            ))
           : <div className='research-canvas-entry'>
-              <p className='research-canvas-empty-hint'>该要素尚未录入，可在此直接补充。</p>
-              {editBlock?.actions.add && <button type='button' className='research-canvas-add'
-                onClick={() => setAdding(true)}>补充此要素</button>}
+              <div className='research-canvas-detail-head'>
+                <div className='research-canvas-detail-badges'>
+                  <span className='research-canvas-detail-pill' data-tone={detailTone}>{detailElement}</span>
+                  {detailGroup && <span className='research-canvas-detail-group'>{detailGroup}</span>}
+                </div>
+              </div>
+              <div className='research-canvas-empty-card'>
+                <p className='research-canvas-empty-hint'>该要素尚未录入，可在此直接补充。</p>
+                {editBlock?.actions.add && <button type='button' className='research-canvas-add'
+                  onClick={() => setAdding(true)}>补充此要素</button>}
+              </div>
             </div>}
       </section>
       {adding && editBlock && <RecordDialog block={editBlock}
@@ -153,40 +182,63 @@ function CanvasDetail({ items, selected, setSelected, editBlock, refresh }: {
     </div>;
 }
 
-function CanvasEntry({ detail, editBlock, refresh }: { detail: Row; editBlock?: TableBlock; refresh: () => void }) {
+function CanvasEntry({ detail, element, group, tone, editBlock, refresh }: {
+  detail: Row; element: string; group?: string; tone: Tone; editBlock?: TableBlock; refresh: () => void;
+}) {
   const text = str(detail.content);
   const trend = str(detail.trend);
-  const metrics = relationRows(detail.basis_metrics);
-  const facts = relationRows(detail.facts);
+  const metrics = relationRows(detail.quant_basis);
+  const facts = relationRows(detail.qual_basis);
   const streamLines = parseStreams(text);
   const structured = streamLines.length > 1 && streamLines.every((line) => line.name !== '');
+  const code = str(detail.code);
   return <div className='research-canvas-entry'>
-    <div className='research-analysis-detail-heading'>
-      <h3>{str(detail.title) || str(detail.element)}</h3>
-      <div className='research-analysis-edit'>
-        {detail.code != null && <span className='research-canvas-code'>{str(detail.code)}</span>}
-        <QuickEdit block={editBlock} row={detail} onSaved={refresh} />
+    <header className='research-canvas-entry-hero'>
+      <div className='research-canvas-detail-head'>
+        <div className='research-canvas-detail-badges'>
+          {code && <span className='research-insight-code'>{code}</span>}
+          <span className='research-canvas-detail-pill' data-tone={tone}>{element}</span>
+          {group && <span className='research-canvas-detail-group'>{group}</span>}
+        </div>
+        <div className='research-analysis-edit'>
+          <QuickEdit block={editBlock} row={detail} onSaved={refresh} />
+        </div>
       </div>
-    </div>
-    {structured ? <div className='research-canvas-detail-streams'>
+      <h3>{str(detail.title) || str(detail.element)}</h3>
+    </header>
+    {structured ? <div className='research-canvas-detail-streams' data-tone={tone}>
       {streamLines.map((stream) => (
-        <div className='research-canvas-detail-stream' key={`${stream.name}：${stream.description}`}>
+        <div className='research-canvas-detail-stream' data-tone={tone} key={stream.key}>
           {stream.name && <strong><RichAnalysisText text={stream.name} facts={facts} /></strong>}
           <span><RichAnalysisText text={stream.description} facts={facts} /></span>
         </div>
       ))}
-    </div> : text ? <p className='research-canvas-body'><RichAnalysisText text={text} facts={facts} /></p> : null}
+    </div> : text ? <div className='research-canvas-body-card' data-tone={tone}>
+      <div className='research-canvas-body-head'>
+        <Layers size={14} aria-hidden='true' />
+        <span>要素拆解</span>
+      </div>
+      <div className='research-canvas-body'>
+        {splitParagraphs(text).map((para) => (
+          <p key={para.key}><RichAnalysisText text={para.text} facts={facts} /></p>
+        ))}
+      </div>
+    </div> : null}
     {trend && <div className='research-canvas-observe'>
       <div className='research-canvas-observe-head'>
         <Eye size={14} aria-hidden='true' />
         <h4>{trendTitle}</h4>
       </div>
-      <p><RichAnalysisText text={trend} facts={facts} /></p>
+      <div className='research-canvas-observe-body'>
+        {splitParagraphs(trend).map((para) => (
+          <p key={para.key}><RichAnalysisText text={para.text} facts={facts} /></p>
+        ))}
+      </div>
     </div>}
     <MetricReferences values={metrics} />
     <FactReferences values={facts} />
     {!trend && !metrics.length && !facts.length && (
-      <p className='research-canvas-empty-hint'>暂未关联{trendTitle}、依据事实或指标，可点击右上角「编辑」补充。</p>
+      <p className='research-canvas-empty-hint'>暂未关联{trendTitle}、定性依据或定量依据，可点击右上角「编辑」补充。</p>
     )}
   </div>;
 }
@@ -202,36 +254,51 @@ export function BusinessCanvas({ business, editBlock }: { business: ResearchBusi
   };
 
   const summary = useMemo(() => {
-    if (!items) return { facts: 0, metrics: 0 };
+    if (!items) return { facts: 0, metrics: 0, filled: 0, total: standardElements.length || 5 };
     const factIds = new Set<string>();
     const metricIds = new Set<string>();
+    const elementsPresent = new Set<string>();
     for (const item of items) {
-      if (Array.isArray(item.facts)) {
-        for (const f of item.facts as Row[]) factIds.add(String(f.id));
+      const el = str(item.element);
+      if (el) elementsPresent.add(el);
+      if (Array.isArray(item.qual_basis)) {
+        for (const f of item.qual_basis as Row[]) factIds.add(idStr(f.id));
       }
-      if (Array.isArray(item.basis_metrics)) {
-        for (const m of item.basis_metrics as Row[]) metricIds.add(String(m.id));
+      if (Array.isArray(item.quant_basis)) {
+        for (const m of item.quant_basis as Row[]) metricIds.add(idStr(m.id));
       }
     }
-    return { facts: factIds.size, metrics: metricIds.size };
+    const total = standardElements.length || 5;
+    const filled = standardElements.length
+      ? standardElements.filter((el) => elementsPresent.has(el)).length
+      : elementsPresent.size;
+    return { facts: factIds.size, metrics: metricIds.size, filled, total };
   }, [items]);
 
   if (error) return <Alert type='error' showIcon message='商业模式画布读取失败' description={failure(error)} />;
   if (!items) return <Skeleton active paragraph={{ rows: 8 }} />;
 
   const boundary = str(business.boundary);
+  const complete = summary.filled >= summary.total;
 
   return <article className='research-canvas'>
     <header className='research-canvas-hero'>
       <div className='research-canvas-hero-top'>
         <div className='research-canvas-hero-heading'>
           <h2>{str(business.name)}</h2>
-          {(summary.facts > 0 || summary.metrics > 0) && <div className='research-canvas-hero-stats' aria-label='画布证据统计'>
-            {summary.facts > 0 && <span>{summary.facts} 条事实</span>}
-            {summary.metrics > 0 && <span>{summary.metrics} 项指标</span>}
-          </div>}
         </div>
-
+        <div className='research-canvas-hero-stats' aria-label='画布证据统计'>
+          <span className='research-insight-stat' data-tone={complete ? 'strong' : 'medium'}>
+            <Sparkles size={12} aria-hidden='true' />
+            <span>{summary.filled}/{summary.total} 要素</span>
+          </span>
+          {summary.facts > 0 && <span className='research-insight-stat' data-tone='narrow'>
+            <strong>{summary.facts}</strong> 条事实
+          </span>}
+          {summary.metrics > 0 && <span className='research-insight-stat' data-tone='strong'>
+            <strong>{summary.metrics}</strong> 项指标
+          </span>}
+        </div>
       </div>
       {boundary && <p className='research-canvas-boundary'>{boundary}</p>}
     </header>

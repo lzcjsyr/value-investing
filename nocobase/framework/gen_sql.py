@@ -14,6 +14,7 @@ VIEW_SCOPE_COLUMNS = {
     'value_chain': ('business_id', 'parent_id'),
     'entity': ('business_id', 'value_chain_id'),
     'moat': ('business_id',),
+    'risk': ('business_id',),
 }
 
 
@@ -61,7 +62,7 @@ BEGIN NEW.updated_at := now(); RETURN NEW; END $$;''']
         out.append(f"CREATE TRIGGER {base}_touch BEFORE UPDATE ON {base} FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();")
     for t in spec.TABLES:  # 外键放在全部表建好之后（公司↔指标互相引用）
         for f in spec.m2o_fields(t):
-            if t['code'] in ('value_chain', 'entity', 'moat') and f['name'] == 'business':
+            if t['code'] in ('value_chain', 'entity', 'moat', 'risk') and f['name'] == 'business':
                 continue  # business_rules.sql supplies the composite company/business FK.
             if t['code'] == 'value_chain' and f['name'] == 'parent':
                 continue  # business_rules.sql supplies the scoped self reference.

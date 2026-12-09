@@ -467,7 +467,7 @@ function EpvContent({ d }) {
   ...revLines.map(toRow),
   { key: 't-rev', kind: 'sub', label: '＝ 正常化营业收入合计', norm: unit.revenue, ratio: 1, h: revH },
   { key: 's2', kind: 'sec', title: '二、功能法经营成本与费用（官方报表全历史连续，对接毛利率护城河）' },
-  ...(cogsLine ? [toRow(cogsLine), { key: 't-gp', kind: 'sub', label: '＝ 正常化毛利', norm: baseRev - baseCogs, ratio: baseGm, h: gpH }, { key: 'p-gm', kind: 'pct', label: '　毛利率（M1 真实壁垒警戒线 40% / T1 42%）', norm: baseGm, h: gmH }] : []),
+  ...(cogsLine ? [toRow(cogsLine), { key: 't-gp', kind: 'sub', label: '＝ 正常化毛利', norm: baseRev - baseCogs, ratio: baseGm, h: gpH }, { key: 'p-gm', kind: 'pct', label: '　毛利率（M1 强壁垒警戒线 40% / T1 42%）', norm: baseGm, h: gmH }] : []),
   ...costLines.filter((l) => l !== cogsLine).map(toRow),
   { key: 't-core', kind: 'sub', label: '＝ 核心经营利润（调整前 EBIT）', norm: unit.ebit_reported, ratio: unit.ebit_reported / unit.revenue, h: coreH },
   { key: 'p-core', kind: 'pct', label: '　核心经营利润率（对比 2025 顶点 29.4% · 网易云 18.9% · Spotify 13.5%）', norm: unit.ebit_reported / unit.revenue, h: opmH },
@@ -494,7 +494,7 @@ function EpvContent({ d }) {
  const toggleRow = (k) => setOpenRows((p) => { const n = new Set(p); n.has(k) ? n.delete(k) : n.add(k); return n; });
  const matrixMargins = [20.0, 22.5, baseCoreOpmPct, 27.5, 29.5];
  const matrixHurdles = [5.0, 6.0, 8.0, 10.0, 12.0];
- const keyMoats = moats.filter((m) => ['真实壁垒', '局部优势'].includes(m.verdict));
+ const keyMoats = moats.filter((m) => ['强壁垒', '窄壁垒'].includes(m.verdict));
  const keyRisks = risks.filter((r) => ['R1', 'R2', 'R4'].includes(r.code));
  const epvChecks = checks.filter((c) => ['G02', 'G05', 'G08'].includes(c.code));
 
@@ -550,7 +550,7 @@ function EpvContent({ d }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
              <Tag color="blue" style={{ marginInlineEnd: 0 }}>{j.code}</Tag>
              <b>{j.title}</b>
-             {(j.moats || []).map((m) => <Tag key={m.id} color={m.verdict === '真实壁垒' ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>{m.code} {m.title}</Tag>)}
+             {(j.moats || []).map((m) => <Tag key={m.id} color={m.verdict === '强壁垒' ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>{m.code} {m.title}</Tag>)}
              <Link href={ctx.pagePrefix + "82hxbudxolj"} style={{ fontSize: 12 }}>编辑假设依据 →</Link>
             </div>
             {j.judgment && <p style={{ color: token.colorTextSecondary }}><b>判断：</b>{j.judgment}</p>}
@@ -622,7 +622,7 @@ function EpvContent({ d }) {
       <Text strong style={{ color: token.colorPrimary }}>{fmt(v.epv_total, 1)} 亿</Text>
      </div>
      <p className="verdict-note">
-      <b>特许经营溢价（EPV − AV）＝ {fmt(franchise, 1)} 亿</b>（占 EPV {pct(franchiseShare, 1)}，含商誉 ROIC 约 {pct(roicInclGw, 0)}）：盈利远超账面资产，必须由真实壁垒（M1）兜底。
+      <b>特许经营溢价（EPV − AV）＝ {fmt(franchise, 1)} 亿</b>（占 EPV {pct(franchiseShare, 1)}，含商誉 ROIC 约 {pct(roicInclGw, 0)}）：盈利远超账面资产，必须由强壁垒（M1）兜底。
       扣除 ④ 后市场仅为主营付 <b>{fmt(impliedOps, 1)} 亿</b>（<b>{fmt(impliedMult, 1)}× E</b>，主营零增长收益率 <b>{pct(impliedYield, 1)}</b>）；按 {pct(baseHurdle, 1)} 门槛反推，现价只隐含 <b>E ＝ {fmt(impliedE, 1)} 亿</b>（不足当前盈利能力一半）。
      </p>
     </div>
@@ -901,11 +901,11 @@ function EpvContent({ d }) {
         <div className="moat-head">
          <span><b>{m.code}</b> {m.title}</span>
          <span>
-          <Tag color={m.verdict === '真实壁垒' ? 'green' : 'blue'} style={{ marginInlineEnd: 4 }}>{m.verdict}</Tag>
+          <Tag color={m.verdict === '强壁垒' ? 'green' : 'blue'} style={{ marginInlineEnd: 4 }}>{m.verdict}</Tag>
           <Tag color={m.trend === '削弱' ? 'orange' : 'default'} style={{ marginInlineEnd: 0 }}>趋势：{m.trend}</Tag>
          </span>
         </div>
-        <div style={{ color: token.colorTextSecondary }}>{m.financial_link || m.mechanism}</div>
+        <div style={{ color: token.colorTextSecondary }}>{m.financial_link || m.analysis}</div>
        </div>
       ))}
      </div>
@@ -923,7 +923,7 @@ function EpvContent({ d }) {
          <span><b>{r.code}</b> {r.title}</span>
          <Tag color={r.level === '重大' ? 'red' : 'orange'} style={{ marginInlineEnd: 0 }}>{r.level}</Tag>
         </div>
-        <div style={{ color: token.colorTextSecondary }}>{r.early_warning || r.impact_estimate || r.mechanism}</div>
+        <div style={{ color: token.colorTextSecondary }}>{r.monitoring || r.analysis}</div>
        </div>
       ))}
      </div>

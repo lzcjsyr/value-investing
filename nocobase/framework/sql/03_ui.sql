@@ -423,13 +423,11 @@ SELECT b.id,
        b.relation,
        b.segment,
        b.key_metrics,
-       b.as_of,
        b.strategy,
        b.vs_us,
        b.threat,
        b.trend,
        b.company_id,
-       b.source_id,
        b.updated_at,
        b.business_id,
        b.value_chain_id
@@ -445,9 +443,7 @@ COMMENT ON COLUMN vi_entity.relation IS '关系：横向关系，本环节必填
 
 COMMENT ON COLUMN vi_entity.segment IS '业务 / 关联领域：注明比较涉及的产品、地理市场或客户群';
 
-COMMENT ON COLUMN vi_entity.key_metrics IS '核心指标：每行填写一项指标名与数值，保留单位及统计口径';
-
-COMMENT ON COLUMN vi_entity.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
+COMMENT ON COLUMN vi_entity.key_metrics IS '核心指标：每行填写一项指标名与数值，保留单位、期次及统计口径';
 
 COMMENT ON COLUMN vi_entity.strategy IS '经营与战略动向：概括该企业的经营打法、扩张方向或战略动作';
 
@@ -463,15 +459,13 @@ COMMENT ON COLUMN vi_entity.business_id IS '所属业务：关联公司内被比
 
 COMMENT ON COLUMN vi_entity.value_chain_id IS '所属环节：关键企业必挂的环节，本环节填关系外部环节留空';
 
-COMMENT ON COLUMN vi_entity.source_id IS '数据来源：关联可核对规模、价格或经营动向的资料';
-
 CREATE OR REPLACE FUNCTION vi_entity_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_entity_base (name, ticker, relation, segment, key_metrics, as_of, strategy, vs_us, threat, trend, company_id, business_id, value_chain_id, source_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.key_metrics, NEW.as_of, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.business_id, NEW.value_chain_id, NEW.source_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_entity_base (name, ticker, relation, segment, key_metrics, strategy, vs_us, threat, trend, company_id, business_id, value_chain_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.key_metrics, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.business_id, NEW.value_chain_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_entity_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, key_metrics = NEW.key_metrics, as_of = NEW.as_of, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, business_id = NEW.business_id, value_chain_id = NEW.value_chain_id, source_id = NEW.source_id WHERE id = OLD.id;
+    UPDATE vi_entity_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, key_metrics = NEW.key_metrics, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, business_id = NEW.business_id, value_chain_id = NEW.value_chain_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_entity_base WHERE id = OLD.id;
@@ -487,28 +481,17 @@ CREATE VIEW vi_moat AS
 SELECT b.id,
        b.code,
        b.title,
-       b.moat_type,
+       b.category,
        b.verdict,
-       b.strength,
        b.trend,
-       b.mechanism,
+       b.analysis,
        b.financial_link,
-       b.evidence,
        b.counter,
-       b.replication,
-       b.threats,
-       b.review_conditions,
-       b.check_metric,
-       b.check_op,
-       b.check_threshold,
-       b.check_years,
+       b.monitoring,
        b.company_id,
-       c.check_latest_year,
-       c.check_latest_value,
-       c.check_result,
        b.updated_at,
        b.business_id
-FROM vi_moat_base b LEFT JOIN vi_moat_calc c ON c.id = b.id;
+FROM vi_moat_base b;
 
 COMMENT ON VIEW vi_moat IS '竞争壁垒（界面视图：输入列＋自动计算列）';
 
@@ -516,53 +499,31 @@ COMMENT ON COLUMN vi_moat.code IS '编号：使用稳定的公司内短编号，
 
 COMMENT ON COLUMN vi_moat.title IS '壁垒：用一句话点明公司优势及其依赖的经营能力';
 
-COMMENT ON COLUMN vi_moat.moat_type IS '类型：选择支撑优势的机制类别，便于按类型比较';
+COMMENT ON COLUMN vi_moat.category IS '类别：选择支撑优势的机制类别，便于按类型比较';
 
-COMMENT ON COLUMN vi_moat.verdict IS '判定：判断现有证据能否支持该优势形成真实壁垒';
-
-COMMENT ON COLUMN vi_moat.strength IS '强度：评估壁垒现有的保护力度，供不同壁垒比较';
+COMMENT ON COLUMN vi_moat.verdict IS '判定：按证据强度分四档判断该优势能否守住超额回报';
 
 COMMENT ON COLUMN vi_moat.trend IS '趋势：标记壁垒正在增强、持平或被侵蚀的方向';
 
-COMMENT ON COLUMN vi_moat.mechanism IS '机制：为什么能带来超额回报';
+COMMENT ON COLUMN vi_moat.analysis IS '壁垒分析：写清机制、支持证据与竞争者复制难度，说明为何能带来超额回报';
 
 COMMENT ON COLUMN vi_moat.financial_link IS '财务体现：指明优势体现在哪项回报率、成本或现金流指标';
 
-COMMENT ON COLUMN vi_moat.evidence IS '证据：归纳支持壁垒判断的关键事实与定量证据';
+COMMENT ON COLUMN vi_moat.counter IS '反证与削弱：归纳反例、削弱判断的证据与外部威胁，供证伪核对';
 
-COMMENT ON COLUMN vi_moat.counter IS '反证：归纳反例和削弱判断的证据，供证伪核对';
-
-COMMENT ON COLUMN vi_moat.replication IS '复制难度：竞争者复制需要多少时间、资本、组织能力和客户验证';
-
-COMMENT ON COLUMN vi_moat.threats IS '削弱因素：新技术、监管、竞争者行为';
-
-COMMENT ON COLUMN vi_moat.review_conditions IS '检验条件：下一步要核对的证据及改变壁垒判定的条件';
-
-COMMENT ON COLUMN vi_moat.check_metric IS '自动检查·指标：选择用于阈值比较的历史年度指标，留空则跳过';
-
-COMMENT ON COLUMN vi_moat.check_op IS '自动检查·条件：设置历史指标与阈值比较时所用的关系符号';
-
-COMMENT ON COLUMN vi_moat.check_threshold IS '自动检查·阈值：填写触发检查的数值门槛，比率按小数填';
-
-COMMENT ON COLUMN vi_moat.check_years IS '自动检查·连续年数：最近连续几年都满足条件才算触发';
+COMMENT ON COLUMN vi_moat.monitoring IS '检验与跟踪：下一步要核对的证据及足以改变壁垒判定的条件';
 
 COMMENT ON COLUMN vi_moat.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 COMMENT ON COLUMN vi_moat.business_id IS '所属业务：关联同公司业务，留空表示集团级共性壁垒';
 
-COMMENT ON COLUMN vi_moat.check_latest_year IS '最近年度：显示本项自动检查最近取到有效数据的年度';
-
-COMMENT ON COLUMN vi_moat.check_latest_value IS '最近值：显示该年度参与阈值比较的历史指标值';
-
-COMMENT ON COLUMN vi_moat.check_result IS '自动检查结果：汇总是否设置、数据是否足够及条件是否触发';
-
 CREATE OR REPLACE FUNCTION vi_moat_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_moat_base (code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, review_conditions, check_metric, check_op, check_threshold, check_years, company_id, business_id) VALUES (NEW.code, NEW.title, NEW.moat_type, NEW.verdict, NEW.strength, NEW.trend, NEW.mechanism, NEW.financial_link, NEW.evidence, NEW.counter, NEW.replication, NEW.threats, NEW.review_conditions, NEW.check_metric, NEW.check_op, NEW.check_threshold, NEW.check_years, NEW.company_id, NEW.business_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_moat_base (code, title, category, verdict, trend, analysis, financial_link, counter, monitoring, company_id, business_id) VALUES (NEW.code, NEW.title, NEW.category, NEW.verdict, NEW.trend, NEW.analysis, NEW.financial_link, NEW.counter, NEW.monitoring, NEW.company_id, NEW.business_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, moat_type = NEW.moat_type, verdict = NEW.verdict, strength = NEW.strength, trend = NEW.trend, mechanism = NEW.mechanism, financial_link = NEW.financial_link, evidence = NEW.evidence, counter = NEW.counter, replication = NEW.replication, threats = NEW.threats, review_conditions = NEW.review_conditions, check_metric = NEW.check_metric, check_op = NEW.check_op, check_threshold = NEW.check_threshold, check_years = NEW.check_years, company_id = NEW.company_id, business_id = NEW.business_id WHERE id = OLD.id;
+    UPDATE vi_moat_base SET code = NEW.code, title = NEW.title, category = NEW.category, verdict = NEW.verdict, trend = NEW.trend, analysis = NEW.analysis, financial_link = NEW.financial_link, counter = NEW.counter, monitoring = NEW.monitoring, company_id = NEW.company_id, business_id = NEW.business_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_moat_base WHERE id = OLD.id;
@@ -579,20 +540,18 @@ SELECT b.id,
        b.code,
        b.title,
        b.category,
-       b.mechanism,
        b.probability,
        b.impact,
-       b.horizon,
        b.trend,
-       b.impact_estimate,
-       b.mitigants,
        b.treatment,
-       b.early_warning,
-       b.response,
        b.status,
+       b.analysis,
+       b.counter,
+       b.monitoring,
        b.company_id,
        c.level,
-       b.updated_at
+       b.updated_at,
+       b.business_id
 FROM vi_risk_base b LEFT JOIN vi_risk_calc c ON c.id = b.id;
 
 COMMENT ON VIEW vi_risk IS '风险分析（界面视图：输入列＋自动计算列）';
@@ -603,39 +562,35 @@ COMMENT ON COLUMN vi_risk.title IS '风险：用一句话写成可能发生且�
 
 COMMENT ON COLUMN vi_risk.category IS '类别：按风险的主要来源分类，供风险矩阵和清单筛选';
 
-COMMENT ON COLUMN vi_risk.mechanism IS '传导路径：从事件到收入、利润、现金、估值的路径';
-
 COMMENT ON COLUMN vi_risk.probability IS '可能性：未来三年内发生的可能性';
 
 COMMENT ON COLUMN vi_risk.impact IS '冲击：发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内';
 
-COMMENT ON COLUMN vi_risk.horizon IS '时间窗口：指明风险主要在哪个时间段暴露或需要复核';
-
 COMMENT ON COLUMN vi_risk.trend IS '趋势：标记该项风险较上次研究是在上升或下降';
-
-COMMENT ON COLUMN vi_risk.impact_estimate IS '影响测算：能量化的写数：对利润、现金或每股价值的影响';
-
-COMMENT ON COLUMN vi_risk.mitigants IS '缓冲因素：写明能降低损失程度或发生概率的缓冲因素';
 
 COMMENT ON COLUMN vi_risk.treatment IS '估值处理：说明风险如何反映在估值中，未计入时交代原因';
 
-COMMENT ON COLUMN vi_risk.early_warning IS '预警信号：写清预警指标或定性信号，以及何时视为触发';
-
-COMMENT ON COLUMN vi_risk.response IS '触发后应对：说明触发后需复核的判断或估值参数';
-
 COMMENT ON COLUMN vi_risk.status IS '状态：记录风险仍待观察、已经发生或已消退的阶段';
 
+COMMENT ON COLUMN vi_risk.analysis IS '传导与影响：从事件到收入利润现金估值的路径，量化影响与时间窗口';
+
+COMMENT ON COLUMN vi_risk.counter IS '缓冲因素：写明能降低损失程度或发生概率的缓冲因素';
+
+COMMENT ON COLUMN vi_risk.monitoring IS '预警与应对：写清预警信号与触发后要复核的判断或估值参数';
+
 COMMENT ON COLUMN vi_risk.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
+
+COMMENT ON COLUMN vi_risk.business_id IS '所属业务：关联同公司业务，留空表示集团级共性风险';
 
 COMMENT ON COLUMN vi_risk.level IS '风险等级：用发生可能性与价值冲击的等级乘积确定风险等级';
 
 CREATE OR REPLACE FUNCTION vi_risk_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_risk_base (code, title, category, mechanism, probability, impact, horizon, trend, impact_estimate, mitigants, treatment, early_warning, response, status, company_id) VALUES (NEW.code, NEW.title, NEW.category, NEW.mechanism, NEW.probability, NEW.impact, NEW.horizon, NEW.trend, NEW.impact_estimate, NEW.mitigants, NEW.treatment, NEW.early_warning, NEW.response, NEW.status, NEW.company_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_risk_base (code, title, category, probability, impact, trend, treatment, status, analysis, counter, monitoring, company_id, business_id) VALUES (NEW.code, NEW.title, NEW.category, NEW.probability, NEW.impact, NEW.trend, NEW.treatment, NEW.status, NEW.analysis, NEW.counter, NEW.monitoring, NEW.company_id, NEW.business_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_risk_base SET code = NEW.code, title = NEW.title, category = NEW.category, mechanism = NEW.mechanism, probability = NEW.probability, impact = NEW.impact, horizon = NEW.horizon, trend = NEW.trend, impact_estimate = NEW.impact_estimate, mitigants = NEW.mitigants, treatment = NEW.treatment, early_warning = NEW.early_warning, response = NEW.response, status = NEW.status, company_id = NEW.company_id WHERE id = OLD.id;
+    UPDATE vi_risk_base SET code = NEW.code, title = NEW.title, category = NEW.category, probability = NEW.probability, impact = NEW.impact, trend = NEW.trend, treatment = NEW.treatment, status = NEW.status, analysis = NEW.analysis, counter = NEW.counter, monitoring = NEW.monitoring, company_id = NEW.company_id, business_id = NEW.business_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_risk_base WHERE id = OLD.id;

@@ -22,7 +22,7 @@ const companyCode = '600900.SH';
 const fact = { id: 9, code: '600900.SH-F001', title: '年度核验事实', verify_status: '已核验', statement: '原文证据' };
 const metric = { id: 10, code: '600900.SH-D001', name: '经营利润率', unit: '%', latest_value: 12.35, latest_period: '2026Q2' };
 const judgment = { id: 7, code: 'J2', title: '维持毛利率', status: '已采纳' };
-const moat = { id: 8, code: 'M1', title: '调度能力', verdict: '真实壁垒' };
+const moat = { id: 8, code: 'M1', title: '调度能力', verdict: '强壁垒' };
 const risk = { id: 11, code: 'R1', title: '来水波动', probability: '高', impact: '中' };
 const business = { id: 16, company_id: 1, code: 'B1', name: '长江干流水电',
   in_analysis: true, boundary: '六座梯级电站' };
@@ -45,10 +45,12 @@ describe('analysis overviews', () => {
     })));
   });
 
-  it('shows a wall’s evidence, automated check and deep link to its assumption, then saves using the table form', async () => {
+  it('shows a wall’s evidence, tracking metrics and deep link to its assumption, then saves using the table form', async () => {
     let row: Row = {
-      ...moat, mechanism: '低成本联合调度', check_result: '已触发', check_metric: '毛利率',
-      facts: [fact], basis_metrics: [metric], judgments: [judgment],
+      ...moat, category: '成本优势', trend: '稳定', analysis: '低成本联合调度',
+      financial_link: '毛利率领先同业', counter: '来水波动削弱成本优势', monitoring: '跟踪联合调度节水增发',
+      qual_basis: [fact], quant_basis: [metric], metrics: [{ ...metric, id: 15, name: '联合调度增发' }],
+      judgments: [judgment],
     };
     request.mockImplementation(async ({ path, json }) => {
       if (path.endsWith('/save')) {
@@ -60,10 +62,16 @@ describe('analysis overviews', () => {
     const editBlock = layout.pages.eiabbix1ieb.tabs[1].rows[0][0].blocks[0] as TableBlock;
     renderOverview('eiabbix1ieb', <MoatOverview companyCode={companyCode} editBlock={editBlock} />);
     expect(await screen.findByText('低成本联合调度')).toBeTruthy();
-    expect(screen.getByText('已触发')).toBeTruthy();
-    expect(screen.getByText('12.35%')).toBeTruthy();
-    expect(screen.getByText('2026Q2')).toBeTruthy();
+    expect(screen.getByText('毛利率领先同业')).toBeTruthy();
+    expect(screen.getByText('来水波动削弱成本优势')).toBeTruthy();
+    expect(screen.getByText('跟踪联合调度节水增发')).toBeTruthy();
+    expect(screen.getAllByText('12.35%')).toHaveLength(2);
+    expect(screen.getAllByText('2026Q2')).toHaveLength(2);
     expect(screen.getByText('已核验')).toBeTruthy();
+    // 定量依据与跟踪指标分列：同一指标同时挂在两侧时各渲染一次。
+    const panel = screen.getByRole('article');
+    expect(within(panel).getByRole('heading', { name: '定量依据' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: '跟踪指标' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /维持毛利率/ }).getAttribute('href')).toBe('/research/zy5j1sggleb?focus=7');
 
     fireEvent.click(screen.getByRole('button', { name: '编辑' }));
@@ -104,14 +112,20 @@ describe('analysis overviews', () => {
     request.mockImplementation(async ({ path }) => ({
       data: path.includes('/vi_check/')
         ? [{ code: 'C19', result: '提示', detail: '补充预警说明' }]
-        : [{ ...risk, judgments: [judgment], facts: [fact], metrics: [metric] }, { id: 12, code: 'R2', title: '待定级风险' }],
+        : [{ ...risk, analysis: '电量下降落到利润', counter: '六库联合调度', monitoring: '【预警信号】季度发电量偏离 5%',
+             judgments: [judgment], qual_basis: [fact], quant_basis: [metric], metrics: [metric] },
+          { id: 12, code: 'R2', title: '待定级风险' }],
     }));
     renderOverview('w2d8w96z0fj', <RiskMatrix companyCode={companyCode} />);
     const matrix = await screen.findByRole('table');
     expect(within(matrix).getByRole('button', { name: /来水波动/ }).closest('td')?.dataset.severity).toBe('high');
     expect(await screen.findByText(/补充预警说明/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /维持毛利率/ }).getAttribute('href')).toBe('/research/zy5j1sggleb?focus=7');
-    expect(screen.getByRole('link', { name: /经营利润率/ })).toBeTruthy();
+    // 定量依据与预警指标分列：同一指标同时挂在两侧时各渲染一次。
+    const panel = screen.getByRole('article');
+    expect(within(panel).getByRole('heading', { name: '定量依据' })).toBeTruthy();
+    expect(within(panel).getByRole('heading', { name: '预警指标' })).toBeTruthy();
+    expect(within(panel).getAllByRole('link', { name: /经营利润率/ })).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: /待定级风险/ }));
     expect(screen.getByRole('heading', { name: '待定级风险' })).toBeTruthy();
   });
@@ -121,7 +135,7 @@ describe('analysis overviews', () => {
       data: [{ id: 6, code: 'J1', title: '其他假设', status: '研究规则' }, {
         ...judgment, fact_layer: '原始事实', judgment: '判断结论文本', parameter: '毛利率参数', transmission: '数学传导文本',
         change_threshold: '修改门槛文本', no_change_condition: '继续维持条件', counter_evidence: '反证文本',
-        facts: [fact], basis_metrics: [metric], moats: [moat], metrics: [{ ...metric, id: 14, name: '跟踪现金流' }], risks: [risk],
+        qual_basis: [fact], quant_basis: [metric], moats: [moat], metrics: [{ ...metric, id: 14, name: '跟踪现金流' }], risks: [risk],
       }],
     });
     renderOverview('zy5j1sggleb?focus=7', <JudgmentOverview companyCode={companyCode} />);
@@ -146,7 +160,7 @@ describe('analysis overviews', () => {
       { id: 20, name: '云服务', participant: '云服务商', position: '上游', trend: '稳定' },
       { id: 21, name: 'AI 芯片', participant: 'AI 芯片供应商', position: '上游', parent_id: 20 },
       { id: 22, name: 'HBM', participant: 'HBM 供应商', position: '上游', parent_id: 21, trend: '承压',
-        key_scale: '占成本 55%', analysis: '直接影响芯片交付', facts: [fact] },
+        key_scale: '占成本 55%', analysis: '直接影响芯片交付', qual_basis: [fact], quant_basis: [metric] },
       { id: 23, name: '语料', participant: '语料版权方', position: '上游', trend: '向好' },
       { id: 24, name: '出口管制', position: '监管', parent_id: 21 },
       { id: 25, name: '应用生态', position: '互补方', trend: '向好' },
@@ -175,7 +189,7 @@ describe('analysis overviews', () => {
     expect(container.querySelector('path[data-from="22"][data-to="21"]')).toBeTruthy();
     expect(container.querySelector('path[data-from="23"][data-to="company"]')).toBeTruthy();
     expect(request).toHaveBeenCalledWith(expect.objectContaining({
-      path: '/research/data/vi_value_chain/list', json: expect.objectContaining({ sort: 'id', appends: ['facts', 'parent'] }),
+      path: '/research/data/vi_value_chain/list', json: expect.objectContaining({ sort: 'id', appends: ['qual_basis', 'quant_basis', 'parent'] }),
     }));
     const pressure = screen.getByRole('region', { name: '产业格局概览' });
     expect([...pressure.querySelectorAll('dt, dd')].map((node) => node.textContent))
@@ -208,7 +222,7 @@ describe('analysis overviews', () => {
     ] : [{
       id: 55, name: '水电同业', relation: '标杆对标', value_chain_id: selfNode.id, value_chain: selfNode,
       key_metrics: '装机：200 万千瓦\n毛利率: 61%\n增速：0%\n口径见年报',
-      strategy: '区域经营', vs_us: '成本较低', facts: [fact],
+      strategy: '区域经营', vs_us: '成本较低', qual_basis: [fact], quant_basis: [metric],
     }] }));
     renderOverview('i9r038m23ia', <ChainOverview business={business} />);
     const vertical = await screen.findByRole('region', { name: '纵向产业链' });
@@ -362,7 +376,7 @@ describe('analysis overviews', () => {
     request.mockResolvedValue({ data: [{
       ...judgment,
       judgment: '参见 M1、R2、J-01、V1、B1、F01、600900.SH-F002。广义货币 M2，M2同比和普通编号 AM1、R20B、/data/V2、https://example.com/V1?ref=M1、www.example.com/J-01。',
-      facts: [fact],
+      qual_basis: [fact], quant_basis: [metric],
     }] });
     renderOverview('zy5j1sggleb', <JudgmentOverview companyCode={companyCode} />);
     const panel = await screen.findByRole('article');
@@ -387,7 +401,7 @@ describe('analysis overviews', () => {
     const downstream = { id: 21, name: '下游设备节点', position: '下游' };
     const entities = [
       { id: 51, name: '低威胁样本', threat: '低', vs_us: '依存度低', strategy: '分散供货', value_chain_id: 20, value_chain: upstream },
-      { id: 52, name: '甲企业', ticker: '600123.SH', threat: '高', segment: '省内', key_metrics: '装机：21 吉瓦\n毛利率：50%\n增速：0%\n付费率：7%\n价格：集体议价', as_of: '2026-12-04',
+      { id: 52, name: '甲企业', ticker: '600123.SH', threat: '高', segment: '省内', key_metrics: '装机（2026 年）：21 吉瓦\n毛利率（2026 年）：50%\n增速（2026 年）：0%\n付费率（2026 年）：7%\n价格（2026 年）：集体议价',
         vs_us: '电量波动较低', strategy: '参与区域竞价', value_chain_id: 20, value_chain: upstream },
       { id: 53, name: '下游未定级企业', value_chain_id: 21, value_chain: downstream },
     ];
@@ -418,7 +432,7 @@ describe('analysis overviews', () => {
       && call.json.filter.business_id === business.id);
     expect(lists('vi_entity')[0]?.[0].json).toMatchObject({
       filter: { company_id: business.company_id, business_id: business.id },
-      appends: ['facts', 'source', 'value_chain'],
+      appends: ['qual_basis', 'quant_basis', 'value_chain'],
     });
     fireEvent.click(screen.getByRole('button', { name: /下游设备节点/ }));
     expect(await screen.findByRole('heading', { name: '下游设备节点' })).toBeTruthy();

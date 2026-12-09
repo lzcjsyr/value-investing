@@ -7,37 +7,33 @@
       "code",
       "title",
       "category",
-      "mechanism",
       "probability",
       "impact",
-      "horizon",
       "trend",
-      "impact_estimate",
-      "mitigants",
       "treatment",
-      "early_warning",
-      "response",
       "status",
+      "analysis",
+      "counter",
+      "monitoring",
       "company_id",
       "level",
-      "updated_at"
+      "updated_at",
+      "business_id"
     ],
     "writable": [
       "code",
       "title",
       "category",
-      "mechanism",
       "probability",
       "impact",
-      "horizon",
       "trend",
-      "impact_estimate",
-      "mitigants",
       "treatment",
-      "early_warning",
-      "response",
       "status",
-      "company_id"
+      "analysis",
+      "counter",
+      "monitoring",
+      "company_id",
+      "business_id"
     ],
     "required": [],
     "fields": {
@@ -103,11 +99,6 @@
           }
         ]
       },
-      "mechanism": {
-        "title": "传导路径",
-        "kind": "textarea",
-        "description": "从事件到收入、利润、现金、估值的路径"
-      },
       "probability": {
         "title": "可能性",
         "kind": "select",
@@ -152,28 +143,6 @@
           }
         ]
       },
-      "horizon": {
-        "title": "时间窗口",
-        "kind": "select",
-        "description": "指明风险主要在哪个时间段暴露或需要复核",
-        "options": [
-          {
-            "value": "1 年内",
-            "label": "1 年内",
-            "color": "blue"
-          },
-          {
-            "value": "1—3 年",
-            "label": "1—3 年",
-            "color": "green"
-          },
-          {
-            "value": "3 年以上",
-            "label": "3 年以上",
-            "color": "orange"
-          }
-        ]
-      },
       "trend": {
         "title": "趋势",
         "kind": "select",
@@ -196,16 +165,6 @@
           }
         ]
       },
-      "impact_estimate": {
-        "title": "影响测算",
-        "kind": "textarea",
-        "description": "能量化的写数：对利润、现金或每股价值的影响"
-      },
-      "mitigants": {
-        "title": "缓冲因素",
-        "kind": "textarea",
-        "description": "写明能降低损失程度或发生概率的缓冲因素"
-      },
       "treatment": {
         "title": "估值处理",
         "kind": "select",
@@ -227,16 +186,6 @@
             "color": "orange"
           }
         ]
-      },
-      "early_warning": {
-        "title": "预警信号",
-        "kind": "textarea",
-        "description": "写清预警指标或定性信号，以及何时视为触发"
-      },
-      "response": {
-        "title": "触发后应对",
-        "kind": "textarea",
-        "description": "说明触发后需复核的判断或估值参数"
       },
       "status": {
         "title": "状态",
@@ -269,6 +218,21 @@
             "color": "default"
           }
         ]
+      },
+      "analysis": {
+        "title": "传导与影响",
+        "kind": "textarea",
+        "description": "从事件到收入利润现金估值的路径，量化影响与时间窗口"
+      },
+      "counter": {
+        "title": "缓冲因素",
+        "kind": "textarea",
+        "description": "写明能降低损失程度或发生概率的缓冲因素"
+      },
+      "monitoring": {
+        "title": "预警与应对",
+        "kind": "textarea",
+        "description": "写清预警信号与触发后要复核的判断或估值参数"
       },
       "company_id": {
         "title": "公司（ID）",
@@ -314,14 +278,31 @@
           "label": "name"
         }
       },
+      "business_id": {
+        "title": "所属业务（ID）",
+        "kind": "integer",
+        "description": "关联同公司业务，留空表示集团级共性风险"
+      },
+      "business": {
+        "title": "所属业务",
+        "kind": "m2o",
+        "description": "关联同公司业务，留空表示集团级共性风险",
+        "relation": {
+          "target": "vi_business",
+          "foreignKey": "business_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
       "judgments": {
-        "title": "估值对应的假设依据",
+        "title": "关联假设依据",
         "kind": "m2m",
-        "description": "",
+        "description": "引用这条风险的假设依据",
         "relation": {
           "target": "vi_judgment",
           "foreignKey": "risk_id",
-          "through": "vi_lnk_risk_judgments",
+          "through": "vi_lnk_judgment_risks",
           "otherKey": "judgment_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -344,19 +325,34 @@
           "label": "name"
         }
       },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "risk_id",
-          "through": "vi_lnk_risk_facts",
+          "through": "vi_lnk_risk_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
           "type": "belongsToMany",
           "label": "title"
+        }
+      },
+      "quant_basis": {
+        "title": "定量依据",
+        "kind": "m2m",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "risk_id",
+          "through": "vi_lnk_risk_quant_basis",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
         }
       }
     }
@@ -970,14 +966,14 @@
           "label": "name"
         }
       },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "judgment_id",
-          "through": "vi_lnk_judgment_facts",
+          "through": "vi_lnk_judgment_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -985,14 +981,14 @@
           "label": "title"
         }
       },
-      "basis_metrics": {
-        "title": "依据指标",
+      "quant_basis": {
+        "title": "定量依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
         "relation": {
           "target": "vi_metric",
           "foreignKey": "judgment_id",
-          "through": "vi_lnk_judgment_basis_metrics",
+          "through": "vi_lnk_judgment_quant_basis",
           "otherKey": "metric_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -1018,11 +1014,11 @@
       "risks": {
         "title": "相关风险",
         "kind": "m2m",
-        "description": "",
+        "description": "风险事件影响或制约估值假设时，关联对应风险",
         "relation": {
           "target": "vi_risk",
           "foreignKey": "judgment_id",
-          "through": "vi_lnk_risk_judgments",
+          "through": "vi_lnk_judgment_risks",
           "otherKey": "risk_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -1535,14 +1531,14 @@
           "label": "name"
         }
       },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "biz_model_id",
-          "through": "vi_lnk_biz_model_facts",
+          "through": "vi_lnk_biz_model_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -1562,14 +1558,14 @@
           "label": "name"
         }
       },
-      "basis_metrics": {
-        "title": "依据指标",
+      "quant_basis": {
+        "title": "定量依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
         "relation": {
           "target": "vi_metric",
           "foreignKey": "biz_model_id",
-          "through": "vi_lnk_biz_model_basis_metrics",
+          "through": "vi_lnk_biz_model_quant_basis",
           "otherKey": "metric_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -1732,46 +1728,27 @@
       "id",
       "code",
       "title",
-      "moat_type",
+      "category",
       "verdict",
-      "strength",
       "trend",
-      "mechanism",
+      "analysis",
       "financial_link",
-      "evidence",
       "counter",
-      "replication",
-      "threats",
-      "review_conditions",
-      "check_metric",
-      "check_op",
-      "check_threshold",
-      "check_years",
+      "monitoring",
       "company_id",
-      "check_latest_year",
-      "check_latest_value",
-      "check_result",
       "updated_at",
       "business_id"
     ],
     "writable": [
       "code",
       "title",
-      "moat_type",
+      "category",
       "verdict",
-      "strength",
       "trend",
-      "mechanism",
+      "analysis",
       "financial_link",
-      "evidence",
       "counter",
-      "replication",
-      "threats",
-      "review_conditions",
-      "check_metric",
-      "check_op",
-      "check_threshold",
-      "check_years",
+      "monitoring",
       "company_id",
       "business_id"
     ],
@@ -1792,8 +1769,8 @@
         "kind": "input",
         "description": "用一句话点明公司优势及其依赖的经营能力"
       },
-      "moat_type": {
-        "title": "类型",
+      "category": {
+        "title": "类别",
         "kind": "select",
         "description": "选择支撑优势的机制类别，便于按类型比较",
         "options": [
@@ -1847,54 +1824,27 @@
       "verdict": {
         "title": "判定",
         "kind": "select",
-        "description": "判断现有证据能否支持该优势形成真实壁垒",
+        "description": "按证据强度分四档判断该优势能否守住超额回报",
         "options": [
           {
-            "value": "真实壁垒",
-            "label": "真实壁垒",
+            "value": "强壁垒",
+            "label": "强壁垒",
             "color": "blue"
           },
           {
-            "value": "局部优势",
-            "label": "局部优势",
+            "value": "窄壁垒",
+            "label": "窄壁垒",
             "color": "green"
-          },
-          {
-            "value": "伪壁垒",
-            "label": "伪壁垒",
-            "color": "orange"
           },
           {
             "value": "待验证",
             "label": "待验证",
             "color": "purple"
-          }
-        ]
-      },
-      "strength": {
-        "title": "强度",
-        "kind": "select",
-        "description": "评估壁垒现有的保护力度，供不同壁垒比较",
-        "options": [
-          {
-            "value": "强",
-            "label": "强",
-            "color": "blue"
           },
           {
-            "value": "中",
-            "label": "中",
-            "color": "gold"
-          },
-          {
-            "value": "弱",
-            "label": "弱",
+            "value": "伪壁垒",
+            "label": "伪壁垒",
             "color": "orange"
-          },
-          {
-            "value": "无",
-            "label": "无",
-            "color": "purple"
           }
         ]
       },
@@ -1920,184 +1870,30 @@
           }
         ]
       },
-      "mechanism": {
-        "title": "机制",
+      "analysis": {
+        "title": "壁垒分析",
         "kind": "textarea",
-        "description": "为什么能带来超额回报"
+        "description": "写清机制、支持证据与竞争者复制难度，说明为何能带来超额回报"
       },
       "financial_link": {
         "title": "财务体现",
         "kind": "textarea",
         "description": "指明优势体现在哪项回报率、成本或现金流指标"
       },
-      "evidence": {
-        "title": "证据",
-        "kind": "textarea",
-        "description": "归纳支持壁垒判断的关键事实与定量证据"
-      },
       "counter": {
-        "title": "反证",
+        "title": "反证与削弱",
         "kind": "textarea",
-        "description": "归纳反例和削弱判断的证据，供证伪核对"
+        "description": "归纳反例、削弱判断的证据与外部威胁，供证伪核对"
       },
-      "replication": {
-        "title": "复制难度",
+      "monitoring": {
+        "title": "检验与跟踪",
         "kind": "textarea",
-        "description": "竞争者复制需要多少时间、资本、组织能力和客户验证"
-      },
-      "threats": {
-        "title": "削弱因素",
-        "kind": "textarea",
-        "description": "新技术、监管、竞争者行为"
-      },
-      "review_conditions": {
-        "title": "检验条件",
-        "kind": "textarea",
-        "description": "下一步要核对的证据及改变壁垒判定的条件"
-      },
-      "check_metric": {
-        "title": "自动检查·指标",
-        "kind": "select",
-        "description": "选择用于阈值比较的历史年度指标，留空则跳过",
-        "options": [
-          {
-            "value": "业务量",
-            "label": "业务量",
-            "color": "blue"
-          },
-          {
-            "value": "单价",
-            "label": "单价",
-            "color": "green"
-          },
-          {
-            "value": "营业收入",
-            "label": "营业收入",
-            "color": "orange"
-          },
-          {
-            "value": "归母净利润",
-            "label": "归母净利润",
-            "color": "purple"
-          },
-          {
-            "value": "派息率",
-            "label": "派息率",
-            "color": "cyan"
-          },
-          {
-            "value": "财务费用",
-            "label": "财务费用",
-            "color": "gold"
-          },
-          {
-            "value": "业务量同比",
-            "label": "业务量同比",
-            "color": "magenta"
-          },
-          {
-            "value": "单价同比",
-            "label": "单价同比",
-            "color": "geekblue"
-          },
-          {
-            "value": "营业收入同比",
-            "label": "营业收入同比",
-            "color": "lime"
-          },
-          {
-            "value": "财务费用同比",
-            "label": "财务费用同比",
-            "color": "volcano"
-          },
-          {
-            "value": "毛利率",
-            "label": "毛利率",
-            "color": "red"
-          },
-          {
-            "value": "ROE",
-            "label": "ROE",
-            "color": "default"
-          },
-          {
-            "value": "经营现金流÷归母净利润",
-            "label": "经营现金流÷归母净利润",
-            "color": "blue"
-          },
-          {
-            "value": "资本开支÷经营现金流",
-            "label": "资本开支÷经营现金流",
-            "color": "green"
-          },
-          {
-            "value": "净负债",
-            "label": "净负债",
-            "color": "orange"
-          },
-          {
-            "value": "净负债÷EBITDA",
-            "label": "净负债÷EBITDA",
-            "color": "purple"
-          }
-        ]
-      },
-      "check_op": {
-        "title": "自动检查·条件",
-        "kind": "select",
-        "description": "设置历史指标与阈值比较时所用的关系符号",
-        "options": [
-          {
-            "value": "<",
-            "label": "<",
-            "color": "blue"
-          },
-          {
-            "value": "<=",
-            "label": "<=",
-            "color": "green"
-          },
-          {
-            "value": ">",
-            "label": ">",
-            "color": "orange"
-          },
-          {
-            "value": ">=",
-            "label": ">=",
-            "color": "purple"
-          }
-        ]
-      },
-      "check_threshold": {
-        "title": "自动检查·阈值",
-        "kind": "number",
-        "description": "填写触发检查的数值门槛，比率按小数填"
-      },
-      "check_years": {
-        "title": "自动检查·连续年数",
-        "kind": "integer",
-        "description": "最近连续几年都满足条件才算触发"
+        "description": "下一步要核对的证据及足以改变壁垒判定的条件"
       },
       "company_id": {
         "title": "公司（ID）",
         "kind": "integer",
         "description": "指定记录的归属公司，供页面筛选与关系校验"
-      },
-      "check_latest_year": {
-        "title": "最近年度",
-        "kind": "integer",
-        "description": "显示本项自动检查最近取到有效数据的年度"
-      },
-      "check_latest_value": {
-        "title": "最近值",
-        "kind": "number",
-        "description": "显示该年度参与阈值比较的历史指标值"
-      },
-      "check_result": {
-        "title": "自动检查结果",
-        "kind": "input",
-        "description": "汇总是否设置、数据是否足够及条件是否触发"
       },
       "updated_at": {
         "title": "最后修改",
@@ -2116,14 +1912,14 @@
           "label": "name"
         }
       },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "moat_id",
-          "through": "vi_lnk_moat_facts",
+          "through": "vi_lnk_moat_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -2131,14 +1927,29 @@
           "label": "title"
         }
       },
-      "basis_metrics": {
-        "title": "依据指标",
+      "quant_basis": {
+        "title": "定量依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
         "relation": {
           "target": "vi_metric",
           "foreignKey": "moat_id",
-          "through": "vi_lnk_moat_basis_metrics",
+          "through": "vi_lnk_moat_quant_basis",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
+        }
+      },
+      "metrics": {
+        "title": "跟踪指标",
+        "kind": "m2m",
+        "description": "验证这条壁垒要持续观察哪些事实指标",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "moat_id",
+          "through": "vi_lnk_moat_metrics",
           "otherKey": "metric_id",
           "sourceKey": "id",
           "targetKey": "id",
@@ -2158,8 +1969,7 @@
           "through": "vi_lnk_judgment_moats",
           "sourceKey": "id",
           "targetKey": "id",
-          "label": "title",
-          "readOnly": true
+          "label": "title"
         }
       },
       "business_id": {
@@ -2322,19 +2132,34 @@
         "kind": "textarea",
         "description": "分析交易结构与议价双面性，本环节写集中度与竞争烈度"
       },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "value_chain_id",
-          "through": "vi_lnk_value_chain_facts",
+          "through": "vi_lnk_value_chain_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
           "type": "belongsToMany",
           "label": "title"
+        }
+      },
+      "quant_basis": {
+        "title": "定量依据",
+        "kind": "m2m",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "value_chain_id",
+          "through": "vi_lnk_value_chain_quant_basis",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
         }
       },
       "updated_at": {
@@ -2354,13 +2179,11 @@
       "relation",
       "segment",
       "key_metrics",
-      "as_of",
       "strategy",
       "vs_us",
       "threat",
       "trend",
       "company_id",
-      "source_id",
       "updated_at",
       "business_id",
       "value_chain_id"
@@ -2371,14 +2194,12 @@
       "relation",
       "segment",
       "key_metrics",
-      "as_of",
       "strategy",
       "vs_us",
       "threat",
       "trend",
       "company_id",
       "business_id",
-      "source_id",
       "value_chain_id"
     ],
     "required": [
@@ -2455,12 +2276,7 @@
       "key_metrics": {
         "kind": "textarea",
         "title": "核心指标",
-        "description": "每行填写一项指标名与数值，保留单位及统计口径"
-      },
-      "as_of": {
-        "title": "截至",
-        "kind": "dateOnly",
-        "description": "记录比较数据对应的日期，避免混用不同期次"
+        "description": "每行填写一项指标名与数值，保留单位、期次及统计口径"
       },
       "strategy": {
         "title": "经营与战略动向",
@@ -2528,31 +2344,34 @@
           "label": "name"
         }
       },
-      "source": {
-        "title": "数据来源",
-        "kind": "m2o",
-        "description": "关联可核对规模、价格或经营动向的资料",
-        "relation": {
-          "target": "vi_source",
-          "foreignKey": "source_id",
-          "targetKey": "id",
-          "type": "belongsTo",
-          "label": "title"
-        }
-      },
-      "facts": {
-        "title": "依据事实",
+      "qual_basis": {
+        "title": "定性依据",
         "kind": "m2m",
-        "description": "",
+        "description": "关联支撑这条判断的定性事实与原始证据",
         "relation": {
           "target": "vi_fact",
           "foreignKey": "entity_id",
-          "through": "vi_lnk_entity_facts",
+          "through": "vi_lnk_entity_qual_basis",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",
           "type": "belongsToMany",
           "label": "title"
+        }
+      },
+      "quant_basis": {
+        "title": "定量依据",
+        "kind": "m2m",
+        "description": "关联支撑这条判断的定量指标，趋势与逐期数见指标详情",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "entity_id",
+          "through": "vi_lnk_entity_quant_basis",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "name"
         }
       },
       "updated_at": {

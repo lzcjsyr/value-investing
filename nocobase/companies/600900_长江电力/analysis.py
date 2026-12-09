@@ -567,7 +567,7 @@ def statements(verification=None):
     out.append(_ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)]))
     # 风险分析
     out.append(_ins('risk', [dict(company_id=Raw(CO), **{k: r[k] for k in RISK_KEYS}) for r in RISKS]))
-    out.append(_link('risk', 'judgments', 'judgment', [(r['code'], j) for r in RISKS for j in r['judgments']], 'code', 'code'))
+    out.append(_link('judgment', 'risks', 'risk', [(j, r['code']) for r in RISKS for j in r['judgments']], 'code', 'code'))
     out.append(_link('risk', 'facts', 'fact', [(r['code'], f) for r in RISKS for f in r['facts']], 'code', 'title'))
     # 待办清单、变更日志
     out.append(_ins('issue', [dict(company_id=Raw(CO), code=i[0], title=i[1], severity=i[2], impact=i[3], done_condition=i[4], status=i[5], progress=i[6])

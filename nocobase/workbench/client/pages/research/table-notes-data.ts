@@ -61,9 +61,9 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
       if (entry.collection === 'vi_metric') purpose = '每行是一项指标。用「类别」筛选宏观、经营或财务；点「查看」可查逐期数值及已有的来源编号。';
       if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
       if (entry.collection === 'vi_business') purpose = '每块业务一行，记录业务边界。勾选「纳入独立分析」后可在商业模式和产业与竞争中切换到该业务。';
-      if (entry.collection === 'vi_biz_model') purpose = '按业务维护五项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
+      if (entry.collection === 'vi_biz_model') purpose = '按业务维护五项画布要素，每项一行。说明保留分析口径，定量依据链接可更新的定量证据。';
       if (entry.collection === 'vi_value_chain') purpose = '按业务维护本环节、上游、下游、监管和互补方。每块业务一条「本环节」作交易链中心，不设衔接节点。';
-      if (entry.collection === 'vi_entity') purpose = '按业务维护关键企业，所属环节必填。挂「本环节」的横向对象必填关系，外部环节的关键企业关系留空。概览展示核心指标、相对强弱或依存关系和依据事实。';
+      if (entry.collection === 'vi_entity') purpose = '按业务维护关键企业，所属环节必填。挂「本环节」的横向对象必填关系，外部环节的关键企业关系留空。概览展示核心指标、相对强弱或依存关系，以及定性依据与定量依据。';
       if (entry.collection === 'vi_judgment') purpose = '维护从事实依据到估值参数的完整决策链。概览可按状态筛选，并跳转到所引用的壁垒、风险和证据。';
       if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
       if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'
@@ -171,7 +171,6 @@ const observations = by('vi_observation'), collectors = by('vi_collector'), capt
 }
 
 calculated(event, '侧面数、最近日期', fact);
-calculated(moat, '最近年度、最近值、自动检查结果', companyMetric);
 calculated(valuation, '最新股价（元）、最新股价（原币）、最新股价日期、折算汇率', companyMetric, ...by('vi_observation'));
 calculated(valuation, '用到的宏观数据', companyMetric);
 for (const metric of by('vi_metric')) {

@@ -32,3 +32,13 @@
 - `2026-12-05_analysis_boundaries.sql` 将分析前三页迁为五项商业模式、纵向产业链与横向竞争、集团或业务壁垒。原底稿及关系由 `vi_analysis_legacy_archive` 留档，G04 使用同业务或集团级的真实壁垒。新建库直接使用更新后的公司种子。
 
 - `2026-12-05b_analysis_followup.sql` 恢复 G04 的增长前置条件，并将小米 M7 从 S1 归入 E1。已有研究库接在分析前三页结构迁移之后执行。新建库的计算脚本与种子已包含修正。
+- `2026-12-05c_business_simplify_and_company_basis.sql` 简化业务分部字段并收敛公司级依据关系。
+- `2026-12-07_biz_model_element_short_names.sql` 将商业模式五要素名统一为四字短名（产品价值、获客交付、盈利公式、成本结构、资本循环）。
+- `2026-12-08_industry_competition_refactor.sql`、`2026-12-08b_drop_value_chain_effect.sql`、`2026-12-08c_competitor_name_label.sql` 重构产业与竞争树形链路并移除冗余 `effect` 列。
+- `2026-12-08d_entity_and_chain_link.sql`、`2026-12-08e_entity_relation_scope.sql` 将 `vi_competitor_base` 升级为 `vi_entity_base`（关键企业）并关联 `vi_value_chain_base`。
+- `2026-12-08f_value_chain_cleanup.sql` 清理 `vi_value_chain_base`：`stage` → `name`（必填）、`participant` 可空、`profit_share` → `key_scale`（核心数据）、归档并移除 `counter`。
+- `2026-12-09_self_stage_node.sql` 升级「本环节」为正式产业链节点（每块业务至多一条、`parent_id IS NULL`），收紧 `vi_entity_base.value_chain_id NOT NULL` 与横向关系防呆约束。
+- `2026-12-09b_unified_qual_quant_basis.sql`、`2026-12-09c_tencent_music_dual_basis.sql`、`2026-12-09d_vinci_qual_basis.sql` 将第一层 6 张分析表的证据关联统一为 `qual_basis`（定性依据）+ `quant_basis`（定量依据），移除 `vi_entity_base.source_id`/`as_of`，并完善腾讯音乐标杆数据与万喜事实依据。
+- `2026-12-09e_moat_risk_symmetric_simplify.sql` 对称精简 `vi_moat_base` 与 `vi_risk_base`（统一 `category` / `analysis` / `counter` / `monitoring`、`verdict` 收为 4 档、移除旧年度自动检查并新增 `vi_lnk_moat_metrics`、给 `vi_risk_base` 补 `business_id`）。
+- `2026-12-09f_judgment_risks_symmetry.sql` 将 `vi_lnk_risk_judgments` 重命名为 `vi_lnk_judgment_risks`，与 `vi_lnk_judgment_moats` 完全对称收口至 `vi_judgment_base`。
+- `2026-12-09g_cleanup_unused_views_and_dml.sql` 清理无调用方的 `vi_fin_metric` 视图及 12 个退役旧表残留的孤儿 `*_dml()` 触发器函数。

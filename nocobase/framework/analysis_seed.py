@@ -1,4 +1,6 @@
 """Analysis seed content and evidence routing for the five workbench companies."""
+import re
+
 from spec import CANVAS
 
 SCOPES = {
@@ -65,6 +67,35 @@ MOAT_SCOPES = {
 }
 CANVAS_FACTS = ((1, 2), (3, 4, 7), (5,), (9,), (6, 9))
 
+# 关键企业已取消 as_of 列：期次直接写进 key_metrics 行内，规则与 2026-12-09b 迁移一致。
+PERIOD_WORDS = ('一季度', '二季度', '三季度', '四季度', '上半年', '下半年', '全年', '年末', '月末', '年初')
+HAS_PERIOD = re.compile(r'20[0-3][0-9]\s*[年\-/]|20[0-3][0-9]\s*[QH][1-4]|（\s*(19|20)[0-3][0-9]')
+HAS_MONTH = re.compile(r'[0-9]{1,2}\s*月')
+
+
+def period_label(as_of):
+    """as_of → 行内期次标注：年末写「YYYY 年」，半年末写「YYYYH1」，其余写「YYYY-MM」。"""
+    year = as_of[:4]
+    if as_of.endswith('-12-31'):
+        return f'{year} 年'
+    if as_of.endswith('-06-30'):
+        return f'{year}H1'
+    return as_of[:7]
+
+
+def annotate_metrics(key_metrics, as_of):
+    """key_metrics 每行补期次；整段已带年份或 as_of 为空时原样返回。"""
+    if not key_metrics or not as_of or HAS_PERIOD.search(key_metrics):
+        return key_metrics
+    lines = []
+    for line in key_metrics.split('\n'):
+        if not line.strip():
+            lines.append(line)
+            continue
+        # 行内已有期次词或月份时只补年份，避免与原有口径冲突。
+        label = f'{as_of[:4]} 年' if any(word in line for word in PERIOD_WORDS) or HAS_MONTH.search(line) else period_label(as_of)
+        lines.append(line.replace('：', f'（{label}）：', 1) if '：' in line else f'{line}（{label}）')
+    return '\n'.join(lines)
 
 
 def statements(company, co, lit, canvas, chain, peers, internal_chain_facts):
@@ -103,20 +134,22 @@ JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;""")
 
-    rows = values(peer[:-1] for peer in peers)
-    fields = 'name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend'
-    select_fields = ','.join('v.'+field+('::date' if field == 'as_of' else '') for field in fields.split(','))
-    out.append(f"""INSERT INTO vi_entity_base (company_id,business_id,{fields},source_id)
-SELECT {co},b.id,{select_fields},s.id
-FROM {relation(rows, f'business,{fields},source_title')}
-JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
-LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id={co} AND title=v.source_title ORDER BY id LIMIT 1) s ON true;""")
+    # peers 仍按旧形状传入（业务, 名称, 代码, 关系, 领域, 核心指标, 截至, 打法, 强弱, 威胁, 势头, 来源, 事实）：
+    # as_of 期次并入 key_metrics 行内，来源改由定性依据中转。
+    rows = values((peer[0], peer[1], peer[2], peer[3], peer[4], annotate_metrics(peer[5], peer[6]),
+                   peer[7], peer[8], peer[9], peer[10]) for peer in peers)
+    fields = 'name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend'
+    select_fields = ','.join('v.'+field for field in fields.split(','))
+    out.append(f"""INSERT INTO vi_entity_base (company_id,business_id,{fields})
+SELECT {co},b.id,{select_fields}
+FROM {relation(rows, f'business,{fields}')}
+JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business;""")
 
-    def fact_links(table, field, key, pairs):
+    def fact_links(table, key, pairs):
         rows = values(sorted(set(pairs)))
         if not rows:
             return
-        out.append(f"""INSERT INTO vi_lnk_{table}_{field} ({table}_id,fact_id)
+        out.append(f"""INSERT INTO vi_lnk_{table}_qual_basis ({table}_id,fact_id)
 SELECT x.id,f.id FROM {relation(rows, 'business,key,title')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
 JOIN vi_{table}_base x ON x.company_id={co} AND x.{key}=v.key AND x.business_id=b.id
@@ -125,7 +158,7 @@ JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTH
     for code, scope in CANVASES:
         if code != company:
             continue
-        fact_links('biz_model','facts','code', ((scope, f'B{i}', f) for i, parts in enumerate(CANVAS_FACTS, 1)
+        fact_links('biz_model', 'code', ((scope, f'B{i}', f) for i, parts in enumerate(CANVAS_FACTS, 1)
                    for b in canvas if int(b[0][1:]) in parts for f in b[6]
                    if single or (scope == 'S4') == any(word in f for word in ('汽车','整车','单车','新势力','分部转亏'))))
     node_facts = [(node[0], node[3], fact) for node in chain for fact in node[-1]]
@@ -134,9 +167,9 @@ JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTH
         if partner:
             node_facts.extend((scope, partner[3], f) for b in canvas if b[0] == 'B8' for f in b[6]
                               if single or (scope == 'S4') == any(word in f for word in ('汽车','整车','电池','单车')))
-    fact_links('biz_model', 'facts', 'code', ((scope, 'B2', f) for scope, facts in internal_chain_facts for f in facts))
-    fact_links('value_chain', 'facts', 'participant', node_facts)
-    fact_links('entity', 'facts', 'name', ((peer[0], peer[1], f) for peer in peers for f in peer[-1]))
+    fact_links('biz_model', 'code', ((scope, 'B2', f) for scope, facts in internal_chain_facts for f in facts))
+    fact_links('value_chain', 'participant', node_facts)
+    fact_links('entity', 'name', ((peer[0], peer[1], f) for peer in peers for f in peer[-1]))
     return out
 
 
@@ -158,7 +191,7 @@ def metric_statements(company, co, lit):
     out = []
     if values:
         rows = ', '.join('(' + ', '.join(map(lit, row)) + ')' for row in values)
-        out.append(f"""INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+        out.append(f"""INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM (VALUES {rows}) v(scope,slot,canonical,legacy)
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.scope
 JOIN vi_biz_model_base x ON x.business_id=b.id AND x.code=v.slot
@@ -166,7 +199,7 @@ JOIN vi_company_base c ON c.id=b.company_id
 JOIN vi_metric_base m ON m.company_id=b.company_id AND m.code IN (c.code||v.canonical,c.code||v.legacy)
 ON CONFLICT DO NOTHING;""")
     if company in CAPITAL_METRIC_COMPANIES:
-        out.append(f"""INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+        out.append(f"""INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM vi_biz_model_base x JOIN vi_metric_base m ON m.company_id=x.company_id
 WHERE x.company_id={co} AND x.code='B5' AND m.name IN ('经营活动现金流量净额','资本开支')
 ON CONFLICT DO NOTHING;""")
