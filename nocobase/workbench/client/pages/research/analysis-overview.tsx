@@ -13,7 +13,7 @@ const appendsByCollection = {
   vi_business: [],
   vi_biz_model: ['facts', 'basis_metrics'],
   vi_value_chain: ['facts', 'parent'],
-  vi_competitor: ['facts', 'source'],
+  vi_entity: ['facts', 'source', 'value_chain'],
   vi_moat: ['facts', 'basis_metrics', 'judgments', 'business'],
   vi_risk: ['judgments', 'metrics', 'facts'],
   vi_judgment: ['facts', 'basis_metrics', 'metrics', 'moats', 'risks', 'bs_items', 'epvs', 'growths'],
@@ -47,7 +47,7 @@ export function useAnalysisRows(collection: keyof typeof appendsByCollection, sc
         ...(businessId == null ? {} : { business_id: businessId }),
       };
       const pageSize = 200;
-      const sort = collection === 'vi_value_chain' ? 'id' : collection === 'vi_competitor' ? 'name' : 'code';
+      const sort = collection === 'vi_value_chain' ? 'id' : collection === 'vi_entity' ? 'name' : 'code';
       const input = { filter, appends: appendsByCollection[collection], sort, pageSize };
       const first = await list(api, collection, { ...input, count: true });
       const rows = [...first.data];
@@ -111,7 +111,7 @@ export function DetailHeading({ row, edit }: { row: Row; edit: ReactNode }) {
   return <div className="research-analysis-detail-heading">
     <div>
       {present(row.code) && <div className="research-chain-node-meta">{String(row.code)}</div>}
-      <h2>{String(row.title ?? row.participant ?? row.name ?? '')}</h2>
+      <h2>{String(row.title ?? row.name ?? row.participant ?? '')}</h2>
     </div>
     {edit}
   </div>;
@@ -155,7 +155,7 @@ export function OverviewOptions({ rows, current, select, meta }: {
 }) {
   return <div className="research-analysis-options research-chain-options">
     {rows.map((row) => {
-      const title = String(row.title ?? row.participant ?? '');
+      const title = String(row.title ?? row.name ?? row.participant ?? '');
       const code = present(row.code) ? String(row.code) : '';
       const detail = meta?.(row);
       return <button type="button" key={String(row.id)} aria-pressed={current?.id === row.id}

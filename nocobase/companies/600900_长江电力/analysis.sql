@@ -24,7 +24,7 @@ DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base
 
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH');
 
-DELETE FROM vi_competitor_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH');
+DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH');
 
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH');
 
@@ -78,27 +78,39 @@ FROM (VALUES
 ('B1', 'B5', '资本循环', '重资产电站、扩张资本开支和现金留存', '六座大型电站构成主要经营资产，新增资本主要用于扩机、抽蓄和航运扩能。2025 年经营现金流 605.63 亿元、资本开支 184.88 亿元。用 J-CASH 从归母利润桥接可分配现金，区分不付现折旧、权益法收益与实际收回股息。', '区分维护与扩张开支，跟踪新项目资本投入、投产回报及融资现金流。')) AS v(business,code,element,title,content,trend)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business;
 
-INSERT INTO vi_value_chain_base (company_id,business_id,position,stage,participant,trend,profit_share,analysis,counter)
-SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.position,v.stage,v.participant,v.trend,v.profit_share,v.analysis,v.counter
+INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant,trend,key_scale,analysis)
+SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.position,v.name,v.participant,v.trend,v.key_scale,v.analysis
 FROM (VALUES
 ('B1', '上游', '来水与调度', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '稳定', '水是免费的；水资源税、库区维护基金按发电量计缴', '交易或作用：水能。
 
-水不受公司控制：来水决定年度发电量（偏枯年份发电 −10% 以上），发电服从防洪与航运调度。这是这门生意唯一的“上游”，也是年度波动的来源。', '六库联调能把一部分来水波动熨平（M3）；上游新建水库增加了全流域的调节能力。'),
-('B1', '上游', '设备与工程', '设备与工程：东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '稳定', '维持性资本开支约 55 亿元/年（模型假设，J-CB2026）', '交易或作用：水轮发电机组、更新改造与扩机；大坝与电站建成后注入。
+水不受公司控制：来水决定年度发电量（偏枯年份发电 −10% 以上），发电服从防洪与航运调度。这是这门生意唯一的“上游”，也是年度波动的来源。
 
-电站建成后，对设备商的依赖只剩更新改造与扩机，金额小、可招标；最大的“供应商”其实是控股股东——它负责建设新电站，再按评估价注入公司。', '注入的定价与时机由控股股东主导，是少数股东要看住的环节（伪壁垒 M7、J-CAPEX）。'),
+六库联调能把一部分来水波动熨平（M3），上游新建水库也增加了全流域的调节能力。'),
+('B1', '上游', '设备与工程', '东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '稳定', '维持性资本开支约 55 亿元/年（模型假设，J-CB2026）', '交易或作用：水轮发电机组、更新改造与扩机；大坝与电站建成后注入。
+
+电站建成后，对设备商的依赖只剩更新改造与扩机，金额小、可招标；最大的“供应商”其实是控股股东——它负责建设新电站，再按评估价注入公司。
+
+注入的定价与时机由控股股东主导，是少数股东要看住的环节（伪壁垒 M7、J-CAPEX）。'),
 ('B1', '下游', '电网购电', '国家电网、南方电网（单一买方）', '稳定', NULL, '交易或作用：大宗中长期购电合同，按月结算。
 
-电网是唯一的买方，但不压价：电价由国家核定（三峡、葛洲坝）或从受电省份落地价倒推，电网按月结算，几乎没有坏账。', '电网的调度与外送通道安排决定能送出多少电；受电省份希望多用本地电源时，外来电的份额会被挤压。'),
+电网是唯一的买方，但不压价：电价由国家核定（三峡、葛洲坝）或从受电省份落地价倒推，电网按月结算，几乎没有坏账。
+
+但电网的调度与外送通道安排决定能送出多少电；受电省份希望多用本地电源时，外来电的份额会被挤压。'),
 ('B1', '下游', '受电市场', '受电省份的电力市场（广东、江苏、浙江、上海、华中）', '承压', '市场化电量约占 40%（年度长协价格见事实摘录）', '交易或作用：市场化交易电量，以及倒推电价的参照。
 
-受电省份的电价是公司电价的“锚”：倒推电价跟着落地价走，乌东德、白鹤滩的电量全部参与市场化交易；2026 年沿海年度长协明显下降（论证见 R2）。', '2026 年上半年云川、川云平均电价同比基本持平（华泰）；三峡、葛洲坝电价不随市场变动。'),
+受电省份的电价是公司电价的“锚”：倒推电价跟着落地价走，乌东德、白鹤滩的电量全部参与市场化交易；2026 年沿海年度长协明显下降（论证见 R2）。
+
+2026 年上半年云川、川云平均电价同比基本持平（华泰），三峡、葛洲坝电价也不随市场变动。'),
 ('B1', '监管', '电价与税费', '国家发改委（电价）、国家能源局、长江委（调度）、财政与税务', '稳定', '资源税、城建税等规费约占成本费用 7.2%（2024 年）', '交易或作用：电价核定、防洪调度、水资源税与库区基金、所得税优惠。
 
-电价由政府核定或按机制倒推，水资源税与库区维护基金按发电量计缴，所得税优惠按项目到期（乌东德、白鹤滩将退出减半期）：监管既保护了稳定，也封住了提价空间。', '政策方向是让水电的调节价值与绿色价值单独定价（辅助服务、绿证），对水电是增量。'),
+电价由政府核定或按机制倒推，水资源税与库区维护基金按发电量计缴，所得税优惠按项目到期（乌东德、白鹤滩将退出减半期）：监管既保护了稳定，也封住了提价空间。
+
+政策方向是让水电的调节价值与绿色价值单独定价（辅助服务、绿证），对水电是增量。'),
 ('B1', '互补方', '抽蓄与外送', '抽水蓄能、金沙江下游水风光一体化新能源、特高压通道', '向好', '抽蓄在建约 800—900 万千瓦；资本金内部收益率约 6.5%', '交易或作用：与水电互补的调节资源与外送能力。
 
-公司在金沙江下游建设水风光一体化新能源，用水电的调节能力打捆外送；抽水蓄能是新的调节资产，2028 年起陆续投产。', '新能源与抽蓄的回报率低于存量水电，规模越大，整体回报越被摊薄（J-CAPEX）。')) AS v(business,position,stage,participant,trend,profit_share,analysis,counter)
+公司在金沙江下游建设水风光一体化新能源，用水电的调节能力打捆外送；抽水蓄能是新的调节资产，2028 年起陆续投产。
+
+新能源与抽蓄的回报率低于存量水电，规模越大，整体回报越被摊薄（J-CAPEX）。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business;
 
 UPDATE vi_value_chain_base child SET parent_id=parent.id
@@ -108,7 +120,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;
 
-INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
 SELECT (SELECT id FROM vi_company_base WHERE code = '600900.SH'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
 FROM (VALUES
 ('B1', '华能水电', '600025.SH', '标杆对标', '澜沧江流域水电（送深圳、广东，留云南）', '水电装机：2811.58 万千瓦
@@ -183,13 +195,13 @@ JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code =
 
 INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
+('B1', '东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'),
 ('B1', '受电省份的电力市场（广东、江苏、浙江、上海、华中）', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'),
 ('B1', '受电省份的电力市场（广东、江苏、浙江、上海、华中）', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
 ('B1', '国家发改委（电价）、国家能源局、长江委（调度）、财政与税务', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'),
 ('B1', '国家发改委（电价）、国家能源局、长江委（调度）、财政与税务', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'),
 ('B1', '国家电网、南方电网（单一买方）', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'),
 ('B1', '抽水蓄能、金沙江下游水风光一体化新能源、特高压通道', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'),
-('B1', '设备与工程：东方电气、哈尔滨电气等；新电站由控股股东三峡集团建设', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'),
 ('B1', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'),
 ('B1', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'),
 ('B1', '长江来水与上游调度（长江委统一调度，防洪、航运、生态用水优先）', '投资收益：2025 年 49.59 亿元，2020 年以来每年约 40—55 亿元'),
@@ -198,7 +210,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '中国雅江集团（雅下水电）', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元'),
 ('B1', '华能水电', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
@@ -208,7 +220,7 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '川投能源', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'),
 ('B1', '桂冠电力', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND b.code=v.business
-JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_entity_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.name=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '600900.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

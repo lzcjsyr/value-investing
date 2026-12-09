@@ -153,7 +153,9 @@ function relationSql(relation: Relation, labelsOnly: boolean): string | undefine
     ? ", 'code', t.code, 'url', t.url, 'publisher', t.publisher"
     : relation.target === 'vi_metric'
       ? ", 'code', t.code, 'company_id', t.company_id"
-      : relation.target === 'vi_fact' ? ", 'code', t.code" : '';
+      : relation.target === 'vi_fact' ? ", 'code', t.code"
+        // A chain node reads as「上游 · 存储芯片」without a second lookup; participant feeds the option hint.
+        : relation.target === 'vi_value_chain' ? ", 'position', t.position, 'participant', t.participant" : '';
   const value = labelsOnly
     ? `json_build_object('id', t.id, '${label}', t.${identifier(label)}${extraFields})`
     : 'row_to_json(t)';

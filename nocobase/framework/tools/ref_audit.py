@@ -18,8 +18,8 @@ TARGETS = {'B': ('biz_model', 'code'), 'M': ('moat', 'code'),
 # 被扫描的正文列（表 → 列）
 TEXT = {
     'biz_model': ['title', 'content', 'trend'],
-    'value_chain': ['analysis', 'counter', 'profit_share'],
-    'competitor': ['strategy', 'vs_us'],
+    'value_chain': ['analysis', 'key_scale'],
+    'entity': ['strategy', 'vs_us'],
     'moat': ['mechanism', 'financial_link', 'evidence', 'counter', 'replication', 'threats'],
     'risk': ['mechanism', 'impact_estimate', 'mitigants', 'early_warning', 'response'],
     'fit_score': ['rationale', 'counter'],
@@ -47,7 +47,7 @@ def main(only=None):
                 have[t].add(v)
         broken = defaultdict(set)       # 编号 → 出现在哪些行
         for t, cols in TEXT.items():
-            label = {'competitor': 'name', 'fit_score': 'dimension', 'value_chain': 'participant'}.get(t, 'code')
+            label = {'entity': 'name', 'fit_score': 'dimension', 'value_chain': 'participant'}.get(t, 'code')
             for row in psql(f"SELECT {label}, {', '.join(cols)} FROM vi_{t}_base WHERE company_id = {cid}"):
                 key, text = row[0], ' '.join(value for value in row[1:] if value)
                 for ref in set(PAT.findall(text)):

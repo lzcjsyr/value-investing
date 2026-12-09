@@ -25,7 +25,7 @@ UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE co
 
 DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
-DELETE FROM vi_competitor_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
+DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_biz_model_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_issue_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
@@ -384,37 +384,49 @@ FROM (VALUES
 ('B1', 'B5', '资本循环', '施工先垫资、付款及资本占用', '业主按节点付款，质保金后付。每元收入对应的应收及合同资产由 2019 年约 0.21 元升至 2025 年约 0.48 元。购建长期资产约 260 亿元/年，营运资本是主要经营投入；地产与 PPP 投资也占用资金。', '跟踪 J-WC 所用应收与合同资产、应付款、回款与经营现金流口径。')) AS v(business,code,element,title,content,trend)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business;
 
-INSERT INTO vi_value_chain_base (company_id,business_id,position,stage,participant,trend,profit_share,analysis,counter)
-SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),b.id,v.position,v.stage,v.participant,v.trend,v.profit_share,v.analysis,v.counter
+INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant,trend,key_scale,analysis)
+SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),b.id,v.position,v.name,v.participant,v.trend,v.key_scale,v.analysis
 FROM (VALUES
 ('B1', '上游', '分包与劳务', '专业分包商与劳务队伍', '稳定', '分包＋劳务约 9,569 亿元，占成本与费用约 49%', '交易或作用：专业分包、劳务。
 
-分包与劳务高度分散，总包方掌握定价与付款节奏；回款慢的压力很大部分传给了分包和供应商（应付票据及账款 2026 年 6 月末 11,104 亿元）。', '拖欠分包有监管与社会成本（农民工工资支付等），供应链压力过大时会影响履约与质量；这部分“免费融资”迟早要还（J-WC 反方）。'),
+分包与劳务高度分散，总包方掌握定价与付款节奏；回款慢的压力很大部分传给了分包和供应商（应付票据及账款 2026 年 6 月末 11,104 亿元）。
+
+拖欠分包并非没有代价：农民工工资支付等监管与社会成本会随之而来，供应链压力过大时还会影响履约与质量；这部分“免费融资”迟早要还（J-WC 反方）。'),
 ('B1', '上游', '建材与构件', '钢材、水泥、混凝土等建材供应商；钢结构厂商（鸿路钢构等）', '稳定', '原材料 4,671 亿元，约占成本与费用 24%', '交易或作用：原材料与构件。
 
 建材是大宗品，价格随周期波动；公司集采规模大，合同多有调价条款但不完全。工业厂房的钢结构依赖专业厂商（鸿路钢构产能 520 万吨）。
 
-国内钢结构制造龙头，下游七成以上是工业厂房（锂电、存储、晶圆、数据中心）；约 3,000 台焊接机器人降本；也走钢结构住宅路线。', '建材涨价时固定总价合同会挤压毛利；钢结构龙头的规模与自动化在提升议价力。
+国内钢结构制造龙头，下游七成以上是工业厂房（锂电、存储、晶圆、数据中心）；约 3,000 台焊接机器人降本；也走钢结构住宅路线。
 
-不与中国建筑争总包，是工业厂房的上游供应商：它的价格与产能影响中国建筑工业厂房的成本（V3）；钢结构住宅与中建海龙的混凝土 MiC 是竞争路线（V9）。ROE 6.3%、PB 1.56 倍。'),
+但建材涨价时固定总价合同会挤压毛利；钢结构龙头的规模与自动化也在提升其议价力。'),
 ('B1', '下游', '政企工程', '地方政府、城投与国有业主', '稳定', '政府背景业主占四成以上（B1）', '交易或作用：房建、基建工程。
 
-业主决定付款节奏与结算条件，地方财政紧张时拖欠是常态；2024 年 11 月起的化债让一部分欠款收回（论证见 J-WC）。', '央企债权在化债中优先级较高，政府债权的最终损失可能不大，主要是时间价值（J-WC 正方）。'),
+业主决定付款节奏与结算条件，地方财政紧张时拖欠是常态；2024 年 11 月起的化债让一部分欠款收回（论证见 J-WC）。
+
+不过央企债权在化债中优先级较高，政府债权的最终损失可能不大，主要损失的是时间价值（J-WC 正方）。'),
 ('B1', '下游', '住宅总包', '房地产开发商（住宅总包）', '承压', '住宅占房建订单 20% 以内', '交易或作用：住宅施工。
 
-住宅开工持续下降（房建新开工 2026 年 1—9 月 −18.1%）；风险房企（恒大、碧桂园、融创等）应收是 2025 年专项减值的近一半，公司已主动压缩住宅订单。', '风险房企计提高峰已过（管理层，J-IMP）。'),
+住宅开工持续下降（房建新开工 2026 年 1—9 月 −18.1%）；风险房企（恒大、碧桂园、融创等）应收是 2025 年专项减值的近一半，公司已主动压缩住宅订单。
+
+管理层认为风险房企的计提高峰已过（J-IMP）。'),
 ('B1', '下游', '产业工程', '工业、能源、数据中心等产业业主', '向好', '工业厂房约占房建新签三分之一、能源工程约占基建新签四成（2025）', '交易或作用：工业厂房、能源工程、数据中心。
 
-资金方更可靠、付款条件较好，是订单结构优化的方向；数据中心与算力中心 2026 年上半年新签 873 亿元（+328%）。', '产业投资有周期（光伏、锂电产能过剩），部分业主是民企，付款风险并不低；中铁、铁建、中冶、电建也在抢这块（V8）。'),
+资金方更可靠、付款条件较好，是订单结构优化的方向；数据中心与算力中心 2026 年上半年新签 873 亿元（+328%）。
+
+风险在于产业投资有周期（光伏、锂电产能过剩），部分业主是民企，付款风险并不低；中铁、铁建、中冶、电建也在抢这块（V8）。'),
 ('B1', '下游', '商品住宅', '购房者（地产业务）', '承压', '地产收入约占 14%、利润总额约占 34%', '交易或作用：商品住宅。
 
-全国新建商品房销售额 2025 年 −12.6%；中海聚焦一二线核心城市，销售优于同业（M3）；均价上升、面积大降（2026 年上半年面积 −25.8%）。', '核心城市房价若继续下跌，2021—2023 年拿的高价地会持续计提（J-IMP）。'),
+全国新建商品房销售额 2025 年 −12.6%；中海聚焦一二线核心城市，销售优于同业（M3）；均价上升、面积大降（2026 年上半年面积 −25.8%）。
+
+若核心城市房价继续下跌，2021—2023 年拿的高价地会持续计提（J-IMP）。'),
 ('B1', '监管', '考核与化债', '国资委、财政部、住建部与地方政府', '向好', NULL, '交易或作用：考核、化债、资质与地产调控。
 
-国资委考核利润、经营现金流、资产负债率与 ROE，推动市值管理与“破净”整改（J-PAYOUT）；财政部化债决定回款（J-WC）；住建部管资质与安全；地产调控决定住宅需求。', '政策目标不一定与股东回报一致：稳增长任务、保交楼、化债配合（J-PAYOUT 反方）。')) AS v(business,position,stage,participant,trend,profit_share,analysis,counter)
+国资委考核利润、经营现金流、资产负债率与 ROE，推动市值管理与“破净”整改（J-PAYOUT）；财政部化债决定回款（J-WC）；住建部管资质与安全；地产调控决定住宅需求。
+
+但政策目标不一定与股东回报一致：稳增长任务、保交楼、化债配合（J-PAYOUT 反方）。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business;
 
-INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
 SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
 FROM (VALUES
 ('B1', '中国中铁', '601390.SH', '直接竞争', '铁路、公路、市政与房建', '营业收入：10906 亿元
@@ -517,7 +529,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '上海建工', '建筑央企 2025 年：毛利率都在 9%—12%，减值÷收入 0.8%—1.3%'),
 ('B1', '中国中冶', '建筑央企 2025 年：毛利率都在 9%—12%，减值÷收入 0.8%—1.3%'),
@@ -529,7 +541,7 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '华润置地', '中国海外发展 2025 年：毛利率 15.5%，股东应占溢利 126.9 亿元'),
 ('B1', '华润置地', '地产同业 2025 年：中海权益销售第一，保利归母仅 10 亿元')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business
-JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_entity_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.name=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

@@ -21,7 +21,7 @@ import { TableNotes } from './table-notes.js';
 import './research.css';
 
 type BlockNote = ReturnType<typeof tableNote>;
-const scopedCollections = new Set(['vi_biz_model', 'vi_value_chain', 'vi_competitor']);
+const scopedCollections = new Set(['vi_biz_model', 'vi_value_chain', 'vi_entity']);
 
 function scopedTable(block: TableBlock, business: ResearchBusiness, all = false): TableBlock {
   return {
@@ -37,19 +37,20 @@ function scopedTable(block: TableBlock, business: ResearchBusiness, all = false)
 }
 
 function BusinessRecordTable({ block, note, business }: { block: TableBlock; note?: BlockNote; business: ResearchBusiness }) {
+  const { t } = useTranslation();
   const [all, setAll] = useState(false);
-  const isCompetitor = block.collection === 'vi_competitor';
+  const isEntity = block.collection === 'vi_entity';
   const scoped = useMemo(() => scopedTable(block, business, all), [all, block, business]);
   return <>
-    {isCompetitor && <Segmented className="research-competitor-scope" aria-label="对手查看范围"
+    {isEntity && <Segmented className="research-entity-scope" aria-label={t('researchAnalysis.entityScopeLabel')}
       options={['当前业务', '全公司']} value={all ? '全公司' : '当前业务'} onChange={(value) => setAll(value === '全公司')} />}
     <RecordTable key={String(all)} block={scoped} note={note} />
   </>;
 }
 
-function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, competitorEditBlock, onScoreSaved, onBusinessSaved }: {
+function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, entityEditBlock, onScoreSaved, onBusinessSaved }: {
   block: Block; note?: BlockNote; focusBusiness?: boolean; scopedPage: boolean; business?: ResearchBusiness; editBlock?: TableBlock;
-  competitorEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
+  entityEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
 }) {
   switch (block.type) {
     case 'table': {
@@ -58,11 +59,11 @@ function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock
       const table = scoped && business
         ? <BusinessRecordTable key={business.code} block={block} note={note} business={business} />
         : <RecordTable block={block} note={note} onSaved={scopedPage && block.collection === 'vi_business' ? onBusinessSaved : undefined} />;
-      const open = block.fold === '产业链' || block.fold === '竞争对手' || (block.fold === '业务范围' && (focusBusiness || !business));
+      const open = block.fold === '产业链' || block.fold === '关键企业' || (block.fold === '业务范围' && (focusBusiness || !business));
       return block.fold ? <details className="research-table-fold" open={open || undefined}><summary>{block.fold}</summary>{table}</details> : table;
     }
     case 'businessCanvas': return business && <BusinessCanvas business={business} editBlock={editBlock} />;
-    case 'chainOverview': return business && <ChainOverview business={business} editBlock={editBlock} competitorEditBlock={competitorEditBlock} />;
+    case 'chainOverview': return business && <ChainOverview business={business} editBlock={editBlock} entityEditBlock={entityEditBlock} />;
     case 'moatOverview': return <MoatOverview companyCode={block.companyCode} editBlock={editBlock} />;
     case 'riskMatrix': return <RiskMatrix companyCode={block.companyCode} editBlock={editBlock} />;
     case 'judgmentOverview': return <JudgmentOverview companyCode={block.companyCode} editBlock={editBlock} />;
@@ -115,7 +116,7 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
           scopedPage={scopedPage}
           business={business}
           editBlock={overviewEditor(id, overviewCollections[block.type], business)}
-          competitorEditBlock={block.type === 'chainOverview' ? overviewEditor(id, 'vi_competitor', business) : undefined}
+          entityEditBlock={block.type === 'chainOverview' ? overviewEditor(id, 'vi_entity', business) : undefined}
           onBusinessSaved={onBusinessSaved}
           note={block.type === 'table' ? tableNote(id, tab.title, block.collection) : undefined}
           onScoreSaved={() => setSummaryRevision((revision) => revision + 1)}

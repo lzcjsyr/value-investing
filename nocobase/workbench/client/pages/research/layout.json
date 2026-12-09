@@ -1119,7 +1119,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1445,7 +1445,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -1771,7 +1771,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -2097,7 +2097,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 关键企业 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -2423,7 +2423,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
+                    "description": "① 功能定位：所有数据和事实的出处。\n② 数据库基本表：vi_source_base（页面上新增、修改都写回这里）\n③ 引用来源：无\n④ 被引用情况：\n　资料与事实 / 定性事实 / 全部事实 的「信息来源」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 关键企业 的「信息来源」列\n　宏观数据 / 高频数据、框架与后台 / 采集 / 数据（全部指标） 的「信息来源」列",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -3863,7 +3863,7 @@
                         "width": 95
                       },
                       {
-                        "field": "stage",
+                        "field": "name",
                         "width": 140
                       },
                       {
@@ -3879,7 +3879,7 @@
                         "width": 125
                       },
                       {
-                        "field": "profit_share",
+                        "field": "key_scale",
                         "width": 220
                       }
                     ],
@@ -3887,24 +3887,22 @@
                       "bulkDelete": true,
                       "add": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts"
                       ],
                       "view": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business",
                         "company",
@@ -3912,19 +3910,18 @@
                       ],
                       "edit": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business"
                       ],
                       "delete": true
                     },
-                    "description": "按业务维护产业链与外生力量。衔接节点指向同业务更靠近公司的一环，留空直接连到公司。分析统一关联依据事实。",
+                    "description": "按业务维护产业链与外生力量。每块业务固定一条「本环节」作交易链中心，不设衔接节点；其余环节的衔接节点指向同业务更靠近本环节的一环，留空直接连到本环节。分析统一关联依据事实。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -3954,31 +3951,35 @@
                 "blocks": [
                   {
                     "type": "table",
-                    "collection": "vi_competitor",
+                    "collection": "vi_entity",
                     "columns": [
                       {
                         "field": "name",
-                        "width": 280
+                        "width": 240
+                      },
+                      {
+                        "field": "value_chain",
+                        "width": 190
                       },
                       {
                         "field": "relation",
-                        "width": 135
+                        "width": 130
                       },
                       {
                         "field": "segment",
-                        "width": 230
+                        "width": 200
                       },
                       {
                         "field": "threat",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "trend",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "as_of",
-                        "width": 135
+                        "width": 130
                       }
                     ],
                     "actions": {
@@ -3986,6 +3987,7 @@
                       "add": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4000,6 +4002,7 @@
                       "view": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4017,6 +4020,7 @@
                       "edit": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4031,7 +4035,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "按关系分组维护竞争对象。核心对标指标每行写一项，注明单位和截至日期。切到「全公司」可查看对手库与编辑业务归属。",
+                    "description": "按视角维护关键企业，所属环节必填：挂「本环节」的横向对象必填关系；上下游、监管与互补环节的关键企业关系留空。核心指标每行写一项，注明单位和截至日期。切到「全公司」可查看关键企业库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4050,7 +4054,7 @@
                         "direction": "asc"
                       }
                     ],
-                    "fold": "竞争对手"
+                    "fold": "关键企业"
                   }
                 ]
               }
@@ -4099,7 +4103,7 @@
                         "width": 95
                       },
                       {
-                        "field": "stage",
+                        "field": "name",
                         "width": 140
                       },
                       {
@@ -4115,7 +4119,7 @@
                         "width": 125
                       },
                       {
-                        "field": "profit_share",
+                        "field": "key_scale",
                         "width": 220
                       }
                     ],
@@ -4123,24 +4127,22 @@
                       "bulkDelete": true,
                       "add": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts"
                       ],
                       "view": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business",
                         "company",
@@ -4148,19 +4150,18 @@
                       ],
                       "edit": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business"
                       ],
                       "delete": true
                     },
-                    "description": "按业务维护产业链与外生力量。衔接节点指向同业务更靠近公司的一环，留空直接连到公司。分析统一关联依据事实。",
+                    "description": "按业务维护产业链与外生力量。每块业务固定一条「本环节」作交易链中心，不设衔接节点；其余环节的衔接节点指向同业务更靠近本环节的一环，留空直接连到本环节。分析统一关联依据事实。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4190,31 +4191,35 @@
                 "blocks": [
                   {
                     "type": "table",
-                    "collection": "vi_competitor",
+                    "collection": "vi_entity",
                     "columns": [
                       {
                         "field": "name",
-                        "width": 280
+                        "width": 240
+                      },
+                      {
+                        "field": "value_chain",
+                        "width": 190
                       },
                       {
                         "field": "relation",
-                        "width": 135
+                        "width": 130
                       },
                       {
                         "field": "segment",
-                        "width": 230
+                        "width": 200
                       },
                       {
                         "field": "threat",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "trend",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "as_of",
-                        "width": 135
+                        "width": 130
                       }
                     ],
                     "actions": {
@@ -4222,6 +4227,7 @@
                       "add": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4236,6 +4242,7 @@
                       "view": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4253,6 +4260,7 @@
                       "edit": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4267,7 +4275,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "按关系分组维护竞争对象。核心对标指标每行写一项，注明单位和截至日期。切到「全公司」可查看对手库与编辑业务归属。",
+                    "description": "按视角维护关键企业，所属环节必填：挂「本环节」的横向对象必填关系；上下游、监管与互补环节的关键企业关系留空。核心指标每行写一项，注明单位和截至日期。切到「全公司」可查看关键企业库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4286,7 +4294,7 @@
                         "direction": "asc"
                       }
                     ],
-                    "fold": "竞争对手"
+                    "fold": "关键企业"
                   }
                 ]
               }
@@ -4335,7 +4343,7 @@
                         "width": 95
                       },
                       {
-                        "field": "stage",
+                        "field": "name",
                         "width": 140
                       },
                       {
@@ -4351,7 +4359,7 @@
                         "width": 125
                       },
                       {
-                        "field": "profit_share",
+                        "field": "key_scale",
                         "width": 220
                       }
                     ],
@@ -4359,24 +4367,22 @@
                       "bulkDelete": true,
                       "add": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts"
                       ],
                       "view": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business",
                         "company",
@@ -4384,19 +4390,18 @@
                       ],
                       "edit": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business"
                       ],
                       "delete": true
                     },
-                    "description": "按业务维护产业链与外生力量。衔接节点指向同业务更靠近公司的一环，留空直接连到公司。分析统一关联依据事实。",
+                    "description": "按业务维护产业链与外生力量。每块业务固定一条「本环节」作交易链中心，不设衔接节点；其余环节的衔接节点指向同业务更靠近本环节的一环，留空直接连到本环节。分析统一关联依据事实。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4426,31 +4431,35 @@
                 "blocks": [
                   {
                     "type": "table",
-                    "collection": "vi_competitor",
+                    "collection": "vi_entity",
                     "columns": [
                       {
                         "field": "name",
-                        "width": 280
+                        "width": 240
+                      },
+                      {
+                        "field": "value_chain",
+                        "width": 190
                       },
                       {
                         "field": "relation",
-                        "width": 135
+                        "width": 130
                       },
                       {
                         "field": "segment",
-                        "width": 230
+                        "width": 200
                       },
                       {
                         "field": "threat",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "trend",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "as_of",
-                        "width": 135
+                        "width": 130
                       }
                     ],
                     "actions": {
@@ -4458,6 +4467,7 @@
                       "add": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4472,6 +4482,7 @@
                       "view": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4489,6 +4500,7 @@
                       "edit": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4503,7 +4515,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "按关系分组维护竞争对象。核心对标指标每行写一项，注明单位和截至日期。切到「全公司」可查看对手库与编辑业务归属。",
+                    "description": "按视角维护关键企业，所属环节必填：挂「本环节」的横向对象必填关系；上下游、监管与互补环节的关键企业关系留空。核心指标每行写一项，注明单位和截至日期。切到「全公司」可查看关键企业库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4522,7 +4534,7 @@
                         "direction": "asc"
                       }
                     ],
-                    "fold": "竞争对手"
+                    "fold": "关键企业"
                   }
                 ]
               }
@@ -4571,7 +4583,7 @@
                         "width": 95
                       },
                       {
-                        "field": "stage",
+                        "field": "name",
                         "width": 140
                       },
                       {
@@ -4587,7 +4599,7 @@
                         "width": 125
                       },
                       {
-                        "field": "profit_share",
+                        "field": "key_scale",
                         "width": 220
                       }
                     ],
@@ -4595,24 +4607,22 @@
                       "bulkDelete": true,
                       "add": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts"
                       ],
                       "view": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business",
                         "company",
@@ -4620,19 +4630,18 @@
                       ],
                       "edit": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business"
                       ],
                       "delete": true
                     },
-                    "description": "按业务维护产业链与外生力量。衔接节点指向同业务更靠近公司的一环，留空直接连到公司。分析统一关联依据事实。",
+                    "description": "按业务维护产业链与外生力量。每块业务固定一条「本环节」作交易链中心，不设衔接节点；其余环节的衔接节点指向同业务更靠近本环节的一环，留空直接连到本环节。分析统一关联依据事实。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4662,31 +4671,35 @@
                 "blocks": [
                   {
                     "type": "table",
-                    "collection": "vi_competitor",
+                    "collection": "vi_entity",
                     "columns": [
                       {
                         "field": "name",
-                        "width": 280
+                        "width": 240
+                      },
+                      {
+                        "field": "value_chain",
+                        "width": 190
                       },
                       {
                         "field": "relation",
-                        "width": 135
+                        "width": 130
                       },
                       {
                         "field": "segment",
-                        "width": 230
+                        "width": 200
                       },
                       {
                         "field": "threat",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "trend",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "as_of",
-                        "width": 135
+                        "width": 130
                       }
                     ],
                     "actions": {
@@ -4694,6 +4707,7 @@
                       "add": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4708,6 +4722,7 @@
                       "view": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4725,6 +4740,7 @@
                       "edit": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4739,7 +4755,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "按关系分组维护竞争对象。核心对标指标每行写一项，注明单位和截至日期。切到「全公司」可查看对手库与编辑业务归属。",
+                    "description": "按视角维护关键企业，所属环节必填：挂「本环节」的横向对象必填关系；上下游、监管与互补环节的关键企业关系留空。核心指标每行写一项，注明单位和截至日期。切到「全公司」可查看关键企业库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4758,7 +4774,7 @@
                         "direction": "asc"
                       }
                     ],
-                    "fold": "竞争对手"
+                    "fold": "关键企业"
                   }
                 ]
               }
@@ -4807,7 +4823,7 @@
                         "width": 95
                       },
                       {
-                        "field": "stage",
+                        "field": "name",
                         "width": 140
                       },
                       {
@@ -4823,7 +4839,7 @@
                         "width": 125
                       },
                       {
-                        "field": "profit_share",
+                        "field": "key_scale",
                         "width": 220
                       }
                     ],
@@ -4831,24 +4847,22 @@
                       "bulkDelete": true,
                       "add": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts"
                       ],
                       "view": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business",
                         "company",
@@ -4856,19 +4870,18 @@
                       ],
                       "edit": [
                         "position",
-                        "stage",
+                        "name",
                         "participant",
                         "parent",
                         "trend",
-                        "profit_share",
+                        "key_scale",
                         "analysis",
-                        "counter",
                         "facts",
                         "business"
                       ],
                       "delete": true
                     },
-                    "description": "按业务维护产业链与外生力量。衔接节点指向同业务更靠近公司的一环，留空直接连到公司。分析统一关联依据事实。",
+                    "description": "按业务维护产业链与外生力量。每块业务固定一条「本环节」作交易链中心，不设衔接节点；其余环节的衔接节点指向同业务更靠近本环节的一环，留空直接连到本环节。分析统一关联依据事实。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4898,31 +4911,35 @@
                 "blocks": [
                   {
                     "type": "table",
-                    "collection": "vi_competitor",
+                    "collection": "vi_entity",
                     "columns": [
                       {
                         "field": "name",
-                        "width": 280
+                        "width": 240
+                      },
+                      {
+                        "field": "value_chain",
+                        "width": 190
                       },
                       {
                         "field": "relation",
-                        "width": 135
+                        "width": 130
                       },
                       {
                         "field": "segment",
-                        "width": 230
+                        "width": 200
                       },
                       {
                         "field": "threat",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "trend",
-                        "width": 120
+                        "width": 110
                       },
                       {
                         "field": "as_of",
-                        "width": 135
+                        "width": 130
                       }
                     ],
                     "actions": {
@@ -4930,6 +4947,7 @@
                       "add": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4944,6 +4962,7 @@
                       "view": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4961,6 +4980,7 @@
                       "edit": [
                         "name",
                         "ticker",
+                        "value_chain",
                         "relation",
                         "segment",
                         "key_metrics",
@@ -4975,7 +4995,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "按关系分组维护竞争对象。核心对标指标每行写一项，注明单位和截至日期。切到「全公司」可查看对手库与编辑业务归属。",
+                    "description": "按视角维护关键企业，所属环节必填：挂「本环节」的横向对象必填关系；上下游、监管与互补环节的关键企业关系留空。核心指标每行写一项，注明单位和截至日期。切到「全公司」可查看关键企业库与编辑业务归属。",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -4994,7 +5014,7 @@
                         "direction": "asc"
                       }
                     ],
-                    "fold": "竞争对手"
+                    "fold": "关键企业"
                   }
                 ]
               }
@@ -7390,7 +7410,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -7619,7 +7639,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -7848,7 +7868,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 竞争对手（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 产业链（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 关键企业（编辑） 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -8077,7 +8097,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 关键企业 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -8306,7 +8326,7 @@
                       ],
                       "delete": true
                     },
-                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 / 明细（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 竞争对手 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
+                    "description": "① 功能定位：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照。\n② 数据库基本表：vi_fact_base（页面上新增、修改都写回这里）\n③ 引用来源：\n　「所属事项」列 → 资料与事实 / 定性事实 / 事项\n　「信息来源」列 → 资料与事实 / 信息来源\n④ 被引用情况：\n　分析与假设 / 商业模式 / 明细（编辑） 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 产业链 的「依据事实」列\n　分析与假设 / 产业与竞争 / 明细（编辑）/ 关键企业 的「依据事实」列\n　分析与假设 / 竞争壁垒 的「依据事实」列\n　分析与假设 / 风险分析 的「依据事实」列\n　分析与假设 / 假设依据 的「依据事实」列\n　资料与事实 / 定性事实 / 事项 的「侧面数」「最近日期」列（自动）",
                     "scope": {
                       "logic": "$and",
                       "items": [
@@ -15218,7 +15238,7 @@
                 "blocks": [
                   {
                     "type": "markdown",
-                    "content": "> 2026-12-08 核对本地 NocoBase 3 工作台研究库。共有 **24 张业务基础表**、17 张多对多关联表、3 张系统辅助表，合计 44 张实体表。另有 46 个普通视图和 2 个计算缓存（物化视图）。\n\n## 基础表与前端页面怎么对应\n\n五家公司共用同一套基础表，页面通常按 `company_id` 显示各自的记录。一张表可以服务多个页面，一个页面也可以同时读取多张表。比如「① 资产价值」与「④ 独立资产」维护同一张资产负债重估表的不同类别。公司「定量指标」和「宏观数据 / 指标」维护同一张指标定义表的不同范围。\n\n页面一般通过 `vi_<名称>` 视图访问数据。以「定性事实」为例，页面通过 `vi_event` 和 `vi_fact` 查看、编辑，写入会落到 `vi_event_base` 和 `vi_fact_base`。页面上的「侧面数」由视图汇总。跨表引用通过外键或多对多关联表保存。\n\n### 各公司页面\n\n**驾驶舱。** 页底「价投适配度」维护 `vi_fit_score_base`。估值卡、质量自检和趋势图分别读取估值视图、检查视图及指标序列。股价和所用汇率指标由公司表指定。\n\n**资料与事实**\n\n- **信息来源**维护 `vi_source_base`。定性事实、逐期数据、财务报表都可以引用同一个来源。\n- **财务报表**只读 `vi_fin_stmt_base` 的报表科目和对应期间。报表记录可以关联信息来源，原值由导入流程维护。\n- **定量指标**维护 `vi_metric_base` 的单位、频率、展示口径和公式。打开指标详情，可查看汇总趋势和每期数值，并将手录值写入 `vi_observation_base`。财务公式计算值来自报表。\n- **定性事实**的「事项」维护 `vi_event_base`，点开可读相关事实。「全部事实」维护 `vi_fact_base`，一条事实可以关联一个事项和自己的来源。\n\n**分析与假设**\n\n- **商业模式 / 明细（编辑）/ 业务范围**维护 `vi_business_base`。勾选「纳入独立分析」（`in_analysis`）后，该业务出现在商业模式和产业与竞争的业务选择器。业务拆分概览同时显示观察业务及其边界。\n- **商业模式**解释内部赚钱机制。`vi_biz_model_base` 按公司、业务和要素唯一，B1–B5 依次为产品价值、获客交付、盈利公式、成本结构、资本循环。B5 为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。「经营跟踪重点」写经营口径与观察项。\n- **产业与竞争**解释外部利润分配和竞争。纵向在 `vi_value_chain_base` 用 `position` 区分上游、下游、监管与互补方，用 `stage` 标识环节。衔接节点 `parent_id` 指向同公司同业务中下一环，留空连到业务锚点。交易分析与反面证据共同记录双面影响，边际变化由 `trend` 表示。数据库约束方向和趋势，拒绝跨域或成环衔接，删除父节点时清空直接子节点的衔接。纵向证据走 `facts`。\n- 横向在 `vi_competitor_base` 区分直接竞争、替代品、潜在进入者和标杆对标。`key_metrics` 按行保存带单位的指标，沿用 `as_of`、数据来源和依据事实。页面外部压力概览由当前业务数据派生。\n- **竞争壁垒**解释在既定格局中守住超额回报的防御机制及证伪条件。`vi_moat_base.business_id` 留空表示集团级。G04 对有分项收入预测或增长率大于零、且 RONIC 高于门槛的增长假设检查其依据是否关联同业务或集团级的真实壁垒，并检查证伪状态。\n- **风险分析与假设依据**分别维护 `vi_risk_base` 和 `vi_judgment_base`。下行风险事件归风险分析。假设依据反向显示已用于哪些估值层，并提示已采纳但尚未用于估值的判断。风险矩阵展示 `vi_check.C19`。\n\n**预测与估值**\n\n- **① 资产价值、④ 独立资产**都维护 `vi_bs_item_base`。资产价值录入经营资产与负债，独立资产录入资产负债桥项目。腾讯音乐在第一层也有资产价值口径编辑入口，写入 `vi_company_base`。\n- **② 盈利能力**维护 `vi_epv_base` 的调整后利润表，每块业务共用公司在 `vi_company_base.capital_basis` 设置的估值口径。\n- **③ 增长价值**的增长假设存于 `vi_growth_base`。腾讯音乐使用专用编辑区，仍写入同一张表。\n- **⑤ 股权价值**维护 `vi_company_base` 的估值设置，包括全公司共用的估值口径（企业／股权）。各层总览读取 `vi_gw_unit`、`vi_gw_value` 等视图，全部公司从 `vi_setting_base` 读取统一门槛。\n\n**复核与维护。** 「质量自检」只读 `vi_check`，汇总证据、数据、估值和适配度检查。「待办清单」「变更日志」分别维护 `vi_issue_base` 和 `vi_change_log_base`。\n\n### 共用页面\n\n- **宏观数据**的「指标」「高频数据」「采集配置」分别对应 `vi_metric_base`、`vi_observation_base`、`vi_collector_base`，页面按宏观指标筛选。\n- **框架与后台**的「统一设置」「公司」分别维护 `vi_setting_base`、`vi_company_base`。「采集」下提供采集配置 `vi_collector_base`、采集运行 `vi_collect_run_base`、原始采集记录 `vi_raw_capture_base` 和全部逐期数据 `vi_observation_base` 的入口。一轮采集可有多条原始响应，解析后的期值落入逐期数据表。\n\n## 每张基础表的字段\n\n每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，通过中间表保存。最新股价、事项侧面数和每股价值由视图计算。\n\n### 公司 `vi_company_base`（28 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 证券代码。登记交易所后缀的证券标识，如 600900.SH |\n| `name` | 单行文本 | — | 公司名称。用于公司导航、驾驶舱和估值结论的展示名称 |\n| `exchange` | 单行文本 | — | 交易所。登记公司所选证券代码对应的上市交易场所 |\n| `industry` | 单行文本 | — | 行业。标明主营业务归属，用于对比同业与经营环境 |\n| `currency` | 单行文本 | — | 记账币种。金额统一为该币种亿元 |\n| `volume_label` | 单行文本 | — | 业务量名称。收入驱动的“量”，如发电量、销量 |\n| `volume_unit` | 单行文本 | — | 业务量单位。注明经营量的计量单位，如亿千瓦时或万吨 |\n| `price_label` | 单行文本 | — | 单价名称。收入驱动的“价”，如综合电价 |\n| `price_unit` | 单行文本 | — | 单价单位。填单价的计量单位，确保乘业务量可得到收入 |\n| `is_default` | 布尔值 | — | 驾驶舱默认展示。旧驾驶舱默认标记，现由各公司独立入口展示 |\n| `profile` | 多行文本 | — | 公司简介。概述主营业务、关键产品和经营区域，供驾驶舱展示 |\n| `notes` | 多行文本 | — | 备注。记录公司层的研究口径、长期风险或背景补充 |\n| `price_metric_id` | 关联 | — | 股价指标。关联指标定义。驾驶舱和估值结论读取的股价来自这个指标 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `price_fx_metric_id` | 关联 | — | 股价汇率指标。关联指标定义。股价异币时填一单位报价币兑记账币的指标，留空不折算 |\n| `scope_breaks` | 单行文本 | — | 口径变化年份。填并表或披露口径变更年份，这些年份跳过同比 |\n| `pe_ttm` | 数字 | — | 市盈率TTM。由行情工具同步市场滚动市盈率，供驾驶舱展示 |\n| `pb` | 数字 | — | 市净率。填与市盈率同交易日的市场口径最新值 |\n| `pe_pb_date` | 日期 | — | 市盈率/市净率日期。上面两个数对应的交易日 |\n| `shares` | 数字 | — | 股本（亿股）。填估值所用的普通股总数，单位为亿股 |\n| `as_of` | 日期 | — | 估值截至日。选取同日资产负债表，并作为估值滚算起点 |\n| `value_layer` | 单选 | — | 主估值层。决定以哪层得出每股价值和隐含回报结论。可选值为资产价值｜盈利能力价值｜含增长价值 |\n| `layer_reason` | 多行文本 | — | 主估值层依据。交代为何以所选价值层作为估值结论 |\n| `av_basis` | 单选 | — | 资产价值口径。全公司首层在重估净资产、重建成本和不适用之间选择。可选值为调整后净资产｜重建成本｜不适用 |\n| `repro_cost` | 数字 | — | 重建成本（亿元）。填当前重建同等竞争地位的成本，仅用于重建成本法 |\n| `capital_basis` | 单选 | 是 | 估值口径。企业取息前利润并在桥里扣债，股权取息后并将债归经营。可选值为企业｜股权 |\n\n多对多关联\n\n- 订阅的宏观数据 → 指标定义（`vi_lnk_company_macro_metrics`）\n\n### 信息来源 `vi_source_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `title` | 单行文本 | — | 标题。使用原资料的可检索名称，便于识别具体版本 |\n| `publisher` | 单行文本 | — | 发布方。填写发布资料的机构或平台，用于定位原出处 |\n| `publish_date` | 日期 | — | 发布日期。记录资料首次公开或本次更新的实际日期 |\n| `url` | 链接 | — | 链接。填写可直达原资料、公告或数据入口的地址 |\n| `verify_status` | 单选 | — | 核验状态。标记原文是否已核对，供引用时判断可信程度。可选值为已读原文｜数值已核对｜待核验｜仅定位入口 |\n| `summary` | 多行文本 | — | 内容摘要。概括资料覆盖的主题、报告期或关键内容 |\n| `notes` | 多行文本 | — | 备注。可记录口径说明、数据局限、采集渠道或其他补充备注 |\n| `company_id` | 关联 | — | 公司。关联公司。留空表示通用来源（如方法论、宏观数据） |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `classification` | 单选 | — | 分类。按资料用途选择一个分类。可选值为财报｜行情｜公司公告｜业绩交流｜监管文件｜行业资料｜外部研究 |\n| `code` | 单行文本 | — | 编号。系统分配永久编号，如 01698.HK-S001 或 GLOBAL-S001 |\n\n### 事项 `vi_event_base`（8 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 事项。短名称，不带数字，如“喜马拉雅收购” |\n| `status` | 单选 | — | 跟踪状态。标记事项当前的跟踪阶段，便于筛选待跟进事项。可选值为跟踪中｜已结束 |\n| `occurred_at` | 单行文本 | — | 发生时间。记录事件发生日或持续期间，如 2026 或 2018—2025 |\n| `summary` | 多行文本 | — | 简介。概括事项背景、关键条款和现状，细节写入各个侧面 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 定性事实 `vi_fact_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `title` | 单行文本 | — | 侧面。短名称，说明是事项的哪个侧面，如“交易对价与商誉” |\n| `category` | 单选 | — | 类别。标记事实涉及的内容类别，供底稿筛选。可选值为宏观｜经营｜财务｜治理与监管 |\n| `statement` | 多行文本 | — | 陈述。写清这个侧面发生了什么、关键数字与出处 |\n| `occurred_at` | 单行文本 | — | 发生时间。支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025） |\n| `verify_status` | 单选 | — | 核验状态。标记陈述及出处是否核对，区分未核实的建议值。可选值为已核验｜待核验｜建议值待核验 |\n| `notes` | 多行文本 | — | 备注。补充核验经过、引用范围或陈述正文之外的局限 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `source_id` | 关联 | — | 数据来源。关联信息来源。关联可核对该条陈述的原始资料或数据出处 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `event_id` | 关联 | — | 所属事项。关联事项。关联该事实所属事项，零散事实可留空 |\n| `code` | 单行文本 | — | 编号。系统分配永久编号，如 01698.HK-F001，删除后不复用 |\n\n### 业务划分 `vi_business_base`（9 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 业务编号。使用公司内稳定的短编号，供分析与估值引用 |\n| `name` | 单行文本 | — | 业务名称。使用能识别经营活动的名称，供切换器展示 |\n| `boundary` | 多行文本 | — | 业务边界。明确纳入及排除的产品、资产或经营活动 |\n| `sort` | 整数 | — | 排序。控制业务在切换器和列表中的展示顺序 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `in_analysis` | 布尔值 | 是 | 纳入独立分析。勾选后进入独立分析切换器，留作观察时关闭 |\n\n### 商业模式拆解 `vi_biz_model_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。按画布要素的展示顺序使用 B1 到 B5 |\n| `element` | 单选 | — | 要素。指定经营解释对应的画布要素，按 B1 到 B5 排列。可选值为产品价值｜获客交付｜盈利公式｜成本结构｜资本循环 |\n| `title` | 单行文本 | — | 要点。提炼成画布列表可快速扫读的一句话结论 |\n| `content` | 多行文本 | — | 说明。解释该要素的经营机制，并交代关键证据口径 |\n| `trend` | 多行文本 | — | 经营跟踪重点。写经营口径和日常观察项，下行风险另记 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | — | 所属业务。关联业务划分。关联同公司业务，留空表示集团整体或共性 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_biz_model_facts`）\n- 依据指标 → 指标定义（`vi_lnk_biz_model_basis_metrics`）\n\n### 纵向产业链 `vi_value_chain_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `position` | 单选 | 是 | 方向。区分交易链、监管规则和互补生态。可选值为上游｜下游｜监管｜互补方 |\n| `participant` | 单行文本 | 是 | 参与方。写明具体企业、机构或具有共同角色的参与方 |\n| `trend` | 单选 | — | 变化方向。以公司为主语判断未来的影响方向。可选值为向好｜稳定｜承压 |\n| `profit_share` | 单行文本 | — | 关键量级 / 占比。写明关键数字、单位及口径，缺失时留空 |\n| `analysis` | 多行文本 | — | 交易与议价分析。解释交易结构、议价成因和对财报的传导 |\n| `counter` | 多行文本 | — | 反面证据 / 反转条件。写明冲突证据或主判断容易失效的条件 |\n| `company_id` | 关联 | 是 | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | 是 | 所属业务。关联业务划分。关联同公司的业务，供产业地图分业务展示 |\n| `stage` | 单行文本 | — | 环节。用两至八字标记具体交易或影响环节 |\n| `parent_id` | 关联 | — | 衔接节点。关联纵向产业链。选择同业务更靠近公司的一环，留空直接连到公司 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_value_chain_facts`）\n\n### 竞争对手 `vi_competitor_base`（16 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | 是 | 名称。使用读者可识别的企业、品牌或竞品名称 |\n| `ticker` | 单行文本 | — | 证券代码。填写可定位上市对手的证券代码，未上市则留空 |\n| `relation` | 单选 | 是 | 关系。标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司。可选值为直接竞争｜替代品｜潜在进入者｜标杆对标 |\n| `segment` | 单行文本 | — | 竞争领域。注明比较涉及的产品、地理市场或客户群 |\n| `as_of` | 日期 | — | 截至。记录比较数据对应的日期，避免混用不同期次 |\n| `strategy` | 多行文本 | — | 打法。概括对手的商业打法、扩张方向或竞争动作 |\n| `vs_us` | 多行文本 | — | 相对本公司的强项与弱项。对照本公司写明对手在哪些能力上更强或更弱 |\n| `threat` | 单选 | — | 威胁程度。判断对手对本业务利润或客户的威胁程度。可选值为高｜中｜低 |\n| `trend` | 单选 | — | 势头。标记对手竞争势头和对本业务压力的变化。可选值为上升｜稳定｜下降 |\n| `company_id` | 关联 | 是 | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `source_id` | 关联 | — | 数据来源。关联信息来源。关联可核对对手规模、价格或打法的资料 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | 是 | 所属业务。关联业务划分。关联公司内被比较的业务，供对手按业务分组 |\n| `key_metrics` | 多行文本 | — | 核心对标指标。每行填写一项指标名与数值，保留单位及统计口径 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_competitor_facts`）\n\n### 竞争壁垒 `vi_moat_base`（22 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用稳定的公司内短编号，供估值依据引用，如 M1 |\n| `title` | 单行文本 | — | 壁垒。用一句话点明公司优势及其依赖的经营能力 |\n| `moat_type` | 单选 | — | 类型。选择支撑优势的机制类别，便于按类型比较。可选值为成本优势｜品牌与定价权｜转换成本｜网络效应｜规模经济｜牌照与资源｜工艺与组织｜数据与算法｜生态与渠道 |\n| `verdict` | 单选 | — | 判定。判断现有证据能否支持该优势形成真实壁垒。可选值为真实壁垒｜局部优势｜伪壁垒｜待验证 |\n| `strength` | 单选 | — | 强度。评估壁垒现有的保护力度，供不同壁垒比较。可选值为强｜中｜弱｜无 |\n| `trend` | 单选 | — | 趋势。标记壁垒正在增强、持平或被侵蚀的方向。可选值为增强｜稳定｜削弱 |\n| `mechanism` | 多行文本 | — | 机制。为什么能带来超额回报 |\n| `financial_link` | 多行文本 | — | 财务体现。指明优势体现在哪项回报率、成本或现金流指标 |\n| `evidence` | 多行文本 | — | 证据。归纳支持壁垒判断的关键事实与定量证据 |\n| `counter` | 多行文本 | — | 反证。归纳反例和削弱判断的证据，供证伪核对 |\n| `replication` | 多行文本 | — | 复制难度。竞争者复制需要多少时间、资本、组织能力和客户验证 |\n| `threats` | 多行文本 | — | 削弱因素。新技术、监管、竞争者行为 |\n| `check_metric` | 单选 | — | 自动检查·指标。选择用于阈值比较的历史年度指标，留空则跳过。可选值为业务量｜单价｜营业收入｜归母净利润｜派息率｜财务费用｜业务量同比｜单价同比｜营业收入同比｜财务费用同比｜毛利率｜ROE｜经营现金流÷归母净利润｜资本开支÷经营现金流｜净负债｜净负债÷EBITDA |\n| `check_op` | 单选 | — | 自动检查·条件。设置历史指标与阈值比较时所用的关系符号。可选值为<｜<=｜>｜>= |\n| `check_threshold` | 数字 | — | 自动检查·阈值。填写触发检查的数值门槛，比率按小数填 |\n| `check_years` | 整数 | — | 自动检查·连续年数。最近连续几年都满足条件才算触发 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `review_conditions` | 多行文本 | — | 检验条件。下一步要核对的证据及改变壁垒判定的条件 |\n| `business_id` | 关联 | — | 所属业务。关联业务划分。关联同公司业务，留空表示集团级共性壁垒 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_moat_facts`）\n- 依据指标 → 指标定义（`vi_lnk_moat_basis_metrics`）\n\n### 风险分析 `vi_risk_base`（18 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用公司内稳定短编号，供判断与变更记录引用 |\n| `title` | 单行文本 | — | 风险。用一句话写成可能发生且可验证的不利事件 |\n| `category` | 单选 | — | 类别。按风险的主要来源分类，供风险矩阵和清单筛选。可选值为行业与竞争｜技术与替代｜经营与执行｜财务与资产质量｜政策与监管｜治理与资本配置｜宏观与环境｜估值与市场 |\n| `mechanism` | 多行文本 | — | 传导路径。从事件到收入、利润、现金、估值的路径 |\n| `probability` | 单选 | — | 可能性。未来三年内发生的可能性。可选值为高｜中｜低 |\n| `impact` | 单选 | — | 冲击。发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内。可选值为高｜中｜低 |\n| `horizon` | 单选 | — | 时间窗口。指明风险主要在哪个时间段暴露或需要复核。可选值为1 年内｜1—3 年｜3 年以上 |\n| `trend` | 单选 | — | 趋势。标记该项风险较上次研究是在上升或下降。可选值为上升｜稳定｜下降 |\n| `impact_estimate` | 多行文本 | — | 影响测算。能量化的写数：对利润、现金或每股价值的影响 |\n| `mitigants` | 多行文本 | — | 缓冲因素。写明能降低损失程度或发生概率的缓冲因素 |\n| `treatment` | 单选 | — | 估值处理。说明风险如何反映在估值中，未计入时交代原因。可选值为已计入估值输入｜体现在主估值层或门槛｜未计入估值 |\n| `early_warning` | 多行文本 | — | 预警信号。写清预警指标或定性信号，以及何时视为触发 |\n| `response` | 多行文本 | — | 触发后应对。说明触发后需复核的判断或估值参数 |\n| `status` | 单选 | — | 状态。记录风险仍待观察、已经发生或已消退的阶段。可选值为监控中｜已部分发生｜已发生｜已缓解｜已解除 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 估值对应的假设依据 → 假设依据（`vi_lnk_risk_judgments`）\n- 预警指标 → 指标定义（`vi_lnk_risk_metrics`）\n- 依据事实 → 定性事实（`vi_lnk_risk_facts`）\n\n### 价投适配度 `vi_fit_score_base`（9 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `dimension` | 单选 | — | 维度。选择本条评价对应的价值投资适配度维度。可选值为长坡｜厚雪｜慢变｜护城河｜再投资｜财务质量｜治理配置｜可估值性 |\n| `score` | 整数 | — | 评分（0—5）。按证据给当前维度打零至五分，汇入适配度总分 |\n| `rationale` | 多行文本 | — | 理由与证据。说明为何给出当前分数，并列出主要支持证据 |\n| `counter` | 多行文本 | — | 反证。记录限制得分或可能推翻当前评分的事实 |\n| `sort` | 整数 | — | 排序。控制各适配维度在驾驶舱与列表中的次序 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 假设依据 `vi_judgment_base`（14 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用稳定的假设编号，供估值参数双向追溯 |\n| `title` | 单行文本 | — | 判断主题。点明本条判断影响哪个经营问题或估值假设 |\n| `fact_layer` | 多行文本 | — | 事实层。交代作出判断前需要核对的事实与数据 |\n| `judgment` | 多行文本 | — | 判断。写清从已有证据得出的判断及其适用范围 |\n| `transmission` | 多行文本 | — | 数学传导。参数变化如何传到利润、现金和估值 |\n| `parameter` | 单行文本 | — | 影响参数。指明本条判断具体作用到哪些估值输入 |\n| `change_threshold` | 多行文本 | — | 修改门槛。写出足以调整假设或参数的证据门槛 |\n| `no_change_condition` | 多行文本 | — | 不改模型的情况。列出即便条件变化也应暂时维持参数的情形 |\n| `counter_evidence` | 多行文本 | — | 反证或替代解释。记录与主判断不符的证据或可检验的解释 |\n| `status` | 单选 | — | 状态。标明判断从形成建议、采纳到失效的阶段。可选值为研究规则｜已形成建议｜已采纳｜已否决 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_judgment_facts`）\n- 依据指标 → 指标定义（`vi_lnk_judgment_basis_metrics`）\n- 依据壁垒 → 竞争壁垒（`vi_lnk_judgment_moats`）\n- 跟踪指标 → 指标定义（`vi_lnk_judgment_metrics`）\n\n### 财务报表 `vi_fin_stmt_base`（14 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `period` | 单行文本 | — | 报告期。填写披露期间代码，如 2025Q3，Q4 对应年报 |\n| `period_end` | 日期 | — | 期末日期。填原披露对应的报告期末日期，供跨表对齐 |\n| `stmt` | 单选 | — | 报表。归入资产负债表、利润表或现金流量表。可选值为资产负债表｜利润表｜现金流量表 |\n| `item` | 单行文本 | — | 科目。规范化后的报表科目名，用于跨期串联 |\n| `seq` | 整数 | — | 行次。沿用原报表科目的行序，供明细按原顺序展示 |\n| `amount` | 数字 | — | 数值。一般金额按亿元，每股数据按元/股 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `currency` | 单行文本 | — | 列报币种。填写原披露采用的币种代码，如 CNY 或 HKD |\n| `unit` | 单行文本 | — | 单位。注明原值的计量单位，如亿元或元每股，留空待核对 |\n| `doc_id` | 关联 | — | 数据来源。关联信息来源。关联本期报表原值对应的原始财务披露文件 |\n| `notes` | 多行文本 | — | 备注。记录科目更名、原文归并或分类调整的原因 |\n\n### 指标定义 `vi_metric_base`（16 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 指标代码。使用稳定的唯一代码，供图表与研究证据引用 |\n| `name` | 单行文本 | — | 指标名称。使用图表和证据引用中可辨识的中文名称 |\n| `unit` | 单行文本 | — | 单位。利率类直接存百分数值，如 1.65 表示 1.65% |\n| `category` | 单选 | — | 类别。区分宏观外部数据、经营驱动和财务结果。可选值为宏观｜经营｜财务 |\n| `source_name` | 单行文本 | — | 取数说明。注明固定取数渠道或脚本，逐期出处另记 |\n| `frequency` | 单行文本 | — | 频率。说明正常更新节奏，供采集与缺数提示判断 |\n| `valid_min` | 数字 | — | 合理下限。超出范围的观察标记为无效，不参与计算 |\n| `valid_max` | 数字 | — | 合理上限。高于此值的观察视为无效，排除在计算之外 |\n| `notes` | 多行文本 | — | 说明。补充口径、计算或定义沿革，保留报表公式之外的信息 |\n| `company_id` | 关联 | — | 所属公司。关联公司。留空＝宏观数据：不属于任何公司，各公司按需使用 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `source_kind` | 单选 | — | 来源方式。报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数。可选值为自动采集｜公司披露｜年报｜手工整理｜报表计算 |\n| `display_basis` | 单选 | 是 | 展示口径。决定最新值及趋势取哪种口径，逐期值按同类口径录入。可选值为时点｜单季｜半年累计｜前三季度累计｜全年｜年初至今累计｜滚动四季度 |\n| `formula` | 单行文本 | — | 报表公式。用规范报表科目写加减或比率公式，除号用÷ |\n\n### 逐期数据 `vi_observation_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `obs_date` | 日期 | — | 对应日期。时期数据填期末日，时点数据填实际观察日 |\n| `value` | 数字 | — | 数值。填该日期或期间的原始数值，单位沿用指标定义 |\n| `metric_id` | 关联 | — | 指标。关联指标定义。关联定义本条数据的指标，复用其名称与单位 |\n| `raw_capture_id` | 关联 | — | 原始采集记录。关联原始采集记录。自动采集写入的观察会关联原始响应（采集时间见原始采集记录） |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `period` | 单行文本 | — | 统计时间。填写期间代码供分组，如 2026Q2，日度值可留空 |\n| `summary` | 多行文本 | — | 说明。可记录单期数据的口径、来源细节或补充备注 |\n| `doc_id` | 关联 | — | 数据来源。关联信息来源。公司披露和历史补数关联数据来源 |\n| `basis` | 单选 | — | 口径。标记本期值的覆盖范围，时点数据使用时点口径。可选值为时点｜单季｜半年累计｜前三季度累计｜全年｜年初至今累计｜滚动四季度 |\n\n### 资产负债重估 `vi_bs_item_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `category` | 单选 | — | 类别。决定项目在经营资本或资产负债桥的位置与计入方向。可选值为经营资产｜经营负债｜现金与投资｜参照估值｜有息负债｜其他索取权 |\n| `line_item` | 单行文本 | — | 报表科目。填写资产负债表科目全名，留空为报表外研究项目 |\n| `name` | 单行文本 | — | 项目。填写页面展示的项目名称，留空时沿用报表科目 |\n| `haircut` | 比率 | — | 折价。按账面额扣除的比例，不计入的资产填百分之百 |\n| `adjustment` | 数字 | — | 调整额（亿元）。折价后再加减的金额，负债行填正数表示负债增加 |\n| `basis` | 多行文本 | — | 依据。交代资产归类、估值处理与入账金额的推导 |\n| `sort` | 整数 | — | 排序。控制资产重估和资产负债桥中各项目的展示次序 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_bs_item_judgments`）\n\n### 调整后利润表 `vi_epv_base`（15 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `sort` | 整数 | — | 排序。控制利润表分段内的项目排序与界面阅读顺序 |\n| `name` | 单行文本 | — | 项目。使用可辨识的收入、成本、税费或调整项目名称 |\n| `section` | 单选 | — | 段落。决定本行进入利润表的计算段落或仅供对照。可选值为收入｜成本费用｜税前调整｜所得税｜税后调整｜少数股东｜不计入 |\n| `direction` | 单选 | — | 方向。税前调整、税后调整用：加回还是扣除。可选值为加｜减 |\n| `formula` | 单行文本 | — | 报表公式。按规范报表科目写历史取数式，同名时加报表前缀 |\n| `method` | 单选 | — | 取值方式。选择金额、收入比例或历史期数等正常化取值方式。可选值为金额｜占收入比例｜最新年度｜滚动四季度｜历史平均｜历史平均占收入｜比率 |\n| `value` | 数字 | — | 数值。金额（亿元）或比例、比率（小数） |\n| `from_year` | 年份 | — | 起始年。选定纳入历史平均计算的首个财务年度 |\n| `to_year` | 年份 | — | 结束年。选定纳入历史平均计算的末个财务年度 |\n| `note` | 多行文本 | — | 说明。补充取值口径、历史代表性或正常化调整依据 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `business_id` | 关联 | — | 业务。关联业务划分。对应独立估值业务，决定本行计入哪张调整后利润表 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_epv_judgments`）\n\n### 增长 `vi_growth_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `growth` | 比率 | — | 增长率。填写竞争优势期内采用的年增长率，使用小数 |\n| `ronic` | 比率 | — | 新增投资回报率。填为增长新投入资本的税后回报率，增长非零时必填 |\n| `adv_years` | 整数 | — | 优势年限。填超额回报维持年数，留空时永续增长须低于门槛 |\n| `note` | 多行文本 | — | 说明。写明增长假设成立所需条件及尚待跟踪的变量 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `business_id` | 关联 | — | 业务。关联业务划分。对应使用这组增长假设的独立估值业务 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `revenue_plan` | JSON | — | 分项收入预测。各收入行的两段增速与集团预测参数（JSON） |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_growth_judgments`）\n\n### 待办清单 `vi_issue_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用公司内稳定的事项编号，供复核与变更记录引用 |\n| `title` | 单行文本 | — | 待办。写成要做的一件事或要补的一个缺口，不写成对公司的判断 |\n| `severity` | 单选 | — | 级别。区分影响估值结论、局部数字、策略和取数的优先级。可选值为关键｜一般｜策略｜数据源 |\n| `impact` | 单行文本 | — | 影响范围。交代未解决时会影响哪些判断、数字或操作 |\n| `done_condition` | 多行文本 | — | 完成条件。写清判定问题已解决所需的证据或交付结果 |\n| `status` | 单选 | — | 状态。标记当前处理阶段，便于筛选未完成事项。可选值为待处理｜处理中｜已解决｜不处理 |\n| `progress` | 多行文本 | — | 进展。记录已完成的步骤、当前障碍或下一项工作 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 变更日志 `vi_change_log_base`（12 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `change_date` | 日期 | — | 日期。填写变更实际生效或被记录的日期 |\n| `title` | 单行文本 | — | 变更。简述本次研究、数据或估值设置发生的变化 |\n| `target` | 单行文本 | — | 对象。指出变更涉及的模型、参数、记录或功能 |\n| `old_value` | 多行文本 | — | 旧值。记下变更前的取值或做法，便于前后核对 |\n| `new_value` | 多行文本 | — | 新值。记下变更后的取值或做法，供复现当前结果 |\n| `reason` | 多行文本 | — | 理由。解释此次变更要解决的问题或改变判断的原因 |\n| `basis` | 多行文本 | — | 依据。写明支持变更的来源、数据或推导过程 |\n| `verification` | 多行文本 | — | 验证。记录怎么复核本次变更及结果是否符合预期 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 统一设置 `vi_setting_base`（6 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 设置。固定填写全局，用来定位共享的估值设置 |\n| `hurdle` | 比率 | — | 投资回报率要求（门槛）。设置各层估值共用的要求回报率，使用小数 |\n| `note` | 多行文本 | — | 说明。为什么定这个数、什么时候改 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 采集配置 `vi_collector_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 名称。用来源与标的区分各个采集任务，供运维识别 |\n| `url` | 链接 | — | 采集地址。填写每次自动采集实际请求的来源地址 |\n| `parser` | 单选 | — | 解析器。按响应格式选择行情、汇率、利率或水位解析器。可选值为tencent_quote｜tencent_fx｜chinabond_curve｜cjh_reservoir｜sina_future |\n| `parser_param` | 单行文本 | — | 解析参数。输入与解析器匹配的证券、汇率或站点参数 |\n| `enabled` | 布尔值 | — | 启用。打开后参与自动及手动批量采集，停用则跳过 |\n| `max_lag_days` | 整数 | — | 允许观察滞后（天）。设置观察日允许滞后的天数，供健康检查 |\n| `last_selfcheck` | 日期时间 | — | 最近自检。保留上次批量自检写入时的时间戳 |\n| `selfcheck_result` | 单行文本 | — | 自检结果。保留上次批量自检的结论和通知结果 |\n| `notes` | 多行文本 | — | 说明。记录来源限制、维护要求或取数故障处理经验 |\n| `metric_id` | 关联 | — | 写入指标。关联指标定义。指定解析后的数值写入哪一个指标的观察序列 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 采集运行 `vi_collect_run_base`（7 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `label` | 单行文本 | — | 运行。标识同一轮批量采集，供运行列表快速查找 |\n| `trigger_source` | 单选 | — | 发起方式。区分由用户手动发起还是由计划任务发起。可选值为手动｜定时 |\n| `status` | 单选 | — | 状态。记录本轮批量采集从排队到结束的处理阶段。可选值为排队｜运行中｜完成 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `company_id` | 关联 | — | 公司。关联公司。限制为该公司使用的指标，留空时采集所有启用来源 |\n\n### 原始采集记录 `vi_raw_capture_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `run_label` | 单行文本 | — | 运行标识。记录当次采集的来源和发起方式，兼容旧记录 |\n| `collected_at` | 日期时间 | — | 采集时间。记录请求取得响应的时间，用于回溯采集过程 |\n| `status` | 单选 | — | 处理状态。记录响应处理阶段和最终入库或跳过原因。可选值为采集中｜待入库｜抓取失败｜已入库｜重复未入库｜校验失败 |\n| `raw_response` | 多行文本 | — | 原始响应。原样保留来源响应，供重新解析和核对取数 |\n| `collector_id` | 关联 | — | 采集配置。关联采集配置。关联这次请求使用的采集地址及解析配置 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `fetch_result` | 单行文本 | — | 抓取结果（原文）。采集工作流写入：HTTP 状态码，或连接错误原文 |\n| `run_id` | 关联 | — | 采集运行。关联采集运行。关联本条响应所属的那一轮批量采集 |\n\n## 系统辅助表的字段\n\n### vi_analysis_legacy_archive `vi_analysis_legacy_archive`（3 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `collection` | 文本 | 是 | collection |\n| `record_id` | 整数 | 是 | record_id |\n| `snapshot` | JSON | 是 | snapshot |\n\n### 定性事实编号计数 `vi_fact_number_counter`（2 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `prefix` | 文本 | 是 | 编号前缀，计数表的主键 |\n| `last_value` | 整数 | 是 | 此编号前缀已分配到的序号 |\n\n### 信息来源编号计数 `vi_source_number_counter`（2 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `prefix` | 文本 | 是 | 编号前缀，计数表的主键 |\n| `last_value` | 整数 | 是 | 此编号前缀已分配到的序号 |\n\n## 简化建议\n\n### 哪些表值得复核\n\n- **最适合合并的是两张后台编号计数表。** 它们的行结构相同，可共用一张按编号类型和公司前缀计数的表。合并前应迁移两套现有计数，保留各自的 F、S 编号空间，并验证并发分配及删除记录后的序号行为。这项合并只少一张系统表。\n- **业务基础表暂未发现可以直接删除的表。** 事项和定性事实承担主题聚合及逐条举证，指标定义和逐期数据分别保存序列口径及历史值。采集运行保存整轮运行信息，原始采集记录保存每个采集项的响应并为逐期数据提供溯源。这三组都需要保留各自的一对多关系。\n\n### 哪些字段值得复核\n\n- **`vi_company_base.is_default` 可优先退役。** 五家公司的驾驶舱各有独立入口。旧标记仍出现在公司表单和界面视图中，应先清理这些引用，再考虑删列。\n- **保留 `vi_raw_capture_base.run_label`。** 这个字段记录单次采集项的标识，`vi_collect_run_base.label` 记录整轮运行；已有原始记录也可能缺少 `run_id`。目前两个字段各自有实际用途。\n\n## 数字和估值怎么流\n\n- **指标**。三大报表原值经指标公式进入 `vi_series`。按同一指标、统计期间及口径录入的值优先于公式值。时期指标如收入支持单季、累计、全年和滚动口径，时点指标如股价、现金使用时点口径。\n- **资产价值**。报表余额提供账面起点。经营资产及负债的重估形成第一层价值，现金与投资、有息负债和其他索取权等进入资产负债桥。\n- **盈利与增长**。调整后利润表用报表公式取历年数，正常化后得到可持续收益 E。E 除以门槛得到盈利能力价值。增长层再读取增长率、新增投资回报率和优势年限。企业口径用息前收益，资产负债桥扣有息负债；股权口径用息后收益。\n- **股权价值及检查**。各层价值通过资产负债桥折成股权价值，再按股本得出每股价值。视图 `vi_gw_unit` 汇总业务，`vi_gw_value` 汇总公司，`vi_check` 给出质量检查。具体公式见「框架与后台 / 模型公式」。\n"
+                    "content": "> 2026-12-09 核对本地 NocoBase 3 工作台研究库。共有 **24 张业务基础表**、17 张多对多关联表、3 张系统辅助表，合计 44 张实体表。另有 46 个普通视图和 2 个计算缓存（物化视图）。\n\n## 基础表与前端页面怎么对应\n\n五家公司共用同一套基础表，页面通常按 `company_id` 显示各自的记录。一张表可以服务多个页面，一个页面也可以同时读取多张表。比如「① 资产价值」与「④ 独立资产」维护同一张资产负债重估表的不同类别。公司「定量指标」和「宏观数据 / 指标」维护同一张指标定义表的不同范围。\n\n页面一般通过 `vi_<名称>` 视图访问数据。以「定性事实」为例，页面通过 `vi_event` 和 `vi_fact` 查看、编辑，写入会落到 `vi_event_base` 和 `vi_fact_base`。页面上的「侧面数」由视图汇总。跨表引用通过外键或多对多关联表保存。\n\n### 各公司页面\n\n**驾驶舱。** 页底「价投适配度」维护 `vi_fit_score_base`。估值卡、质量自检和趋势图分别读取估值视图、检查视图及指标序列。股价和所用汇率指标由公司表指定。\n\n**资料与事实**\n\n- **信息来源**维护 `vi_source_base`。定性事实、逐期数据、财务报表都可以引用同一个来源。\n- **财务报表**只读 `vi_fin_stmt_base` 的报表科目和对应期间。报表记录可以关联信息来源，原值由导入流程维护。\n- **定量指标**维护 `vi_metric_base` 的单位、频率、展示口径和公式。打开指标详情，可查看汇总趋势和每期数值，并将手录值写入 `vi_observation_base`。财务公式计算值来自报表。\n- **定性事实**的「事项」维护 `vi_event_base`，点开可读相关事实。「全部事实」维护 `vi_fact_base`，一条事实可以关联一个事项和自己的来源。\n\n**分析与假设**\n\n- **商业模式 / 明细（编辑）/ 业务范围**维护 `vi_business_base`。勾选「纳入独立分析」（`in_analysis`）后，该业务出现在商业模式和产业与竞争的业务选择器。业务拆分概览同时显示观察业务及其边界。\n- **商业模式**解释内部赚钱机制。`vi_biz_model_base` 按公司、业务和要素唯一，B1–B5 依次为产品价值、获客交付、盈利公式、成本结构、资本循环。B5 为资产价值（AV）和新增投资回报率（RONIC）提供商业解释。「经营跟踪重点」写经营口径与观察项。\n- **产业与竞争**解释外部利润分配和竞争。纵向在 `vi_value_chain_base` 用 `position` 区分本环节、上游、下游、监管与互补方，用 `name` 标识环节名称，`participant` 概括参与方概况，`key_scale` 写核心数据。每块业务固定一条 `position = '本环节'` 的记录作为交易链中心，记录环节集中度、利润池与竞争烈度；它的 `parent_id` 恒为空，其余环节的衔接节点 `parent_id` 指向同公司同业务中更靠近本环节的一环，留空即直接连到本环节。交易分析记录议价双面性，边际变化由 `trend` 表示。数据库约束方向和趋势，拒绝跨域或成环衔接，删除父节点时清空直接子节点的衔接。纵向证据走 `facts`。\n- 关键企业在 `vi_entity_base` 按视角记录个体，`value_chain_id` 必填，一律挂在所属环节下：挂在「本环节」的横向对象必须填 `relation`（直接竞争、替代品、潜在进入者、标杆对标）；挂在上游、下游、监管或互补环节的关键企业方向与环节名直接继承，`relation` 必须留空。环节写结构、企业写个体：企业不作为 `parent_id` 子节点，分散环节也不强行建企业卡。`key_metrics` 按行保存带单位的指标，沿用 `as_of`、数据来源和依据事实。唯一约束为 `(company_id, business_id, value_chain_id, name)`，同一竞合公司可按视角拆成两条记录。仍挂有关键企业的环节不能删除，已挂企业的环节不能在本环节与外部环节之间切换方向。页面产业格局概览由当前业务数据派生。\n- **竞争壁垒**解释在既定格局中守住超额回报的防御机制及证伪条件。`vi_moat_base.business_id` 留空表示集团级。G04 对有分项收入预测或增长率大于零、且 RONIC 高于门槛的增长假设检查其依据是否关联同业务或集团级的真实壁垒，并检查证伪状态。\n- **风险分析与假设依据**分别维护 `vi_risk_base` 和 `vi_judgment_base`。下行风险事件归风险分析。假设依据反向显示已用于哪些估值层，并提示已采纳但尚未用于估值的判断。风险矩阵展示 `vi_check.C19`。\n\n**预测与估值**\n\n- **① 资产价值、④ 独立资产**都维护 `vi_bs_item_base`。资产价值录入经营资产与负债，独立资产录入资产负债桥项目。腾讯音乐在第一层也有资产价值口径编辑入口，写入 `vi_company_base`。\n- **② 盈利能力**维护 `vi_epv_base` 的调整后利润表，每块业务共用公司在 `vi_company_base.capital_basis` 设置的估值口径。\n- **③ 增长价值**的增长假设存于 `vi_growth_base`。腾讯音乐使用专用编辑区，仍写入同一张表。\n- **⑤ 股权价值**维护 `vi_company_base` 的估值设置，包括全公司共用的估值口径（企业／股权）。各层总览读取 `vi_gw_unit`、`vi_gw_value` 等视图，全部公司从 `vi_setting_base` 读取统一门槛。\n\n**复核与维护。** 「质量自检」只读 `vi_check`，汇总证据、数据、估值和适配度检查。「待办清单」「变更日志」分别维护 `vi_issue_base` 和 `vi_change_log_base`。\n\n### 共用页面\n\n- **宏观数据**的「指标」「高频数据」「采集配置」分别对应 `vi_metric_base`、`vi_observation_base`、`vi_collector_base`，页面按宏观指标筛选。\n- **框架与后台**的「统一设置」「公司」分别维护 `vi_setting_base`、`vi_company_base`。「采集」下提供采集配置 `vi_collector_base`、采集运行 `vi_collect_run_base`、原始采集记录 `vi_raw_capture_base` 和全部逐期数据 `vi_observation_base` 的入口。一轮采集可有多条原始响应，解析后的期值落入逐期数据表。\n\n## 每张基础表的字段\n\n每节标题标明实际存储字段数，包括主键、时间和外键。多对多关联列在各表下方，通过中间表保存。最新股价、事项侧面数和每股价值由视图计算。\n\n### 公司 `vi_company_base`（28 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 证券代码。登记交易所后缀的证券标识，如 600900.SH |\n| `name` | 单行文本 | — | 公司名称。用于公司导航、驾驶舱和估值结论的展示名称 |\n| `exchange` | 单行文本 | — | 交易所。登记公司所选证券代码对应的上市交易场所 |\n| `industry` | 单行文本 | — | 行业。标明主营业务归属，用于对比同业与经营环境 |\n| `currency` | 单行文本 | — | 记账币种。金额统一为该币种亿元 |\n| `volume_label` | 单行文本 | — | 业务量名称。收入驱动的“量”，如发电量、销量 |\n| `volume_unit` | 单行文本 | — | 业务量单位。注明经营量的计量单位，如亿千瓦时或万吨 |\n| `price_label` | 单行文本 | — | 单价名称。收入驱动的“价”，如综合电价 |\n| `price_unit` | 单行文本 | — | 单价单位。填单价的计量单位，确保乘业务量可得到收入 |\n| `is_default` | 布尔值 | — | 驾驶舱默认展示。旧驾驶舱默认标记，现由各公司独立入口展示 |\n| `profile` | 多行文本 | — | 公司简介。概述主营业务、关键产品和经营区域，供驾驶舱展示 |\n| `notes` | 多行文本 | — | 备注。记录公司层的研究口径、长期风险或背景补充 |\n| `price_metric_id` | 关联 | — | 股价指标。关联指标定义。驾驶舱和估值结论读取的股价来自这个指标 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `price_fx_metric_id` | 关联 | — | 股价汇率指标。关联指标定义。股价异币时填一单位报价币兑记账币的指标，留空不折算 |\n| `scope_breaks` | 单行文本 | — | 口径变化年份。填并表或披露口径变更年份，这些年份跳过同比 |\n| `pe_ttm` | 数字 | — | 市盈率TTM。由行情工具同步市场滚动市盈率，供驾驶舱展示 |\n| `pb` | 数字 | — | 市净率。填与市盈率同交易日的市场口径最新值 |\n| `pe_pb_date` | 日期 | — | 市盈率/市净率日期。上面两个数对应的交易日 |\n| `shares` | 数字 | — | 股本（亿股）。填估值所用的普通股总数，单位为亿股 |\n| `as_of` | 日期 | — | 估值截至日。选取同日资产负债表，并作为估值滚算起点 |\n| `value_layer` | 单选 | — | 主估值层。决定以哪层得出每股价值和隐含回报结论。可选值为资产价值｜盈利能力价值｜含增长价值 |\n| `layer_reason` | 多行文本 | — | 主估值层依据。交代为何以所选价值层作为估值结论 |\n| `av_basis` | 单选 | — | 资产价值口径。全公司首层在重估净资产、重建成本和不适用之间选择。可选值为调整后净资产｜重建成本｜不适用 |\n| `repro_cost` | 数字 | — | 重建成本（亿元）。填当前重建同等竞争地位的成本，仅用于重建成本法 |\n| `capital_basis` | 单选 | 是 | 估值口径。企业取息前利润并在桥里扣债，股权取息后并将债归经营。可选值为企业｜股权 |\n\n多对多关联\n\n- 订阅的宏观数据 → 指标定义（`vi_lnk_company_macro_metrics`）\n\n### 信息来源 `vi_source_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `title` | 单行文本 | — | 标题。使用原资料的可检索名称，便于识别具体版本 |\n| `publisher` | 单行文本 | — | 发布方。填写发布资料的机构或平台，用于定位原出处 |\n| `publish_date` | 日期 | — | 发布日期。记录资料首次公开或本次更新的实际日期 |\n| `url` | 链接 | — | 链接。填写可直达原资料、公告或数据入口的地址 |\n| `verify_status` | 单选 | — | 核验状态。标记原文是否已核对，供引用时判断可信程度。可选值为已读原文｜数值已核对｜待核验｜仅定位入口 |\n| `summary` | 多行文本 | — | 内容摘要。概括资料覆盖的主题、报告期或关键内容 |\n| `notes` | 多行文本 | — | 备注。可记录口径说明、数据局限、采集渠道或其他补充备注 |\n| `company_id` | 关联 | — | 公司。关联公司。留空表示通用来源（如方法论、宏观数据） |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `classification` | 单选 | — | 分类。按资料用途选择一个分类。可选值为财报｜行情｜公司公告｜业绩交流｜监管文件｜行业资料｜外部研究 |\n| `code` | 单行文本 | — | 编号。系统分配永久编号，如 01698.HK-S001 或 GLOBAL-S001 |\n\n### 事项 `vi_event_base`（8 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 事项。短名称，不带数字，如“喜马拉雅收购” |\n| `status` | 单选 | — | 跟踪状态。标记事项当前的跟踪阶段，便于筛选待跟进事项。可选值为跟踪中｜已结束 |\n| `occurred_at` | 单行文本 | — | 发生时间。记录事件发生日或持续期间，如 2026 或 2018—2025 |\n| `summary` | 多行文本 | — | 简介。概括事项背景、关键条款和现状，细节写入各个侧面 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 定性事实 `vi_fact_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `title` | 单行文本 | — | 侧面。短名称，说明是事项的哪个侧面，如“交易对价与商誉” |\n| `category` | 单选 | — | 类别。标记事实涉及的内容类别，供底稿筛选。可选值为宏观｜经营｜财务｜治理与监管 |\n| `statement` | 多行文本 | — | 陈述。写清这个侧面发生了什么、关键数字与出处 |\n| `occurred_at` | 单行文本 | — | 发生时间。支持精确日期（2026-05-18）、季度/半年/年（2026Q3、2025H1、2025）或跨年区间（2018—2025） |\n| `verify_status` | 单选 | — | 核验状态。标记陈述及出处是否核对，区分未核实的建议值。可选值为已核验｜待核验｜建议值待核验 |\n| `notes` | 多行文本 | — | 备注。补充核验经过、引用范围或陈述正文之外的局限 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `source_id` | 关联 | — | 数据来源。关联信息来源。关联可核对该条陈述的原始资料或数据出处 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `event_id` | 关联 | — | 所属事项。关联事项。关联该事实所属事项，零散事实可留空 |\n| `code` | 单行文本 | — | 编号。系统分配永久编号，如 01698.HK-F001，删除后不复用 |\n\n### 业务划分 `vi_business_base`（9 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 业务编号。使用公司内稳定的短编号，供分析与估值引用 |\n| `name` | 单行文本 | — | 业务名称。使用能识别经营活动的名称，供切换器展示 |\n| `boundary` | 多行文本 | — | 业务边界。明确纳入及排除的产品、资产或经营活动 |\n| `sort` | 整数 | — | 排序。控制业务在切换器和列表中的展示顺序 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `in_analysis` | 布尔值 | 是 | 纳入独立分析。勾选后进入独立分析切换器，留作观察时关闭 |\n\n### 商业模式拆解 `vi_biz_model_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。按画布要素的展示顺序使用 B1 到 B5 |\n| `element` | 单选 | — | 要素。指定经营解释对应的画布要素，按 B1 到 B5 排列。可选值为产品价值｜获客交付｜盈利公式｜成本结构｜资本循环 |\n| `title` | 单行文本 | — | 要点。提炼成画布列表可快速扫读的一句话结论 |\n| `content` | 多行文本 | — | 说明。解释该要素的经营机制，并交代关键证据口径 |\n| `trend` | 多行文本 | — | 经营跟踪重点。写经营口径和日常观察项，下行风险另记 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | — | 所属业务。关联业务划分。关联同公司业务，留空表示集团整体或共性 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_biz_model_facts`）\n- 依据指标 → 指标定义（`vi_lnk_biz_model_basis_metrics`）\n\n### 纵向产业链 `vi_value_chain_base`（12 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `position` | 单选 | 是 | 方向。区分本环节、交易链方向、监管规则和互补生态。可选值为上游｜本环节｜下游｜监管｜互补方 |\n| `participant` | 单行文本 | — | 参与方概况。概括该环节主要参与主体类型，重点个体另记于关键企业 |\n| `trend` | 单选 | — | 变化方向。以公司为主语判断未来的影响方向。可选值为向好｜稳定｜承压 |\n| `key_scale` | 单行文本 | — | 核心数据。写明对本公司的关键数字、单位及口径，缺失时留空 |\n| `analysis` | 多行文本 | — | 交易与议价分析。分析交易结构与议价双面性，本环节写集中度与竞争烈度 |\n| `company_id` | 关联 | 是 | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | 是 | 所属业务。关联业务划分。关联同公司的业务，供产业地图分业务展示 |\n| `name` | 单行文本 | 是 | 环节名称。用两至八字简明标记该交易环节或外生力量名称 |\n| `parent_id` | 关联 | — | 衔接节点。关联纵向产业链。选择同业务更靠近本环节的一环，留空直接连到本环节 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_value_chain_facts`）\n\n### 关键企业 `vi_entity_base`（17 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | 是 | 名称。使用读者可识别的企业、品牌或竞品名称 |\n| `ticker` | 单行文本 | — | 证券代码。填写可定位上市关键企业的证券代码，未上市则留空 |\n| `relation` | 单选 | — | 关系。横向关系，本环节必填，外部环节留空。可选值为直接竞争｜替代品｜潜在进入者｜标杆对标 |\n| `segment` | 单行文本 | — | 业务 / 关联领域。注明比较涉及的产品、地理市场或客户群 |\n| `as_of` | 日期 | — | 截至。记录比较数据对应的日期，避免混用不同期次 |\n| `strategy` | 多行文本 | — | 经营与战略动向。概括该企业的经营打法、扩张方向或战略动作 |\n| `vs_us` | 多行文本 | — | 相对强弱 / 依存关系。对照本公司写明强弱对比，或与本公司的依存与议价 |\n| `threat` | 单选 | — | 威胁程度。判断该企业对本业务利润、供给或客户的威胁程度。可选值为高｜中｜低 |\n| `trend` | 单选 | — | 势头。标记该企业自身经营势头及对本业务压力的变化。可选值为上升｜稳定｜下降 |\n| `company_id` | 关联 | 是 | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `source_id` | 关联 | — | 数据来源。关联信息来源。关联可核对规模、价格或经营动向的资料 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `business_id` | 关联 | 是 | 所属业务。关联业务划分。关联公司内被比较的业务，供关键企业按业务分组 |\n| `key_metrics` | 多行文本 | — | 核心指标。每行填写一项指标名与数值，保留单位及统计口径 |\n| `value_chain_id` | 关联 | 是 | 所属环节。关联纵向产业链。关键企业必挂的环节，本环节填关系外部环节留空 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_entity_facts`）\n\n### 竞争壁垒 `vi_moat_base`（22 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用稳定的公司内短编号，供估值依据引用，如 M1 |\n| `title` | 单行文本 | — | 壁垒。用一句话点明公司优势及其依赖的经营能力 |\n| `moat_type` | 单选 | — | 类型。选择支撑优势的机制类别，便于按类型比较。可选值为成本优势｜品牌与定价权｜转换成本｜网络效应｜规模经济｜牌照与资源｜工艺与组织｜数据与算法｜生态与渠道 |\n| `verdict` | 单选 | — | 判定。判断现有证据能否支持该优势形成真实壁垒。可选值为真实壁垒｜局部优势｜伪壁垒｜待验证 |\n| `strength` | 单选 | — | 强度。评估壁垒现有的保护力度，供不同壁垒比较。可选值为强｜中｜弱｜无 |\n| `trend` | 单选 | — | 趋势。标记壁垒正在增强、持平或被侵蚀的方向。可选值为增强｜稳定｜削弱 |\n| `mechanism` | 多行文本 | — | 机制。为什么能带来超额回报 |\n| `financial_link` | 多行文本 | — | 财务体现。指明优势体现在哪项回报率、成本或现金流指标 |\n| `evidence` | 多行文本 | — | 证据。归纳支持壁垒判断的关键事实与定量证据 |\n| `counter` | 多行文本 | — | 反证。归纳反例和削弱判断的证据，供证伪核对 |\n| `replication` | 多行文本 | — | 复制难度。竞争者复制需要多少时间、资本、组织能力和客户验证 |\n| `threats` | 多行文本 | — | 削弱因素。新技术、监管、竞争者行为 |\n| `check_metric` | 单选 | — | 自动检查·指标。选择用于阈值比较的历史年度指标，留空则跳过。可选值为业务量｜单价｜营业收入｜归母净利润｜派息率｜财务费用｜业务量同比｜单价同比｜营业收入同比｜财务费用同比｜毛利率｜ROE｜经营现金流÷归母净利润｜资本开支÷经营现金流｜净负债｜净负债÷EBITDA |\n| `check_op` | 单选 | — | 自动检查·条件。设置历史指标与阈值比较时所用的关系符号。可选值为<｜<=｜>｜>= |\n| `check_threshold` | 数字 | — | 自动检查·阈值。填写触发检查的数值门槛，比率按小数填 |\n| `check_years` | 整数 | — | 自动检查·连续年数。最近连续几年都满足条件才算触发 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `review_conditions` | 多行文本 | — | 检验条件。下一步要核对的证据及改变壁垒判定的条件 |\n| `business_id` | 关联 | — | 所属业务。关联业务划分。关联同公司业务，留空表示集团级共性壁垒 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_moat_facts`）\n- 依据指标 → 指标定义（`vi_lnk_moat_basis_metrics`）\n\n### 风险分析 `vi_risk_base`（18 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用公司内稳定短编号，供判断与变更记录引用 |\n| `title` | 单行文本 | — | 风险。用一句话写成可能发生且可验证的不利事件 |\n| `category` | 单选 | — | 类别。按风险的主要来源分类，供风险矩阵和清单筛选。可选值为行业与竞争｜技术与替代｜经营与执行｜财务与资产质量｜政策与监管｜治理与资本配置｜宏观与环境｜估值与市场 |\n| `mechanism` | 多行文本 | — | 传导路径。从事件到收入、利润、现金、估值的路径 |\n| `probability` | 单选 | — | 可能性。未来三年内发生的可能性。可选值为高｜中｜低 |\n| `impact` | 单选 | — | 冲击。发生后对每股价值的冲击：高＝超过 20%，中＝5%—20%，低＝5% 以内。可选值为高｜中｜低 |\n| `horizon` | 单选 | — | 时间窗口。指明风险主要在哪个时间段暴露或需要复核。可选值为1 年内｜1—3 年｜3 年以上 |\n| `trend` | 单选 | — | 趋势。标记该项风险较上次研究是在上升或下降。可选值为上升｜稳定｜下降 |\n| `impact_estimate` | 多行文本 | — | 影响测算。能量化的写数：对利润、现金或每股价值的影响 |\n| `mitigants` | 多行文本 | — | 缓冲因素。写明能降低损失程度或发生概率的缓冲因素 |\n| `treatment` | 单选 | — | 估值处理。说明风险如何反映在估值中，未计入时交代原因。可选值为已计入估值输入｜体现在主估值层或门槛｜未计入估值 |\n| `early_warning` | 多行文本 | — | 预警信号。写清预警指标或定性信号，以及何时视为触发 |\n| `response` | 多行文本 | — | 触发后应对。说明触发后需复核的判断或估值参数 |\n| `status` | 单选 | — | 状态。记录风险仍待观察、已经发生或已消退的阶段。可选值为监控中｜已部分发生｜已发生｜已缓解｜已解除 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 估值对应的假设依据 → 假设依据（`vi_lnk_risk_judgments`）\n- 预警指标 → 指标定义（`vi_lnk_risk_metrics`）\n- 依据事实 → 定性事实（`vi_lnk_risk_facts`）\n\n### 价投适配度 `vi_fit_score_base`（9 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `dimension` | 单选 | — | 维度。选择本条评价对应的价值投资适配度维度。可选值为长坡｜厚雪｜慢变｜护城河｜再投资｜财务质量｜治理配置｜可估值性 |\n| `score` | 整数 | — | 评分（0—5）。按证据给当前维度打零至五分，汇入适配度总分 |\n| `rationale` | 多行文本 | — | 理由与证据。说明为何给出当前分数，并列出主要支持证据 |\n| `counter` | 多行文本 | — | 反证。记录限制得分或可能推翻当前评分的事实 |\n| `sort` | 整数 | — | 排序。控制各适配维度在驾驶舱与列表中的次序 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 假设依据 `vi_judgment_base`（14 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用稳定的假设编号，供估值参数双向追溯 |\n| `title` | 单行文本 | — | 判断主题。点明本条判断影响哪个经营问题或估值假设 |\n| `fact_layer` | 多行文本 | — | 事实层。交代作出判断前需要核对的事实与数据 |\n| `judgment` | 多行文本 | — | 判断。写清从已有证据得出的判断及其适用范围 |\n| `transmission` | 多行文本 | — | 数学传导。参数变化如何传到利润、现金和估值 |\n| `parameter` | 单行文本 | — | 影响参数。指明本条判断具体作用到哪些估值输入 |\n| `change_threshold` | 多行文本 | — | 修改门槛。写出足以调整假设或参数的证据门槛 |\n| `no_change_condition` | 多行文本 | — | 不改模型的情况。列出即便条件变化也应暂时维持参数的情形 |\n| `counter_evidence` | 多行文本 | — | 反证或替代解释。记录与主判断不符的证据或可检验的解释 |\n| `status` | 单选 | — | 状态。标明判断从形成建议、采纳到失效的阶段。可选值为研究规则｜已形成建议｜已采纳｜已否决 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 依据事实 → 定性事实（`vi_lnk_judgment_facts`）\n- 依据指标 → 指标定义（`vi_lnk_judgment_basis_metrics`）\n- 依据壁垒 → 竞争壁垒（`vi_lnk_judgment_moats`）\n- 跟踪指标 → 指标定义（`vi_lnk_judgment_metrics`）\n\n### 财务报表 `vi_fin_stmt_base`（14 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `period` | 单行文本 | — | 报告期。填写披露期间代码，如 2025Q3，Q4 对应年报 |\n| `period_end` | 日期 | — | 期末日期。填原披露对应的报告期末日期，供跨表对齐 |\n| `stmt` | 单选 | — | 报表。归入资产负债表、利润表或现金流量表。可选值为资产负债表｜利润表｜现金流量表 |\n| `item` | 单行文本 | — | 科目。规范化后的报表科目名，用于跨期串联 |\n| `seq` | 整数 | — | 行次。沿用原报表科目的行序，供明细按原顺序展示 |\n| `amount` | 数字 | — | 数值。一般金额按亿元，每股数据按元/股 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `currency` | 单行文本 | — | 列报币种。填写原披露采用的币种代码，如 CNY 或 HKD |\n| `unit` | 单行文本 | — | 单位。注明原值的计量单位，如亿元或元每股，留空待核对 |\n| `doc_id` | 关联 | — | 数据来源。关联信息来源。关联本期报表原值对应的原始财务披露文件 |\n| `notes` | 多行文本 | — | 备注。记录科目更名、原文归并或分类调整的原因 |\n\n### 指标定义 `vi_metric_base`（16 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 指标代码。使用稳定的唯一代码，供图表与研究证据引用 |\n| `name` | 单行文本 | — | 指标名称。使用图表和证据引用中可辨识的中文名称 |\n| `unit` | 单行文本 | — | 单位。利率类直接存百分数值，如 1.65 表示 1.65% |\n| `category` | 单选 | — | 类别。区分宏观外部数据、经营驱动和财务结果。可选值为宏观｜经营｜财务 |\n| `source_name` | 单行文本 | — | 取数说明。注明固定取数渠道或脚本，逐期出处另记 |\n| `frequency` | 单行文本 | — | 频率。说明正常更新节奏，供采集与缺数提示判断 |\n| `valid_min` | 数字 | — | 合理下限。超出范围的观察标记为无效，不参与计算 |\n| `valid_max` | 数字 | — | 合理上限。高于此值的观察视为无效，排除在计算之外 |\n| `notes` | 多行文本 | — | 说明。补充口径、计算或定义沿革，保留报表公式之外的信息 |\n| `company_id` | 关联 | — | 所属公司。关联公司。留空＝宏观数据：不属于任何公司，各公司按需使用 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `source_kind` | 单选 | — | 来源方式。报表计算＝按“报表公式”从三大报表实时算出，不在「数据」里存数。可选值为自动采集｜公司披露｜年报｜手工整理｜报表计算 |\n| `display_basis` | 单选 | 是 | 展示口径。决定最新值及趋势取哪种口径，逐期值按同类口径录入。可选值为时点｜单季｜半年累计｜前三季度累计｜全年｜年初至今累计｜滚动四季度 |\n| `formula` | 单行文本 | — | 报表公式。用规范报表科目写加减或比率公式，除号用÷ |\n\n### 逐期数据 `vi_observation_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `obs_date` | 日期 | — | 对应日期。时期数据填期末日，时点数据填实际观察日 |\n| `value` | 数字 | — | 数值。填该日期或期间的原始数值，单位沿用指标定义 |\n| `metric_id` | 关联 | — | 指标。关联指标定义。关联定义本条数据的指标，复用其名称与单位 |\n| `raw_capture_id` | 关联 | — | 原始采集记录。关联原始采集记录。自动采集写入的观察会关联原始响应（采集时间见原始采集记录） |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `period` | 单行文本 | — | 统计时间。填写期间代码供分组，如 2026Q2，日度值可留空 |\n| `summary` | 多行文本 | — | 说明。可记录单期数据的口径、来源细节或补充备注 |\n| `doc_id` | 关联 | — | 数据来源。关联信息来源。公司披露和历史补数关联数据来源 |\n| `basis` | 单选 | — | 口径。标记本期值的覆盖范围，时点数据使用时点口径。可选值为时点｜单季｜半年累计｜前三季度累计｜全年｜年初至今累计｜滚动四季度 |\n\n### 资产负债重估 `vi_bs_item_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `category` | 单选 | — | 类别。决定项目在经营资本或资产负债桥的位置与计入方向。可选值为经营资产｜经营负债｜现金与投资｜参照估值｜有息负债｜其他索取权 |\n| `line_item` | 单行文本 | — | 报表科目。填写资产负债表科目全名，留空为报表外研究项目 |\n| `name` | 单行文本 | — | 项目。填写页面展示的项目名称，留空时沿用报表科目 |\n| `haircut` | 比率 | — | 折价。按账面额扣除的比例，不计入的资产填百分之百 |\n| `adjustment` | 数字 | — | 调整额（亿元）。折价后再加减的金额，负债行填正数表示负债增加 |\n| `basis` | 多行文本 | — | 依据。交代资产归类、估值处理与入账金额的推导 |\n| `sort` | 整数 | — | 排序。控制资产重估和资产负债桥中各项目的展示次序 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_bs_item_judgments`）\n\n### 调整后利润表 `vi_epv_base`（15 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `sort` | 整数 | — | 排序。控制利润表分段内的项目排序与界面阅读顺序 |\n| `name` | 单行文本 | — | 项目。使用可辨识的收入、成本、税费或调整项目名称 |\n| `section` | 单选 | — | 段落。决定本行进入利润表的计算段落或仅供对照。可选值为收入｜成本费用｜税前调整｜所得税｜税后调整｜少数股东｜不计入 |\n| `direction` | 单选 | — | 方向。税前调整、税后调整用：加回还是扣除。可选值为加｜减 |\n| `formula` | 单行文本 | — | 报表公式。按规范报表科目写历史取数式，同名时加报表前缀 |\n| `method` | 单选 | — | 取值方式。选择金额、收入比例或历史期数等正常化取值方式。可选值为金额｜占收入比例｜最新年度｜滚动四季度｜历史平均｜历史平均占收入｜比率 |\n| `value` | 数字 | — | 数值。金额（亿元）或比例、比率（小数） |\n| `from_year` | 年份 | — | 起始年。选定纳入历史平均计算的首个财务年度 |\n| `to_year` | 年份 | — | 结束年。选定纳入历史平均计算的末个财务年度 |\n| `note` | 多行文本 | — | 说明。补充取值口径、历史代表性或正常化调整依据 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `business_id` | 关联 | — | 业务。关联业务划分。对应独立估值业务，决定本行计入哪张调整后利润表 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_epv_judgments`）\n\n### 增长 `vi_growth_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `growth` | 比率 | — | 增长率。填写竞争优势期内采用的年增长率，使用小数 |\n| `ronic` | 比率 | — | 新增投资回报率。填为增长新投入资本的税后回报率，增长非零时必填 |\n| `adv_years` | 整数 | — | 优势年限。填超额回报维持年数，留空时永续增长须低于门槛 |\n| `note` | 多行文本 | — | 说明。写明增长假设成立所需条件及尚待跟踪的变量 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `business_id` | 关联 | — | 业务。关联业务划分。对应使用这组增长假设的独立估值业务 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `revenue_plan` | JSON | — | 分项收入预测。各收入行的两段增速与集团预测参数（JSON） |\n\n多对多关联\n\n- 假设依据 → 假设依据（`vi_lnk_growth_judgments`）\n\n### 待办清单 `vi_issue_base`（11 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `code` | 单行文本 | — | 编号。使用公司内稳定的事项编号，供复核与变更记录引用 |\n| `title` | 单行文本 | — | 待办。写成要做的一件事或要补的一个缺口，不写成对公司的判断 |\n| `severity` | 单选 | — | 级别。区分影响估值结论、局部数字、策略和取数的优先级。可选值为关键｜一般｜策略｜数据源 |\n| `impact` | 单行文本 | — | 影响范围。交代未解决时会影响哪些判断、数字或操作 |\n| `done_condition` | 多行文本 | — | 完成条件。写清判定问题已解决所需的证据或交付结果 |\n| `status` | 单选 | — | 状态。标记当前处理阶段，便于筛选未完成事项。可选值为待处理｜处理中｜已解决｜不处理 |\n| `progress` | 多行文本 | — | 进展。记录已完成的步骤、当前障碍或下一项工作 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 变更日志 `vi_change_log_base`（12 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `change_date` | 日期 | — | 日期。填写变更实际生效或被记录的日期 |\n| `title` | 单行文本 | — | 变更。简述本次研究、数据或估值设置发生的变化 |\n| `target` | 单行文本 | — | 对象。指出变更涉及的模型、参数、记录或功能 |\n| `old_value` | 多行文本 | — | 旧值。记下变更前的取值或做法，便于前后核对 |\n| `new_value` | 多行文本 | — | 新值。记下变更后的取值或做法，供复现当前结果 |\n| `reason` | 多行文本 | — | 理由。解释此次变更要解决的问题或改变判断的原因 |\n| `basis` | 多行文本 | — | 依据。写明支持变更的来源、数据或推导过程 |\n| `verification` | 多行文本 | — | 验证。记录怎么复核本次变更及结果是否符合预期 |\n| `company_id` | 关联 | — | 公司。关联公司。指定记录的归属公司，供页面筛选与关系校验 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 统一设置 `vi_setting_base`（6 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 设置。固定填写全局，用来定位共享的估值设置 |\n| `hurdle` | 比率 | — | 投资回报率要求（门槛）。设置各层估值共用的要求回报率，使用小数 |\n| `note` | 多行文本 | — | 说明。为什么定这个数、什么时候改 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 采集配置 `vi_collector_base`（13 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `name` | 单行文本 | — | 名称。用来源与标的区分各个采集任务，供运维识别 |\n| `url` | 链接 | — | 采集地址。填写每次自动采集实际请求的来源地址 |\n| `parser` | 单选 | — | 解析器。按响应格式选择行情、汇率、利率或水位解析器。可选值为tencent_quote｜tencent_fx｜chinabond_curve｜cjh_reservoir｜sina_future |\n| `parser_param` | 单行文本 | — | 解析参数。输入与解析器匹配的证券、汇率或站点参数 |\n| `enabled` | 布尔值 | — | 启用。打开后参与自动及手动批量采集，停用则跳过 |\n| `max_lag_days` | 整数 | — | 允许观察滞后（天）。设置观察日允许滞后的天数，供健康检查 |\n| `last_selfcheck` | 日期时间 | — | 最近自检。保留上次批量自检写入时的时间戳 |\n| `selfcheck_result` | 单行文本 | — | 自检结果。保留上次批量自检的结论和通知结果 |\n| `notes` | 多行文本 | — | 说明。记录来源限制、维护要求或取数故障处理经验 |\n| `metric_id` | 关联 | — | 写入指标。关联指标定义。指定解析后的数值写入哪一个指标的观察序列 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n\n### 采集运行 `vi_collect_run_base`（7 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `label` | 单行文本 | — | 运行。标识同一轮批量采集，供运行列表快速查找 |\n| `trigger_source` | 单选 | — | 发起方式。区分由用户手动发起还是由计划任务发起。可选值为手动｜定时 |\n| `status` | 单选 | — | 状态。记录本轮批量采集从排队到结束的处理阶段。可选值为排队｜运行中｜完成 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `company_id` | 关联 | — | 公司。关联公司。限制为该公司使用的指标，留空时采集所有启用来源 |\n\n### 原始采集记录 `vi_raw_capture_base`（10 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `id` | 整数 | 是 | 记录主键 |\n| `run_label` | 单行文本 | — | 运行标识。记录当次采集的来源和发起方式，兼容旧记录 |\n| `collected_at` | 日期时间 | — | 采集时间。记录请求取得响应的时间，用于回溯采集过程 |\n| `status` | 单选 | — | 处理状态。记录响应处理阶段和最终入库或跳过原因。可选值为采集中｜待入库｜抓取失败｜已入库｜重复未入库｜校验失败 |\n| `raw_response` | 多行文本 | — | 原始响应。原样保留来源响应，供重新解析和核对取数 |\n| `collector_id` | 关联 | — | 采集配置。关联采集配置。关联这次请求使用的采集地址及解析配置 |\n| `created_at` | 日期时间 | 是 | 创建时间 |\n| `updated_at` | 日期时间 | 是 | 最后修改时间 |\n| `fetch_result` | 单行文本 | — | 抓取结果（原文）。采集工作流写入：HTTP 状态码，或连接错误原文 |\n| `run_id` | 关联 | — | 采集运行。关联采集运行。关联本条响应所属的那一轮批量采集 |\n\n## 系统辅助表的字段\n\n### vi_analysis_legacy_archive `vi_analysis_legacy_archive`（3 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `collection` | 文本 | 是 | collection |\n| `record_id` | 整数 | 是 | record_id |\n| `snapshot` | JSON | 是 | snapshot |\n\n### 定性事实编号计数 `vi_fact_number_counter`（2 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `prefix` | 文本 | 是 | 编号前缀，计数表的主键 |\n| `last_value` | 整数 | 是 | 此编号前缀已分配到的序号 |\n\n### 信息来源编号计数 `vi_source_number_counter`（2 个字段）\n\n| 字段 | 类型 | 必填 | 用途 |\n|---|---|---|---|\n| `prefix` | 文本 | 是 | 编号前缀，计数表的主键 |\n| `last_value` | 整数 | 是 | 此编号前缀已分配到的序号 |\n\n## 简化建议\n\n### 哪些表值得复核\n\n- **最适合合并的是两张后台编号计数表。** 它们的行结构相同，可共用一张按编号类型和公司前缀计数的表。合并前应迁移两套现有计数，保留各自的 F、S 编号空间，并验证并发分配及删除记录后的序号行为。这项合并只少一张系统表。\n- **业务基础表暂未发现可以直接删除的表。** 事项和定性事实承担主题聚合及逐条举证，指标定义和逐期数据分别保存序列口径及历史值。采集运行保存整轮运行信息，原始采集记录保存每个采集项的响应并为逐期数据提供溯源。这三组都需要保留各自的一对多关系。\n\n### 哪些字段值得复核\n\n- **`vi_company_base.is_default` 可优先退役。** 五家公司的驾驶舱各有独立入口。旧标记仍出现在公司表单和界面视图中，应先清理这些引用，再考虑删列。\n- **保留 `vi_raw_capture_base.run_label`。** 这个字段记录单次采集项的标识，`vi_collect_run_base.label` 记录整轮运行；已有原始记录也可能缺少 `run_id`。目前两个字段各自有实际用途。\n\n## 数字和估值怎么流\n\n- **指标**。三大报表原值经指标公式进入 `vi_series`。按同一指标、统计期间及口径录入的值优先于公式值。时期指标如收入支持单季、累计、全年和滚动口径，时点指标如股价、现金使用时点口径。\n- **资产价值**。报表余额提供账面起点。经营资产及负债的重估形成第一层价值，现金与投资、有息负债和其他索取权等进入资产负债桥。\n- **盈利与增长**。调整后利润表用报表公式取历年数，正常化后得到可持续收益 E。E 除以门槛得到盈利能力价值。增长层再读取增长率、新增投资回报率和优势年限。企业口径用息前收益，资产负债桥扣有息负债；股权口径用息后收益。\n- **股权价值及检查**。各层价值通过资产负债桥折成股权价值，再按股本得出每股价值。视图 `vi_gw_unit` 汇总业务，`vi_gw_value` 汇总公司，`vi_check` 给出质量检查。具体公式见「框架与后台 / 模型公式」。\n"
                   }
                 ]
               }

@@ -105,7 +105,7 @@ const TABLE_DOMAINS: Record<string, string> = {
   vi_business_base: '分析与假设',
   vi_biz_model_base: '分析与假设',
   vi_value_chain_base: '分析与假设',
-  vi_competitor_base: '分析与假设',
+  vi_entity_base: '分析与假设',
   vi_moat_base: '分析与假设',
   vi_risk_base: '分析与假设',
   vi_fit_score_base: '分析与假设',

@@ -2183,16 +2183,15 @@
   },
   "vi_value_chain": {
     "title": "纵向产业链",
-    "label": "participant",
+    "label": "name",
     "columns": [
       "id",
       "position",
-      "stage",
+      "name",
       "participant",
       "trend",
-      "profit_share",
+      "key_scale",
       "analysis",
-      "counter",
       "company_id",
       "updated_at",
       "business_id",
@@ -2200,19 +2199,18 @@
     ],
     "writable": [
       "position",
-      "stage",
+      "name",
       "participant",
       "trend",
-      "profit_share",
+      "key_scale",
       "analysis",
-      "counter",
       "company_id",
       "business_id",
       "parent_id"
     ],
     "required": [
       "position",
-      "participant"
+      "name"
     ],
     "fields": {
       "company": {
@@ -2242,12 +2240,16 @@
       "position": {
         "title": "方向",
         "kind": "select",
-        "description": "区分交易链、监管规则和互补生态",
+        "description": "区分本环节、交易链方向、监管规则和互补生态",
         "options": [
           {
             "value": "上游",
             "label": "上游",
             "color": "blue"
+          },
+          {
+            "value": "本环节",
+            "label": "本环节"
           },
           {
             "value": "下游",
@@ -2266,15 +2268,15 @@
           }
         ]
       },
-      "stage": {
+      "name": {
         "kind": "input",
-        "title": "环节",
-        "description": "用两至八字标记具体交易或影响环节"
+        "title": "环节名称",
+        "description": "用两至八字简明标记该交易环节或外生力量名称"
       },
       "participant": {
-        "title": "参与方",
+        "title": "参与方概况",
         "kind": "input",
-        "description": "写明具体企业、机构或具有共同角色的参与方"
+        "description": "概括该环节主要参与主体类型，重点个体另记于关键企业"
       },
       "parent": {
         "kind": "m2o",
@@ -2283,10 +2285,10 @@
           "foreignKey": "parent_id",
           "targetKey": "id",
           "type": "belongsTo",
-          "label": "participant"
+          "label": "name"
         },
         "title": "衔接节点",
-        "description": "选择同业务更靠近公司的一环，留空直接连到公司"
+        "description": "选择同业务更靠近本环节的一环，留空直接连到本环节"
       },
       "trend": {
         "title": "变化方向",
@@ -2310,20 +2312,15 @@
           }
         ]
       },
-      "profit_share": {
-        "title": "关键量级 / 占比",
+      "key_scale": {
+        "title": "核心数据",
         "kind": "input",
-        "description": "写明关键数字、单位及口径，缺失时留空"
+        "description": "写明对本公司的关键数字、单位及口径，缺失时留空"
       },
       "analysis": {
         "title": "交易与议价分析",
         "kind": "textarea",
-        "description": "解释交易结构、议价成因和对财报的传导"
-      },
-      "counter": {
-        "title": "反面证据 / 反转条件",
-        "kind": "textarea",
-        "description": "写明冲突证据或主判断容易失效的条件"
+        "description": "分析交易结构与议价双面性，本环节写集中度与竞争烈度"
       },
       "facts": {
         "title": "依据事实",
@@ -2347,8 +2344,8 @@
       }
     }
   },
-  "vi_competitor": {
-    "title": "竞争对手",
+  "vi_entity": {
+    "title": "关键企业",
     "label": "name",
     "columns": [
       "id",
@@ -2365,7 +2362,8 @@
       "company_id",
       "source_id",
       "updated_at",
-      "business_id"
+      "business_id",
+      "value_chain_id"
     ],
     "writable": [
       "name",
@@ -2380,11 +2378,12 @@
       "trend",
       "company_id",
       "business_id",
-      "source_id"
+      "source_id",
+      "value_chain_id"
     ],
     "required": [
       "name",
-      "relation"
+      "value_chain_id"
     ],
     "fields": {
       "company": {
@@ -2402,7 +2401,7 @@
       "business": {
         "title": "所属业务",
         "kind": "m2o",
-        "description": "关联公司内被比较的业务，供对手按业务分组",
+        "description": "关联公司内被比较的业务，供关键企业按业务分组",
         "relation": {
           "target": "vi_business",
           "foreignKey": "business_id",
@@ -2419,12 +2418,12 @@
       "ticker": {
         "title": "证券代码",
         "kind": "input",
-        "description": "填写可定位上市对手的证券代码，未上市则留空"
+        "description": "填写可定位上市关键企业的证券代码，未上市则留空"
       },
       "relation": {
         "title": "关系",
         "kind": "select",
-        "description": "标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司",
+        "description": "横向关系，本环节必填，外部环节留空",
         "options": [
           {
             "value": "直接竞争",
@@ -2449,13 +2448,13 @@
         ]
       },
       "segment": {
-        "title": "竞争领域",
+        "title": "业务 / 关联领域",
         "kind": "input",
         "description": "注明比较涉及的产品、地理市场或客户群"
       },
       "key_metrics": {
         "kind": "textarea",
-        "title": "核心对标指标",
+        "title": "核心指标",
         "description": "每行填写一项指标名与数值，保留单位及统计口径"
       },
       "as_of": {
@@ -2464,19 +2463,19 @@
         "description": "记录比较数据对应的日期，避免混用不同期次"
       },
       "strategy": {
-        "title": "打法",
+        "title": "经营与战略动向",
         "kind": "textarea",
-        "description": "概括对手的商业打法、扩张方向或竞争动作"
+        "description": "概括该企业的经营打法、扩张方向或战略动作"
       },
       "vs_us": {
-        "title": "相对本公司的强项与弱项",
+        "title": "相对强弱 / 依存关系",
         "kind": "textarea",
-        "description": "对照本公司写明对手在哪些能力上更强或更弱"
+        "description": "对照本公司写明强弱对比，或与本公司的依存与议价"
       },
       "threat": {
         "title": "威胁程度",
         "kind": "select",
-        "description": "判断对手对本业务利润或客户的威胁程度",
+        "description": "判断该企业对本业务利润、供给或客户的威胁程度",
         "options": [
           {
             "value": "高",
@@ -2498,7 +2497,7 @@
       "trend": {
         "title": "势头",
         "kind": "select",
-        "description": "标记对手竞争势头和对本业务压力的变化",
+        "description": "标记该企业自身经营势头及对本业务压力的变化",
         "options": [
           {
             "value": "上升",
@@ -2517,10 +2516,22 @@
           }
         ]
       },
+      "value_chain": {
+        "title": "所属环节",
+        "kind": "m2o",
+        "description": "关键企业必挂的环节，本环节填关系外部环节留空",
+        "relation": {
+          "target": "vi_value_chain",
+          "foreignKey": "value_chain_id",
+          "targetKey": "id",
+          "type": "belongsTo",
+          "label": "name"
+        }
+      },
       "source": {
         "title": "数据来源",
         "kind": "m2o",
-        "description": "关联可核对对手规模、价格或打法的资料",
+        "description": "关联可核对规模、价格或经营动向的资料",
         "relation": {
           "target": "vi_source",
           "foreignKey": "source_id",
@@ -2535,8 +2546,8 @@
         "description": "",
         "relation": {
           "target": "vi_fact",
-          "foreignKey": "competitor_id",
-          "through": "vi_lnk_competitor_facts",
+          "foreignKey": "entity_id",
+          "through": "vi_lnk_entity_facts",
           "otherKey": "fact_id",
           "sourceKey": "id",
           "targetKey": "id",

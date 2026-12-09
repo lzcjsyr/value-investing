@@ -62,8 +62,8 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
       if (entry.collection === 'vi_source') purpose = '每个来源一行，可登记年报、公告、网页、数据库或 API，记录链接、发布方和核验状态，供事实和数据追溯出处。';
       if (entry.collection === 'vi_business') purpose = '每块业务一行，记录业务边界。勾选「纳入独立分析」后可在商业模式和产业与竞争中切换到该业务。';
       if (entry.collection === 'vi_biz_model') purpose = '按业务维护五项画布要素，每项一行。说明保留分析口径，依据指标链接可更新的定量证据。';
-      if (entry.collection === 'vi_value_chain') purpose = '按业务维护上游、下游、监管和互补方。衔接节点指向更靠近公司的一环。';
-      if (entry.collection === 'vi_competitor') purpose = '按业务维护竞争对象。概览按关系分组，展示核心对标指标、相对强弱和依据事实。';
+      if (entry.collection === 'vi_value_chain') purpose = '按业务维护本环节、上游、下游、监管和互补方。每块业务一条「本环节」作交易链中心，不设衔接节点。';
+      if (entry.collection === 'vi_entity') purpose = '按业务维护关键企业，所属环节必填。挂「本环节」的横向对象必填关系，外部环节的关键企业关系留空。概览展示核心指标、相对强弱或依存关系和依据事实。';
       if (entry.collection === 'vi_judgment') purpose = '维护从事实依据到估值参数的完整决策链。概览可按状态筛选，并跳转到所引用的壁垒、风险和证据。';
       if (entry.collection === 'vi_fact') purpose = '每条可核验的定性事实一行，可挂到某个事项，也可独立记录。用「信息来源」追溯出处。';
       if (entry.collection === 'vi_company') purpose = tab.title === '资产价值口径（编辑）'
@@ -79,7 +79,7 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
           ? 'vi_metric_base 保存指标定义，列表读取 vi_metric。支持编辑的行可在列表维护定义；支持补录的指标可在「查看」中写入 vi_observation_base。报表计算从 vi_fin_stmt_base 取数。'
           : entry.collection + '_base（' + (block?.actions.add ? '页面上新增、修改都写回这里' : '页面上的修改写回这里') + '）');
       const remarks = entry.collection === 'vi_metric' ? [
-        '宏观包含股价、汇率和利率等外部数据。经营包括公司和竞争对手的经营指标。',
+        '宏观包含股价、汇率和利率等外部数据。经营包括公司和关键企业的经营指标。',
         '财务只包含三项补充指标。非 IFRS 归母净利润取自公司披露，核心经营利润率按报表公式计算，经营浮存金按半年核对后录入。常用科目和比率见「财务报表」。',
       ]
         : entry.collection === 'vi_source' ? sourceRemarks

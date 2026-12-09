@@ -87,15 +87,15 @@ FROM {relation(rows, 'business,code,element,title,content,trend')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business;""")
     single = company != '01810.HK'
 
-    node_fields = 'position,stage,participant,trend,profit_share,analysis,counter'
-    rows = values((scope, position, stage, name, trend, share, analysis, counter)
-                  for scope, position, stage, name, _, trend, share, analysis, counter, _ in chain)
+    node_fields = 'position,name,participant,trend,key_scale,analysis'
+    rows = values((scope, position, name, participant, trend, share, analysis)
+                  for scope, position, name, participant, _, trend, share, analysis, _ in chain)
     out.append(f"""INSERT INTO vi_value_chain_base (company_id,business_id,{node_fields})
 SELECT {co},b.id,{','.join('v.'+field for field in node_fields.split(','))}
 FROM {relation(rows, f'business,{node_fields}')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business;""")
 
-    edges = values((scope, name, parent) for scope, _, _, name, parent, *_ in chain if parent)
+    edges = values((scope, participant, parent) for scope, _, _, participant, parent, *_ in chain if parent)
     if edges:
         out.append(f"""UPDATE vi_value_chain_base child SET parent_id=parent.id
 FROM {relation(edges, 'business,participant,parent')}
@@ -106,7 +106,7 @@ WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.partici
     rows = values(peer[:-1] for peer in peers)
     fields = 'name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend'
     select_fields = ','.join('v.'+field+('::date' if field == 'as_of' else '') for field in fields.split(','))
-    out.append(f"""INSERT INTO vi_competitor_base (company_id,business_id,{fields},source_id)
+    out.append(f"""INSERT INTO vi_entity_base (company_id,business_id,{fields},source_id)
 SELECT {co},b.id,{select_fields},s.id
 FROM {relation(rows, f'business,{fields},source_title')}
 JOIN vi_business_base b ON b.company_id={co} AND b.code=v.business
@@ -136,7 +136,7 @@ JOIN vi_fact_base f ON f.company_id={co} AND f.title=v.title ON CONFLICT DO NOTH
                               if single or (scope == 'S4') == any(word in f for word in ('汽车','整车','电池','单车')))
     fact_links('biz_model', 'facts', 'code', ((scope, 'B2', f) for scope, facts in internal_chain_facts for f in facts))
     fact_links('value_chain', 'facts', 'participant', node_facts)
-    fact_links('competitor', 'facts', 'name', ((peer[0], peer[1], f) for peer in peers for f in peer[-1]))
+    fact_links('entity', 'facts', 'name', ((peer[0], peer[1], f) for peer in peers for f in peer[-1]))
     return out
 
 

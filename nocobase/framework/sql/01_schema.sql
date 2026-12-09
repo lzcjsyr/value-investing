@@ -106,7 +106,7 @@ CREATE TABLE vi_source_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【竞争对手】【财务报表】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
+COMMENT ON TABLE vi_source_base IS '数据来源：所有数据和事实的出处；被【定性事实】【关键企业】【财务报表】【数据】【指标数值】引用。原始出处包括年报、公告、网页、数据库和 API。一个数据来源可支撑多条事实和逐期数据。';
 
 COMMENT ON COLUMN vi_source_base.code IS '编号：系统分配永久编号，如 01698.HK-S001 或 GLOBAL-S001';
 
@@ -171,7 +171,7 @@ CREATE TABLE vi_fact_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、竞争对手动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“依据指标”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
@@ -207,7 +207,7 @@ CREATE TABLE vi_business_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_business_base IS '业务分部：维护公司的业务划分、边界和独立分析范围；被【商业模式拆解】【纵向产业链】【竞争对手】【竞争壁垒】【调整后利润表】【增长】引用。每块业务一行，涵盖独立分析业务及观察或期权业务。商业模式、产业与竞争和估值共用同一业务身份。';
+COMMENT ON TABLE vi_business_base IS '业务分部：维护公司的业务划分、边界和独立分析范围；被【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【调整后利润表】【增长】引用。每块业务一行，涵盖独立分析业务及观察或期权业务。商业模式、产业与竞争和估值共用同一业务身份。';
 
 COMMENT ON COLUMN vi_business_base.code IS '业务编号：使用公司内稳定的短编号，供分析与估值引用';
 
@@ -257,12 +257,11 @@ CREATE TRIGGER vi_biz_model_base_touch BEFORE UPDATE ON vi_biz_model_base FOR EA
 CREATE TABLE vi_value_chain_base (
   id bigserial PRIMARY KEY,
   position text,
-  stage text,
-  participant text NOT NULL,
+  name text NOT NULL,
+  participant text,
   trend text,
-  profit_share text,
+  key_scale text,
   analysis text,
-  counter text,
   company_id bigint,
   business_id bigint,
   parent_id bigint,
@@ -270,31 +269,29 @@ CREATE TABLE vi_value_chain_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_value_chain_base IS '纵向产业链：沿交易链与外生力量追踪外部议价及利润分配；引用【定性事实】【业务分部】。上游、下游以衔接节点连到公司；监管与互补方可挂在受影响的节点。区分直接交易与间接瓶颈，在交易分析和反面证据中记录双面影响，用趋势标明边际变化。';
+COMMENT ON TABLE vi_value_chain_base IS '纵向产业链：沿交易链与外生力量追踪外部议价及利润分配，本环节记录自身所处环节的结构；引用【定性事实】【业务分部】；被【关键企业】引用。本环节是交易链的中心锚点，每块业务一条，记录行业集中度、利润池规模与竞争烈度；上游、下游以衔接节点连到本环节，监管与互补方可挂在受影响的节点。区分直接交易与间接瓶颈，在交易分析中记录议价双面性，用趋势标明边际变化。';
 
-COMMENT ON COLUMN vi_value_chain_base.position IS '方向：区分交易链、监管规则和互补生态';
+COMMENT ON COLUMN vi_value_chain_base.position IS '方向：区分本环节、交易链方向、监管规则和互补生态';
 
-COMMENT ON COLUMN vi_value_chain_base.stage IS '环节：用两至八字标记具体交易或影响环节';
+COMMENT ON COLUMN vi_value_chain_base.name IS '环节名称：用两至八字简明标记该交易环节或外生力量名称';
 
-COMMENT ON COLUMN vi_value_chain_base.participant IS '参与方：写明具体企业、机构或具有共同角色的参与方';
+COMMENT ON COLUMN vi_value_chain_base.participant IS '参与方概况：概括该环节主要参与主体类型，重点个体另记于关键企业';
 
 COMMENT ON COLUMN vi_value_chain_base.trend IS '变化方向：以公司为主语判断未来的影响方向';
 
-COMMENT ON COLUMN vi_value_chain_base.profit_share IS '关键量级 / 占比：写明关键数字、单位及口径，缺失时留空';
+COMMENT ON COLUMN vi_value_chain_base.key_scale IS '核心数据：写明对本公司的关键数字、单位及口径，缺失时留空';
 
-COMMENT ON COLUMN vi_value_chain_base.analysis IS '交易与议价分析：解释交易结构、议价成因和对财报的传导';
-
-COMMENT ON COLUMN vi_value_chain_base.counter IS '反面证据 / 反转条件：写明冲突证据或主判断容易失效的条件';
+COMMENT ON COLUMN vi_value_chain_base.analysis IS '交易与议价分析：分析交易结构与议价双面性，本环节写集中度与竞争烈度';
 
 COMMENT ON COLUMN vi_value_chain_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 COMMENT ON COLUMN vi_value_chain_base.business_id IS '所属业务：关联同公司的业务，供产业地图分业务展示';
 
-COMMENT ON COLUMN vi_value_chain_base.parent_id IS '衔接节点：选择同业务更靠近公司的一环，留空直接连到公司';
+COMMENT ON COLUMN vi_value_chain_base.parent_id IS '衔接节点：选择同业务更靠近本环节的一环，留空直接连到本环节';
 
 CREATE TRIGGER vi_value_chain_base_touch BEFORE UPDATE ON vi_value_chain_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
-CREATE TABLE vi_competitor_base (
+CREATE TABLE vi_entity_base (
   id bigserial PRIMARY KEY,
   name text NOT NULL,
   ticker text,
@@ -308,40 +305,43 @@ CREATE TABLE vi_competitor_base (
   trend text,
   company_id bigint,
   business_id bigint,
+  value_chain_id bigint,
   source_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_competitor_base IS '竞争对手：具体竞争对手的规模、打法和威胁；引用【数据来源】【定性事实】【业务分部】。直接对手、替代品、潜在进入者与标杆对标。关键数字写明截至日期；第三方估算在来源里注明。';
+COMMENT ON TABLE vi_entity_base IS '关键企业：关键企业的规模、经营动向与依存或竞争关系；引用【数据来源】【定性事实】【业务分部】【纵向产业链】。环节写结构、企业写个体：关键企业必须挂在所属环节下；挂在「本环节」的企业填关系，上下游、监管与互补环节的企业关系留空。关键数字写明截至日期；第三方估算在来源里注明。';
 
-COMMENT ON COLUMN vi_competitor_base.name IS '名称：使用读者可识别的企业、品牌或竞品名称';
+COMMENT ON COLUMN vi_entity_base.name IS '名称：使用读者可识别的企业、品牌或竞品名称';
 
-COMMENT ON COLUMN vi_competitor_base.ticker IS '证券代码：填写可定位上市对手的证券代码，未上市则留空';
+COMMENT ON COLUMN vi_entity_base.ticker IS '证券代码：填写可定位上市关键企业的证券代码，未上市则留空';
 
-COMMENT ON COLUMN vi_competitor_base.relation IS '关系：标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司';
+COMMENT ON COLUMN vi_entity_base.relation IS '关系：横向关系，本环节必填，外部环节留空';
 
-COMMENT ON COLUMN vi_competitor_base.segment IS '竞争领域：注明比较涉及的产品、地理市场或客户群';
+COMMENT ON COLUMN vi_entity_base.segment IS '业务 / 关联领域：注明比较涉及的产品、地理市场或客户群';
 
-COMMENT ON COLUMN vi_competitor_base.key_metrics IS '核心对标指标：每行填写一项指标名与数值，保留单位及统计口径';
+COMMENT ON COLUMN vi_entity_base.key_metrics IS '核心指标：每行填写一项指标名与数值，保留单位及统计口径';
 
-COMMENT ON COLUMN vi_competitor_base.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
+COMMENT ON COLUMN vi_entity_base.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
 
-COMMENT ON COLUMN vi_competitor_base.strategy IS '打法：概括对手的商业打法、扩张方向或竞争动作';
+COMMENT ON COLUMN vi_entity_base.strategy IS '经营与战略动向：概括该企业的经营打法、扩张方向或战略动作';
 
-COMMENT ON COLUMN vi_competitor_base.vs_us IS '相对本公司的强项与弱项：对照本公司写明对手在哪些能力上更强或更弱';
+COMMENT ON COLUMN vi_entity_base.vs_us IS '相对强弱 / 依存关系：对照本公司写明强弱对比，或与本公司的依存与议价';
 
-COMMENT ON COLUMN vi_competitor_base.threat IS '威胁程度：判断对手对本业务利润或客户的威胁程度';
+COMMENT ON COLUMN vi_entity_base.threat IS '威胁程度：判断该企业对本业务利润、供给或客户的威胁程度';
 
-COMMENT ON COLUMN vi_competitor_base.trend IS '势头：标记对手竞争势头和对本业务压力的变化';
+COMMENT ON COLUMN vi_entity_base.trend IS '势头：标记该企业自身经营势头及对本业务压力的变化';
 
-COMMENT ON COLUMN vi_competitor_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
+COMMENT ON COLUMN vi_entity_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_competitor_base.business_id IS '所属业务：关联公司内被比较的业务，供对手按业务分组';
+COMMENT ON COLUMN vi_entity_base.business_id IS '所属业务：关联公司内被比较的业务，供关键企业按业务分组';
 
-COMMENT ON COLUMN vi_competitor_base.source_id IS '数据来源：关联可核对对手规模、价格或打法的资料';
+COMMENT ON COLUMN vi_entity_base.value_chain_id IS '所属环节：关键企业必挂的环节，本环节填关系外部环节留空';
 
-CREATE TRIGGER vi_competitor_base_touch BEFORE UPDATE ON vi_competitor_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
+COMMENT ON COLUMN vi_entity_base.source_id IS '数据来源：关联可核对规模、价格或经营动向的资料';
+
+CREATE TRIGGER vi_entity_base_touch BEFORE UPDATE ON vi_entity_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_moat_base (
   id bigserial PRIMARY KEY,
@@ -1000,13 +1000,13 @@ ALTER TABLE vi_value_chain_base ADD FOREIGN KEY (company_id) REFERENCES vi_compa
 
 CREATE INDEX ON vi_value_chain_base (company_id);
 
-ALTER TABLE vi_competitor_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
+ALTER TABLE vi_entity_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
-CREATE INDEX ON vi_competitor_base (company_id);
+CREATE INDEX ON vi_entity_base (company_id);
 
-ALTER TABLE vi_competitor_base ADD FOREIGN KEY (source_id) REFERENCES vi_source_base(id) ON DELETE SET NULL;
+ALTER TABLE vi_entity_base ADD FOREIGN KEY (source_id) REFERENCES vi_source_base(id) ON DELETE SET NULL;
 
-CREATE INDEX ON vi_competitor_base (source_id);
+CREATE INDEX ON vi_entity_base (source_id);
 
 ALTER TABLE vi_moat_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
@@ -1110,7 +1110,7 @@ ALTER TABLE vi_growth_base ADD CONSTRAINT vi_growth_uniq UNIQUE (business_id);
 
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_uniq UNIQUE NULLS NOT DISTINCT (company_id, business_id, code);
 
-ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_uniq UNIQUE (company_id, name);
+ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_uniq UNIQUE NULLS NOT DISTINCT (company_id, business_id, value_chain_id, name);
 
 ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_uniq UNIQUE (company_id, code);
 
@@ -1158,15 +1158,15 @@ CREATE TABLE vi_lnk_value_chain_facts (
 
 COMMENT ON TABLE vi_lnk_value_chain_facts IS '纵向产业链 ↔ 依据事实（多对多）';
 
-CREATE TABLE vi_lnk_competitor_facts (
-  competitor_id bigint NOT NULL REFERENCES vi_competitor_base(id) ON DELETE CASCADE,
+CREATE TABLE vi_lnk_entity_facts (
+  entity_id bigint NOT NULL REFERENCES vi_entity_base(id) ON DELETE CASCADE,
   fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
   "createdAt" timestamptz NOT NULL DEFAULT now(),
   "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (competitor_id, fact_id)
+  PRIMARY KEY (entity_id, fact_id)
 );
 
-COMMENT ON TABLE vi_lnk_competitor_facts IS '竞争对手 ↔ 依据事实（多对多）';
+COMMENT ON TABLE vi_lnk_entity_facts IS '关键企业 ↔ 依据事实（多对多）';
 
 CREATE TABLE vi_lnk_moat_facts (
   moat_id bigint NOT NULL REFERENCES vi_moat_base(id) ON DELETE CASCADE,
@@ -1358,10 +1358,10 @@ BEGIN
     ALTER TABLE vi_value_chain_base ADD CONSTRAINT vi_value_chain_business_requires_company
       CHECK (business_id IS NULL OR company_id IS NOT NULL);
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_competitor_business_company_fk') THEN
-    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_company_fk
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_entity_business_company_fk') THEN
+    ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_business_company_fk
       FOREIGN KEY (company_id, business_id) REFERENCES vi_business_base (company_id, id);
-    ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_business_requires_company
+    ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_business_requires_company
       CHECK (business_id IS NULL OR company_id IS NOT NULL);
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'vi_moat_business_company_fk') THEN
@@ -1373,7 +1373,7 @@ BEGIN
 END $$;
 
 CREATE INDEX IF NOT EXISTS vi_value_chain_business_idx ON vi_value_chain_base (company_id, business_id);
-CREATE INDEX IF NOT EXISTS vi_competitor_business_idx ON vi_competitor_base (company_id, business_id);
+CREATE INDEX IF NOT EXISTS vi_entity_business_idx ON vi_entity_base (company_id, business_id);
 
 CREATE INDEX IF NOT EXISTS vi_moat_business_idx ON vi_moat_base (company_id, business_id);
 
@@ -1382,18 +1382,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
   CHECK (element IS NOT NULL AND element IN ('产品价值','获客交付','盈利公式','成本结构','资本循环'));
 -- Both analysis maps belong to a business. The scoped self-FK also guards parent edits.
+-- 「本环节」是交易链的中心锚点：每块业务最多一条，衔接节点恒为空。
 ALTER TABLE vi_value_chain_base
   ALTER COLUMN company_id SET NOT NULL,
   ALTER COLUMN business_id SET NOT NULL,
   ALTER COLUMN position SET NOT NULL,
   ADD CONSTRAINT vi_value_chain_position_check
-    CHECK (position IS NOT NULL AND position IN ('上游','下游','监管','互补方')),
+    CHECK (position IS NOT NULL AND position IN ('上游','本环节','下游','监管','互补方')),
   ADD CONSTRAINT vi_value_chain_trend_check CHECK (trend IS NULL OR trend IN ('向好','稳定','承压')),
   ADD CONSTRAINT vi_value_chain_no_self_parent CHECK (parent_id IS NULL OR parent_id <> id),
+  ADD CONSTRAINT vi_value_chain_self_no_parent CHECK (position <> '本环节' OR parent_id IS NULL),
   ADD CONSTRAINT vi_value_chain_scope_id_uniq UNIQUE (company_id, business_id, id),
   ADD CONSTRAINT vi_value_chain_parent_fk FOREIGN KEY (company_id, business_id, parent_id)
     REFERENCES vi_value_chain_base (company_id, business_id, id) ON DELETE SET NULL (parent_id);
 CREATE INDEX vi_value_chain_parent_idx ON vi_value_chain_base (parent_id);
+CREATE UNIQUE INDEX vi_value_chain_one_self_per_business
+  ON vi_value_chain_base (company_id, business_id) WHERE position = '本环节';
 
 CREATE OR REPLACE FUNCTION vi_value_chain_parent_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
@@ -1401,13 +1405,29 @@ DECLARE
   next_id bigint;
   visited bigint[] := ARRAY[NEW.id];
 BEGIN
-  IF btrim(NEW.profit_share, E' \t\r\n　') IN ('', '—', '-') THEN
-    NEW.profit_share := NULL;
+  IF NEW.name IS NULL OR btrim(NEW.name, E' \t\r\n　') = '' THEN
+    RAISE EXCEPTION USING ERRCODE = '23502', MESSAGE = '产业链环节名称不能为空';
+  END IF;
+  IF btrim(NEW.key_scale, E' \t\r\n　') IN ('', '—', '-') THEN
+    NEW.key_scale := NULL;
+  END IF;
+  IF btrim(NEW.participant, E' \t\r\n　') IN ('', '—', '-') THEN
+    NEW.participant := NULL;
+  END IF;
+  -- 本环节自身就是交易链的中心锚点，没有更靠近公司的一环。
+  IF NEW.position = '本环节' AND NEW.parent_id IS NOT NULL THEN
+    RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '本环节不能设置衔接节点';
   END IF;
   IF TG_OP = 'UPDATE' THEN
     IF ROW(NEW.company_id, NEW.business_id, NEW.position, NEW.parent_id)
        IS NOT DISTINCT FROM ROW(OLD.company_id, OLD.business_id, OLD.position, OLD.parent_id) THEN
       RETURN NEW;
+    END IF;
+    -- 关键企业的关系约束按环节方向判定，换方向会绕过 vi_entity_base 的跨表约束。
+    IF (NEW.position = '本环节') IS DISTINCT FROM (OLD.position = '本环节') AND EXISTS (
+      SELECT 1 FROM vi_entity_base WHERE value_chain_id = NEW.id
+    ) THEN
+      RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '该环节已关联关键企业，不能在本环节与外部环节之间切换方向';
     END IF;
     IF NEW.position IS DISTINCT FROM OLD.position AND EXISTS (
       SELECT 1 FROM vi_value_chain_base
@@ -1439,12 +1459,41 @@ END $$;
 CREATE TRIGGER vi_value_chain_parent_guard BEFORE INSERT OR UPDATE ON vi_value_chain_base
   FOR EACH ROW EXECUTE FUNCTION vi_value_chain_parent_guard();
 
-ALTER TABLE vi_competitor_base
+-- 关键企业：环节写结构、企业写个体。必须挂在某个环节下；挂在「本环节」的企业填关系，外部环节留空。
+ALTER TABLE vi_entity_base
   ALTER COLUMN company_id SET NOT NULL,
   ALTER COLUMN business_id SET NOT NULL,
-  ALTER COLUMN relation SET NOT NULL;
-ALTER TABLE vi_competitor_base ADD CONSTRAINT vi_competitor_relation_check
-  CHECK (relation IS NOT NULL AND relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
+  ALTER COLUMN value_chain_id SET NOT NULL;
+ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_relation_values_check
+  CHECK (relation IS NULL OR relation IN ('直接竞争','替代品','潜在进入者','标杆对标'));
+CREATE OR REPLACE FUNCTION vi_entity_relation_scope_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  stage_position text;
+BEGIN
+  -- 环节为空或不属于本公司本业务：交给 NOT NULL 与复合外键报错。
+  IF NEW.value_chain_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT position INTO stage_position FROM vi_value_chain_base
+  WHERE id = NEW.value_chain_id AND company_id = NEW.company_id AND business_id = NEW.business_id;
+  IF NOT FOUND THEN
+    RETURN NEW;
+  END IF;
+  IF stage_position = '本环节' AND NEW.relation IS NULL THEN
+    RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '本环节的关键企业必须填写关系';
+  END IF;
+  IF stage_position <> '本环节' AND NEW.relation IS NOT NULL THEN
+    RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = '外部环节的关键企业不应填写横向关系';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER vi_entity_relation_scope_guard BEFORE INSERT OR UPDATE ON vi_entity_base
+  FOR EACH ROW EXECUTE FUNCTION vi_entity_relation_scope_guard();
+-- 仍挂有关键企业的环节不能删（RESTRICT）；复合外键同时挡住跨公司、跨业务挂载。
+ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_value_chain_fk
+  FOREIGN KEY (company_id, business_id, value_chain_id)
+  REFERENCES vi_value_chain_base (company_id, business_id, id) ON DELETE RESTRICT;
+CREATE INDEX vi_entity_value_chain_idx ON vi_entity_base (value_chain_id);
 
 
 ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_source_required CHECK (nullif(btrim(source_name), '') IS NOT NULL);

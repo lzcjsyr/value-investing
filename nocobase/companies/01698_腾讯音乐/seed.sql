@@ -27,7 +27,7 @@ UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE co
 
 DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
-DELETE FROM vi_competitor_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
+DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_biz_model_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_issue_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
@@ -391,33 +391,47 @@ FROM (VALUES
 ('B1', 'B5', '资本循环', '会员预收与内容结算形成现金循环', '现金回收受会员预收、版权与内容的结算周期、演出与商品垫资影响。资本需求按平台研发、内容投入与单独计价的投资区分。', '用经营现金流、应收预收和资本开支核对利润到自由现金流的转化。')) AS v(business,code,element,title,content,trend)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business;
 
-INSERT INTO vi_value_chain_base (company_id,business_id,position,stage,participant,trend,profit_share,analysis,counter)
-SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.position,v.stage,v.participant,v.trend,v.profit_share,v.analysis,v.counter
+INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant,trend,key_scale,analysis)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.position,v.name,v.participant,v.trend,v.key_scale,v.analysis
 FROM (VALUES
-('B1', '上游', '版权授权', '唱片公司与版权方：环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '承压', '国内平台付给版权方约 45%—55%（全球 60%—70%）；国内前五大唱片公司份额约 29%，全球三大唱片加 Merlin 约 75%', '交易或作用：录音与词曲版权授权（期限 1—3 年，最低保底＋收入分成）。
+('B1', '上游', '版权授权', '环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '承压', '国内平台付给版权方约 45%—55%（全球 60%—70%）；国内前五大唱片公司份额约 29%，全球三大唱片加 Merlin 约 75%', '交易或作用：录音与词曲版权授权（期限 1—3 年，最低保底＋收入分成）。
 
-中国的结构和海外相反：上游分散、下游集中（腾讯音乐约占市场三分之二）。版权方离不开腾讯音乐，所以平台拿到的分成比海外高，这是腾讯音乐毛利率高于 Spotify 的根本原因（这一结构怎样变成壁垒见 M1）。', '上游有重新集中的力量：取消独家后可以多平台授权，三大唱片借 AI 授权规则争取更高分成，“抖汽互通”让版权方有动力授权给汽水（能否改变结构见 M1 反方）。'),
+中国的结构和海外相反：上游分散、下游集中（腾讯音乐约占市场三分之二）。版权方离不开腾讯音乐，所以平台拿到的分成比海外高，这是腾讯音乐毛利率高于 Spotify 的根本原因（这一结构怎样变成壁垒见 M1）。
+
+上游也有重新集中的力量：取消独家后可以多平台授权，三大唱片借 AI 授权规则争取更高分成，“抖汽互通”让版权方有动力授权给汽水（能否改变结构见 M1 反方）。'),
 ('B1', '下游', '付费会员', '付费用户（超级会员、大众会员、价格敏感用户）', '承压', '会员收入约占总收入 54%', '交易或作用：会员订阅：QQ 音乐 20—40 元/月，各类折扣与年卡。
 
-单个用户没有议价力，但免费替代品（汽水看广告免费、8 元会员）给了价格敏感用户“退出选项”，这一层用户的议价力在上升；超级会员的议价力仍弱（核心层是否守得住见 M3）。', '超级会员稳定、ARPPU 仍在升（11.9 元），说明核心层还在接受定价。'),
+单个用户没有议价力，但免费替代品（汽水看广告免费、8 元会员）给了价格敏感用户“退出选项”，这一层用户的议价力在上升；超级会员的议价力仍弱（核心层是否守得住见 M3）。
+
+超级会员稳定、ARPPU 仍在升（11.9 元），说明核心层还在接受定价。'),
 ('B1', '下游', '广告投放', '广告主', '承压', '广告在营销及消费类收入里（营销及消费类约占 31%）', '交易或作用：开屏、信息流、激励广告与广告会员。
 
-广告预算向抖音、视频号等短视频平台集中，音乐 App 流量下降，eCPM 与广告收入承压（2026 年二季度管理层口径）。', '公司在推激励广告与广告会员模式。'),
+广告预算向抖音、视频号等短视频平台集中，音乐 App 流量下降，eCPM 与广告收入承压（2026 年二季度管理层口径）。
+
+公司在推激励广告与广告会员模式，以弥补流量下降。'),
 ('B1', '上游', '流量与发现渠道', '抖音（音乐发现的起点）', '承压', '汽水音乐前 1,000 首热歌中 86% 来自抖音，54% 从抖音冷启动走红', '交易或作用：短视频 BGM 曝光、热歌宣发。
 
-爆款的发现已从音乐 App 移到抖音。字节借“抖汽互通”掌握了发现入口，并把用户直接导到汽水：这是对腾讯音乐最实质的结构性威胁。', '抖音不提供完整收听与收藏体验，重复收听仍发生在音乐 App；版权方也需要腾讯音乐的付费分成。'),
+爆款的发现已从音乐 App 移到抖音。字节借“抖汽互通”掌握了发现入口，并把用户直接导到汽水：这是对腾讯音乐最实质的结构性威胁。
+
+但抖音不提供完整收听与收藏体验，重复收听仍发生在音乐 App；版权方也需要腾讯音乐的付费分成。'),
 ('B1', '上游', '流量与发现渠道', '腾讯生态（微信、QQ、视频号、元宝），应用商店与手机、车机预装', '稳定', '销售费用率约 3%（网易云 7.5%）', '交易或作用：社交入口、内容分发、支付与预装。
 
-腾讯生态让腾讯音乐长期几乎不用花钱获客；苹果渠道费汇率下降也在改善成本（管理层口径）。2026 年接管的视频号音乐垂类能否补上“发现”这一环，见 M4。', '流量开始不够用：2026 年一季度销售费用 +36%，并向字节等渠道买量（M4 反方）。'),
-('B1', '互补方', '演出与票务', '演出产业链：场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '向好', '营销及消费类收入 2025 年 +39%（演出、周边为主）', '交易或作用：演唱会、周边、艺人合作。
+腾讯生态让腾讯音乐长期几乎不用花钱获客；苹果渠道费汇率下降也在改善成本（管理层口径）。2026 年接管的视频号音乐垂类能否补上“发现”这一环，见 M4。
 
-腾讯音乐用演唱会优先购票、周边把粉丝绑进超级会员，并投资艺人经纪向上游延伸。', '演出与经纪毛利率低、季度波动大；票务和场馆不在腾讯音乐手里。'),
+流量也开始不够用：2026 年一季度销售费用 +36%，并向字节等渠道买量（M4 反方）。'),
+('B1', '互补方', '演出与票务', '场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '向好', '营销及消费类收入 2025 年 +39%（演出、周边为主）', '交易或作用：演唱会、周边、艺人合作。
+
+腾讯音乐用演唱会优先购票、周边把粉丝绑进超级会员，并投资艺人经纪向上游延伸。
+
+演出与经纪毛利率低、季度波动大，票务和场馆也不在腾讯音乐手里。'),
 ('B1', '监管', '版权与合规', '市场监管总局、国家版权局、网信部门', '承压', NULL, '交易或作用：版权竞争规则、并购审查、直播与未成年人监管。
 
-2021 年被责令解除独家版权（伪壁垒 M7）；2026 年收购喜马拉雅获附条件批准（限制期五年，涉及免费内容比例与非独家授权）；直播打赏与未成年人保护持续收紧（社交娱乐 2025 年 61.8 亿元，2026 年二季度同比 −16%，伪壁垒 M9）；AI 内容的版权规则尚未落地。', '版权保护加强（打击 AI 翻唱侵权）对正版平台有利。')) AS v(business,position,stage,participant,trend,profit_share,analysis,counter)
+2021 年被责令解除独家版权（伪壁垒 M7）；2026 年收购喜马拉雅获附条件批准（限制期五年，涉及免费内容比例与非独家授权）；直播打赏与未成年人保护持续收紧（社交娱乐 2025 年 61.8 亿元，2026 年二季度同比 −16%，伪壁垒 M9）；AI 内容的版权规则尚未落地。
+
+版权保护加强（打击 AI 翻唱侵权）则对正版平台有利。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business;
 
-INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
 SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
 FROM (VALUES
 ('B1', '网易云音乐', '9899.HK', '直接竞争', '在线音乐（年轻用户、社区）', '月活：2.21 亿人
@@ -494,21 +508,21 @@ INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '付费用户（超级会员、大众会员、价格敏感用户）', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'),
 ('B1', '付费用户（超级会员、大众会员、价格敏感用户）', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'),
-('B1', '唱片公司与版权方：环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '上游分散：国内前五大唱片公司约 29%，平台付给版权方约 45%—55%'),
-('B1', '唱片公司与版权方：环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '版权授权：期限 1—3 年，最低保底＋收入分成'),
+('B1', '场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '2025 年收入 329.0 亿元（+15.8%），订阅 176.6 亿元'),
+('B1', '场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'),
 ('B1', '市场监管总局、国家版权局、网信部门', '监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准'),
 ('B1', '市场监管总局、国家版权局、网信部门', '社交娱乐收入持续收缩'),
 ('B1', '广告主', '2026 年二季度：喜马拉雅并表 4.07 亿元，社交娱乐 −16%'),
 ('B1', '抖音（音乐发现的起点）', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'),
-('B1', '演出产业链：场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '2025 年收入 329.0 亿元（+15.8%），订阅 176.6 亿元'),
-('B1', '演出产业链：场馆、票务平台、艺人经纪（SM 娱乐、Black Label、太合等）', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'),
+('B1', '环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '上游分散：国内前五大唱片公司约 29%，平台付给版权方约 45%—55%'),
+('B1', '环球、索尼、华纳；杰威尔、华研、太合、滚石、摩登天空；独立音乐人；音著协', '版权授权：期限 1—3 年，最低保底＋收入分成'),
 ('B1', '腾讯生态（微信、QQ、视频号、元宝），应用商店与手机、车机预装', '管理层：竞争冲击轻度用户，超级会员稳定'),
 ('B1', '腾讯生态（微信、QQ、视频号、元宝），应用商店与手机、车机预装', '销售费用率约 3%，2026 年一季度销售费用 +36%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：供给多但有效播放少'),
 ('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：日上传量约 40%，播放只占 1%—3%'),
@@ -521,7 +535,7 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '网易云音乐', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'),
 ('B1', '网易云音乐', '网易云音乐 2026 年上半年：收入 +3.4%、会员订阅 +5.3%、毛利率 37.2%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business
-JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_entity_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.name=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

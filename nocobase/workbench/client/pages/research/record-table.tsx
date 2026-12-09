@@ -15,6 +15,13 @@ type Dialog = { mode: 'view' | 'edit' | 'add'; row?: Row };
 type Choice = { field: string; value: string };
 type EnumOption = { label: string; value: string | number };
 
+/** 环节记录的方向，缺失时返回 undefined（按外部环节处理）。 */
+const stagePositionOf = (value: unknown) => (typeof (value as Row | undefined)?.position === 'string'
+  ? String((value as Row).position) : undefined);
+/** 环节 id 的字符串键，仅接受 string / number，其余视为未选。 */
+const stageKeyOf = (value: unknown) => (typeof value === 'string' || typeof value === 'number'
+  ? String(value) : '');
+
 function valueLabel(value: unknown, field?: Field, long = false, currentPageId = ''): React.ReactNode {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'boolean') return value ? '是' : '否';
@@ -44,6 +51,11 @@ function valueLabel(value: unknown, field?: Field, long = false, currentPageId =
       const tip = [code, label].filter(Boolean).join(' · ');
       const text = code && row.company_id === null ? tip : label;
       return href ? <Link className="research-ref-link" to={href} title={tip}>{text}</Link> : <span title={tip}>{text}</span>;
+    }
+    if (field?.relation?.target === 'vi_value_chain' && typeof row.name === 'string') {
+      const direction = typeof row.position === 'string' ? row.position : '';
+      const participant = typeof row.participant === 'string' ? row.participant : '';
+      return <span title={participant || row.name}>{[direction, row.name].filter(Boolean).join(' · ')}</span>;
     }
     const label = row[field?.relation?.label ?? 'name'] ?? row.title ?? row.code ?? row.id;
     return label == null ? JSON.stringify(row) : String(label);
@@ -83,11 +95,11 @@ function companyCode(scope?: Row): string | undefined {
 
 type InputFieldProps = {
   api: ApiClient; field: Field; owner: unknown; businessId?: unknown; recordId?: unknown;
-  parentPosition?: '上游' | '下游';
+  parentPosition?: '上游' | '下游'; currentCollection?: string;
   value?: unknown; onChange?: (value: unknown) => void; id?: string;
 };
 
-function RelationSelect({ api, field, owner, businessId, recordId, parentPosition, value, onChange, id }: InputFieldProps) {
+function RelationSelect({ api, field, owner, businessId, recordId, parentPosition, currentCollection, value, onChange, id }: InputFieldProps) {
   const relation = field.relation!;
   const target = catalog[relation.target];
   const [options, setOptions] = useState<EnumOption[]>([]);
@@ -108,7 +120,8 @@ function RelationSelect({ api, field, owner, businessId, recordId, parentPositio
           return;
         }
         conditions.push({ business_id: businessId });
-        if (recordId != null) conditions.push({ id: { $ne: recordId } });
+        // Only a chain node's own parent picker excludes itself; an entity may point at any node of its business.
+        if (currentCollection === 'vi_value_chain' && recordId != null) conditions.push({ id: { $ne: recordId } });
         if (parentPosition) conditions.push({ position: parentPosition });
       }
       const label = relation.label;
@@ -139,7 +152,13 @@ function RelationSelect({ api, field, owner, businessId, recordId, parentPositio
                 ? shortRefCode(row.code)
                 : '';
             const prefix = code ? `${code} · ` : '';
-            return { value: Number(row.id), label: `${prefix}${base}` };
+            // 方向与参与方概况只在产业链关系上拼接，其他表同名字段不参与
+            const isChain = relation.target === 'vi_value_chain';
+            const position = isChain && typeof row.position === 'string' ? row.position : '';
+            const participant = isChain && typeof row.participant === 'string' && row.participant.trim()
+              ? ` — ${row.participant.trim()}` : '';
+            // 产业链选项以环节名称为主标题，参与方概况非空时作为补充，避免与名称重复拼接
+            return { value: Number(row.id), label: `${prefix}${position ? `[${position}] ` : ''}${base}${participant}` };
           });
           setOptions((previous) => {
             const merge = new Map(previous.map((item) => [item.value, item]));
@@ -151,7 +170,7 @@ function RelationSelect({ api, field, owner, businessId, recordId, parentPositio
         .catch((error: unknown) => { if (active) setError(error); });
     }, search ? 200 : 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [api, businessId, owner, parentPosition, recordId, relation, search, target]);
+  }, [api, businessId, currentCollection, owner, parentPosition, recordId, relation, search, target]);
 
   const values = Array.isArray(value) ? value : value == null ? [] : [value];
   const missing = values.filter((item) => !options.some((option) => option.value === item));
@@ -280,6 +299,30 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
   const watchedPosition: unknown = Form.useWatch('position', form);
   const position = watchedPosition ?? (form.isFieldTouched('position') ? undefined : row.position);
   const isChain = block.collection === 'vi_value_chain';
+  const isEntity = block.collection === 'vi_entity';
+  // 所属环节的方向决定「关系」：挂在「本环节」时显示且必填，挂在外部环节时隐藏并置空
+  const watchedChain: unknown = Form.useWatch('value_chain', form);
+  const chainValue = watchedChain ?? (form.isFieldTouched('value_chain') ? undefined : row.value_chain_id);
+  // 弹窗首帧用传入的环节对象判定方向；用户切换环节时按 id 查一次并缓存
+  const [stagePositions, setStagePositions] = useState<Record<string, string | undefined>>(() => {
+    const seedKey = stageKeyOf(row.value_chain_id);
+    const seedPosition = stagePositionOf(row.value_chain);
+    return seedKey && seedPosition ? { [seedKey]: seedPosition } : {};
+  });
+  const chainKey = stageKeyOf(chainValue);
+  const chainPosition = chainKey ? stagePositions[chainKey] : undefined;
+  const selfLinked = isEntity && chainPosition === '本环节';
+  useEffect(() => {
+    if (!isEntity || !chainKey || chainKey in stagePositions) return;
+    let active = true;
+    void list(api, 'vi_value_chain', { filter: { id: chainValue }, pageSize: 1 })
+      .then(({ data }) => {
+        const next = stagePositionOf(data[0]);
+        if (active) setStagePositions((previous) => ({ ...previous, [chainKey]: next }));
+      })
+      .catch(() => { /* 查不到方向时按外部环节处理，关系保持隐藏 */ });
+    return () => { active = false; };
+  }, [api, chainKey, chainValue, isEntity, stagePositions]);
   useEffect(() => {
     if (dialog.mode !== 'add') return;
     const code = companyCode(block.scope);
@@ -335,6 +378,9 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
         const field = collection.fields[name];
         if (values[name] === undefined && form.isFieldTouched(name)) values[name] = field.relation?.type === 'belongsToMany' ? [] : null;
       }
+      // 本环节是交易链中心，没有衔接节点；外部环节的关键企业不写横向关系
+      if (isChain && (values.position ?? row.position) === '本环节') values.parent = null;
+      if (isEntity && chainPosition !== '本环节') values.relation = null;
       if (dialog.mode === 'add' && block.collection === 'vi_business') {
         const code = companyCode(block.scope);
         if (code) {
@@ -372,12 +418,21 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
       }))} />}
     </> : <Form form={form} initialValues={initialValues} layout="vertical" className="research-form"
       onValuesChange={isChain ? ({ position: next }) => {
-        if ((next === '上游' || next === '下游') && next !== position && form.getFieldValue('parent') != null) {
+        // 切到「本环节」时自动清空衔接节点；上游/下游换方向时同理
+        if ((next === '本环节' || next === '上游' || next === '下游') && next !== position
+          && form.getFieldValue('parent') != null) {
           form.setFields([{ name: 'parent', value: null, touched: true }]);
         }
+      } : isEntity ? (changed: Row) => {
+        // 换环节先清空关系，待环节方向确定后再按需显示
+        if ('value_chain' in changed) form.setFields([{ name: 'relation', value: null, touched: true }]);
+        // 全公司编辑态改业务时清空所属环节，避免跨业务外键报错
+        if ('business' in changed) form.setFields([{ name: 'value_chain', value: null, touched: true }]);
       } : undefined}>
       {names.map((name) => {
         const field = collection.fields[name];
+        if (isChain && name === 'parent' && position === '本环节') return null;
+        if (isEntity && name === 'relation' && !selfLinked) return null;
         const groups = block.filters?.find((filter) => filter.field === name)?.options;
         const parentPosition = field.relation?.target === 'vi_value_chain' && (position === '上游' || position === '下游')
           ? position : undefined;
@@ -387,9 +442,12 @@ export function RecordDialog({ block, dialog, detailNote, currentPageId, onClose
             title: field.description,
             icon: <CircleHelp size={14} aria-hidden="true" />,
           }} className={field.kind === 'textarea' ? 'research-long-field' : undefined}
-          rules={collection.required.includes(field.relation?.foreignKey ?? name) ? [{ required: true, message: '请填写' + field.title }] : undefined}>
+          rules={collection.required.includes(field.relation?.foreignKey ?? name)
+            || (isEntity && name === 'relation' && selfLinked)
+            ? [{ required: true, message: '请填写' + field.title }] : undefined}>
           <InputField key={parentPosition} api={api} field={groups ? { ...field, options: groups } : field}
-            owner={owner} businessId={businessId} recordId={row.id} parentPosition={parentPosition} />
+            owner={owner} businessId={businessId} recordId={row.id} parentPosition={parentPosition}
+            currentCollection={block.collection} />
         </Form.Item>;
       })}
     </Form>}

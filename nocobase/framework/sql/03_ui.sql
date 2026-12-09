@@ -367,12 +367,11 @@ DROP VIEW IF EXISTS vi_value_chain CASCADE;
 CREATE VIEW vi_value_chain AS
 SELECT b.id,
        b.position,
-       b.stage,
+       b.name,
        b.participant,
        b.trend,
-       b.profit_share,
+       b.key_scale,
        b.analysis,
-       b.counter,
        b.company_id,
        b.updated_at,
        b.business_id,
@@ -381,33 +380,31 @@ FROM vi_value_chain_base b;
 
 COMMENT ON VIEW vi_value_chain IS '纵向产业链（界面视图：输入列＋自动计算列）';
 
-COMMENT ON COLUMN vi_value_chain.position IS '方向：区分交易链、监管规则和互补生态';
+COMMENT ON COLUMN vi_value_chain.position IS '方向：区分本环节、交易链方向、监管规则和互补生态';
 
-COMMENT ON COLUMN vi_value_chain.stage IS '环节：用两至八字标记具体交易或影响环节';
+COMMENT ON COLUMN vi_value_chain.name IS '环节名称：用两至八字简明标记该交易环节或外生力量名称';
 
-COMMENT ON COLUMN vi_value_chain.participant IS '参与方：写明具体企业、机构或具有共同角色的参与方';
+COMMENT ON COLUMN vi_value_chain.participant IS '参与方概况：概括该环节主要参与主体类型，重点个体另记于关键企业';
 
 COMMENT ON COLUMN vi_value_chain.trend IS '变化方向：以公司为主语判断未来的影响方向';
 
-COMMENT ON COLUMN vi_value_chain.profit_share IS '关键量级 / 占比：写明关键数字、单位及口径，缺失时留空';
+COMMENT ON COLUMN vi_value_chain.key_scale IS '核心数据：写明对本公司的关键数字、单位及口径，缺失时留空';
 
-COMMENT ON COLUMN vi_value_chain.analysis IS '交易与议价分析：解释交易结构、议价成因和对财报的传导';
-
-COMMENT ON COLUMN vi_value_chain.counter IS '反面证据 / 反转条件：写明冲突证据或主判断容易失效的条件';
+COMMENT ON COLUMN vi_value_chain.analysis IS '交易与议价分析：分析交易结构与议价双面性，本环节写集中度与竞争烈度';
 
 COMMENT ON COLUMN vi_value_chain.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
 COMMENT ON COLUMN vi_value_chain.business_id IS '所属业务：关联同公司的业务，供产业地图分业务展示';
 
-COMMENT ON COLUMN vi_value_chain.parent_id IS '衔接节点：选择同业务更靠近公司的一环，留空直接连到公司';
+COMMENT ON COLUMN vi_value_chain.parent_id IS '衔接节点：选择同业务更靠近本环节的一环，留空直接连到本环节';
 
 CREATE OR REPLACE FUNCTION vi_value_chain_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_value_chain_base (position, stage, participant, trend, profit_share, analysis, counter, company_id, business_id, parent_id) VALUES (NEW.position, NEW.stage, NEW.participant, NEW.trend, NEW.profit_share, NEW.analysis, NEW.counter, NEW.company_id, NEW.business_id, NEW.parent_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_value_chain_base (position, name, participant, trend, key_scale, analysis, company_id, business_id, parent_id) VALUES (NEW.position, NEW.name, NEW.participant, NEW.trend, NEW.key_scale, NEW.analysis, NEW.company_id, NEW.business_id, NEW.parent_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_value_chain_base SET position = NEW.position, stage = NEW.stage, participant = NEW.participant, trend = NEW.trend, profit_share = NEW.profit_share, analysis = NEW.analysis, counter = NEW.counter, company_id = NEW.company_id, business_id = NEW.business_id, parent_id = NEW.parent_id WHERE id = OLD.id;
+    UPDATE vi_value_chain_base SET position = NEW.position, name = NEW.name, participant = NEW.participant, trend = NEW.trend, key_scale = NEW.key_scale, analysis = NEW.analysis, company_id = NEW.company_id, business_id = NEW.business_id, parent_id = NEW.parent_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
     DELETE FROM vi_value_chain_base WHERE id = OLD.id;
@@ -417,9 +414,9 @@ END $$;
 
 CREATE TRIGGER vi_value_chain_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_value_chain FOR EACH ROW EXECUTE FUNCTION vi_value_chain_dml();
 
-DROP VIEW IF EXISTS vi_competitor CASCADE;
+DROP VIEW IF EXISTS vi_entity CASCADE;
 
-CREATE VIEW vi_competitor AS
+CREATE VIEW vi_entity AS
 SELECT b.id,
        b.name,
        b.ticker,
@@ -434,52 +431,55 @@ SELECT b.id,
        b.company_id,
        b.source_id,
        b.updated_at,
-       b.business_id
-FROM vi_competitor_base b;
+       b.business_id,
+       b.value_chain_id
+FROM vi_entity_base b;
 
-COMMENT ON VIEW vi_competitor IS '竞争对手（界面视图：输入列＋自动计算列）';
+COMMENT ON VIEW vi_entity IS '关键企业（界面视图：输入列＋自动计算列）';
 
-COMMENT ON COLUMN vi_competitor.name IS '名称：使用读者可识别的企业、品牌或竞品名称';
+COMMENT ON COLUMN vi_entity.name IS '名称：使用读者可识别的企业、品牌或竞品名称';
 
-COMMENT ON COLUMN vi_competitor.ticker IS '证券代码：填写可定位上市对手的证券代码，未上市则留空';
+COMMENT ON COLUMN vi_entity.ticker IS '证券代码：填写可定位上市关键企业的证券代码，未上市则留空';
 
-COMMENT ON COLUMN vi_competitor.relation IS '关系：标杆对标涵盖境内外用于比较的企业，例如不同流域的水电公司';
+COMMENT ON COLUMN vi_entity.relation IS '关系：横向关系，本环节必填，外部环节留空';
 
-COMMENT ON COLUMN vi_competitor.segment IS '竞争领域：注明比较涉及的产品、地理市场或客户群';
+COMMENT ON COLUMN vi_entity.segment IS '业务 / 关联领域：注明比较涉及的产品、地理市场或客户群';
 
-COMMENT ON COLUMN vi_competitor.key_metrics IS '核心对标指标：每行填写一项指标名与数值，保留单位及统计口径';
+COMMENT ON COLUMN vi_entity.key_metrics IS '核心指标：每行填写一项指标名与数值，保留单位及统计口径';
 
-COMMENT ON COLUMN vi_competitor.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
+COMMENT ON COLUMN vi_entity.as_of IS '截至：记录比较数据对应的日期，避免混用不同期次';
 
-COMMENT ON COLUMN vi_competitor.strategy IS '打法：概括对手的商业打法、扩张方向或竞争动作';
+COMMENT ON COLUMN vi_entity.strategy IS '经营与战略动向：概括该企业的经营打法、扩张方向或战略动作';
 
-COMMENT ON COLUMN vi_competitor.vs_us IS '相对本公司的强项与弱项：对照本公司写明对手在哪些能力上更强或更弱';
+COMMENT ON COLUMN vi_entity.vs_us IS '相对强弱 / 依存关系：对照本公司写明强弱对比，或与本公司的依存与议价';
 
-COMMENT ON COLUMN vi_competitor.threat IS '威胁程度：判断对手对本业务利润或客户的威胁程度';
+COMMENT ON COLUMN vi_entity.threat IS '威胁程度：判断该企业对本业务利润、供给或客户的威胁程度';
 
-COMMENT ON COLUMN vi_competitor.trend IS '势头：标记对手竞争势头和对本业务压力的变化';
+COMMENT ON COLUMN vi_entity.trend IS '势头：标记该企业自身经营势头及对本业务压力的变化';
 
-COMMENT ON COLUMN vi_competitor.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
+COMMENT ON COLUMN vi_entity.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
 
-COMMENT ON COLUMN vi_competitor.business_id IS '所属业务：关联公司内被比较的业务，供对手按业务分组';
+COMMENT ON COLUMN vi_entity.business_id IS '所属业务：关联公司内被比较的业务，供关键企业按业务分组';
 
-COMMENT ON COLUMN vi_competitor.source_id IS '数据来源：关联可核对对手规模、价格或打法的资料';
+COMMENT ON COLUMN vi_entity.value_chain_id IS '所属环节：关键企业必挂的环节，本环节填关系外部环节留空';
 
-CREATE OR REPLACE FUNCTION vi_competitor_dml() RETURNS trigger LANGUAGE plpgsql AS $$
+COMMENT ON COLUMN vi_entity.source_id IS '数据来源：关联可核对规模、价格或经营动向的资料';
+
+CREATE OR REPLACE FUNCTION vi_entity_dml() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_competitor_base (name, ticker, relation, segment, key_metrics, as_of, strategy, vs_us, threat, trend, company_id, business_id, source_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.key_metrics, NEW.as_of, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.business_id, NEW.source_id) RETURNING id INTO NEW.id;
+    INSERT INTO vi_entity_base (name, ticker, relation, segment, key_metrics, as_of, strategy, vs_us, threat, trend, company_id, business_id, value_chain_id, source_id) VALUES (NEW.name, NEW.ticker, NEW.relation, NEW.segment, NEW.key_metrics, NEW.as_of, NEW.strategy, NEW.vs_us, NEW.threat, NEW.trend, NEW.company_id, NEW.business_id, NEW.value_chain_id, NEW.source_id) RETURNING id INTO NEW.id;
     RETURN NEW;
   ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_competitor_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, key_metrics = NEW.key_metrics, as_of = NEW.as_of, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, business_id = NEW.business_id, source_id = NEW.source_id WHERE id = OLD.id;
+    UPDATE vi_entity_base SET name = NEW.name, ticker = NEW.ticker, relation = NEW.relation, segment = NEW.segment, key_metrics = NEW.key_metrics, as_of = NEW.as_of, strategy = NEW.strategy, vs_us = NEW.vs_us, threat = NEW.threat, trend = NEW.trend, company_id = NEW.company_id, business_id = NEW.business_id, value_chain_id = NEW.value_chain_id, source_id = NEW.source_id WHERE id = OLD.id;
     RETURN NEW;
   ELSE
-    DELETE FROM vi_competitor_base WHERE id = OLD.id;
+    DELETE FROM vi_entity_base WHERE id = OLD.id;
     RETURN OLD;
   END IF;
 END $$;
 
-CREATE TRIGGER vi_competitor_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_competitor FOR EACH ROW EXECUTE FUNCTION vi_competitor_dml();
+CREATE TRIGGER vi_entity_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_entity FOR EACH ROW EXECUTE FUNCTION vi_entity_dml();
 
 DROP VIEW IF EXISTS vi_moat CASCADE;
 

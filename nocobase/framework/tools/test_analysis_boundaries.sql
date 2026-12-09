@@ -125,6 +125,8 @@ DECLARE
   next_company bigint;
   downstream bigint;
   rule bigint;
+  anonymous bigint;
+  self_stage bigint;
   test record;
 BEGIN
   SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
@@ -134,28 +136,42 @@ BEGIN
   INSERT INTO vi_business_base (company_id, code, name)
   VALUES (company, 'TEST-CHAIN', '产业链边界测试') RETURNING id INTO other_business;
 
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (company,business,'上游','测试 A') RETURNING id INTO a;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (company,business,'上游','测试 B') RETURNING id INTO b;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (company,business,'上游','测试 C') RETURNING id INTO c;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (company,other_business,'上游','跨业务测试') RETURNING id INTO next_business;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (foreign_company,foreign_business,'上游','跨公司测试') RETURNING id INTO next_company;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant)
-  VALUES (company,business,'下游','跨方向测试') RETURNING id INTO downstream;
-  INSERT INTO vi_value_chain (company_id,business_id,position,participant,parent_id)
-  VALUES (company,business,'监管','规则测试',a) RETURNING id INTO rule;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,business,'上游','测试环节 A','测试 A') RETURNING id INTO a;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,business,'上游','测试环节 B','测试 B') RETURNING id INTO b;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,business,'上游','测试环节 C','测试 C') RETURNING id INTO c;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,other_business,'上游','跨业务环节','跨业务测试') RETURNING id INTO next_business;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (foreign_company,foreign_business,'上游','跨公司环节','跨公司测试') RETURNING id INTO next_company;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,business,'下游','跨方向环节','跨方向测试') RETURNING id INTO downstream;
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant,parent_id)
+  VALUES (company,business,'监管','规则环节','规则测试',a) RETURNING id INTO rule;
 
-  UPDATE vi_value_chain SET parent_id=a, profit_share=' — ' WHERE id=b;
-  IF EXISTS (SELECT 1 FROM vi_value_chain WHERE id=b AND profit_share IS NOT NULL) THEN
-    RAISE EXCEPTION '关键量级空白占位符应归一为 NULL';
+  -- 参与方概况可留空，空白占位符同样归一为 NULL
+  INSERT INTO vi_value_chain (company_id,business_id,position,name,participant)
+  VALUES (company,business,'上游','无参与方环节',NULL) RETURNING id INTO anonymous;
+  UPDATE vi_value_chain SET participant=' — ' WHERE id=anonymous;
+  IF EXISTS (SELECT 1 FROM vi_value_chain WHERE id=anonymous AND participant IS NOT NULL) THEN
+    RAISE EXCEPTION '参与方概况应允许留空并把空白占位符归一为 NULL';
+  END IF;
+
+  -- 新建业务没有本环节节点：页面提供补充入口，数据库不自动插入
+  INSERT INTO vi_value_chain (company_id,business_id,position,name)
+  VALUES (company,other_business,'本环节','测试本环节') RETURNING id INTO self_stage;
+
+  UPDATE vi_value_chain SET parent_id=a, key_scale=' — ' WHERE id=b;
+  IF EXISTS (SELECT 1 FROM vi_value_chain WHERE id=b AND key_scale IS NOT NULL) THEN
+    RAISE EXCEPTION '核心数据空白占位符应归一为 NULL';
   END IF;
   UPDATE vi_value_chain SET parent_id=b WHERE id=c;
   FOR test IN
     SELECT * FROM (VALUES
+      ('拒绝缺环节名称', format('INSERT INTO vi_value_chain (company_id,business_id,position,name) VALUES (%s,%s,''上游'',NULL)',company,business), '23502'),
+      ('拒绝空白环节名称', format('INSERT INTO vi_value_chain (company_id,business_id,position,name) VALUES (%s,%s,''上游'',''　'')',company,business), '23502'),
       ('拒绝自指', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',a,a), '23514'),
       ('拒绝二节点成环', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',b,a), '23514'),
       ('拒绝三节点成环', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',c,a), '23514'),
@@ -164,12 +180,14 @@ BEGIN
       ('拒绝跨交易方向', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',downstream,a), '23514'),
       ('拒绝改父节点方向使子节点跨方向', format('UPDATE vi_value_chain SET position=''下游'' WHERE id=%s',a), '23514'),
       ('拒绝非法方向', format('UPDATE vi_value_chain SET position=''内部'' WHERE id=%s',downstream), '23514'),
-      ('拒绝非法变化方向', format('UPDATE vi_value_chain SET trend=''增强'' WHERE id=%s',a), '23514')
+      ('拒绝非法变化方向', format('UPDATE vi_value_chain SET trend=''增强'' WHERE id=%s',a), '23514'),
+      ('每块业务只能有一条本环节', format('INSERT INTO vi_value_chain (company_id,business_id,position,name) VALUES (%s,%s,''本环节'',''第二条本环节'')',company,business), '23505'),
+      ('本环节不能设置衔接节点', format('UPDATE vi_value_chain SET parent_id=%s WHERE id=%s',a,self_stage), '23514')
     ) AS cases(label, sql, state)
   LOOP
     BEGIN
       EXECUTE test.sql;
-    EXCEPTION WHEN foreign_key_violation OR check_violation THEN
+    EXCEPTION WHEN foreign_key_violation OR check_violation OR not_null_violation OR unique_violation THEN
       IF SQLSTATE <> test.state THEN RAISE; END IF;
       RAISE NOTICE '%（%）', test.label, SQLERRM;
       CONTINUE;
@@ -182,7 +200,100 @@ BEGIN
     OR NOT EXISTS (SELECT 1 FROM vi_value_chain WHERE id=c AND parent_id=b) THEN
     RAISE EXCEPTION '删除父节点应解除直接衔接，并保留后续分支';
   END IF;
-  RAISE NOTICE '监管可挂接交易节点；删除父节点后直接衔接置空，后续分支保留';
+  DELETE FROM vi_value_chain WHERE id = anonymous;
+  DELETE FROM vi_value_chain WHERE id = self_stage;
+  RAISE NOTICE '环节名称必填、参与方概况可空；监管可挂接交易节点；本环节唯一且无衔接节点；删除父节点后直接衔接置空，后续分支保留';
+END $$;
+
+DO $$
+DECLARE
+  company bigint;
+  business bigint;
+  other_business bigint;
+  foreign_company bigint;
+  foreign_business bigint;
+  self_node bigint;
+  node bigint;
+  other_node bigint;
+  foreign_node bigint;
+  horizontal bigint;
+  vertical bigint;
+  view_row bigint;
+  test record;
+BEGIN
+  IF to_regclass('public.vi_entity_base') IS NULL OR to_regclass('public.vi_entity') IS NULL THEN
+    RAISE EXCEPTION '关键企业表或界面视图缺失';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+    WHERE table_name='vi_lnk_entity_facts' AND column_name='entity_id') THEN
+    RAISE EXCEPTION '关联表列未改名为 entity_id';
+  END IF;
+
+  SELECT c.id, s.id INTO STRICT company, business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='002078.SZ' AND s.code='B1';
+  SELECT c.id, s.id INTO STRICT foreign_company, foreign_business FROM vi_company_base c
+  JOIN vi_business_base s ON s.company_id=c.id WHERE c.code='01810.HK' AND s.code='E1';
+  INSERT INTO vi_business_base (company_id, code, name)
+  VALUES (company, 'TEST-ENTITY', '关键企业边界测试') RETURNING id INTO other_business;
+
+  -- 每块业务都应有且仅有一条本环节节点，迁移后已全部补齐
+  SELECT id INTO STRICT self_node FROM vi_value_chain_base
+  WHERE company_id=company AND business_id=business AND position='本环节';
+
+  INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant)
+  VALUES (company,business,'上游','企业边界测试环节','企业边界测试环节') RETURNING id INTO node;
+  INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant)
+  VALUES (company,other_business,'上游','跨业务环节','跨业务环节') RETURNING id INTO other_node;
+  INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant)
+  VALUES (foreign_company,foreign_business,'上游','跨公司环节','跨公司环节') RETURNING id INTO foreign_node;
+
+  -- 挂在「本环节」的企业填关系，挂在外部环节的企业关系留空
+  INSERT INTO vi_entity_base (company_id,business_id,name,relation,value_chain_id)
+  VALUES (company,business,'本环节测试企业','直接竞争',self_node) RETURNING id INTO horizontal;
+  INSERT INTO vi_entity_base (company_id,business_id,name,value_chain_id)
+  VALUES (company,business,'纵向测试企业',node) RETURNING id INTO vertical;
+  INSERT INTO vi_entity (company_id,business_id,name,relation,value_chain_id)
+  VALUES (company,business,'视图写入企业','标杆对标',self_node) RETURNING id INTO view_row;
+  IF NOT EXISTS (SELECT 1 FROM vi_entity_base
+                 WHERE id=view_row AND relation='标杆对标' AND value_chain_id=self_node) THEN
+    RAISE EXCEPTION '界面视图写入应落到关键企业基本表';
+  END IF;
+
+  -- 同一竞合公司可按视角拆成本环节与外部环节两条记录
+  INSERT INTO vi_entity_base (company_id,business_id,name,relation,value_chain_id)
+  VALUES (company,business,'纵向测试企业','直接竞争',self_node);
+
+  FOR test IN
+    SELECT * FROM (VALUES
+      ('关键企业必须挂环节', format('INSERT INTO vi_entity_base (company_id,business_id,name,relation) VALUES (%s,%s,''无环节企业'',''直接竞争'')',company,business), '23502'),
+      ('本环节企业必须填关系', format('INSERT INTO vi_entity_base (company_id,business_id,name,value_chain_id) VALUES (%s,%s,''无关系企业'',%s)',company,business,self_node), '23514'),
+      ('外部环节企业不写横向关系', format('INSERT INTO vi_entity_base (company_id,business_id,name,relation,value_chain_id) VALUES (%s,%s,''关系冲突企业'',''直接竞争'',%s)',company,business,node), '23514'),
+      ('关系取值受控', format('INSERT INTO vi_entity_base (company_id,business_id,name,relation,value_chain_id) VALUES (%s,%s,''非法关系企业'',''合作方'',%s)',company,business,self_node), '23514'),
+      ('环节不可跨业务', format('INSERT INTO vi_entity_base (company_id,business_id,name,value_chain_id) VALUES (%s,%s,''跨业务企业'',%s)',company,business,other_node), '23503'),
+      ('环节不可跨公司', format('INSERT INTO vi_entity_base (company_id,business_id,name,value_chain_id) VALUES (%s,%s,''跨公司企业'',%s)',company,business,foreign_node), '23503'),
+      ('同视角同名去重', format('INSERT INTO vi_entity_base (company_id,business_id,name,relation,value_chain_id) VALUES (%s,%s,''本环节测试企业'',''替代品'',%s)',company,business,self_node), '23505'),
+      ('本环节企业不可改挂外部环节', format('UPDATE vi_entity_base SET value_chain_id=%s WHERE id=%s',node,horizontal), '23514'),
+      ('外部环节企业不可补写关系', format('UPDATE vi_entity_base SET relation=''直接竞争'' WHERE id=%s',vertical), '23514'),
+      ('环节不可清空', format('UPDATE vi_entity_base SET value_chain_id=NULL WHERE id=%s',vertical), '23502'),
+      ('仍挂有关键企业的环节不能删', format('DELETE FROM vi_value_chain_base WHERE id=%s',node), '23503'),
+      ('已挂企业的环节不可切到本环节', format('UPDATE vi_value_chain_base SET position=''本环节'' WHERE id=%s',node), '23514'),
+      ('已挂企业的本环节不可切到外部环节', format('UPDATE vi_value_chain_base SET position=''上游'' WHERE id=%s',self_node), '23514')
+    ) AS cases(label, sql, state)
+  LOOP
+    BEGIN
+      EXECUTE test.sql;
+    EXCEPTION WHEN foreign_key_violation OR check_violation OR unique_violation OR not_null_violation THEN
+      IF SQLSTATE <> test.state THEN RAISE; END IF;
+      RAISE NOTICE '%（%）', test.label, SQLERRM;
+      CONTINUE;
+    END;
+    RAISE EXCEPTION '关键企业写入校验失败：%',test.label;
+  END LOOP;
+
+  DELETE FROM vi_entity_base WHERE id IN (horizontal, vertical, view_row);
+  DELETE FROM vi_entity_base WHERE company_id=company AND name='纵向测试企业';
+  DELETE FROM vi_value_chain_base WHERE id IN (node, other_node, foreign_node);
+  RAISE NOTICE '关键企业必挂环节：本环节填关系、外部环节留空；环节跨业务、跨公司与删除均被拒绝';
 END $$;
 
 ROLLBACK;

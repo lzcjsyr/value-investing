@@ -27,7 +27,7 @@ UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE co
 
 DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
-DELETE FROM vi_competitor_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
+DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_biz_model_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_issue_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
@@ -442,39 +442,53 @@ IoT 与生活消费产品：各品类销量 × 平均价格。
 汽车工厂及生产设施的经营贡献包含在稳态盈利与期间现金流中，不再按账面固定资产加计；资本开支沿用原假设。', '分开跟踪工厂资本开支、存货和结算周期，观察新增资本的产出。')) AS v(business,code,element,title,content,trend)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business;
 
-INSERT INTO vi_value_chain_base (company_id,business_id,position,stage,participant,trend,profit_share,analysis,counter)
-SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),b.id,v.position,v.stage,v.participant,v.trend,v.profit_share,v.analysis,v.counter
+INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant,trend,key_scale,analysis)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),b.id,v.position,v.name,v.participant,v.trend,v.key_scale,v.analysis
 FROM (VALUES
-('E1', '上游', '存储芯片', '存储芯片：三星、SK 海力士、美光、长鑫、长江存储', '承压', '低端机存储占物料 60% 以上（2025 年三季度约 30%）', '交易或作用：DRAM 与 NAND。
+('E1', '上游', '存储芯片', '三星、SK 海力士、美光、长鑫、长江存储', '承压', '低端机存储占物料 60% 以上（2025 年三季度约 30%）', '交易或作用：DRAM 与 NAND。
 
-AI 服务器挤占存储产能，2025 年下半年起合约价暴涨；手机厂商没有替代来源，只能提价或缩量。小米低端占比高，是前五大厂商中受影响最大的。', '新产能 2027—2028 年释放后价格会回落；长鑫、长江存储扩产增加国内供给。'),
-('E1', '上游', '手机处理器', 'SoC：高通、联发科；自研玄戒', '稳定', '旗舰机 SoC 约占物料 15%—25%（行业估计）', '交易或作用：手机处理器、基带。
+AI 服务器挤占存储产能，2025 年下半年起合约价暴涨；手机厂商没有替代来源，只能提价或缩量。小米低端占比高，是前五大厂商中受影响最大的。
 
-双寡头定价；玄戒 O1 已出货超百万台、第二代即将推出，长期可降低依赖，但研发投入大、良率与工艺受制于先进制程。', '自研芯片成功会把一部分供应商利润收回。'),
-('S4', '上游', '动力电池', '动力电池与汽车零部件：宁德时代、比亚迪弗迪等', '向好', '电池约占整车成本三成（行业估计）', '交易或作用：电池、电驱、智驾芯片。
+新产能 2027—2028 年释放后价格会回落；长鑫、长江存储扩产也会增加国内供给。'),
+('E1', '上游', '手机处理器', '高通、联发科；自研玄戒', '稳定', '旗舰机 SoC 约占物料 15%—25%（行业估计）', '交易或作用：手机处理器、基带。
 
-SU7/YU7 电池宁德时代占比曾达八成左右，供应集中；正在引入第二供应商。', '电池价格过去两年下降，供应商议价力被行业价格战削弱。'),
+双寡头定价；玄戒 O1 已出货超百万台、第二代即将推出，长期可降低依赖，但研发投入大、良率与工艺受制于先进制程。
+
+自研芯片若成功，还能把一部分供应商利润收回，削弱双寡头的议价力。'),
+('S4', '上游', '动力电池', '宁德时代、比亚迪弗迪等', '向好', '电池约占整车成本三成（行业估计）', '交易或作用：电池、电驱、智驾芯片。
+
+SU7/YU7 电池宁德时代占比曾达八成左右，供应集中；正在引入第二供应商。
+
+电池价格过去两年持续下降，供应商的议价力被行业价格战削弱。'),
 ('E1', '下游', '渠道与交付', '自有新零售（小米之家、小米商城）、电商平台、境外运营商与分销', '稳定', '销售费用率约 7%', '交易或作用：把产品卖到消费者手里。
 
-自有渠道降低对平台的依赖，也承担了门店成本；境外仍依赖运营商与分销商。', '门店扩张过快会拖累费用率（2025 年四季度生态费用率 17.4%）。'),
-('E1', '下游', '终端消费者', '手机和 IoT 消费者及家庭用户', '承压', NULL, '交易或作用：手机、IoT 与互联网服务。
+自有渠道降低对平台的依赖，也承担了门店成本；境外仍依赖运营商与分销商。
 
-手机换机周期长、转换成本低，价格敏感；家居设备接进米家后转换成本高；国补退坡后需求回落（IoT 二季度 −19%）。', '高端用户更看重体验，价格敏感度低。'),
+门店扩张过快会拖累费用率（2025 年四季度生态费用率 17.4%）。'),
+('E1', '下游', '终端消费者', '手机和 IoT 消费者及家庭用户', '承压', NULL, '交易或作用：购买手机、IoT 设备及相关互联网服务。
+
+手机用户的换机周期较长，对价格敏感。家居设备接入米家后，切换涉及设备兼容与重新配置。国补退坡后 IoT 需求回落。
+
+高端用户更看重体验，价格敏感度低，是相对稳定的一层需求。'),
 ('E1', '互补方', '应用与广告', '谷歌（境外安卓与谷歌服务）、应用开发者、广告主', '稳定', '境外互联网收入 126 亿元（2025 年）', '交易或作用：系统服务、内容与广告预算。
 
-境外变现依赖谷歌框架下的预装与分成；国内依靠自有应用商店、浏览器与广告。', '谷歌政策或监管变化会影响境外收入。'),
-('E1', '监管', '补贴与合规', '消费品国补、以旧换新与境外监管', '稳定', NULL, '交易或作用：需求补贴与境外经营约束。
+境外变现依赖谷歌框架下的预装与分成；国内依靠自有应用商店、浏览器与广告。
 
-国补拉动手机与 IoT 需求，退坡后回落；印度税务与外汇调查限制当地资金使用。', '补贴范围可能随政策调整。'),
-('S4', '下游', '购车用户', '智能电动车消费者', '稳定', NULL, '交易或作用：采购轿车、SUV 等新能源车及相关服务。
+谷歌政策或监管变化会影响境外收入。'),
+('E1', '监管', '补贴与合规', '消费品国补、以旧换新与境外监管', '稳定', NULL, '交易或作用：补贴资格及境外经营约束。
 
-按价格带与使用场景比较替代选择，跟踪订单与交付转化。', '性能、品牌及智能体验会改变同价位车型的可替代性。'),
-('S4', '下游', '渠道与交付', '汽车门店、线上入口与交付网络', '稳定', NULL, '交易或作用：咨询、试驾、下单及交付。
+国内补贴与以旧换新影响手机及 IoT 需求，境外需跟踪印度税务与外汇案件。'),
+('S4', '下游', '购车用户', '智能电动车消费者', '稳定', NULL, '交易或作用：汽车消费用户。
 
-自有门店和线上入口承担获客，区域交付能力影响订单转化。', '扩店效果取决于区域密度和实际交付规模。'),
+覆盖轿车、SUV 等新能源车用户。需求可按家庭场景、性能与智能体验、价格带观察。
+关注订单结构、交付转化和用户来源。'),
+('S4', '下游', '渠道与交付', '汽车门店、线上入口与交付网络', '稳定', NULL, '交易或作用：销售、交付与服务网络。
+
+通过汽车门店与线上入口获客，专门的交付和服务网络支撑履约。集团品牌可带来初始认知。
+看门店与交付能力是否匹配订单规模。'),
 ('S4', '监管', '购置税与智驾', '新能源车购置税、数据与智驾法规', '承压', NULL, '交易或作用：购车成本及合规要求。
 
-购置税政策影响终端成交价和需求，数据与智驾法规约束功能交付。', '政策影响随车型、地区与交付时点变化。')) AS v(business,position,stage,participant,trend,profit_share,analysis,counter)
+跟踪购置税政策对终端成交价和需求的影响，以及数据与智驾法规对功能交付的约束。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business;
 
 UPDATE vi_value_chain_base child SET parent_id=parent.id
@@ -485,7 +499,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;
 
-INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
 SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
 FROM (VALUES
 ('E1', '华为', NULL, '直接竞争', '中国高端手机、鸿蒙生态、鸿蒙智行（汽车）', '中国大陆手机出货（2026Q2）：15.2 百万台
@@ -579,18 +593,18 @@ JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code =
 
 INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
-('E1', 'SoC：高通、联发科；自研玄戒', '管理层：未来三年 AI 投入超 600 亿元，2026 年 160 亿元'),
-('E1', '存储芯片：三星、SK 海力士、美光、长鑫、长江存储', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'),
-('E1', '存储芯片：三星、SK 海力士、美光、长鑫、长江存储', '2026-06-30 对外投资 720.7 亿元：权益法 66.1、普通股 185.8、优先股 382.4、其他 86.3'),
-('E1', '存储芯片：三星、SK 海力士、美光、长鑫、长江存储', '存储成本：4 百美元以下机型存储占物料成本 60% 以上（2025 年三季度约 30%）'),
-('E1', '存储芯片：三星、SK 海力士、美光、长鑫、长江存储', '管理层：未来三年 AI 投入超 600 亿元，2026 年 160 亿元'),
+('E1', '三星、SK 海力士、美光、长鑫、长江存储', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'),
+('E1', '三星、SK 海力士、美光、长鑫、长江存储', '2026-06-30 对外投资 720.7 亿元：权益法 66.1、普通股 185.8、优先股 382.4、其他 86.3'),
+('E1', '三星、SK 海力士、美光、长鑫、长江存储', '存储成本：4 百美元以下机型存储占物料成本 60% 以上（2025 年三季度约 30%）'),
+('E1', '三星、SK 海力士、美光、长鑫、长江存储', '管理层：未来三年 AI 投入超 600 亿元，2026 年 160 亿元'),
 ('E1', '手机和 IoT 消费者及家庭用户', '2026 年二季度 IoT 与生活消费产品收入 312.8 亿元（−19.2%），国补退坡'),
 ('E1', '消费品国补、以旧换新与境外监管', '2026 年二季度 IoT 与生活消费产品收入 312.8 亿元（−19.2%），国补退坡'),
 ('E1', '消费品国补、以旧换新与境外监管', '印度：491.7 亿卢比（约 35.4 亿元）资金被冻结，案件在听证阶段'),
 ('E1', '自有新零售（小米之家、小米商城）、电商平台、境外运营商与分销', '“手机×AIoT”分部营业费用率：2025 年四季度 17.4%、2026 年一季度 14.9%、二季度 14.2%'),
 ('E1', '自有新零售（小米之家、小米商城）、电商平台、境外运营商与分销', '小米之家：中国大陆约 1.6—1.8 万家，境外新零售门店超 640 家'),
 ('E1', '谷歌（境外安卓与谷歌服务）、应用开发者、广告主', '2025 年广告收入 285 亿元（+15.2%），境外互联网收入 126 亿元（占 33.8%）'),
-('S4', '动力电池与汽车零部件：宁德时代、比亚迪弗迪等', '专家预计 2026 年交付 46—48.5 万辆，55 万目标难以完成'),
+('E1', '高通、联发科；自研玄戒', '管理层：未来三年 AI 投入超 600 亿元，2026 年 160 亿元'),
+('S4', '宁德时代、比亚迪弗迪等', '专家预计 2026 年交付 46—48.5 万辆，55 万目标难以完成'),
 ('S4', '智能电动车消费者', '2025 年交付 411,082 辆、汽车收入 1,033 亿元、ASP 25.12 万元；2026 年目标 55 万辆'),
 ('S4', '智能电动车消费者', '2026 年二季度汽车及 AI 分部：收入 249.0 亿元、交付 104,199 辆、ASP 22.93 万元、毛利率 19.2%、经营亏损 26 亿元'),
 ('S4', '汽车门店、线上入口与交付网络', '小米之家：中国大陆约 1.6—1.8 万家，境外新零售门店超 640 家')) AS v(business,key,title)
@@ -598,7 +612,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('E1', 'OPPO / vivo', '2026 年二季度中国大陆：华为 23%、苹果 19%、小米 12%（820 万台，−21%）'),
 ('E1', 'OPPO / vivo', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'),
@@ -622,7 +636,7 @@ SELECT x.id,f.id FROM (VALUES
 ('S5', '阶跃星辰', '大模型公司按收入的几十到上百倍估值，市值里有大量刚融到的现金'),
 ('S5', '阶跃星辰', '阶跃星辰 2026 年 5 月 Pre-IPO 轮后估值约 120 亿美元')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business
-JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_entity_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.name=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

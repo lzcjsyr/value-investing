@@ -28,7 +28,7 @@ UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE co
 
 DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
-DELETE FROM vi_competitor_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
+DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_biz_model_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_issue_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
@@ -380,43 +380,55 @@ FROM (VALUES
 ('B1', 'B5', '资本循环', '产能投资与自由现金转化', '经营资产包括山东、广西的浆纸产线和老挝林浆基地。折旧使经营现金流高于利润，但 2019—2025 年累计经营现金流约 401 亿元，资本开支约 406 亿元。扩张期分别核算开支、融资和分红。', '跟踪基地建设与爬坡、存货、净负债及维护和扩张开支。')) AS v(business,code,element,title,content,trend)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business;
 
-INSERT INTO vi_value_chain_base (company_id,business_id,position,stage,participant,trend,profit_share,analysis,counter)
-SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.position,v.stage,v.participant,v.trend,v.profit_share,v.analysis,v.counter
+INSERT INTO vi_value_chain_base (company_id,business_id,position,name,participant,trend,key_scale,analysis)
+SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.position,v.name,v.participant,v.trend,v.key_scale,v.analysis
 FROM (VALUES
-('B1', '上游', '商品木浆', '木浆：进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '稳定', '木浆原料占成本 50%—60%；纸浆期货 4,668 元/吨（2026-10-21）', '交易或作用：纸的主要原料。
+('B1', '上游', '商品木浆', '进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '稳定', '木浆原料占成本 50%—60%；纸浆期货 4,668 元/吨（2026-10-21）', '交易或作用：纸的主要原料。
 
 浆价由全球供需决定（巴西、印尼的大浆厂定价），国内纸厂是价格接受者；外购浆比例越高，利润越受浆价左右。太阳纸业自制浆六成以上，是受浆价影响较小的一家（M1）。
 
-全球最大商品浆商，2025 年 8 月宣布减产约 3.5% 挺价；具备向溶解浆、绒毛浆切换的柔性产能。', '浆价下行时，外购浆的同行成本下降更快，自制浆的相对优势收窄（M1 反方）。
+全球最大商品浆商，2025 年 8 月宣布减产约 3.5% 挺价；具备向溶解浆、绒毛浆切换的柔性产能。
 
-它是浆价的定价者：浆价越低，外购浆同业的成本越低，太阳纸业的相对优势越小。'),
-('B1', '上游', '林地木片', '木片与林地：国内木片市场、老挝自有林地', '向好', '自有木片比市价低 30—50 美元/吨，只满足老挝溶解浆线约 30% 的木片需求', '交易或作用：自制浆的原料。
+浆价下行时，外购浆的同行成本下降更快，自制浆的相对优势收窄（M1 反方）；它是浆价的定价者，浆价越低，外购浆同业的成本越低，太阳纸业的相对优势越小。'),
+('B1', '上游', '林地木片', '国内木片市场、老挝自有林地', '向好', '自有木片比市价低 30—50 美元/吨，只满足老挝溶解浆线约 30% 的木片需求', '交易或作用：自制浆的原料。
 
-老挝林地每年新增约 1 万公顷、2025—2030 年进入大规模轮伐期，自有木片比例会上升，降低自制浆成本（M3）。', '林地扩张要时间，自有木片目前占比低；老挝的政策与汇率风险。'),
+老挝林地每年新增约 1 万公顷、2025—2030 年进入大规模轮伐期，自有木片比例会上升，降低自制浆成本（M3）。
+
+但林地扩张要时间，自有木片目前占比仍低，老挝还有政策与汇率风险。'),
 ('B1', '上游', '再生纤维', '废纸与再生纤维（国废）', '稳定', NULL, '交易或作用：废纸系箱板纸的原料（同业为主）。
 
-玖龙、山鹰、理文以废纸系为主；废纸越贵，太阳纸业的木浆系高端箱板越有优势（管理层）。', '废纸价格下跌时，废纸系同业的成本下降，木浆系的优势减弱（M4 反方）。'),
-('B1', '上游', '能源化工', '能源与化工：煤、电、烧碱', '稳定', '能源成本比同业约低 300 元/吨', '交易或作用：蒸煮、造纸的能源与化学品。
+玖龙、山鹰、理文以废纸系为主；废纸越贵，太阳纸业的木浆系高端箱板越有优势（管理层）。
 
-煤、电与化工品价格由市场决定；公司靠热电联产与碱回收减少外购能源（M2），碳市场纳入造纸后，高煤耗的同业成本上升更多。', '煤价上涨仍会推高山东基地的能源成本。'),
+反过来说，废纸价格下跌时废纸系同业的成本下降，木浆系的优势就会减弱（M4 反方）。'),
+('B1', '上游', '能源化工', '煤、电、烧碱', '稳定', '能源成本比同业约低 300 元/吨', '交易或作用：蒸煮、造纸的能源与化学品。
+
+煤、电与化工品价格由市场决定；公司靠热电联产与碱回收减少外购能源（M2），碳市场纳入造纸后，高煤耗的同业成本上升更多。
+
+煤价上涨仍会推高山东基地的能源成本。'),
 ('B1', '下游', '包装纸', '纸箱厂（下游消费品、电商、家电、出口）', '稳定', '包装纸约占收入 35%', '交易或作用：包装纸。
 
-纸箱厂分散、单个议价力弱，但随行就市；需求跟消费与出口，2026 年箱板纸淡季提价有出口拉动的成分。', '高端牛卡客户（品牌饮料、家电）认证后较稳定。'),
-('B1', '下游', '文化纸', '出版社、印刷厂、办公用纸（文化纸）', '承压', '文化纸约占收入 26%，2026 年上半年毛利率约 9%—11%', '需求随出生人口与电子化长期下降，2026 年价格创新低；管理层：没有自产浆，文化纸很难盈利。双胶纸、铜版纸集中度高（铜版纸 CR4 约 89%），龙头有协同提价的意愿。', '文化纸 2027 年起暂无明确新增产能，扩产周期步入尾声（卖方）。'),
-('B1', '下游', '浆品客户', '粘胶短纤厂（溶解浆），集团白卡纸业务（化学浆、化机浆，关联方）', '稳定', '浆约占收入 14%；第一大客户（关联方）占收入 11%', '溶解浆价格跟粘胶周期；化学浆、化机浆主要卖给集团白卡纸业务，定价公允性要盯（J-PAYOUT）。', '全球浆企可把产能切换到溶解浆（巴西 Bracell 2026 年转产 60 万吨），压低溶解浆价格。'),
+纸箱厂分散、单个议价力弱，但随行就市；需求跟消费与出口，2026 年箱板纸淡季提价有出口拉动的成分。
+
+高端牛卡客户（品牌饮料、家电）认证后较稳定，订单黏性更高。'),
+('B1', '下游', '文化纸', '出版社、印刷厂、办公用纸（文化纸）', '承压', '文化纸约占收入 26%，2026 年上半年毛利率约 9%—11%', '需求随出生人口与电子化长期下降，2026 年价格创新低；管理层：没有自产浆，文化纸很难盈利。双胶纸、铜版纸集中度高（铜版纸 CR4 约 89%），龙头有协同提价的意愿。
+
+卖方认为文化纸 2027 年起暂无明确新增产能，扩产周期步入尾声。'),
+('B1', '下游', '浆品客户', '粘胶短纤厂（溶解浆），集团白卡纸业务（化学浆、化机浆，关联方）', '稳定', '浆约占收入 14%；第一大客户（关联方）占收入 11%', '溶解浆价格跟粘胶周期；化学浆、化机浆主要卖给集团白卡纸业务，定价公允性要盯（J-PAYOUT）。
+
+全球浆企可把产能切换到溶解浆（巴西 Bracell 2026 年转产 60 万吨），压低溶解浆价格。'),
 ('B1', '监管', '碳排与税制', '生态环境部门（碳市场、排污）、发改与工信（能耗审批）、税务（税收优惠）', '稳定', NULL, '交易或作用：新增产能审批、碳成本、税率。
 
-碳市场纳入造纸后，热电联产、非化石能源占比高的企业受益；北海、南宁 9% 优惠陆续到期，老挝免税至 2032 年之后按 10%（J-TAX）。', '政策执行节奏与碳价不确定。')) AS v(business,position,stage,participant,trend,profit_share,analysis,counter)
+碳市场纳入造纸后，热电联产、非化石能源占比高的企业受益；北海、南宁 9% 优惠陆续到期，老挝免税至 2032 年之后按 10%（J-TAX）。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business;
 
 UPDATE vi_value_chain_base child SET parent_id=parent.id
 FROM (VALUES
-('B1', '木片与林地：国内木片市场、老挝自有林地', '木浆：进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆')) AS v(business,participant,parent)
+('B1', '国内木片市场、老挝自有林地', '进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆')) AS v(business,participant,parent)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;
 
-INSERT INTO vi_competitor_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
 SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
 FROM (VALUES
 ('B1', '玖龙纸业', '02689.HK', '直接竞争', '箱板瓦楞纸（第一）、双胶纸', '箱板纸市场份额：27.5%
@@ -488,22 +500,22 @@ INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '出版社、印刷厂、办公用纸（文化纸）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
 ('B1', '出版社、印刷厂、办公用纸（文化纸）', '文化纸靠自制浆才赚钱，约 100 万吨已转产包装纸'),
+('B1', '国内木片市场、老挝自有林地', '老挝林地：年底约 7 万公顷，自有木片比市价低 30—50 美元/吨'),
 ('B1', '废纸与再生纤维（国废）', '新产能吨利：高端箱板毛利 17%—18%，瓦楞约 10%'),
-('B1', '木浆：进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
-('B1', '木浆：进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '浆价：外盘针叶浆约 670、阔叶浆约 590 美元/吨（2026 年 9 月初）'),
-('B1', '木浆：进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '第一大客户为关联方，占收入 11%'),
-('B1', '木片与林地：国内木片市场、老挝自有林地', '老挝林地：年底约 7 万公顷，自有木片比市价低 30—50 美元/吨'),
+('B1', '煤、电、烧碱', '行业：碳市场纳入与新产能审批趋严'),
 ('B1', '生态环境部门（碳市场、排污）、发改与工信（能耗审批）、税务（税收优惠）', '税收优惠到期时间表'),
 ('B1', '生态环境部门（碳市场、排污）、发改与工信（能耗审批）、税务（税收优惠）', '行业：碳市场纳入与新产能审批趋严'),
 ('B1', '粘胶短纤厂（溶解浆），集团白卡纸业务（化学浆、化机浆，关联方）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
 ('B1', '粘胶短纤厂（溶解浆），集团白卡纸业务（化学浆、化机浆，关联方）', '第一大客户为关联方，占收入 11%'),
 ('B1', '纸箱厂（下游消费品、电商、家电、出口）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
-('B1', '能源与化工：煤、电、烧碱', '行业：碳市场纳入与新产能审批趋严')) AS v(business,key,title)
+('B1', '进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
+('B1', '进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '浆价：外盘针叶浆约 670、阔叶浆约 590 美元/吨（2026 年 9 月初）'),
+('B1', '进口针叶浆、阔叶浆（Suzano 等全球浆厂）与国内商品浆', '第一大客户为关联方，占收入 11%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_competitor_facts (competitor_id,fact_id)
+INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'APP（金光集团，含博汇纸业）', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏'),
 ('B1', 'APP（金光集团，含博汇纸业）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
@@ -519,7 +531,7 @@ SELECT x.id,f.id FROM (VALUES
 ('B1', '理文造纸', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
 ('B1', '骏泰科技（岳阳林纸子公司）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
-JOIN vi_competitor_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.name=v.key AND x.business_id=b.id
+JOIN vi_entity_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.name=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
 INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdict, strength, trend, mechanism, financial_link, evidence, counter, replication, threats, check_metric, check_op, check_threshold, check_years) VALUES

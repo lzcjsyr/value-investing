@@ -56,12 +56,14 @@ describe('DataStructureView', () => {
       '产品价值', '获客交付', '盈利公式', '成本结构', '资本循环',
     ]);
     const chain = parsed?.tables.find(({ name }) => name === 'vi_value_chain_base');
-    expect(chain?.fields.find(({ key }) => key === 'position')?.options).toEqual(['上游', '下游', '监管', '互补方']);
+    expect(chain?.fields.find(({ key }) => key === 'position')?.options).toEqual(['上游', '本环节', '下游', '监管', '互补方']);
     expect(chain?.fields.find(({ key }) => key === 'trend')?.options).toEqual(['向好', '稳定', '承压']);
     expect(chain?.fields.find(({ key }) => key === 'parent_id')?.relationTitle).toBe('纵向产业链');
     expect(chain?.relations.map(({ label }) => label)).toEqual(['依据事实']);
-    const competitor = parsed?.tables.find(({ name }) => name === 'vi_competitor_base');
-    expect(competitor?.fields.find(({ key }) => key === 'key_metrics')?.label).toBe('核心对标指标');
+    const entity = parsed?.tables.find(({ name }) => name === 'vi_entity_base');
+    expect(entity?.fields.find(({ key }) => key === 'key_metrics')?.label).toBe('核心指标');
+    expect(entity?.fields.find(({ key }) => key === 'relation')?.label).toBe('关系');
+    expect(entity?.fields.find(({ key }) => key === 'value_chain_id')?.relationTitle).toBe('纵向产业链');
 
     expect(parsed?.mappingSections.length).toBe(2);
     expect(parsed?.flowSteps.length).toBe(4);

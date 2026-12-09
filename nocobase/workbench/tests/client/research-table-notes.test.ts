@@ -79,33 +79,36 @@ describe('Tencent Music table notes', () => {
     }
     expect(catalog.vi_source.title).toBe('数据来源');
     expect(catalog.vi_fact.fields.source.title).toBe('数据来源');
-    expect(catalog.vi_competitor.fields.source.title).toBe('数据来源');
+    expect(catalog.vi_entity.fields.source.title).toBe('数据来源');
     expect(catalog.vi_observation.fields.doc.title).toBe('数据来源');
     expect(catalog.vi_metric_value.fields.doc_title.title).toBe('数据来源');
   });
 
   it('keeps both industry editors aligned across all five companies', () => {
-    expect(catalog.vi_value_chain.required).toEqual(['position', 'participant']);
+    expect(catalog.vi_value_chain.required).toEqual(['position', 'name']);
     expect(catalog.vi_value_chain.fields.parent.relation).toMatchObject({
-      target: 'vi_value_chain', foreignKey: 'parent_id', label: 'participant',
+      target: 'vi_value_chain', foreignKey: 'parent_id', label: 'name',
     });
-    expect(catalog.vi_competitor.required).toEqual(['name', 'relation']);
-    expect(catalog.vi_competitor.fields.key_metrics.kind).toBe('textarea');
+    expect(catalog.vi_entity.required).toEqual(['name', 'value_chain_id']);
+    expect(catalog.vi_entity.fields.key_metrics.kind).toBe('textarea');
+    expect(catalog.vi_entity.fields.value_chain.relation).toMatchObject({
+      target: 'vi_value_chain', foreignKey: 'value_chain_id', label: 'name',
+    });
     for (const company of companies) {
       const page = pages(company).find(({ title }) => title === '产业与竞争')!;
       const tab = layout.pages[page.id].tabs.find(({ title }) => title === '明细（编辑）')!;
       const tables = tab.rows.flat().flatMap(({ blocks }) => blocks).filter((block) => block.type === 'table');
       expect(tables).toHaveLength(2);
       const [chain, peers] = tables;
-      const chainColumns = ['position', 'stage', 'participant', 'parent', 'trend', 'profit_share'];
-      const chainFields = [...chainColumns, 'analysis', 'counter', 'facts'];
+      const chainColumns = ['position', 'name', 'participant', 'parent', 'trend', 'key_scale'];
+      const chainFields = [...chainColumns, 'analysis', 'facts'];
       expect(chain.columns.map(({ field }) => field)).toEqual(chainColumns);
       expect(chain.actions.add).toEqual(chainFields);
       expect(chain.actions.edit).toEqual([...chainFields, 'business']);
       expect(chain.actions.view).toEqual([...chainFields, 'business', 'company', 'updated_at']);
-      expect(peers.columns.map(({ field }) => field)).toEqual(['name', 'relation', 'segment', 'threat', 'trend', 'as_of']);
+      expect(peers.columns.map(({ field }) => field)).toEqual(['name', 'value_chain', 'relation', 'segment', 'threat', 'trend', 'as_of']);
       for (const mode of ['add', 'edit', 'view'] as const) {
-        expect(peers.actions[mode]).toEqual(expect.arrayContaining(['ticker', 'key_metrics', 'strategy', 'vs_us', 'source', 'facts']));
+        expect(peers.actions[mode]).toEqual(expect.arrayContaining(['ticker', 'value_chain', 'relation', 'key_metrics', 'strategy', 'vs_us', 'source', 'facts']));
         for (const table of tables) {
           expect(table.actions[mode]?.every((field) => field in catalog[table.collection].fields)).toBe(true);
         }
@@ -147,7 +150,7 @@ describe('Tencent Music table notes', () => {
       expect(chain.tabs.map(({ title }) => title)).toEqual(['概览', '明细（编辑）']);
       expect(chain.tabs[0].rows[0][0].blocks[0].type).toBe('chainOverview');
       expect(chain.tabs[1].rows.flat().flatMap(({ blocks }) => blocks).map((block) => block.type === 'table' && block.fold))
-        .toEqual(['产业链', '竞争对手']);
+        .toEqual(['产业链', '关键企业']);
     }
     const location = { group: '分析与假设', page: '商业模式', tab: '明细（编辑）' };
     expect(find('商业模式', '明细（编辑）').outgoing).toContainEqual({
@@ -255,7 +258,7 @@ describe('Tencent Music table notes', () => {
   });
 
   it('keeps analyst references on the analysis side of the fact boundary', () => {
-    const analysis = new Set(['vi_biz_model', 'vi_value_chain', 'vi_competitor', 'vi_moat', 'vi_risk', 'vi_fit_score', 'vi_judgment']);
+    const analysis = new Set(['vi_biz_model', 'vi_value_chain', 'vi_entity', 'vi_moat', 'vi_risk', 'vi_fit_score', 'vi_judgment']);
     for (const collection of ['vi_source', 'vi_business', 'vi_event', 'vi_fact', 'vi_metric', 'vi_observation', 'vi_fin_stmt', 'vi_fin_history', 'vi_metric_value']) {
       for (const field of Object.values(catalog[collection].fields)) {
         expect(analysis.has(field.relation?.target ?? '')).toBe(false);

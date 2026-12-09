@@ -1037,7 +1037,7 @@
 }
 .research-business-choice .ant-select { min-width: min(14rem, 100%); }
 .research-business-choice .ant-segmented-group { flex-wrap: wrap; }
-.research-competitor-scope { margin: 0.55rem 0 0.3rem; }
+.research-entity-scope { margin: 0.55rem 0 0.3rem; }
 .research-chain { min-width: 0; }
 .research-chain-grid {
   display: grid;
@@ -1123,15 +1123,81 @@
 .research-chain-edges marker { stroke-width: 1.4; }
 .research-chain-anchor {
   position: relative;
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.65rem 0.55rem;
   background: var(--accent);
   color: var(--accent-foreground);
+  text-align: start;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
+.research-chain-anchor:hover { background: color-mix(in srgb, var(--accent) 82%, var(--muted)); }
+.research-chain-anchor[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
 .research-chain-anchor h4 { margin: 0; font-size: 0.85rem; font-weight: 650; }
+.research-chain-badge {
+  justify-self: start;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.research-entity-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.research-chain-overview .ant-card-body { display: grid; gap: 0.65rem; }
+.research-chain-overview .research-chain-magnitude { margin-top: 0; }
+.research-self-meta {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.15rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+.research-self-boundary { display: grid; gap: 0.2rem; }
+.research-self-boundary h4 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.research-self-boundary p {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.research-chain-overview dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+}
+.research-chain-overview dl div {
+  padding: 0.4rem 0.55rem;
+  border-radius: calc(var(--radius) * 0.65);
+  background: var(--muted);
+}
+.research-chain-overview dt { color: var(--muted-foreground); font-size: 0.75rem; }
+.research-chain-overview dd { margin: 0.1rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.research-self-hint,
+.research-chain-overview > p { margin: 0; color: var(--muted-foreground); font-size: 0.8rem; }
+@media (max-width: 480px) {
+  .research-chain-overview dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .research-chain-external {
   margin-block: 0.55rem;
   border-radius: var(--radius);
@@ -1165,12 +1231,19 @@
   border-inline-start-color: var(--chain-trend-color);
   background: color-mix(in srgb, var(--primary) 6%, var(--card));
 }
-.research-chain-stage, .research-chain-target {
+/* 本环节是交易链中心，保留锚点的强调底色 */
+.research-chain-node[data-self-stage='true'] { background: var(--accent); color: var(--accent-foreground); }
+.research-chain-node[data-self-stage='true']:hover { background: color-mix(in srgb, var(--accent) 82%, var(--muted)); }
+.research-chain-node[data-self-stage='true'][aria-pressed='true'] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--accent) 82%, var(--muted));
+}
+.research-chain-participant, .research-chain-target {
   color: var(--muted-foreground);
   font-size: 0.71rem;
   overflow-wrap: anywhere;
 }
-.research-chain-participant {
+.research-chain-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1184,6 +1257,12 @@
 .research-chain-trend { font-weight: 650; color: var(--chain-trend-color); }
 .research-chain-node-amount { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .research-chain-mobile-target { display: none; }
+.research-chain-participant-line {
+  margin: 0.15rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
 .research-chain-breadcrumb { margin: 0 0 0.55rem; color: var(--muted-foreground); overflow-wrap: anywhere; }
 .research-chain-magnitude {
   display: grid;
@@ -1195,13 +1274,6 @@
   overflow-wrap: anywhere;
 }
 .research-chain-magnitude span { font-size: 0.75rem; color: var(--muted-foreground); }
-.research-chain-counter {
-  margin-top: 0.75rem;
-  padding: 0.55rem 0.7rem;
-  border-inline-start: 3px solid var(--chart-3);
-  border-radius: calc(var(--radius) * 0.6);
-  background: color-mix(in srgb, var(--chart-3) 9%, var(--card));
-}
 .research-chain-section h3, .research-chain-detail h3 {
   margin: 0 0 0.25rem;
   font-size: 0.85rem;
@@ -1228,7 +1300,6 @@
 }
 .research-chain-options small { color: var(--muted-foreground); }
 .research-chain-detail section { margin-top: 0.75rem; }
-.research-chain-detail .research-chain-counter > section { margin: 0; }
 .research-chain-detail section > p {
   margin: 0;
   white-space: pre-wrap;
