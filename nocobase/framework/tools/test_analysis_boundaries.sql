@@ -316,9 +316,16 @@ BEGIN
     RAISE EXCEPTION '第一层双轨依据关联表缺失：%', missing;
   END IF;
 
-  IF to_regclass('public.vi_lnk_biz_model_facts') IS NOT NULL
-     OR to_regclass('public.vi_lnk_moat_basis_metrics') IS NOT NULL THEN
-    RAISE EXCEPTION '旧关联表名应已重命名';
+  -- 2026-12-09b 改名前的 9 张旧表名不应再有残留（改名后新名是 *_qual_basis / *_quant_basis）
+  SELECT string_agg(name, '、') INTO missing
+  FROM unnest(ARRAY[
+    'vi_lnk_biz_model_facts','vi_lnk_value_chain_facts','vi_lnk_entity_facts','vi_lnk_moat_facts',
+    'vi_lnk_risk_facts','vi_lnk_judgment_facts','vi_lnk_biz_model_basis_metrics',
+    'vi_lnk_moat_basis_metrics','vi_lnk_judgment_basis_metrics'
+  ]) AS name
+  WHERE to_regclass('public.' || name) IS NOT NULL;
+  IF missing IS NOT NULL THEN
+    RAISE EXCEPTION '旧关联表名应已重命名，仍存在：%', missing;
   END IF;
 
   IF to_regclass('public.vi_lnk_risk_metrics') IS NULL
@@ -334,21 +341,26 @@ BEGIN
   SELECT id INTO STRICT risk_row FROM vi_risk_base WHERE company_id=company LIMIT 1;
   SELECT id INTO STRICT metric_row FROM vi_metric_base WHERE company_id=company LIMIT 1;
 
+  -- 库内可能已挂有这一对（Phase 4.2 B 补过产业链与关键企业的定量依据），先清掉这一对再验证写入与级联
+  DELETE FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node AND metric_id=metric_row;
+  DELETE FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row AND metric_id=metric_row;
+  DELETE FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row AND metric_id=metric_row;
+
   INSERT INTO vi_lnk_value_chain_quant_basis (value_chain_id, metric_id) VALUES (node, metric_row);
   INSERT INTO vi_lnk_entity_quant_basis (entity_id, metric_id) VALUES (entity_row, metric_row);
   INSERT INTO vi_lnk_risk_quant_basis (risk_id, metric_id) VALUES (risk_row, metric_row);
 
-  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node) <> 1
-     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row) <> 1
-     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row) <> 1 THEN
+  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node AND metric_id=metric_row) <> 1
+     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row AND metric_id=metric_row) <> 1
+     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row AND metric_id=metric_row) <> 1 THEN
     RAISE EXCEPTION '新增定量依据关联表写入失败';
   END IF;
 
   -- 删除被引用的指标应级联清理三条关联
   DELETE FROM vi_metric_base WHERE id=metric_row;
-  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node) <> 0
-     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row) <> 0
-     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row) <> 0 THEN
+  IF (SELECT count(*) FROM vi_lnk_value_chain_quant_basis WHERE value_chain_id=node AND metric_id=metric_row) <> 0
+     OR (SELECT count(*) FROM vi_lnk_entity_quant_basis WHERE entity_id=entity_row AND metric_id=metric_row) <> 0
+     OR (SELECT count(*) FROM vi_lnk_risk_quant_basis WHERE risk_id=risk_row AND metric_id=metric_row) <> 0 THEN
     RAISE EXCEPTION '新增定量依据关联表未配置级联删除';
   END IF;
 
@@ -394,6 +406,8 @@ BEGIN
   SELECT id INTO STRICT risk_row FROM vi_risk_base WHERE company_id=company LIMIT 1;
   SELECT id INTO STRICT metric_row FROM vi_metric_base WHERE company_id=company LIMIT 1;
 
+  -- 库内可能已挂有这一对，先清掉再验证写入与级联
+  DELETE FROM vi_lnk_moat_metrics WHERE moat_id=moat_row AND metric_id=metric_row;
   INSERT INTO vi_lnk_moat_metrics (moat_id, metric_id) VALUES (moat_row, metric_row);
   IF (SELECT count(*) FROM vi_lnk_moat_metrics WHERE moat_id=moat_row AND metric_id=metric_row) <> 1 THEN
     RAISE EXCEPTION 'vi_lnk_moat_metrics 写入失败';
@@ -411,7 +425,7 @@ BEGIN
 
   -- 删除被引用的指标应级联清理壁垒跟踪指标关联
   DELETE FROM vi_metric_base WHERE id=metric_row;
-  SELECT EXISTS (SELECT 1 FROM vi_lnk_moat_metrics WHERE moat_id=moat_row) INTO cascaded;
+  SELECT EXISTS (SELECT 1 FROM vi_lnk_moat_metrics WHERE moat_id=moat_row AND metric_id=metric_row) INTO cascaded;
   IF cascaded THEN
     RAISE EXCEPTION 'vi_lnk_moat_metrics 未配置级联删除';
   END IF;

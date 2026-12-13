@@ -26,7 +26,9 @@ TEXT = {
     'judgment': ['fact_layer', 'judgment', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence'],
 }
 # J-XXX 的假设依据编号；其余是“字母＋数字”。前后不能紧挨字母数字（避免 B2B、5G、M2 芯片型号之类误报时仍可人工判断）
-PAT = re.compile(r'(?<![A-Za-z0-9-])(J-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*|[BMRQ]\d{1,2})(?![A-Za-z0-9])')
+# 议题编号一律两位补零（Q01、Q02……）：裸写的 Q1—Q4 是季度（如「Q3 现金及存款」「Q2—Q4 约 24—25 亿」），不当引用；
+# Q5—Q9 与 Q10 以上仍按议题编号查，写漏补零会被报出来。
+PAT = re.compile(r'(?<![A-Za-z0-9-])(J-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*|[BMR]\d{1,2}|Q(?:0\d|[1-9]\d|[5-9]))(?![A-Za-z0-9])')
 
 
 def psql(sql):
