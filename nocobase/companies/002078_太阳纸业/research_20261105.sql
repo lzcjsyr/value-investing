@@ -22,7 +22,7 @@ WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),
      m AS (SELECT id, name FROM vi_metric_base WHERE (company_id = (SELECT id FROM co) AND name IN ('毛利率领先同业中位数', '吨营业成本（营业成本 ÷ 浆纸销量）', '吨毛利（毛利 ÷ 浆纸销量）'))
                                               OR (company_id IS NULL AND code IN ('SP.SHFE.SINA', 'OP.SHFE.SINA', 'SP.SPOT.100PPI')))
-INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_moat_quant_basis (moat_id, metric_id, "createdAt", "updatedAt")
 SELECT x.id, m.id, now(), now() FROM vi_moat_base x, m WHERE x.company_id = (SELECT id FROM co) AND x.code = 'M1' ON CONFLICT DO NOTHING;
 
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '002078.SZ')

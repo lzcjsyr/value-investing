@@ -27,7 +27,7 @@ def sql():
     out = []
     pairs = [(code,element,prefix) for code,items in EVIDENCE.items() for element,prefixes in items.items() for prefix in prefixes]
     values = ','.join('('+','.join(map(lit,pair))+')' for pair in pairs)
-    out.append(f"""INSERT INTO vi_lnk_biz_model_facts(biz_model_id,fact_id,"createdAt","updatedAt")
+    out.append(f"""INSERT INTO vi_lnk_biz_model_qual_basis(biz_model_id,fact_id,"createdAt","updatedAt")
 SELECT DISTINCT canvas.id,f.id,now(),now() FROM (VALUES {values}) e(business_code,canvas_code,fact_prefix)
 JOIN vi_business_base b ON b.company_id={CO} AND b.code=e.business_code
 JOIN vi_biz_model_base canvas ON canvas.business_id=b.id AND canvas.code=e.canvas_code

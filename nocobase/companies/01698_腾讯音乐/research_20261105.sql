@@ -2,7 +2,7 @@
 -- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '01698.HK')
-INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_moat_quant_basis (moat_id, metric_id, "createdAt", "updatedAt")
 SELECT x.id, m.id, now(), now() FROM vi_moat_base x JOIN vi_metric_base m ON m.company_id = x.company_id AND m.name = '同业毛利率：网易云音乐'
 WHERE x.company_id = (SELECT id FROM co) AND x.code = 'M1' ON CONFLICT DO NOTHING;
 

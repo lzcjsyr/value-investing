@@ -54,9 +54,9 @@ BEGIN
         change_threshold=excluded.change_threshold,no_change_condition=excluded.no_change_condition,counter_evidence=excluded.counter_evidence
       RETURNING id INTO j_id;
     INSERT INTO vi_lnk_growth_judgments (growth_id,judgment_id,"createdAt","updatedAt") VALUES (growth_row,j_id,now(),now()) ON CONFLICT DO NOTHING;
-    INSERT INTO vi_lnk_judgment_facts (judgment_id,fact_id,"createdAt","updatedAt")
+    INSERT INTO vi_lnk_judgment_qual_basis (judgment_id,fact_id,"createdAt","updatedAt")
       SELECT j_id,id,now(),now() FROM vi_fact_base WHERE company_id=co AND title=ANY(item.facts) ON CONFLICT DO NOTHING;
-    INSERT INTO vi_lnk_judgment_basis_metrics (judgment_id,metric_id,"createdAt","updatedAt")
+    INSERT INTO vi_lnk_judgment_quant_basis (judgment_id,metric_id,"createdAt","updatedAt")
       SELECT j_id,id,now(),now() FROM vi_metric_base WHERE company_id=co AND name=ANY(item.metrics) ON CONFLICT DO NOTHING;
     INSERT INTO vi_lnk_judgment_moats (judgment_id,moat_id,"createdAt","updatedAt")
       SELECT j_id,id,now(),now() FROM vi_moat_base WHERE company_id=co AND code=ANY(item.moats) ON CONFLICT DO NOTHING;

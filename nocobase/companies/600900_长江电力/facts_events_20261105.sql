@@ -18,11 +18,11 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['judgment', 'moat', 'biz_model'] LOOP
     EXECUTE format($q$
-      INSERT INTO vi_lnk_%1$s_basis_metrics (%1$s_id, metric_id, "createdAt", "updatedAt")
+      INSERT INTO vi_lnk_%1$s_quant_basis (%1$s_id, metric_id, "createdAt", "updatedAt")
       SELECT DISTINCT l.%1$s_id, m.id, now(), now()
       FROM cy_fact_metric x
       JOIN vi_fact_base f ON f.company_id = 1 AND f.title = x.title
-      JOIN vi_lnk_%1$s_facts l ON l.fact_id = f.id
+      JOIN vi_lnk_%1$s_qual_basis l ON l.fact_id = f.id
       JOIN vi_metric_base m ON m.company_id = f.company_id AND m.name = ANY (x.metrics)
       ON CONFLICT DO NOTHING$q$, t);
   END LOOP;

@@ -538,20 +538,20 @@ def statements(verification=None):
                                     verify_status=s[5], summary=s[6], notes=s[7]) for s in SOURCES]))
     out.append(_ins('fact', [dict(company_id=Raw(CO), title=f[0], category=f[1], statement=f[2], occurred_at=occurred_at(f[5], f[6]),
                                   verify_status=f[7], source_id=_src(f[8]), notes=f[9]) for f in FACTS]))
-    out.append(_link('judgment', 'facts', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
+    out.append(_link('judgment', 'qual_basis', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
     # 竞争壁垒
     # 商业模式、产业链、关键企业、竞争壁垒、治理与资本配置
     out.extend(analysis_seed.statements('600900.SH', CO, lit, BIZ, CHAIN, COMPETITORS, INTERNAL_CHAIN_FACTS))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     out.append(_ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope('600900.SH', CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS]))
-    out.append(_link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title'))
+    out.append(_link('moat', 'qual_basis', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title'))
     out.extend(analysis_seed.governance_statements('600900.SH', CO, lit))
     out.extend(analysis_seed.layer_reason_statement('600900.SH', CO, lit))
     # 风险分析
     out.append(_ins('risk', [dict(company_id=Raw(CO), **{k: r[k] for k in RISK_KEYS}) for r in RISKS]))
     out.append(_link('judgment', 'risks', 'risk', [(j, r['code']) for r in RISKS for j in r['judgments']], 'code', 'code'))
-    out.append(_link('risk', 'facts', 'fact', [(r['code'], f) for r in RISKS for f in r['facts']], 'code', 'title'))
+    out.append(_link('risk', 'qual_basis', 'fact', [(r['code'], f) for r in RISKS for f in r['facts']], 'code', 'title'))
     # 待办清单、变更日志
     out.append(_ins('issue', [dict(company_id=Raw(CO), code=i[0], title=i[1], severity=i[2], impact=i[3], done_condition=i[4], status=i[5], progress=i[6])
                               for i in ISSUES]))

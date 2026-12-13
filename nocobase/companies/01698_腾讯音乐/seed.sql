@@ -370,7 +370,7 @@ INSERT INTO vi_judgment_base (company_id, code, title, fact_layer, judgment, tra
 ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), 'J-CASH', '可分配的自由现金：扣掉有息负债与经营所需', '2026 年 6 月末：现金等 442.22 亿元、带息负债 168.84 亿元。境内未分派利润 172.5 亿元，对应 10% 预提税 17.3 亿元（2025 年末），2026 年上半年境内利润约 45 亿元。浮存金（应付账款、递延收入、其他应付、应付税项、长期应付，减应收、预付与存货）：2021—2025 年末 35、54、51、67、67 亿元，2026 年 6 月 81 亿元（含喜马拉雅）；2021—2023 年收入降 11%，浮存金反而增加。核心自由现金流 2022—2025 年合计 275 亿元，为税后核心经营利润的 1.33 倍；同期实际现金股息＋回购合计 101.8 亿元（约 37%），净现金从 194 亿元增至 343 亿元。', '自由现金＝现金 442.9（C1，报表接口口径，含流动其他投资 0.72）− 带息负债 168.8 − 经营所需 40 − 汇出预提税 21.7 ≈ 212 亿元，三情景相同。①带息负债全额扣除：借款与票据要还，借来的钱不是股东的。②经营所需现金 40 亿元：日常周转、季节性波动与压力缓冲三块，测算与“为什么不扣全部浮存金”见 J-OPCASH。③汇出预提税：现金大部分在境内，分给境外股东前要缴 10% 预提税（17.3＋上半年约 4.5 亿元）。④存量与流量不重复：6 月末之前攒下的现金算在这里，之后产生的现金在主营价值里。⑤这是“能分的钱”，不是“会分的钱”：过去四年实际现金回报约占核心自由现金流的 37%，能否回到股东手里见 R3。', '每 10 亿元自由现金约合每股 0.32 元（约 0.38 港元）；若把浮存金全部扣除（再减约 45 亿元），每股约 −1.4 元。', '分部估值项·C1 现金、C2 带息负债、C4 资金汇出成本（C3 经营所需现金见 J-OPCASH）', '季度现金或借款变化超过 30 亿元；资金汇出安排变化。', '季度内的回购与股息（同时减少现金与股本，按市价回购对每股价值影响小）。', '如果现金被拿去做低回报并购（喜马拉雅初始回报约 4%）而不是回报股东，这部分价值要打折。', '已形成建议'),
 ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), 'J-INV', '对外投资：按最新报告的账面价值打七折', '2026 年 6 月末：以公允价值计量的上市股权（Spotify、UMG、WMG 等）191.47 亿元，权益法投资 26.91、其他投资 10.06 亿元（流动 0.72 已在现金 C1 里，这里只计非流动 9.34），合计 227.7 亿元。持股 0.8%—9.7%，没有控制权；2025 年投资所得股息 1.73 亿元。摩根士丹利按 236 亿元（2026 年 8 月）再打七折。', '全部按最新报告的账面价值打 7 折（扣 30%：控股折价、处置税费与流动性），三情景相同，约 159 亿元。每季报告出来后更新账面价值，不跟踪股价的日常波动。', '账面价值每 ±10%，每股约 ±0.5 元。', '分部估值项·C5 上市股权、C6 权益法投资、C7 其他投资', '新的季报或年报（更新金额）；出售或增持。', '持股市值的日常波动。', '这些股权多年未出售、分红很少，可能长期不变现，这正是打七折的原因；若出售并用于回购，折价可以收窄。', '已形成建议');
 
-INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_judgment_qual_basis (judgment_id, fact_id, "createdAt", "updatedAt")
 SELECT j.id, f.id, now(), now() FROM (VALUES ('J-S1', '订阅（会员）收入增速：+26% → +16% → 内生约持平'), ('J-S1', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('J-S1', '2026 年二季度：喜马拉雅并表 4.07 亿元，社交娱乐 −16%'), ('J-S1', '喜马拉雅：总对价约 140 亿元，现金约 86 亿元，商誉约 92 亿元'), ('J-S1', '管理层：竞争冲击轻度用户，超级会员稳定'), ('J-S2', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('J-S2', '2026 年上半年：收入 +6.5%、非国际财务报告准则归母 +5.6%'), ('J-S2', '2026 年指引：净利率小幅承压，经调整 EBITDA 小幅增长'), ('J-S3', '社交娱乐收入持续收缩'), ('J-S3', '2026 年二季度：喜马拉雅并表 4.07 亿元，社交娱乐 −16%'), ('J-FIN', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('J-FIN', '经营费用率从 2021 年 21% 降到 2025 年 15%'), ('J-FIN', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-FIN', '2026 年 9 月发行 10 亿美元票据（5.05%、5.65%）'), ('J-FIN', '经营现金流约 100 亿元，与经调整净利相当'), ('J-FIN', '回购与分红：2026 年二季度回购 4 亿美元，新一轮在准备'), ('J-FIN', '卖方预期 2026—2028 年经调整归母约 98/109/118 亿元'), ('J-FIN', '收购摊销：2026 年二季度 1.57 亿元，全年化约 9 亿元'), ('J-R', '股价一年跌 63%：87.1 → 32.14 港元'), ('J-R', '倍数参照：同业约 10 倍，卖方 9—17 倍，市场隐含核心倍数约 6 倍'), ('J-R', '经营性投入资本约等于商誉，剔除商誉后为负'), ('J-R', '喜马拉雅：总对价约 140 亿元，现金约 86 亿元，商誉约 92 亿元'), ('J-OPCASH', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-OPCASH', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元'), ('J-OPCASH', '版权授权：期限 1—3 年，最低保底＋收入分成'), ('J-CASH', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元'), ('J-CASH', '境内未分派利润 172.5 亿元，汇出预提税约 17.3 亿元（2025 年末）'), ('J-CASH', '现金等 442 亿元，借款与票据约 165 亿元'), ('J-CASH', '2026 年 9 月发行 10 亿美元票据（5.05%、5.65%）'), ('J-CASH', '经营现金流约 100 亿元，与经调整净利相当'), ('J-CASH', '经营性投入资本约等于商誉，剔除商誉后为负'), ('J-INV', '对外投资 191 亿元：Spotify、UMG、WMG、SM 娱乐'), ('J-INV', '2026 年 6 月末：现金等 442.2 亿元、带息负债 168.8 亿元、对外投资 228.4 亿元')) v(jc, ft)
 JOIN vi_judgment_base j ON j.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND j.code = v.jc JOIN vi_fact_base f ON f.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title = v.ft;
 
@@ -548,7 +548,7 @@ INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdi
 ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), NULL, 'M8', '伪壁垒：账上净现金与对外股权', '牌照与资源', '伪壁垒', '无', '稳定', '净现金约 273 亿元、对外股权约 191 亿元是资源，不是竞争优势：它们不阻止竞争者，价值取决于会不会回到股东手里。', '见判断 J-CASH 与 J-INV。', '2026 年刚用约 86 亿元现金收购喜马拉雅；同时单季回购 4 亿美元。', '现金让公司能在竞争中持续投入与回购，是“防守弹药”。', '—', '—', NULL, NULL, NULL, NULL),
 ((SELECT id FROM vi_company_base WHERE code = '01698.HK'), (SELECT id FROM vi_business_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND code='B1'), 'M9', '伪壁垒：社交娱乐（直播打赏）', '生态与渠道', '伪壁垒', '无', '削弱', '直播打赏收入依赖监管尺度和流量，不是可持续的竞争优势。', '—', '社交娱乐收入 2025 年 −7.3%，2026 年二季度 −16.4%，占总收入降到 15%。', '分成比例下降让这块毛利率改善。', '—', '直播监管。', NULL, NULL, NULL, NULL);
 
-INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_moat_qual_basis (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '上游分散：国内前五大唱片公司约 29%，平台付给版权方约 45%—55%'), ('M1', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('M1', '自制音乐播放份额约 20%—30%，已超过三大唱片'), ('M1', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'), ('M1', '经营性投入资本约等于商誉，剔除商誉后为负'), ('M2', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'), ('M2', '版权授权：期限 1—3 年，最低保底＋收入分成'), ('M2', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'), ('M3', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('M3', '续费率 80% 以上；付费墙比例说法不一'), ('M3', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M3', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'), ('M4', '销售费用率约 3%，2026 年一季度销售费用 +36%'), ('M4', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M4', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'), ('M5', '2025 年收入 329.0 亿元（+15.8%），订阅 176.6 亿元'), ('M5', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('M5', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M6', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('M6', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'), ('M7', '监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准'), ('M8', '现金等 442 亿元，借款与票据约 165 亿元'), ('M8', '对外投资 191 亿元：Spotify、UMG、WMG、SM 娱乐'), ('M9', '社交娱乐收入持续收缩')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND y.title = v.k2;
 
@@ -4341,12 +4341,12 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['judgment', 'moat', 'biz_model'] LOOP
     EXECUTE format($q$
-      INSERT INTO vi_lnk_%1$s_basis_metrics (%1$s_id, metric_id, "createdAt", "updatedAt")
+      INSERT INTO vi_lnk_%1$s_quant_basis (%1$s_id, metric_id, "createdAt", "updatedAt")
       SELECT DISTINCT l.%1$s_id, m.id, now(), now()
       FROM tme_fact_metric x
       JOIN vi_fact_base f ON f.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK')
                          AND f.title IN (x.title, coalesce(x.new_title, x.title))
-      JOIN vi_lnk_%1$s_facts l ON l.fact_id = f.id
+      JOIN vi_lnk_%1$s_qual_basis l ON l.fact_id = f.id
       JOIN vi_metric_base m ON (m.company_id = f.company_id OR m.company_id IS NULL) AND m.name = ANY (x.metrics)
       ON CONFLICT DO NOTHING$q$, t);
   END LOOP;
@@ -4476,9 +4476,9 @@ BEGIN
     AND title IN ('监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准', '反垄断附条件批准');
   SELECT id INTO new_id FROM vi_fact_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND title = '解除独家版权';
   IF old_id IS NULL OR new_id IS NULL THEN RETURN; END IF;
-  FOREACH t IN ARRAY ARRAY['judgment', 'risk', 'moat', 'biz_model', 'value_chain', 'competitor'] LOOP
-    EXECUTE format('INSERT INTO vi_lnk_%1$s_facts (%1$s_id, fact_id, "createdAt", "updatedAt")
-                    SELECT %1$s_id, $2, now(), now() FROM vi_lnk_%1$s_facts WHERE fact_id = $1 ON CONFLICT DO NOTHING', t)
+  FOREACH t IN ARRAY ARRAY['judgment', 'risk', 'moat', 'biz_model', 'value_chain', 'entity'] LOOP
+    EXECUTE format('INSERT INTO vi_lnk_%1$s_qual_basis (%1$s_id, fact_id, "createdAt", "updatedAt")
+                    SELECT %1$s_id, $2, now(), now() FROM vi_lnk_%1$s_qual_basis WHERE fact_id = $1 ON CONFLICT DO NOTHING', t)
       USING old_id, new_id;
   END LOOP;
 END
@@ -4663,7 +4663,7 @@ SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '01698.HK')
 -- 数据来自跟踪脚本（track.py → data/track.json，种子在此之前已写入）；本文件只改研究正文、补关联与待办，按业务键定位，可重复执行。
 
 WITH co AS (SELECT id FROM vi_company_base WHERE code = '01698.HK')
-INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_moat_quant_basis (moat_id, metric_id, "createdAt", "updatedAt")
 SELECT x.id, m.id, now(), now() FROM vi_moat_base x JOIN vi_metric_base m ON m.company_id = x.company_id AND m.name = '同业毛利率：网易云音乐'
 WHERE x.company_id = (SELECT id FROM co) AND x.code = 'M1' ON CONFLICT DO NOTHING;
 

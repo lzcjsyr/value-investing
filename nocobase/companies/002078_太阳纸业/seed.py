@@ -391,7 +391,7 @@ def judgments():
                          counter_evidence=j['counter_evidence'], status='已形成建议' if j['code'] != 'J-REL' else '研究规则'))
     ins('judgment', rows)
     pairs_f = [(j['code'], f) for j in JUDGMENTS for f in j['facts']]
-    OUT.append(f"""INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt")
+    OUT.append(f"""INSERT INTO vi_lnk_judgment_qual_basis (judgment_id, fact_id, "createdAt", "updatedAt")
 SELECT j.id, f.id, now(), now() FROM (VALUES {', '.join(f'({lit(a)}, {lit(b)})' for a, b in pairs_f)}) v(jc, ft)
 JOIN vi_judgment_base j ON j.company_id = {CO} AND j.code = v.jc JOIN vi_fact_base f ON f.company_id = {CO} AND f.title = v.ft;""")
 
@@ -634,7 +634,7 @@ def business():
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
-    link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
+    link('moat', 'qual_basis', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
     OUT.extend(analysis_seed.governance_statements(CODE, CO, lit))
     OUT.extend(analysis_seed.layer_reason_statement(CODE, CO, lit))
 

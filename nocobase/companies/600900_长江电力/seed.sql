@@ -1,11 +1,11 @@
 BEGIN;
 
 INSERT INTO vi_metric_base (id, code, name, unit, category, source_name, frequency, valid_min, valid_max, notes, company_id) VALUES
-(1, '600900.SH.PRICE', '长江电力收盘价', '元', '行情', '腾讯行情（自动采集）；Wind（2026-09 备份 1 条）', '交易日', 0, 1000, '股价只进入对比层，不进入经营假设。', NULL),
-(4, 'SX.LEVEL', '三峡水库水位', '米', '水文', '长江水文网水情页面，自动采集（每日 8 时）', '日', 100, 200, '水位只用于观察来水与蓄水，不能线性折算发电量。', NULL),
-(5, 'SX.LEVEL.WIND', '三峡水库水位（Wind）', '米', '水文', 'Wind L1680403（来源长江水文网），2026-08/09 手工备份', '日', 100, 200, '已停更，与直采口径分开存放。', NULL),
-(6, 'SX.INFLOW.WIND', '三峡水库入库流量（Wind）', '立方米/秒', '水文', 'Wind Z3791116（来源长江水文网），2026-08/09 手工备份', '日', 0, 120000, '历史上出现过负值（已标为无效、原值保留待核验）。上下游流量不能相加。', NULL),
-(7, 'XJB.INFLOW.WIND', '向家坝水库入库流量（Wind）', '立方米/秒', '水文', 'Wind K4903912（来源长江水文网），2026-08/09 手工备份', '日', 0, 60000, '同上；Wind 仍在更新但存在负值，暂未接入自动采集。', NULL);
+(1, '600900.SH.PRICE', '长江电力收盘价', '元', '宏观', '腾讯行情（自动采集）；Wind（2026-09 备份 1 条）', '交易日', 0, 1000, '股价只进入对比层，不进入经营假设。', NULL),
+(4, 'SX.LEVEL', '三峡水库水位', '米', '经营', '长江水文网水情页面，自动采集（每日 8 时）', '日', 100, 200, '水位只用于观察来水与蓄水，不能线性折算发电量。', NULL),
+(5, 'SX.LEVEL.WIND', '三峡水库水位（Wind）', '米', '经营', 'Wind L1680403（来源长江水文网），2026-08/09 手工备份', '日', 100, 200, '已停更，与直采口径分开存放。', NULL),
+(6, 'SX.INFLOW.WIND', '三峡水库入库流量（Wind）', '立方米/秒', '经营', 'Wind Z3791116（来源长江水文网），2026-08/09 手工备份', '日', 0, 120000, '历史上出现过负值（已标为无效、原值保留待核验）。上下游流量不能相加。', NULL),
+(7, 'XJB.INFLOW.WIND', '向家坝水库入库流量（Wind）', '立方米/秒', '经营', 'Wind K4903912（来源长江水文网），2026-08/09 手工备份', '日', 0, 60000, '同上；Wind 仍在更新但存在负值，暂未接入自动采集。', NULL);
 
 INSERT INTO vi_company_base (id, code, name, exchange, industry, currency, volume_label, volume_unit, price_label, price_unit, is_default, profile, notes, price_metric_id, price_fx_metric_id, scope_breaks) VALUES
 (1, '600900.SH', '长江电力', '上海证券交易所', '水电', '人民币', '发电量（境内六座梯级电站）', '亿千瓦时', '综合电价（营业收入÷发电量）', '元/千瓦时', TRUE, '长江干流六座梯级电站（乌东德、白鹤滩、溪洛渡、向家坝、三峡、葛洲坝），装机 7179.5 万千瓦，全球最大水电。资产不可复制，大坝寿命以百年计，经营近乎永续。收入＝发电量×电价，两者都长期可测：来水围绕均值波动、六库联调平滑；电价以管制为主。成本大头是折旧（非现金）和财务费用（随还债退坡）。2026—2030 年承诺每年现金分红不低于归母净利润的 70%。本质类似“永续债＋温和递增票息”。', '主要风险：极端枯水、电价市场化折价、低回报资本配置（抽蓄约 800 万千瓦在建、葛洲坝扩能约 266 亿）、利率上行。', 1, NULL, '2016、2023');
@@ -968,7 +968,7 @@ INSERT INTO vi_change_log_base (id, change_date, title, target, old_value, new_v
 (11, '2026-10-22', '验证采集工作流并新增“立即采集”按钮', '工作流 ①②③（新版本）与 ④、采集运行表、原始采集记录、驾驶舱', '三条定时工作流从未实际运行；抓取失败与解析失败混在“校验失败”里；没有手动触发入口', '①②③ 实测可运行；入库/自检逻辑移入 SQL 函数 vi_ingest()/vi_selfcheck()；原始记录增加抓取结果，新增“抓取失败”状态；新增采集运行表与工作流 ④（按钮新增一行即触发，采集→入库→自检一次跑完）', '用户要求验证自动采集并加一个“按一下就跑一次”的按钮', '工作流执行记录；原始采集记录 105—113', '①②③ 各手动执行一次均正常结束；④ 经 API 与浏览器按钮触发，约 3 秒完成，三个数据源 HTTP 200', 1),
 (20, '2026-10-22', '框架升级：按公司分列菜单，新增毛利率等历史指标', '页面菜单、历史财务、论点自动检查、驾驶舱', '所有公司的记录混在同一组页面里；驾驶舱只展示勾选“默认展示”的公司；历史财务没有毛利率、ROE 等', '顶层菜单按公司分列（长江电力、太阳纸业、框架与后台），页面只显示本公司记录，每家公司有自己的驾驶舱和财务模型；历史财务新增营业成本、归母净资产，自动计算毛利率、ROE、经营现金流÷归母净利润、资本开支÷经营现金流、净负债、净负债÷EBITDA，并可用于论点自动检查', '加入第二家公司（太阳纸业）时用户要求两个项目分列、不要混在一起', 'framework/build_pages.py、build_overview.py、spec.py', '长江电力估值结果不变（基准 27.28 元）；2023—2025 年营业成本、归母净资产来自岗底斯，2014—2022 年待补', 1);
 
-INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt") VALUES (1, 6, now(), now()), (1, 14, now(), now()), (2, 7, now(), now()), (3, 5, now(), now()), (4, 4, now(), now()), (5, 8, now(), now()), (6, 10, now(), now()), (6, 11, now(), now()), (8, 10, now(), now()), (9, 8, now(), now()), (9, 11, now(), now());
+INSERT INTO vi_lnk_judgment_qual_basis (judgment_id, fact_id, "createdAt", "updatedAt") VALUES (1, 6, now(), now()), (1, 14, now(), now()), (2, 7, now(), now()), (3, 5, now(), now()), (4, 4, now(), now()), (5, 8, now(), now()), (6, 10, now(), now()), (6, 11, now(), now()), (8, 10, now(), now()), (9, 8, now(), now()), (9, 11, now(), now());
 
 INSERT INTO vi_lnk_company_macro_metrics (company_id, metric_id, "createdAt", "updatedAt") VALUES (1, 3, now(), now());
 
@@ -1074,7 +1074,7 @@ INSERT INTO vi_fact_base (company_id, title, category, statement, occurred_at, v
 ((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%', '经营', '2022 年三峡、葛洲坝、溪洛渡、向家坝四站发电 1855.81 亿千瓦时（2021 年 2083.22，−10.9%），归母净利 213.09 亿元（2021 年 262.73，−18.9%）；派息率提高到 94.3%，保持了每股股息。', '2022', '已核验', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = 'Wind：长江电力 2014—2025 年财务数据' LIMIT 1), '“2021 年已动用投资收益平滑业绩、2022 年平滑储备不足”的解释来自卖方纪要。'),
 ((SELECT id FROM vi_company_base WHERE code = '600900.SH'), '估值：2026 年 PE 约 18—19 倍、股息率约 3.6%—3.7%；近十年 PE 区间 14—29 倍', '估值方法', '卖方 2026 年 4—8 月：2026 年 PE 约 18—19 倍、股息率约 3.6%—3.7%（华泰预计 2026 年股息率 3.71%）。产业公众号（2026-02）引 Wind：PE 18.9 倍，近十年区间 14—29 倍；股价从 2025 年 7 月 29.5 元跌到约 26 元，同期跑输大盘约 30 个百分点。', '2026-08-30', '待核验', (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND title = '卖方与行业研究：长江电力定价机制、消纳区域、折旧到期、扩机、抽蓄与来水（首创、开源、华泰、国信、广发、长江、南京证券等，2025-05—2026-10）' LIMIT 1), NULL);
 
-INSERT INTO vi_lnk_judgment_facts (judgment_id, fact_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_judgment_qual_basis (judgment_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('J-COST', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('J-PAYOUT', '2026—2030 年分红承诺不低于 70%'), ('J-PAYOUT', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%')) v(k1, k2)
 JOIN vi_judgment_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
 
@@ -1247,7 +1247,7 @@ INSERT INTO vi_moat_base (company_id, business_id, code, title, moat_type, verdi
 ((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M7', '伪壁垒：控股股东三峡集团的资产注入', '生态与渠道', '伪壁垒', '无', '削弱', '控股股东建好电站再注入公司（B6），看起来是“取之不尽的增长来源”。', '—（注入按评估价，用公司的股本和借款支付，回报取决于收购价格，不是竞争优势）', '2023 年收购乌东德、白鹤滩后，当年净借款 +295 亿元，财务费用随之升到 125.56 亿元；长江干流已没有大型待注入电站。', '若关联交易定价对少数股东有利，注入也能创造价值；集团 2026 年增持 44.99 亿元，利益基本一致。', '—', '关联交易定价。', NULL, NULL, NULL, NULL),
 ((SELECT id FROM vi_company_base WHERE code = '600900.SH'), NULL, 'M8', '抽水蓄能的资源储备与先发优势', '牌照与资源', '待验证', '弱', '增强', '锁定抽蓄资源近 4000 万千瓦、在建约 800—900 万千瓦，借助大水电的建设与运营经验进入新的调节资源赛道。', '容量电价按经营期定价法核定，资本金内部收益率约 6.5%；已在运的南网储能 ROE 约 7.5%。', '2025 年完成河南巩义、江西寻乌投资决策，收购河北青龙等 4 个项目公司；受托运维长龙山抽蓄（210 万千瓦）。', '抽蓄是“受管制的合理回报”，不是超额回报，规模越大整体 ROE 越被摊薄（论证见 J-CAPEX）。', '南网储能、国网新源都在大规模建设；项目资源由地方政府配置，谁都能拿。', '容量电价政策调整；建设超支与延期。', NULL, NULL, NULL, NULL);
 
-INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_moat_qual_basis (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '水电总装机 7179.5 万千瓦，境内六站 7169.5 万千瓦'), ('M1', '2025 年主营构成：境内水电 756.6 亿元（毛利率 65.8%），其他 103.2 亿元（毛利率 31.5%）'), ('M1', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('M2', '三峡机组折旧到期：右岸 15—26 号 2025—2026 年，地下 27—32 号 2029—2030 年'), ('M2', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('M2', '折旧政策：大坝 40—60 年、机电设备 5—32 年'), ('M3', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('M3', '2026 上半年来水：三峡偏丰 28.7%、金沙江偏枯'), ('M3', '2026 年上半年经营要点'), ('M4', '新发债务成本约 1.3%—2.1%'), ('M5', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('M5', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('M6', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%'), ('M7', '控股股东增持 44.99 亿元'), ('M8', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'), ('M8', '同业 2025 年毛利率：华能水电 57.0%、桂冠 54.0%、南网储能 50.8%、国投电力 41.1%，长江电力 61.7%')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
 
@@ -1316,7 +1316,7 @@ INSERT INTO vi_lnk_judgment_risks (judgment_id, risk_id, "createdAt", "updatedAt
 SELECT x.id, y.id, now(), now() FROM (VALUES ('J-Q', 'R1'), ('J-P', 'R2'), ('J-CAPEX', 'R3'), ('J-CB2026', 'R3'), ('J-R', 'R4'), ('J-DEBT', 'R4'), ('J-DA', 'R6'), ('J-CB2026', 'R6')) v(k1, k2)
 JOIN vi_judgment_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_risk_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.code = v.k2;
 
-INSERT INTO vi_lnk_risk_facts (risk_id, fact_id, "createdAt", "updatedAt")
+INSERT INTO vi_lnk_risk_qual_basis (risk_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('R1', '2026 年前三季度发电量 −4.28%'), ('R1', '2022 年枯水：四站发电量 −10.9%、归母净利 −18.9%，派息率提高到 94.3%'), ('R1', '六库联调：2025 年节水增发电量 140.1 亿千瓦时，水能利用提高率 4.68%'), ('R1', '成本结构（2024 年）：折旧约 38.6%、财务费用约 22.1%、规费约 7.2%、其他约 32%'), ('R2', '受电省份 2026 年年度交易均价：广东 0.372、江苏 0.344、浙江 0.345 元/千瓦时'), ('R2', '电价机制：葛洲坝成本加成、三峡落地倒推，金沙江四站倒推加市场化'), ('R3', '在建投资：抽蓄约 800 万千瓦、葛洲坝扩能约 266 亿'), ('R3', '雅鲁藏布江下游水电工程开工：6000 万千瓦以上、年发电约 3000 亿千瓦时、投资约 1.2 万亿元'), ('R3', '控股股东增持 44.99 亿元'), ('R4', '新发债务成本约 1.3%—2.1%'), ('R5', '所得税：母公司 25%、川云 15%、云川减半期 7.5%，乌东德、白鹤滩将退出减半期'), ('R6', '三峡机组折旧到期：右岸 15—26 号 2025—2026 年，地下 27—32 号 2029—2030 年'), ('R6', '折旧政策：大坝 40—60 年、机电设备 5—32 年'), ('R7', '控股股东增持 44.99 亿元'), ('R7', '2026—2030 年分红承诺不低于 70%')) v(k1, k2)
 JOIN vi_risk_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '600900.SH') AND y.title = v.k2;
 
@@ -12783,17 +12783,17 @@ DELETE FROM vi_observation_base WHERE metric_id = (SELECT id FROM vi_metric_base
 
 INSERT INTO vi_observation_base (metric_id, obs_date, period, basis, value, summary) VALUES ((SELECT id FROM vi_metric_base WHERE company_id = 1 AND name = '每股股息' AND unit IS NOT DISTINCT FROM '元' ORDER BY id LIMIT 1), '2025-12-31', '2025', '全年', 1, '历史年度原值；口径：六站全口径（新增乌东德、白鹤滩）');
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业毛利率中位数（四家水电）', '%', '其他', '手工整理', '单季', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；毛利率＝1 − 营业成本÷营业收入', '季', '与长江电力同口径。水电成本以折旧为主，毛利率差主要来自电价与利用小时。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业毛利率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业毛利率中位数（四家水电）', '%', '经营', '手工整理', '单季', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；毛利率＝1 − 营业成本÷营业收入', '季', '与长江电力同口径。水电成本以折旧为主，毛利率差主要来自电价与利用小时。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业毛利率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', display_basis = '单季', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；毛利率＝1 − 营业成本÷营业收入', frequency = '季', notes = '与长江电力同口径。水电成本以折旧为主，毛利率差主要来自电价与利用小时。' WHERE company_id = 1 AND name = '同业毛利率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '经营', display_basis = '单季', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；毛利率＝1 − 营业成本÷营业收入', frequency = '季', notes = '与长江电力同口径。水电成本以折旧为主，毛利率差主要来自电价与利用小时。' WHERE company_id = 1 AND name = '同业毛利率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业ROE中位数（四家水电）', '%', '其他', '手工整理', '全年', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；ROE＝归母净利÷年初年末平均归母权益', '年', '长江电力的同口径 ROE 见“归母ROE（同业口径）”。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业ROE中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业ROE中位数（四家水电）', '%', '经营', '手工整理', '全年', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；ROE＝归母净利÷年初年末平均归母权益', '年', '长江电力的同口径 ROE 见“归母ROE（同业口径）”。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业ROE中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', display_basis = '全年', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；ROE＝归母净利÷年初年末平均归母权益', frequency = '年', notes = '长江电力的同口径 ROE 见“归母ROE（同业口径）”。' WHERE company_id = 1 AND name = '同业ROE中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '经营', display_basis = '全年', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；ROE＝归母净利÷年初年末平均归母权益', frequency = '年', notes = '长江电力的同口径 ROE 见“归母ROE（同业口径）”。' WHERE company_id = 1 AND name = '同业ROE中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
 
-INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业资产负债率中位数（四家水电）', '%', '其他', '手工整理', '全年', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；负债合计÷资产总计（年末）', '年', NULL WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业资产负债率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
+INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '同业资产负债率中位数（四家水电）', '%', '经营', '手工整理', '全年', 1, '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；负债合计÷资产总计（年末）', '年', NULL WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '同业资产负债率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%');
 
-UPDATE vi_metric_base SET category = '其他', display_basis = '全年', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；负债合计÷资产总计（年末）', frequency = '年', notes = NULL WHERE company_id = 1 AND name = '同业资产负债率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
+UPDATE vi_metric_base SET category = '经营', display_basis = '全年', source_name = '跟踪脚本 companies/600900_长江电力/track.py：新浪财报（akshare stock_financial_report_sina），四家水电：华能水电、国投电力、川投能源、桂冠电力；负债合计÷资产总计（年末）', frequency = '年', notes = NULL WHERE company_id = 1 AND name = '同业资产负债率中位数（四家水电）' AND unit IS NOT DISTINCT FROM '%';
 
 INSERT INTO vi_metric_base (code, name, unit, category, source_kind, display_basis, company_id, source_name, frequency, notes) SELECT (SELECT c.code || '.T' || lpad((coalesce((SELECT max(substring(x.code FROM '\.T(\d+)$')::int) FROM vi_metric_base x WHERE x.code LIKE c.code || '.T%'), 0) + 1)::text, 3, '0') FROM vi_company_base c WHERE c.id = 1), '归母ROE（同业口径）', '%', '财务', '手工整理', '全年', 1, '跟踪脚本：归母净利 ÷ 年初年末平均归母权益（新浪财报，与同业同口径）', '年', '与公司公告的加权平均 ROE 略有差异。' WHERE NOT EXISTS (SELECT 1 FROM vi_metric_base WHERE company_id = 1 AND name = '归母ROE（同业口径）' AND unit IS NOT DISTINCT FROM '%');
 
@@ -13004,11 +13004,11 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['judgment', 'moat', 'biz_model'] LOOP
     EXECUTE format($q$
-      INSERT INTO vi_lnk_%1$s_basis_metrics (%1$s_id, metric_id, "createdAt", "updatedAt")
+      INSERT INTO vi_lnk_%1$s_quant_basis (%1$s_id, metric_id, "createdAt", "updatedAt")
       SELECT DISTINCT l.%1$s_id, m.id, now(), now()
       FROM cy_fact_metric x
       JOIN vi_fact_base f ON f.company_id = 1 AND f.title = x.title
-      JOIN vi_lnk_%1$s_facts l ON l.fact_id = f.id
+      JOIN vi_lnk_%1$s_qual_basis l ON l.fact_id = f.id
       JOIN vi_metric_base m ON m.company_id = f.company_id AND m.name = ANY (x.metrics)
       ON CONFLICT DO NOTHING$q$, t);
   END LOOP;

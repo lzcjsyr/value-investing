@@ -1,5 +1,5 @@
 BEGIN;
-INSERT INTO vi_lnk_biz_model_facts(biz_model_id,fact_id,"createdAt","updatedAt")
+INSERT INTO vi_lnk_biz_model_qual_basis(biz_model_id,fact_id,"createdAt","updatedAt")
 SELECT DISTINCT canvas.id,f.id,now(),now() FROM (VALUES ('E1','B1','2026 年二季度手机出货'),('E1','B1','2026 年二季度中国大陆：'),('E1','B1','AIoT 连接设备'),('E1','B2','小米之家：'),('E1','B2','全球月活（12 月）'),('E1','B2','互联网服务：'),('E1','B3','2025 年 IoT 收入'),('E1','B3','2026 年二季度 IoT'),('E1','B3','互联网服务：'),('E1','B3','2025 年广告收入'),('E1','B4','生态营业费用率'),('E1','B4','2026 年上半年分业务：'),('E1','B4','存储成本：'),('E1','B5','2025 年研发'),('E1','B5','2026 年上半年资本开支'),('S4','B1','新一代 SU7'),('S4','B2','小米之家：'),('S4','B2','新一代 SU7'),('S4','B3','2025 年交付'),('S4','B3','2026 年二季度汽车及 AI'),('S4','B4','汽车及 AI 分部经营开支：'),('S4','B4','2026 年分部转亏'),('S4','B5','2026 年上半年资本开支')) e(business_code,canvas_code,fact_prefix)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code='01810.HK') AND b.code=e.business_code
 JOIN vi_biz_model_base canvas ON canvas.business_id=b.id AND canvas.code=e.canvas_code
