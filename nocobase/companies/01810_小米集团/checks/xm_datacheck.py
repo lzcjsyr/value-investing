@@ -1,6 +1,9 @@
 """数据核对：分业务年度数据、季度数据、估值输入，与公告原文数字、东方财富原始报表、数据库逐项对照。
 
 用法：python3 xm_datacheck.py     （需要在 nocobase 目录下能执行 ./psql.sh）
+
+2026-12-13 说明：本脚本依赖的 xm_model.py 已在提交 e2b06dc（估值重构）中被删除，
+当前无法运行，仅作历史核对逻辑参考。表名 vi_fin_history_base 已改为视图 vi_fin_history。
 """
 import json
 import pathlib
@@ -113,7 +116,7 @@ for k in want:
 
 # ---------------------------------------------------------------- C 历史财务（数据库）＝东方财富年度报表
 FH = {int(r[0]): [float(x) if x else None for x in r[1:]] for r in sql(
-    "SELECT h.year, h.revenue, h.cost_of_sales, h.pretax_profit, h.np_parent, h.cfo, h.capex, h.equity_parent FROM vi_fin_history_base h "
+    "SELECT h.year, h.revenue, h.cost_of_sales, h.pretax_profit, h.np_parent, h.cfo, h.capex, h.equity_parent FROM vi_fin_history h "
     "JOIN vi_company_base c ON c.id = h.company_id WHERE c.code = '01810.HK'")}
 X, Z = em('cashflow', False), em('balance', False)
 for y in range(2018, 2026):
