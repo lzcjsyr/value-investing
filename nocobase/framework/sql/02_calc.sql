@@ -1514,9 +1514,12 @@ CREATE TRIGGER vi_fact_category_normalize
   FOR EACH ROW EXECUTE FUNCTION vi_normalize_fact_category();
 
 -- 永久编号分配：code 为空时按公司前缀取号；已编号的记录不允许改号
+-- 取号 = max(计数器, 库内该前缀最大编号) + 1：种子与导入用显式编号，计数器可能落后甚至为空（空库重建后），
+-- 只看计数器会撞 UNIQUE(code)；空号仍不复用（计数器只升不降）。2026-12-13 修复。
 CREATE OR REPLACE FUNCTION vi_assign_fact_number() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   v_prefix text;
+  v_max bigint;
   v_ordinal bigint;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.code IS NOT NULL THEN
@@ -1529,10 +1532,15 @@ BEGIN
     FROM (SELECT NEW.company_id AS cid) x
     LEFT JOIN vi_company_base c ON c.id = x.cid;
 
+    -- 计数器可能落后于库内已有编号（种子与导入用显式编号），取两者较大值再 +1
+    SELECT coalesce(max(substring(f.code FROM '-F([0-9]+)$')::bigint), 0) INTO v_max
+    FROM vi_fact_base f
+    WHERE f.code LIKE v_prefix || '-F%';
+
     INSERT INTO vi_fact_number_counter (prefix, last_value)
-    VALUES (v_prefix, 1)
+    VALUES (v_prefix, v_max + 1)
     ON CONFLICT (prefix) DO UPDATE
-    SET last_value = vi_fact_number_counter.last_value + 1
+    SET last_value = greatest(vi_fact_number_counter.last_value, v_max) + 1
     RETURNING last_value INTO v_ordinal;
 
     NEW.code := v_prefix || '-F' || lpad(v_ordinal::text, greatest(3, length(v_ordinal::text)), '0');
@@ -1549,6 +1557,7 @@ CREATE TRIGGER vi_fact_number_assign
 CREATE OR REPLACE FUNCTION vi_assign_source_number() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   v_prefix text;
+  v_max bigint;
   v_ordinal bigint;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.code IS NOT NULL THEN
@@ -1561,10 +1570,15 @@ BEGIN
     FROM (SELECT NEW.company_id AS cid) x
     LEFT JOIN vi_company_base c ON c.id = x.cid;
 
+    -- 计数器可能落后于库内已有编号（种子与导入用显式编号），取两者较大值再 +1
+    SELECT coalesce(max(substring(s.code FROM '-S([0-9]+)$')::bigint), 0) INTO v_max
+    FROM vi_source_base s
+    WHERE s.code LIKE v_prefix || '-S%';
+
     INSERT INTO vi_source_number_counter (prefix, last_value)
-    VALUES (v_prefix, 1)
+    VALUES (v_prefix, v_max + 1)
     ON CONFLICT (prefix) DO UPDATE
-    SET last_value = vi_source_number_counter.last_value + 1
+    SET last_value = greatest(vi_source_number_counter.last_value, v_max) + 1
     RETURNING last_value INTO v_ordinal;
 
     NEW.code := v_prefix || '-S' || lpad(v_ordinal::text, greatest(3, length(v_ordinal::text)), '0');
