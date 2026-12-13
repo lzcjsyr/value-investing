@@ -14,7 +14,7 @@ import { DataStructureView } from './data-structure.js';
 import { JudgmentOverview } from './judgment-overview.js';
 import { MoatOverview } from './moat-overview.js';
 import { RiskMatrix } from './risk-matrix.js';
-import { FitScore } from './fit-score.js';
+import { GovernanceOverview } from './governance-overview.js';
 import { RecordTable } from './record-table.js';
 import { tableNote } from './table-notes-data.js';
 import { TableNotes } from './table-notes.js';
@@ -48,9 +48,9 @@ function BusinessRecordTable({ block, note, business }: { block: TableBlock; not
   </>;
 }
 
-function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, entityEditBlock, onScoreSaved, onBusinessSaved }: {
+function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock, entityEditBlock, onBusinessSaved }: {
   block: Block; note?: BlockNote; focusBusiness?: boolean; scopedPage: boolean; business?: ResearchBusiness; editBlock?: TableBlock;
-  entityEditBlock?: TableBlock; onScoreSaved: () => void; onBusinessSaved: () => void;
+  entityEditBlock?: TableBlock; onBusinessSaved: () => void;
 }) {
   switch (block.type) {
     case 'table': {
@@ -67,7 +67,7 @@ function PageBlock({ block, note, focusBusiness, scopedPage, business, editBlock
     case 'moatOverview': return <MoatOverview companyCode={block.companyCode} editBlock={editBlock} />;
     case 'riskMatrix': return <RiskMatrix companyCode={block.companyCode} editBlock={editBlock} />;
     case 'judgmentOverview': return <JudgmentOverview companyCode={block.companyCode} editBlock={editBlock} />;
-    case 'fitScore': return <FitScore companyCode={block.companyCode} onSaved={onScoreSaved} />;
+    case 'governanceOverview': return <GovernanceOverview companyCode={block.companyCode} editBlock={editBlock} />;
     case 'chart': return <ChartBlock {...block} />;
     case 'script': return <ScriptBlock script={block.script} />;
     case 'markdown':
@@ -85,6 +85,7 @@ const overviewCollections: Partial<Record<Block['type'], string>> = {
   businessCanvas: 'vi_biz_model',
   chainOverview: 'vi_value_chain',
   moatOverview: 'vi_moat',
+  governanceOverview: 'vi_governance',
   riskMatrix: 'vi_risk',
   judgmentOverview: 'vi_judgment',
 };
@@ -101,16 +102,14 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
   id: string; tab: (typeof layout.pages)[string]['tabs'][number]; focusBusiness: boolean;
   scopedPage: boolean; business?: ResearchBusiness; onBusinessSaved: () => void;
 }) {
-  const [summaryRevision, setSummaryRevision] = useState(0);
   const note = tableNote(id, tab.title);
   const recordTable = tab.rows.flatMap((row) => row.flatMap((column) => column.blocks)).find((block) => block.type === 'table');
-  const hasFitScore = tab.rows.some((row) => row.some(({ blocks }) => blocks.some(({ type }) => type === 'fitScore')));
   return <>
     {note && !recordTable && <TableNotes note={note} />}
     {tab.rows.map((row, index) => <div className="research-grid" key={index}>
       {row.map((column, columnIndex) => <div className="research-stack" key={columnIndex} style={{ gridColumn: `span ${column.span}` }}>
         {column.blocks.map((block, blockIndex) => <PageBlock
-          key={hasFitScore && index === 0 && block.type === 'script' ? `${blockIndex}:${summaryRevision}` : blockIndex}
+          key={blockIndex}
           block={block}
           focusBusiness={focusBusiness}
           scopedPage={scopedPage}
@@ -119,7 +118,6 @@ function ResearchTab({ id, tab, focusBusiness, scopedPage, business, onBusinessS
           entityEditBlock={block.type === 'chainOverview' ? overviewEditor(id, 'vi_entity', business) : undefined}
           onBusinessSaved={onBusinessSaved}
           note={block.type === 'table' ? tableNote(id, tab.title, block.collection) : undefined}
-          onScoreSaved={() => setSummaryRevision((revision) => revision + 1)}
         />)}
       </div>)}
     </div>)}

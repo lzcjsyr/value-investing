@@ -23,8 +23,8 @@ const shared = layout.menu.filter((menu) => ['宏观数据', '框架与后台'].
 const custom: Record<string, Record<string, [string, string, string]>> = {
   驾驶舱: { 驾驶舱: [
     'dashboard',
-    '查看现价、三层每股价值、隐含年化回报、经营与财务趋势及质量自检。页底查看和维护价投适配度。',
-    '适配度评分、理由与证据、反证写入 vi_fit_score_base，每家公司每个维度一行。估值与自检分别读取 vi_gw_value、vi_check。行情和历史图表读取公司、指标和财务数据视图。',
+    '查看现价、三层每股价值、隐含年化回报、经营与财务趋势及质量自检。',
+    '估值与自检分别读取 vi_gw_value、vi_check。行情和历史图表读取公司、指标和财务数据视图。治理与回报在「基本面分析」下单独维护。',
   ] },
   财务报表: { 财务报表: ['vi_fin_stmt', '按期间查看三大报表。关键数据和比率直接从报表科目计算。', 'vi_fin_stmt_base（报表原值，页面只读）'] },
   '① 资产价值': { 总览: ['asset_summary', '汇总经营资产与负债的账面值、重估值及第一层资产价值。', '无，汇总读取 vi_gw_value 和资产负债重估记录'] },
@@ -89,8 +89,8 @@ function register(menu: Menu, groups: string[], pilot: boolean) {
           '年度与季度视图的「关键科目」和「全部科目」均保留分节标题，表尾列示「总权益及总负债」。',
         ]
         : entry.collection === 'dashboard' ? [
-          '在页底点「编辑评分」选择维度，或展开维度后直接编辑。每维 0–5 分，0–2 分列为短板。展开维度可读理由与证据及反证。',
-          '评满八项才显示总分和归类。32–40 分适合复利框架，仍需价格安全边际。22–31 分需明确更偏复利、现金流价值还是资产价值。0–21 分通常不符合价投标准。',
+          '质量自检读取 vi_check，优先处理结果中的「阻断」和「提示」，其中 C15 指向「治理与回报」页。',
+          '公司治理与资本配置不再在驾驶舱打分，改在「基本面分析 / 治理与回报」按四项维护并挂接依据。',
         ]
         : undefined;
       const note = { purpose, storage, outgoing: [], incoming: [], remarks };
@@ -152,6 +152,7 @@ const asset = only('vi_bs_item', '经营资产与负债（编辑）'), bridge = 
 const assetSummary = only('asset_summary'), earningsSummary = only('earnings_summary'), growthSummary = only('growth_summary');
 const bridgeSummary = only('bridge_summary'), equitySummary = only('equity_summary'), check = only('vi_check');
 const setting = only('vi_setting'), dashboard = only('dashboard');
+const governance = only('vi_governance');
 const observations = by('vi_observation'), collectors = by('vi_collector'), capture = only('vi_raw_capture'), run = only('vi_collect_run');
 
 {
@@ -220,7 +221,7 @@ link(equitySummary, risk, '风险', 'display');
 calculated(check, '结果、说明（股价新鲜度）', valuation);
 calculated(check, '结果、说明（采集健康与数据有效性）', ...collectors, ...observations, companyMetric);
 calculated(check, '结果、说明（壁垒与风险）', moat, risk);
-calculated(check, 'C15 价值投资适配度', dashboard);
+calculated(check, 'C15 治理与回报', governance);
 calculated(check, '结果、说明（三层估值）', asset, bridge, statements, epv, growth, business, judgment, setting, assetSettings);
 link(dashboard, equitySummary, '三层每股价值、隐含回报率', 'display');
 link(dashboard, valuation, '市场价格、估值截至日、主估值层', 'display');

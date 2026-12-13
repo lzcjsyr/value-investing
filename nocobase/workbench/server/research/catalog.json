@@ -2503,28 +2503,28 @@
       }
     }
   },
-  "vi_fit_score": {
-    "title": "价投适配度",
-    "label": "dimension",
+  "vi_governance": {
+    "title": "治理与回报",
+    "label": "element",
     "columns": [
       "id",
-      "dimension",
-      "score",
-      "rationale",
+      "element",
+      "title",
+      "analysis",
       "counter",
-      "sort",
       "company_id",
       "updated_at"
     ],
     "writable": [
-      "dimension",
-      "score",
-      "rationale",
+      "element",
+      "title",
+      "analysis",
       "counter",
-      "sort",
       "company_id"
     ],
-    "required": [],
+    "required": [
+      "element"
+    ],
     "fields": {
       "id": {
         "title": "ID",
@@ -2536,72 +2536,47 @@
         "kind": "integer",
         "description": "指定记录的归属公司，供页面筛选与关系校验"
       },
-      "dimension": {
-        "title": "维度",
+      "element": {
+        "title": "要素",
         "kind": "select",
-        "description": "选择本条评价对应的价值投资适配度维度",
+        "description": "选择公司治理与资本配置的四项固定维度之一",
         "options": [
           {
-            "value": "长坡",
-            "label": "长坡",
+            "value": "股权治理",
+            "label": "股权治理",
             "color": "blue"
           },
           {
-            "value": "厚雪",
-            "label": "厚雪",
+            "value": "管理激励",
+            "label": "管理激励",
             "color": "green"
           },
           {
-            "value": "慢变",
-            "label": "慢变",
+            "value": "资本配置",
+            "label": "资本配置",
             "color": "orange"
           },
           {
-            "value": "护城河",
-            "label": "护城河",
+            "value": "披露财务",
+            "label": "披露财务",
             "color": "purple"
-          },
-          {
-            "value": "再投资",
-            "label": "再投资",
-            "color": "cyan"
-          },
-          {
-            "value": "财务质量",
-            "label": "财务质量",
-            "color": "gold"
-          },
-          {
-            "value": "治理配置",
-            "label": "治理配置",
-            "color": "magenta"
-          },
-          {
-            "value": "可估值性",
-            "label": "可估值性",
-            "color": "geekblue"
           }
         ]
       },
-      "score": {
-        "title": "评分（0—5）",
-        "kind": "integer",
-        "description": "按证据给当前维度打零至五分，汇入适配度总分"
+      "title": {
+        "title": "要点",
+        "kind": "input",
+        "description": "提炼成概览卡片可快速扫读的一句话结论"
       },
-      "rationale": {
-        "title": "理由与证据",
+      "analysis": {
+        "title": "现状与机制",
         "kind": "textarea",
-        "description": "说明为何给出当前分数，并列出主要支持证据"
+        "description": "客观写明制度安排、历史行为与正反证据，说明对股东回报的影响"
       },
       "counter": {
-        "title": "反证",
+        "title": "隐患与反证",
         "kind": "textarea",
-        "description": "记录限制得分或可能推翻当前评分的事实"
-      },
-      "sort": {
-        "title": "排序",
-        "kind": "integer",
-        "description": "控制各适配维度在驾驶舱与列表中的次序"
+        "description": "记录治理折价点、利益冲突、执行短板或待验证缺口"
       },
       "updated_at": {
         "title": "最后修改",
@@ -2617,6 +2592,36 @@
           "foreignKey": "company_id",
           "targetKey": "id",
           "type": "belongsTo",
+          "label": "name"
+        }
+      },
+      "qual_basis": {
+        "title": "定性依据",
+        "kind": "m2m",
+        "description": "关联支撑这条记录的定性事实与原始证据",
+        "relation": {
+          "target": "vi_fact",
+          "foreignKey": "governance_id",
+          "through": "vi_lnk_governance_qual_basis",
+          "otherKey": "fact_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
+          "label": "title"
+        }
+      },
+      "quant_basis": {
+        "title": "定量依据",
+        "kind": "m2m",
+        "description": "关联支撑这条记录的定量指标，趋势与逐期数见指标详情",
+        "relation": {
+          "target": "vi_metric",
+          "foreignKey": "governance_id",
+          "through": "vi_lnk_governance_quant_basis",
+          "otherKey": "metric_id",
+          "sourceKey": "id",
+          "targetKey": "id",
+          "type": "belongsToMany",
           "label": "name"
         }
       }

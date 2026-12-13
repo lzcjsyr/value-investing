@@ -15,6 +15,7 @@ const appendsByCollection = {
   vi_value_chain: ['qual_basis', 'quant_basis', 'parent'],
   vi_entity: ['qual_basis', 'quant_basis', 'value_chain'],
   vi_moat: ['qual_basis', 'quant_basis', 'metrics', 'judgments', 'business'],
+  vi_governance: ['qual_basis', 'quant_basis'],
   vi_risk: ['judgments', 'metrics', 'qual_basis', 'quant_basis', 'business'],
   vi_judgment: ['qual_basis', 'quant_basis', 'metrics', 'moats', 'risks', 'bs_items', 'epvs', 'growths'],
 };
@@ -47,7 +48,7 @@ export function useAnalysisRows(collection: keyof typeof appendsByCollection, sc
         ...(businessId == null ? {} : { business_id: businessId }),
       };
       const pageSize = 200;
-      const sort = collection === 'vi_value_chain' ? 'id' : collection === 'vi_entity' ? 'name' : 'code';
+      const sort = collection === 'vi_value_chain' ? 'id' : collection === 'vi_entity' ? 'name' : collection === 'vi_governance' ? 'id' : 'code';
       const input = { filter, appends: appendsByCollection[collection], sort, pageSize };
       const first = await list(api, collection, { ...input, count: true });
       const rows = [...first.data];

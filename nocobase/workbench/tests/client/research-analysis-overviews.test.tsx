@@ -5,6 +5,7 @@ import { Link, MemoryRouter, useLocation, useSearchParams } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import zhCN from '../../client/locales/zh-CN.js';
 import { ChainOverview } from '../../client/pages/research/chain-overview.js';
+import { GovernanceOverview } from '../../client/pages/research/governance-overview.js';
 import { JudgmentOverview } from '../../client/pages/research/judgment-overview.js';
 import { MoatOverview } from '../../client/pages/research/moat-overview.js';
 import { RiskMatrix } from '../../client/pages/research/risk-matrix.js';
@@ -510,7 +511,7 @@ describe('analysis overviews', () => {
       }] : [],
     }));
     renderOverview('i9r038m23ia?business=B1&focus=16', <>
-      <Link to="/research/i9r038m23ia?business=S4&focus=16">保留焦点并切换业务</Link>
+      <Link to='/research/i9r038m23ia?business=S4&focus=16'>保留焦点并切换业务</Link>
       <SwitchableChain />
     </>);
     expect(await screen.findByRole('heading', { name: '旧业务节点' })).toBeTruthy();
@@ -554,4 +555,95 @@ describe('analysis overviews', () => {
     expect(await screen.findByRole('heading', { level: 2, name: '长江干流水电' })).toBeTruthy();
   });
 
+
+  it('lists the four governance elements in fixed order, flags missing evidence and saves through the table form', async () => {
+    const rows: Row[] = [
+      { id: 3, element: '资本配置', title: '分红与再投资纪律', analysis: '自由现金流优先偿债并按章程分红。', counter: '并购对价偏高。',
+        qual_basis: [fact], quant_basis: [metric] },
+      { id: 1, element: '股权治理', title: '控股股东与中小股东目标一致', analysis: '控股股东持股稳定，无同业竞争承诺。', counter: '关联交易占比待核。',
+        qual_basis: [fact], quant_basis: [] },
+      { id: 4, element: '披露财务', title: '口径连贯', analysis: '会计政策稳定。', counter: '',
+        qual_basis: [], quant_basis: [] },
+      { id: 2, element: '管理激励', title: '激励与业绩挂钩', analysis: '股权激励设 ROE 门槛。', counter: '摊薄待观察。',
+        qual_basis: [], quant_basis: [metric] },
+    ];
+    request.mockImplementation(async ({ path, json }) => {
+      if (path.endsWith('/save')) {
+        Object.assign(rows.find(({ id }) => id === json.id)!, json.values);
+        return { data: { id: json.id } };
+      }
+      return { data: path.includes('/vi_governance/') ? rows : [] };
+    });
+    const pageId = layout.menu.find((menu) => menu.title === '长江电力')!.items!
+      .find((item) => item.title === '基本面分析')!.items!
+      .find((item) => item.title === '治理与回报')!.id;
+    const editBlock = layout.pages[pageId].tabs[1].rows[0][0].blocks[0] as TableBlock;
+    const { container } = renderOverview(pageId, <GovernanceOverview companyCode={companyCode} editBlock={editBlock} />);
+
+    expect(await screen.findByRole('heading', { level: 2, name: '控股股东与中小股东目标一致' })).toBeTruthy();
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({
+      path: '/research/data/vi_governance/list',
+      json: expect.objectContaining({ appends: ['qual_basis', 'quant_basis'], sort: 'id' }),
+    }));
+    // 固定四项顺序，不随数据返回顺序变化
+    expect([...container.querySelectorAll('button.research-moat-item')].map((node) => node.getAttribute('aria-label'))).toEqual([
+      '股权治理 · 控股股东与中小股东目标一致',
+      '管理激励 · 激励与业绩挂钩',
+      '资本配置 · 分红与再投资纪律',
+      '披露财务 · 口径连贯',
+    ]);
+    expect([...container.querySelectorAll('button.research-moat-item .research-moat-item-foot')].map((node) => node.textContent))
+      .toEqual(['1 条依据', '1 条依据', '2 条依据', '0 条依据']);
+    const summary = screen.getByLabelText('治理与回报维护情况');
+    expect(within(summary).getByText('已维护 4 / 4 项')).toBeTruthy();
+    expect(within(summary).getByText('1 项缺少依据')).toBeTruthy();
+    expect(screen.queryByText('待补录')).toBeNull();
+
+    // 默认选中第一项，现状与隐患、依据引用同屏
+    const panel = screen.getByRole('article');
+    expect(within(panel).getByRole('heading', { level: 2, name: '控股股东与中小股东目标一致' })).toBeTruthy();
+    expect(within(panel).getByText('控股股东持股稳定，无同业竞争承诺。')).toBeTruthy();
+    expect(within(panel).getByText('关联交易占比待核。')).toBeTruthy();
+    expect(within(panel).getByText('年度核验事实')).toBeTruthy();
+
+    // 切到缺依据的一项：提示补挂依据，不渲染引用区
+    fireEvent.click(screen.getByRole('button', { name: '披露财务 · 口径连贯' }));
+    const empty = await screen.findByRole('article');
+    expect(within(empty).getByRole('heading', { level: 2, name: '口径连贯' })).toBeTruthy();
+    expect(within(empty).getByText('这一项还没有挂接定性或定量依据')).toBeTruthy();
+
+    // 快捷编辑写回底表并刷新
+    fireEvent.click(screen.getByRole('button', { name: '编辑' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('textbox', { name: '要点' }), { target: { value: '口径连贯（已复核）' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /保\s*存/ }));
+    await waitFor(() => expect(request).toHaveBeenCalledWith(expect.objectContaining({
+      path: '/research/data/vi_governance/save',
+      json: { id: 4, values: { title: '口径连贯（已复核）' } },
+    })));
+    expect(await screen.findByRole('heading', { level: 2, name: '口径连贯（已复核）' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('lists the elements that still need to be added and keeps them out of the detail panel', async () => {
+    request.mockImplementation(async ({ path }) => ({
+      data: path.includes('/vi_governance/') ? [
+        { id: 1, element: '股权治理', title: '控股股东稳定', analysis: '持股稳定。', counter: '', qual_basis: [fact], quant_basis: [] },
+      ] : [],
+    }));
+    const pageId = layout.menu.find((menu) => menu.title === '长江电力')!.items!
+      .find((item) => item.title === '基本面分析')!.items!
+      .find((item) => item.title === '治理与回报')!.id;
+    const { container } = renderOverview(pageId, <GovernanceOverview companyCode={companyCode} />);
+
+    expect(await screen.findByRole('heading', { level: 2, name: '控股股东稳定' })).toBeTruthy();
+    expect(screen.getByText('已维护 1 / 4 项')).toBeTruthy();
+    expect(screen.queryByText(/缺少依据/)).toBeNull();
+    const pending = container.querySelector('section[data-tone="pending"]') as HTMLElement;
+    expect(within(pending).getByRole('heading', { name: '待补录' })).toBeTruthy();
+    expect([...pending.querySelectorAll('.research-moat-item')].map((node) => node.textContent))
+      .toEqual(['管理激励', '资本配置', '披露财务']);
+    expect([...container.querySelectorAll('button.research-moat-item')].map((node) => node.getAttribute('aria-label')))
+      .toEqual(['股权治理 · 控股股东稳定']);
+  });
 });

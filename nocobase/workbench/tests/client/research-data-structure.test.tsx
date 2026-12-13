@@ -27,7 +27,7 @@ describe('DataStructureView', () => {
     expect(parsed).not.toBeNull();
     expect(parsed?.stats.businessTables).toBe(24);
     expect(parsed?.stats.supportTables).toBe(3);
-    expect(parsed?.stats.linkTables).toBe(21);
+    expect(parsed?.stats.linkTables).toBe(23);
     expect(parsed?.stats.views).toBe(44);
     expect(parsed?.stats.matViews).toBe(2);
     expect(parsed?.tables).toHaveLength(27);
@@ -68,6 +68,14 @@ describe('DataStructureView', () => {
     expect(entity?.fields.find(({ key }) => key === 'as_of')).toBeUndefined();
     expect(entity?.fields.find(({ key }) => key === 'source_id')).toBeUndefined();
     expect(entity?.relations.map(({ label }) => label)).toEqual(['定性依据', '定量依据']);
+
+    const governance = parsed?.tables.find(({ name }) => name === 'vi_governance_base');
+    expect(governance?.fields.find(({ key }) => key === 'element')?.options).toEqual([
+      '股权治理', '管理激励', '资本配置', '披露财务',
+    ]);
+    expect(governance?.fields.find(({ key }) => key === 'element')?.required).toBe(true);
+    expect(governance?.relations.map(({ label }) => label)).toEqual(['定性依据', '定量依据']);
+    expect(parsed?.tables.some(({ name }) => name === 'vi_fit_score_base')).toBe(false);
 
     expect(parsed?.mappingSections.length).toBe(2);
     expect(parsed?.flowSteps.length).toBe(4);

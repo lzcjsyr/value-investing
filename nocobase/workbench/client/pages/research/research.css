@@ -3433,3 +3433,177 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Judgment & Governance enhanced readability */
+.research-insight-stat-btn {
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.research-insight-stat-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.08);
+}
+.research-insight-stat-btn[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #175cd3;
+}
+
+.research-moat-item[data-tone='medium'] { border-left-color: #f79009; }
+.research-moat-item[data-tone='medium'][aria-pressed='true'] {
+  background: #fffaeb;
+  border-color: #fec84b;
+  border-left-color: #dc6803;
+}
+
+.research-judgment-nav-layers {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 11.5rem;
+}
+
+.research-judgment-param-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.65rem;
+  margin-top: 0.2rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #eef4ff 0%, #f5f8ff 100%);
+  border: 1px solid #c7d7fe;
+  border-left: 3.5px solid #175cd3;
+}
+.research-judgment-param-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 0.3rem;
+  background: #175cd3;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.research-judgment-param-value {
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.5;
+  color: #101828;
+  overflow-wrap: anywhere;
+}
+
+.research-judgment-usage {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #e4e7ec;
+}
+.research-judgment-usage[data-empty='true'] {
+  background: #fffaeb;
+  border-color: #fedf89;
+  border-left: 3.5px solid #dc6803;
+}
+.research-judgment-usage-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #344054;
+}
+.research-judgment-usage[data-empty='true'] .research-judgment-usage-head {
+  color: #b54708;
+}
+.research-judgment-usage-head h3 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.research-judgment-usage-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.research-judgment-usage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 0.4rem;
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  font-size: 0.8rem;
+}
+.research-judgment-layer-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.4rem;
+  border-radius: 0.28rem;
+  background: #eff4ff;
+  color: #175cd3;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.research-judgment-usage-warn {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #b54708;
+}
+
+.research-judgment-lead {
+  font-size: 0.93rem;
+  line-height: 1.78;
+  color: #101828;
+}
+
+.research-callout-card[data-variant='fact'] {
+  background: #f9fafb;
+  border-color: #e4e7ec;
+  border-left-color: #667085;
+}
+.research-callout-card[data-variant='fact'] .research-callout-head {
+  color: #475467;
+}
+
+@media (min-width: 960px) {
+  .research-judgment-guardrails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.research-governance-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.research-governance-tag[data-tone='narrow'] { background: #eff4ff; color: #175cd3; }
+.research-governance-tag[data-tone='pending'] { background: #f4f3ff; color: #6941c6; }
+.research-governance-tag[data-tone='strong'] { background: #ecfdf3; color: #067647; }
+.research-governance-tag[data-tone='medium'] { background: #fffaeb; color: #b54708; }
+.research-governance-tag[data-tone='neutral'] { background: #f2f4f7; color: #344054; }
+
+.research-governance-hero-badge {
+  gap: 0.32rem;
+}
+
+.research-governance-missing-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-style: dashed;
+}

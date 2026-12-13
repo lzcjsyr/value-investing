@@ -22,14 +22,15 @@ const sections = [
  ],
  steps:['先看自检；需要人工补资料或核验的工作写入待办。','修正底稿或模型输入，刷新检查并验证结果。','重要修改补一条日志；满足完成条件后关闭待办。'],
  note:'壁垒检验条件放“竞争壁垒”，长期观察的数关联指标，不堆进待办。质量自检同时含三层估值的检查 G01–G09（也显示在“预测与估值 / ⑤ 股权价值”）。' },
- { n:'03', title:'分析与假设', sub:'从赚钱机制走到可检验的判断。', principle:'商业模式解释内部赚钱机制，产业与竞争解释外部利润分配与竞争，竞争壁垒解释超额回报如何防守和证伪。下行风险事件写入风险分析，每条原始事实统一关联引用。',
+ { n:'03', title:'基本面分析', sub:'从赚钱机制走到可检验的判断。', principle:'商业模式解释内部赚钱机制，产业与竞争解释外部利润分配与竞争，竞争壁垒解释超额回报如何防守和证伪，治理与资本配置回答赚到的钱能否落到中小股东手里。下行风险事件写入风险分析，每条原始事实统一关联引用；落实到估值参数的判断在「预测与估值 / 假设依据」维护。',
  rows:[
  ['商业模式','一个业务范围中的一项画布要素','vi_biz_model_base → vi_biz_model','五项依次解释客户价值、获客交付与留存、收入公式、单位经济学和资本现金循环。经营跟踪重点记录观察项和口径。'],
  ['产业与竞争','一个产业链环节；一个关键企业','vi_value_chain_base ＋ vi_entity_base → 对应前台集合','每块业务固定一个「本环节」节点作为交易链中心，记录环节集中度、利润池与竞争烈度；关键企业一律挂在所属环节下，挂「本环节」的横向对象必须填关系，挂上下游、监管与互补环节的不填关系。'],
  ['竞争壁垒','一项壁垒','vi_moat_base → vi_moat','按集团或业务维护差异化机制、伪壁垒和证伪条件。有分项收入预测或增长率大于零，且 RONIC 高于门槛时，G04 检查同业务或集团级强壁垒是否仍能支撑该假设。'],
+ ['治理与回报','公司的一项固定要素（每家四项）','vi_governance_base → vi_governance','按公司维护股权治理、管理激励、资本配置、披露财务四项，客观记录制度安排、历史兑现与隐患反证，并挂接定性依据与定量依据；四项齐备且每项至少一条依据时 C15 通过。'],
  ['风险分析','一项风险','vi_risk_base → vi_risk','用矩阵查看可能性与冲击，在明细中维护处理方式和预警信号。']
  ],
- steps:['先从画布了解盈利和资本投入，再看纵向产业链和关键企业。','到“明细（编辑）”补定性依据、定量依据及正反论证，再作裁决。','将影响估值的判断写入“假设依据”，经复核后调整估值输入。'],
+ steps:['先从画布了解盈利和资本投入，再看纵向产业链和关键企业。','到“明细（编辑）”补定性依据、定量依据及正反论证，再作裁决。','将影响估值的判断写入「预测与估值 / 假设依据」，经复核后调整估值输入。'],
  note:'事实、壁垒和模型参数分别记录。估值输入通过假设依据追溯。研究范围和估值单元共用 vi_business_base 的业务身份，各自在页面按对应业务查看。' }
 ];
 function Page(){
@@ -38,8 +39,8 @@ function Page(){
   <Text type="secondary" style={{fontSize:12,letterSpacing:2}}>研究工作台 · 使用与设计</Text>
   <Title level={2} style={{margin:'8px 0 12px'}}>从底稿到判断，再到持续维护</Title>
   <Paragraph type="secondary" style={{maxWidth:780,marginBottom:10}}>一份证据，多处引用；一套底表，按公司呈现。前台把记录组织成表格、图和看板，后台保存可追溯的原始记录与关联。</Paragraph>
-  <Paragraph style={{marginBottom:26}}><Text strong>资料与事实 → 分析与假设 → 预测与估值 → 复核与维护</Text></Paragraph>
-  <Paragraph type="secondary">在各公司驾驶舱页底查看和编辑「价投适配度」。评分、理由与证据、反证存入 vi_fit_score_base，供质量自检 C15 读取。评满八项后显示总分和归类。</Paragraph>
+  <Paragraph style={{marginBottom:26}}><Text strong>资料与事实 → 基本面分析 → 预测与估值 → 复核与维护</Text></Paragraph>
+  <Paragraph type="secondary">在各公司「基本面分析 / 治理与回报」页查看和编辑股权治理、管理激励、资本配置、披露财务四项。现状与机制、反证及双轨依据存入 vi_governance_base，供质量自检 C15 读取。四项齐备且每项至少挂接一条依据时 C15 通过。</Paragraph>
   <Space direction="vertical" size={20} style={{width:'100%'}}>
    {sections.map(s=><Card key={s.n} style={{borderRadius:14}} styles={{body:{padding:24}}}>
     <Space align="baseline" size={12}><Text style={{color:token.colorPrimary,fontSize:13}}>{s.n}</Text><Title level={3} style={{margin:0}}>{s.title}</Title></Space>
