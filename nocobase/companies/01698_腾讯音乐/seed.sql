@@ -25,7 +25,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_collector_base WHERE name = '腾讯音乐港�
 UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE code = '01698.HK.PRICE'), url = 'https://qt.gtimg.cn/q=hk01698', parser = 'tencent_quote', parser_param = 'hk01698',
   max_lag_days = 7, notes = '返回 GBK 编码；港股日期格式为 2026/10/22 16:08:42，解析器只取数字。港股收盘约 16:10，之前采集到的是盘中价。' WHERE name = '腾讯音乐港股股价（腾讯行情）';
 
-DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
+DELETE FROM vi_governance_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
@@ -431,28 +431,27 @@ FROM (VALUES
 版权保护加强（打击 AI 翻唱侵权）则对正版平台有利。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business;
 
-INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
-SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.strategy,v.vs_us,v.threat,v.trend
 FROM (VALUES
-('B1', '网易云音乐', '9899.HK', '直接竞争', '在线音乐（年轻用户、社区）', '月活：2.21 亿人
-付费率：31.2%
-价格：黑胶 VIP 约 18 元/月；学生会员、88VIP 更低
-毛利率：37.2%
-增速：3.4%', '2026-06-30', '社区与评论、独立音乐人（注册超 125 万）、学生与家庭会员追求规模；2026 年上半年加大品牌与获客投放。', '强：社区氛围与年轻用户、付费率更高（31% 对 24%）、受汽水冲击小（用户重合约 30%）。弱：ARPPU 约为腾讯音乐一半（6.4 对 12.5 元）、头部版权少、毛利率低约 7 个百分点、销售费用率 7.5%。', '中', '稳定', '网易云音乐 2026 年中期业绩点评（光大、东财、浦银国际、华兴、中金）'),
-('B1', '汽水音乐', NULL, '直接竞争', '免费听歌（下沉、轻度、男性用户为主）', '月活：1.7 亿人
-价格：VIP 8 元/月、SVIP 18 元/月；每天看约 80 秒广告换全天免费
-增速：68.7%', '2026-07-31', '抖音导流（“抖汽互通”）、免费＋广告变现、热歌优先（Top1000 中 86% 来自抖音）；对三大唱片“必采”，对周杰伦等头部艺人“单点突破”获取非独家版权；翻唱与 UGC 约占版权成本的 30%。', '强：发现入口在抖音、免费、热歌更新快、背靠字节的广告系统。弱：曲库约 5,000 万首、经典与港台版权缺口大；30 日留存约 10%、主动打开率不到 20%；会员渗透率不到 10%（含激励兑换水分）；内部自负盈亏考核。', '高', '上升', '行业竞争资料：汽水音乐、番茄音乐用户规模与定价'),
-('B1', '番茄音乐', NULL, '替代品', '下沉与中老年用户、听书与短剧一体', '月活：0.4553 亿人
-价格：免费为主', '2026-07-31', '依托番茄小说、红果短剧导流，音乐与有声书、短剧打通。', '强：字节全家桶流量。弱：音乐是附属功能，2026 年二季度各月月活环比为负。', '低', '下降', '行业竞争资料：汽水音乐、番茄音乐用户规模与定价'),
-('B1', '抖音（作为音乐发现与收听场景）', NULL, '替代品', '短视频 BGM、热歌发现', '价格：免费', '2026-09-16', '版权方的宣发主阵地；用户在短视频里“听过”热歌，部分需求不再需要打开音乐 App。', '强：掌握发现入口与年轻用户时长。弱：不提供完整收听、歌单与收藏体验。', '高', '上升', '行业竞争资料：汽水音乐、番茄音乐用户规模与定价'),
-('B1', 'Spotify', 'SPOT.N', '标杆对标', '全球在线音乐（订阅＋广告）', '月活：7.77 亿人
-付费率：38.6%
-价格：美国约 11.99 美元/月', '2026-06-30', '全球扩张、提价、把播客与有声书打包进会员；付给版权方约 60%—70%。', '对照意义：付费率比腾讯音乐高约 14 个百分点，说明国内付费率还有空间；但毛利率只有 30% 出头，说明腾讯音乐的毛利率优势来自中国的产业结构（上游分散），而不只是公司自身。', '低', '稳定', '卖方行业研究：在线音乐产业链、版权成本与竞争格局（国信、中金、长江、中信建投等，2024-12—2026-09）'),
-('B1', 'AI 音乐生成平台（Suno、音潮等）', NULL, '替代品', '内容供给', '价格：按创作次数或会员收费', '2026-08-21', '一句话写歌、照片写歌；单首成本可低至几毛钱。', '强：供给成本趋近于零。弱：版权与授权规则未定，播放占比只有 1%—3%，平台目前不给 AI 歌曲结算版税。', '低', '上升', '卖方行业研究：在线音乐产业链、版权成本与竞争格局（国信、中金、长江、中信建投等，2024-12—2026-09）')) AS v(business,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business
-LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND title=v.source_title ORDER BY id LIMIT 1) s ON true;
+('B1', '网易云音乐', '9899.HK', '直接竞争', '在线音乐（年轻用户、社区）', '月活（2026H1）：2.21 亿人
+付费率（2026H1）：31.2%
+价格（2026H1）：黑胶 VIP 约 18 元/月；学生会员、88VIP 更低
+毛利率（2026H1）：37.2%
+增速（2026H1）：3.4%', '社区与评论、独立音乐人（注册超 125 万）、学生与家庭会员追求规模；2026 年上半年加大品牌与获客投放。', '强：社区氛围与年轻用户、付费率更高（31% 对 24%）、受汽水冲击小（用户重合约 30%）。弱：ARPPU 约为腾讯音乐一半（6.4 对 12.5 元）、头部版权少、毛利率低约 7 个百分点、销售费用率 7.5%。', '中', '稳定'),
+('B1', '汽水音乐', NULL, '直接竞争', '免费听歌（下沉、轻度、男性用户为主）', '月活（2026-07）：1.7 亿人
+价格（2026-07）：VIP 8 元/月、SVIP 18 元/月；每天看约 80 秒广告换全天免费
+增速（2026-07）：68.7%', '抖音导流（“抖汽互通”）、免费＋广告变现、热歌优先（Top1000 中 86% 来自抖音）；对三大唱片“必采”，对周杰伦等头部艺人“单点突破”获取非独家版权；翻唱与 UGC 约占版权成本的 30%。', '强：发现入口在抖音、免费、热歌更新快、背靠字节的广告系统。弱：曲库约 5,000 万首、经典与港台版权缺口大；30 日留存约 10%、主动打开率不到 20%；会员渗透率不到 10%（含激励兑换水分）；内部自负盈亏考核。', '高', '上升'),
+('B1', '番茄音乐', NULL, '替代品', '下沉与中老年用户、听书与短剧一体', '月活（2026-07）：0.4553 亿人
+价格（2026-07）：免费为主', '依托番茄小说、红果短剧导流，音乐与有声书、短剧打通。', '强：字节全家桶流量。弱：音乐是附属功能，2026 年二季度各月月活环比为负。', '低', '下降'),
+('B1', '抖音（作为音乐发现与收听场景）', NULL, '替代品', '短视频 BGM、热歌发现', '价格（2026-09）：免费', '版权方的宣发主阵地；用户在短视频里“听过”热歌，部分需求不再需要打开音乐 App。', '强：掌握发现入口与年轻用户时长。弱：不提供完整收听、歌单与收藏体验。', '高', '上升'),
+('B1', 'Spotify', 'SPOT.N', '标杆对标', '全球在线音乐（订阅＋广告）', '月活（2026H1）：7.77 亿人
+付费率（2026H1）：38.6%
+价格（2026H1）：美国约 11.99 美元/月', '全球扩张、提价、把播客与有声书打包进会员；付给版权方约 60%—70%。', '对照意义：付费率比腾讯音乐高约 14 个百分点，说明国内付费率还有空间；但毛利率只有 30% 出头，说明腾讯音乐的毛利率优势来自中国的产业结构（上游分散），而不只是公司自身。', '低', '稳定'),
+('B1', 'AI 音乐生成平台（Suno、音潮等）', NULL, '替代品', '内容供给', '价格（2026-08）：按创作次数或会员收费', '一句话写歌、照片写歌；单首成本可低至几毛钱。', '强：供给成本趋近于零。弱：版权与授权规则未定，播放占比只有 1%—3%，平台目前不给 AI 歌曲结算版税。', '低', '上升')) AS v(business,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.business;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B1', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'),
 ('B1', 'B1', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'),
@@ -496,7 +495,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B2', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'),
 ('B1', 'B2', '自制音乐播放份额约 20%—30%，已超过三大唱片')) AS v(business,key,title)
@@ -504,7 +503,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
+INSERT INTO vi_lnk_value_chain_qual_basis (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '付费用户（超级会员、大众会员、价格敏感用户）', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'),
 ('B1', '付费用户（超级会员、大众会员、价格敏感用户）', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'),
@@ -522,7 +521,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
+INSERT INTO vi_lnk_entity_qual_basis (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：供给多但有效播放少'),
 ('B1', 'AI 音乐生成平台（Suno、音潮等）', 'AI 音乐：日上传量约 40%，播放只占 1%—3%'),
@@ -553,15 +552,61 @@ INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '上游分散：国内前五大唱片公司约 29%，平台付给版权方约 45%—55%'), ('M1', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('M1', '自制音乐播放份额约 20%—30%，已超过三大唱片'), ('M1', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'), ('M1', '经营性投入资本约等于商誉，剔除商誉后为负'), ('M2', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'), ('M2', '版权授权：期限 1—3 年，最低保底＋收入分成'), ('M2', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'), ('M3', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('M3', '续费率 80% 以上；付费墙比例说法不一'), ('M3', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M3', '同业对比：付费率 24% 对 31%、39%；毛利率 44% 对 37%、30% 出头'), ('M4', '销售费用率约 3%，2026 年一季度销售费用 +36%'), ('M4', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M4', '汽水音乐的打法：抖音热歌、对三大唱片“必采”、曲库约 5,000 万首'), ('M5', '2025 年收入 329.0 亿元（+15.8%），订阅 176.6 亿元'), ('M5', '毛利率从 2021 年 30% 升到 2025 年 44%，2026 年下半年同比略降'), ('M5', '管理层：竞争冲击轻度用户，超级会员稳定'), ('M6', '付费用户 1.274 亿、ARPPU 11.9 元，月活连续下滑'), ('M6', '汽水音乐月活 1.7 亿，定价约为 QQ 音乐的三分之一'), ('M7', '监管：2021 年解除独家版权，2026 年喜马拉雅收购附条件批准'), ('M8', '现金等 442 亿元，借款与票据约 165 亿元'), ('M8', '对外投资 191 亿元：Spotify、UMG、WMG、SM 娱乐'), ('M9', '社交娱乐收入持续收缩')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND y.title = v.k2;
 
-INSERT INTO vi_fit_score_base (company_id, dimension, score, rationale, counter, sort) VALUES
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '长坡', 4, '音乐是长期稳定的高频需求；付费率约 24%，低于 Spotify 的约 39%，仍有提升空间；长音频与粉丝经济拓宽了可服务市场。', '用户总量在下降（月活 −5%）；行业交流认为国内愿意为音乐付费的人约 1.5—1.7 亿，腾讯音乐已有约 1.27 亿。', 1),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '厚雪', 4, '行业双寡头，上游分散、下游集中；毛利率 44%，经营性投入资本约等于商誉，回报率高；负营运资本。', '字节以“免费＋流量”进入，利润池开始被分走；广告和社交娱乐在收缩。', 2),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '慢变', 4, '音乐消费习惯本身变化慢。', '分发（抖音）、内容供给（AI 生成）、商业模式（免费＋广告）三项规则同时在变；公司在 2026 年停止披露季度指标，可见度下降。', 3),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '护城河', 3, '上游议价权是真实壁垒；曲库、转换成本、腾讯生态是局部优势。', '各项局部优势都在削弱；IP 与粉丝经济尚未被证明。', 4),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '再投资', 4, '再投资需求低（资本开支约 12 亿元/年），多余现金可以回报股东。', '大额再投资是并购：喜马拉雅约 140 亿元对价、商誉约 92 亿元，回报尚未证明；增量回报未知。', 5),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '财务质量', 5, '净现金约 273 亿元；经营现金流约等于经调整净利；轻资产、负营运资本；国际财务报告准则利润与经调整利润差异可解释（股权激励、收购摊销、一次性收益）。', '2026 年起借入约 165 亿元美元债务和借款；现金在境内、回报在境外。', 6),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '治理配置', 3, '2026 年回购与分红明显加码，并发债支持回购。', '腾讯控股、不同投票权、开曼注册加协议控制；历史股东回报率偏低；没有正式的回报政策。', 7),
-((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '可估值性', 4, '核心驱动（付费用户、ARPPU、利润率、回报率）可理解，现金流稳定。', '停止披露季度经营指标；增长路径区间很宽；价值对股东回报率极其敏感。', 8);
+INSERT INTO vi_governance_base (company_id,element,title,analysis,counter)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01698.HK'),v.* FROM (VALUES
+('股权治理', '腾讯控股、不同投票权、开曼注册加协议控制', '公司 2018 年 12 月在纽交所上市、2022 年 9 月以介绍方式在港交所交易，控股股东为腾讯控股，采用不同投票权架构并以协议控制境内运营实体。监管层面：2021 年 7 月被责令解除独家音乐版权，2026 年 5 月收购喜马拉雅获附条件批准。', '不同投票权与协议控制结构下，中小股东对资本运作与关联交易缺少制衡；境内资金汇出受外汇管理与法定储备金限制，截至 2025 年末未计入预扣税的未分派利润 172.47 亿元、未确认所得税负债 17.25 亿元；少数股东权益与损益见依据指标。'),
+('管理激励', '激励以股份结算为主，并购对价中含创始人保证股份', '收购喜马拉雅的对价里包含以股份结算的创始人保证股份负债 3.24 亿元，另有少数股东卖出期权负债 4.48 亿元、投资应付款 4.10 亿元；国际财务报告准则利润与经调整利润的差异主要来自股权激励、收购摊销与一次性收益。', '现有底稿未记录管理层股权激励的考核门槛与摊薄上限，无法判断激励是否与股东回报对齐；股份对价与期权负债会稀释中小股东。'),
+('资本配置', '2026 年回购与分红加码，但靠境外发债衔接，回报政策尚未制度化', '2025 年 3 月宣布 10 亿美元回购计划（2027 年 3 月到期），截至 2026-08-27 剩余约 5.44 亿美元；2026 年 9 月发行 5 亿美元 5.050%（2031 年到期）与 5 亿美元 5.650%（2036 年到期）优先无抵押票据，净额约 9.92 亿美元，用于境外债务再融资和股份回购。收购喜马拉雅总对价约 140 亿元，其中现金约 86 亿元；对外持有 Spotify、环球音乐、华纳音乐与 SM 娱乐等股权，2025 年取得环球音乐约 2% 股权并确认视同处置收益 23.7 亿元。', '现金大部分在境内，而回购与分红在境外支付，需要境外融资衔接；没有正式的股东回报政策，历史股东回报率偏低；喜马拉雅商誉约 92 亿元且不可税前扣除，回报尚未证明。利润和超额现金未按预期回到股东的下行风险在风险分析 R3 立项。'),
+('披露财务', '轻资产、负营运资本，现金转化清晰，但 2026 年起停披季度经营指标', '预收会员费与应付版权方构成负营运资本，经营现金流约等于经调整净利，资本开支很轻；剔除商誉后经营性投入资本为负；授权期限与付费方式在 20-F 中披露（主要为 1—3 年非独家授权）。', '自 2026 年起停止披露季度在线音乐月活、付费用户和 ARPPU，只在年报披露年末付费用户总数；2026 年起"订阅收入"改称"会员服务"并并入喜马拉雅长音频会员，与 2025 年及以前不完全可比。停披之后内生增长难以按季跟踪，是估值跟踪上的实质缺口。')) AS v(element,title,analysis,counter)
+ON CONFLICT (company_id,element) DO NOTHING;
+
+INSERT INTO vi_lnk_governance_qual_basis (governance_id,fact_id)
+SELECT g.id,f.id FROM (VALUES
+('披露财务', '会员收入口径改变'),
+('披露财务', '停披决定'),
+('披露财务', '剔除商誉后投入资本为负'),
+('披露财务', '授权期限与付费方式'),
+('披露财务', '负营运资本释放现金'),
+('管理激励', '交易对价与商誉'),
+('股权治理', '上市与资本运作历程'),
+('股权治理', '利润汇出的预提税与外汇限制'),
+('股权治理', '反垄断附条件批准'),
+('股权治理', '解除独家版权'),
+('资本配置', '交易对价与商誉'),
+('资本配置', '借款与对价、回购同期发生'),
+('资本配置', '发行美元票据'),
+('资本配置', '回购计划进展'),
+('资本配置', '持股构成'),
+('资本配置', '环球音乐股份实物分派')) AS v(element,title)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND g.element=v.element
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
+
+INSERT INTO vi_lnk_governance_quant_basis (governance_id,metric_id)
+SELECT g.id,m.id FROM (VALUES
+('披露财务', '01698.HK-D008'),
+('披露财务', '01698.HK-D009'),
+('披露财务', '01698.HK-D010'),
+('披露财务', '01698.HK-D011'),
+('披露财务', '01698.HK-D028'),
+('披露财务', '01698.HK-D029'),
+('管理激励', '01698.HK-D007'),
+('管理激励', '01698.HK-D008'),
+('股权治理', '01698.HK-D018'),
+('股权治理', '01698.HK-D023'),
+('资本配置', '01698.HK-D013'),
+('资本配置', '01698.HK-D014'),
+('资本配置', '01698.HK-D015'),
+('资本配置', '01698.HK-D031'),
+('资本配置', '01698.HK-D034'),
+('资本配置', '01698.HK-D035'),
+('资本配置', '01698.HK-D036'),
+('资本配置', '01698.HK-D037')) AS v(element,code)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND g.element=v.element
+JOIN vi_metric_base m ON m.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND m.code=v.code ON CONFLICT DO NOTHING;
+
+UPDATE vi_company_base SET layer_reason = '轻资产平台，资产价值说明不了价值；增长取决于超额回报能维持多久（J-GROW-N）与新增投入能赚多少（J-GROW-R），两者尚未定论，先以不增长的盈利能力价值作结论，增长只作参照。见 J-LAYER。
+估计误差与跟踪难点：停止披露季度经营指标；增长路径区间很宽；价值对股东回报率极其敏感。'
+WHERE id = (SELECT id FROM vi_company_base WHERE code = '01698.HK');
 
 SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '01698.HK'), '营业收入', '单季', '亿元', '2024Q1', '2024-03-31', 67.68, NULL, NULL, (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK') AND title = '2025 年第一至第三季度未经审计财务业绩公告' LIMIT 1));
 
@@ -4722,7 +4767,7 @@ WHERE m.company_id = (SELECT id FROM vi_company_base WHERE code = '01698.HK')
   AND NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = m.id AND o.period = '2026Q3' AND o.basis = '单季');
 
 
-INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM (VALUES ('B1', 'B3', '-D003', '.D003'), ('B1', 'B3', '-D004', '.D004'), ('B1', 'B3', '-D005', '.D005'), ('B1', 'B4', '-D006', '.D006'), ('B1', 'B4', '-D040', '.D040')) v(scope,slot,canonical,legacy)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND b.code=v.scope
 JOIN vi_biz_model_base x ON x.business_id=b.id AND x.code=v.slot
@@ -4730,7 +4775,7 @@ JOIN vi_company_base c ON c.id=b.company_id
 JOIN vi_metric_base m ON m.company_id=b.company_id AND m.code IN (c.code||v.canonical,c.code||v.legacy)
 ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM vi_biz_model_base x JOIN vi_metric_base m ON m.company_id=x.company_id
 WHERE x.company_id=(SELECT id FROM vi_company_base WHERE code = '01698.HK') AND x.code='B5' AND m.name IN ('经营活动现金流量净额','资本开支')
 ON CONFLICT DO NOTHING;

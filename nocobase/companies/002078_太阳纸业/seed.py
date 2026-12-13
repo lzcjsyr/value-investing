@@ -145,7 +145,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metri
 
 # ================================================================ 清空本公司的研究、数据、模型与跟踪（可重复执行）
 def reset():
-    OUT.append(f"""DELETE FROM vi_fit_score_base WHERE company_id = {CO};
+    OUT.append(f"""DELETE FROM vi_governance_base WHERE company_id = {CO};
 DELETE FROM vi_moat_base WHERE company_id = {CO};
 DELETE FROM vi_entity_base WHERE company_id = {CO};
 DELETE FROM vi_value_chain_base WHERE company_id = {CO};
@@ -623,18 +623,6 @@ MOATS = [
          facts=[F_SHARE, '2026 年上半年分产品毛利率']),
 ]
 
-FIT = [
-    # 维度, 分, 理由, 反证, 相关判断
-    ('长坡', 3, '包装纸需求随消费与“以纸代塑”增长，特种纸有新品类；公司还在扩产与提高自给率。', '大宗纸总需求增速约等于经济增速或更低；文化纸需求长期下降；新增产能多。'),
-    ('厚雪', 2, '行业利润池薄：2025 年同业毛利率 6%—14%，多家亏损；公司靠成本做到约 15%—16%。',
-     '龙头集中度在提升（铜版纸 CR4 约 89%、箱板纸 CR5 约 42%），落后产能出清后利润池可能变厚。'),
-    ('慢变', 3, '造纸技术与需求变化慢，竞争规则清楚。', '周期剧烈（浆价、纸价、产能投放）；文化纸被电子化替代。'),
-    ('护城河', 3, '自制浆与林浆纸一体化是可度量的成本优势（真实壁垒）；能源、林地、执行力是局部优势。', '没有定价权；规模、税收优惠、溶解浆双寡头是伪壁垒；同业在追赶一体化。'),
-    ('再投资', 2, 'ROE 约 11%，仍高于约 7.6% 的资本成本，扩张在创造价值。', 'ROE 逐年下降；2019—2025 年股东自由现金近似为零，增量资本回报粗算约 4%。'),
-    ('财务质量', 3, '利润是真现金（经营现金流÷净利约 1.5—1.9 倍），会计口径清楚。', '净负债÷EBITDA 约 2.6 倍、短债占比高；分红实际靠借款支付。'),
-    ('治理配置', 3, '民营执行力强、激励到位，分红稳定（26%—27%）。', '偏好扩张、派息率低；第一大客户为关联方（11%），关联交易要盯。'),
-    ('可估值性', 3, '量、价、成本结构清楚，可以建模。', '价值约七成来自终值，依赖扩张结束后派息率提高的判断；纸价周期让单年利润波动大。'),
-]
 
 
 SOURCES.extend(BIZ_SOURCES)   # 与其他来源、事实卡一起写入（论点要先能关联到它们）
@@ -647,7 +635,8 @@ def business():
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
-    ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
+    OUT.extend(analysis_seed.governance_statements(CODE, CO, lit))
+    OUT.extend(analysis_seed.layer_reason_statement(CODE, CO, lit))
 
 
 def link(table, field, target, pairs, key, tkey):

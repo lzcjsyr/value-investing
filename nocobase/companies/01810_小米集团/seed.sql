@@ -25,7 +25,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_collector_base WHERE name = '小米集团港�
 UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE code = '01810.HK.PRICE'), url = 'https://qt.gtimg.cn/q=hk01810', parser = 'tencent_quote', parser_param = 'hk01810',
   max_lag_days = 7, notes = '返回 GBK 编码；港股日期格式为 2026/10/22 16:08:42，解析器只取数字。港股收盘约 16:10，之前采集到的是盘中价。' WHERE name = '小米集团港股股价（腾讯行情）';
 
-DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
+DELETE FROM vi_governance_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
@@ -499,43 +499,42 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;
 
-INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
-SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.strategy,v.vs_us,v.threat,v.trend
 FROM (VALUES
 ('E1', '华为', NULL, '直接竞争', '中国高端手机、鸿蒙生态、鸿蒙智行（汽车）', '中国大陆手机出货（2026Q2）：15.2 百万台
 市占率：23%
-增速：25%', '2026-06-30', '芯片与系统自主，品牌回归高端；汽车以“智选车”与车企合作（问界、享界等）。', '强项：高端品牌、鸿蒙生态、智驾；弱项：境外受限。对小米：在 3,000 元以上价位与汽车上正面竞争。', '高', '上升', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
+增速：25%', '芯片与系统自主，品牌回归高端；汽车以“智选车”与车企合作（问界、享界等）。', '强项：高端品牌、鸿蒙生态、智驾；弱项：境外受限。对小米：在 3,000 元以上价位与汽车上正面竞争。', '高', '上升'),
 ('E1', '苹果', 'AAPL', '标杆对标', '全球高端手机与服务', '全球手机出货（2026Q2）：55.1 百万台
 市占率：20%
-增速：23%', '2026-06-30', '定价稳定、生态封闭、服务收入高毛利；存储涨价期间份额逆势上升。', '强项：品牌与生态锁定、毛利率远高于安卓；对小米：吸走中国高端用户，汽车客户里约六成用苹果手机。', '高', '上升', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
+增速：23%', '定价稳定、生态封闭、服务收入高毛利；存储涨价期间份额逆势上升。', '强项：品牌与生态锁定、毛利率远高于安卓；对小米：吸走中国高端用户，汽车客户里约六成用苹果手机。', '高', '上升'),
 ('E1', 'OPPO / vivo', NULL, '直接竞争', '中国与新兴市场手机', '全球手机出货（2026Q2）：49.9 百万台
-增速：-17%', '2026-06-30', '线下渠道深、影像与续航卖点；同样削减低端机型保利润。', '与小米处境相近；国内份额各 16%，高于小米。', '中', '稳定', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
+增速：-17%', '线下渠道深、影像与续航卖点；同样削减低端机型保利润。', '与小米处境相近；国内份额各 16%，高于小米。', '中', '稳定'),
 ('E1', '传音控股', '688036.SH', '直接竞争', '非洲、南亚等新兴市场手机', '全球份额（2026Q2）：7.2%
-增速：20%', '2026-06-30', '低价机为主，产品结构升级；存储涨价下靠提价维持收入增长。', '在非洲领先，与小米在新兴市场争夺入门用户。', '中', '稳定', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
+增速：20%', '低价机为主，产品结构升级；存储涨价下靠提价维持收入增长。', '在非洲领先，与小米在新兴市场争夺入门用户。', '中', '稳定'),
 ('E1', '三星电子', '005930.KS', '标杆对标', '全球手机（第一）', '全球手机出货（2026Q2）：60.5 百万台
 市占率：22%
-增速：5%', '2026-06-30', '自有存储与屏幕，垂直一体化，存储涨价反而受益。', '对比：垂直整合缓冲了成本冲击，小米没有这层保护。', '中', '稳定', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
-('S4', '比亚迪', '002594.SZ', '直接竞争', '新能源汽车（全价位）', '二季度营收：1946 亿元
-毛利率：18.8%
-增速：-3%', '2026-06-30', '电池到整车垂直一体化、全价位覆盖、出海。', '规模与成本领先；小米在 20 万元以上智能化与品牌上有差异化。', '中', '稳定', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
-('S4', '理想汽车', '02015.HK', '直接竞争', '增程家庭 SUV（对标澎程）', '二季度交付：9.833 万辆
-毛利率：9.4%
-增速：-15.1%', '2026-06-30', '增程家庭 SUV 开创者；正在换代，二季度车辆毛利率 9.4%、经营亏损 23 亿元。', '澎程直接切入理想的核心市场；理想换代期正是小米的窗口。', '中', '下降', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
-('S4', '零跑汽车', '09863.HK', '直接竞争', '大众价位智能电动车', '上半年交付：35.65 万辆
-毛利率：12.6%
-增速：60.8%', '2026-06-30', '极致成本、全系列覆盖、月销 10 万辆，目标全年 100 万辆。', '规模远超小米但利润率低（全年净利指引约 30 亿元）；说明“卖得多不等于赚得多”。', '中', '上升', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
-('S4', '鸿蒙智行（赛力斯等）', '601127.SH', '直接竞争', '中高端智能电动车', '8 月交付：4.2 万辆
-毛利率：23.3%', '2026-08-31', '华为智驾与鸿蒙座舱＋车企制造，问界 M8/M9 主打家庭大 SUV。', '与小米 YU7、澎程正面竞争；赛力斯上半年毛利率 23.3%，高于小米汽车。', '高', '稳定', '行业数据：Omdia 与 Counterpoint 手机出货、乘联会与车企月度交付、车企 2026 年中报毛利率汇总'),
-('S5', '智谱', '02513.HK', '直接竞争', '大模型（GLM）：模型即服务平台与企业智能体', '市值（2026-10-22）：1912 亿元', '2026-10-22', '国产算力适配，面向政企与开发者；1 月上市后两次大额配售。', '估值参照：小米 AI 主观估值 1,000 亿元约为其市值的一半；小米 AI 主要服务自家设备，不大规模对外收费。', '低', '下降', '港股行情：智谱（02513.HK）、MiniMax（00100.HK）收盘价与总股本（2026-10-22）'),
-('S5', 'MiniMax', '00100.HK', '直接竞争', '大模型与 AI 应用（海外 C 端、智能体）', '市值（2026-10-22）：482 亿元', '2026-10-22', '多模态模型＋海外 C 端应用；7 月配售并发行可转债。', '估值参照：小米 AI 主观估值约为其两倍；两者都在争夺开发者调用量（OpenRouter）。', '低', '下降', '港股行情：智谱（02513.HK）、MiniMax（00100.HK）收盘价与总股本（2026-10-22）'),
-('S5', '月之暗面（Kimi）', NULL, '直接竞争', '大模型（Kimi K 系列）与 C 端助手', '最近一轮投后估值：350 亿美元', '2026-07-31', '开源旗舰模型＋海外 API，ARR 约 3 亿美元；筹备港股上市。', '估值参照：一级市场估值约 2,300 亿元，约为小米 AI 主观估值的 2.3 倍。', '低', '上升', '国内大模型公司融资与估值汇总（金圆统一证券 2026-09-30、大模型二季度复盘 2026-07-03 等，岗底斯知识库）'),
-('S5', '阶跃星辰', NULL, '直接竞争', '多模态大模型与终端智能（与手机、汽车厂商合作）', '最近一轮投后估值：120 亿美元', '2026-05-31', '与终端厂商合作做系统级智能体；华勤、中兴等产业资本参投。', '估值参照：约 800 亿元，与小米 AI 主观估值接近；业务形态（服务终端）也最接近小米。', '低', '上升', '国内大模型公司融资与估值汇总（金圆统一证券 2026-09-30、大模型二季度复盘 2026-07-03 等，岗底斯知识库）'),
-('S5', 'DeepSeek', NULL, '直接竞争', '开源大模型（V 系列）', '第二轮投前估值：5000 亿元', '2026-08-31', '开源、低成本训练；2026 年才首次外部融资。', '估值参照：国内估值最高的模型公司，约为小米 AI 主观估值的五倍；它的开源模型也是小米可以直接使用的替代方案。', '中', '上升', '国内大模型公司融资与估值汇总（金圆统一证券 2026-09-30、大模型二季度复盘 2026-07-03 等，岗底斯知识库）'),
-('S5', '百川智能', NULL, '直接竞争', '大模型（转向医疗等行业应用）', '最近公开估值（2024-07）：28 亿美元', '2024-07-31', '转向医疗等垂直领域；小米是其 A 轮投资方之一。', '估值参照（较旧）：二线模型公司的估值远低于头部。', '低', '下降', '国内大模型公司融资与估值汇总（金圆统一证券 2026-09-30、大模型二季度复盘 2026-07-03 等，岗底斯知识库）')) AS v(business,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business
-LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND title=v.source_title ORDER BY id LIMIT 1) s ON true;
+增速：5%', '自有存储与屏幕，垂直一体化，存储涨价反而受益。', '对比：垂直整合缓冲了成本冲击，小米没有这层保护。', '中', '稳定'),
+('S4', '比亚迪', '002594.SZ', '直接竞争', '新能源汽车（全价位）', '二季度营收（2026 年）：1946 亿元
+毛利率（2026H1）：18.8%
+增速（2026H1）：-3%', '电池到整车垂直一体化、全价位覆盖、出海。', '规模与成本领先；小米在 20 万元以上智能化与品牌上有差异化。', '中', '稳定'),
+('S4', '理想汽车', '02015.HK', '直接竞争', '增程家庭 SUV（对标澎程）', '二季度交付（2026 年）：9.833 万辆
+毛利率（2026H1）：9.4%
+增速（2026H1）：-15.1%', '增程家庭 SUV 开创者；正在换代，二季度车辆毛利率 9.4%、经营亏损 23 亿元。', '澎程直接切入理想的核心市场；理想换代期正是小米的窗口。', '中', '下降'),
+('S4', '零跑汽车', '09863.HK', '直接竞争', '大众价位智能电动车', '上半年交付（2026 年）：35.65 万辆
+毛利率（2026H1）：12.6%
+增速（2026H1）：60.8%', '极致成本、全系列覆盖、月销 10 万辆，目标全年 100 万辆。', '规模远超小米但利润率低（全年净利指引约 30 亿元）；说明“卖得多不等于赚得多”。', '中', '上升'),
+('S4', '鸿蒙智行（赛力斯等）', '601127.SH', '直接竞争', '中高端智能电动车', '8 月交付（2026 年）：4.2 万辆
+毛利率（2026-08）：23.3%', '华为智驾与鸿蒙座舱＋车企制造，问界 M8/M9 主打家庭大 SUV。', '与小米 YU7、澎程正面竞争；赛力斯上半年毛利率 23.3%，高于小米汽车。', '高', '稳定'),
+('S5', '智谱', '02513.HK', '直接竞争', '大模型（GLM）：模型即服务平台与企业智能体', '市值（2026-10-22）：1912 亿元', '国产算力适配，面向政企与开发者；1 月上市后两次大额配售。', '估值参照：小米 AI 主观估值 1,000 亿元约为其市值的一半；小米 AI 主要服务自家设备，不大规模对外收费。', '低', '下降'),
+('S5', 'MiniMax', '00100.HK', '直接竞争', '大模型与 AI 应用（海外 C 端、智能体）', '市值（2026-10-22）：482 亿元', '多模态模型＋海外 C 端应用；7 月配售并发行可转债。', '估值参照：小米 AI 主观估值约为其两倍；两者都在争夺开发者调用量（OpenRouter）。', '低', '下降'),
+('S5', '月之暗面（Kimi）', NULL, '直接竞争', '大模型（Kimi K 系列）与 C 端助手', '最近一轮投后估值（2026-07）：350 亿美元', '开源旗舰模型＋海外 API，ARR 约 3 亿美元；筹备港股上市。', '估值参照：一级市场估值约 2,300 亿元，约为小米 AI 主观估值的 2.3 倍。', '低', '上升'),
+('S5', '阶跃星辰', NULL, '直接竞争', '多模态大模型与终端智能（与手机、汽车厂商合作）', '最近一轮投后估值（2026-05）：120 亿美元', '与终端厂商合作做系统级智能体；华勤、中兴等产业资本参投。', '估值参照：约 800 亿元，与小米 AI 主观估值接近；业务形态（服务终端）也最接近小米。', '低', '上升'),
+('S5', 'DeepSeek', NULL, '直接竞争', '开源大模型（V 系列）', '第二轮投前估值（2026-08）：5000 亿元', '开源、低成本训练；2026 年才首次外部融资。', '估值参照：国内估值最高的模型公司，约为小米 AI 主观估值的五倍；它的开源模型也是小米可以直接使用的替代方案。', '中', '上升'),
+('S5', '百川智能', NULL, '直接竞争', '大模型（转向医疗等行业应用）', '最近公开估值（2024-07）：28 亿美元', '转向医疗等垂直领域；小米是其 A 轮投资方之一。', '估值参照（较旧）：二线模型公司的估值远低于头部。', '低', '下降')) AS v(business,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('E1', 'B1', '2026 年二季度中国大陆：华为 23%、苹果 19%、小米 12%（820 万台，−21%）'),
 ('E1', 'B1', '2026 年二季度手机出货 3,120 万台（−26.5%）、ASP 1,351 元（+25.9%）、毛利率 8.5%'),
@@ -568,7 +567,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('S4', 'B2', '2025 年交付 411,082 辆、汽车收入 1,033 亿元、ASP 25.12 万元；2026 年目标 55 万辆'),
 ('S4', 'B3', '2025 年分部：手机×AIoT 3,512.2 亿元（毛利率 21.7%），汽车及 AI 1,060.7 亿元（经营收益 9 亿元）'),
@@ -584,14 +583,14 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('E1', 'B2', '生态（手机×AIoT）经营利润率：2024 年 8.6%、2025 年 7.9%、2026 年上半年 6.7%')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.business
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
+INSERT INTO vi_lnk_value_chain_qual_basis (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('E1', '三星、SK 海力士、美光、长鑫、长江存储', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'),
 ('E1', '三星、SK 海力士、美光、长鑫、长江存储', '2026-06-30 对外投资 720.7 亿元：权益法 66.1、普通股 185.8、优先股 382.4、其他 86.3'),
@@ -612,7 +611,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
+INSERT INTO vi_lnk_entity_qual_basis (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('E1', 'OPPO / vivo', '2026 年二季度中国大陆：华为 23%、苹果 19%、小米 12%（820 万台，−21%）'),
 ('E1', 'OPPO / vivo', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'),
@@ -654,15 +653,64 @@ INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '互联网服务：2025 年 374.4 亿元（+9.7%）、毛利率 76.5%；2026 年二季度 90.4 亿元（−0.6%）'), ('M1', '2025 年广告收入 285 亿元（+15.2%），境外互联网收入 126 亿元（占 33.8%）'), ('M1', '全球月活 2026 年 6 月 7.665 亿（+4.8%），中国大陆 1.977 亿（+7.0%）'), ('M1', '全球月活（12 月）2018—2025 年：2.42 亿 → 7.54 亿'), ('M2', '存储成本：4 百美元以下机型存储占物料成本 60% 以上（2025 年三季度约 30%）'), ('M2', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'), ('M2', '2026 年二季度手机出货 3,120 万台（−26.5%）、ASP 1,351 元（+25.9%）、毛利率 8.5%'), ('M2', '“手机×AIoT”分部营业费用率：2025 年四季度 17.4%、2026 年一季度 14.9%、二季度 14.2%'), ('M3', '小米之家：中国大陆约 1.6—1.8 万家，境外新零售门店超 640 家'), ('M3', '2025 年交付 411,082 辆、汽车收入 1,033 亿元、ASP 25.12 万元；2026 年目标 55 万辆'), ('M3', '2025 年 IoT 收入 1,232.0 亿元（+18.3%）、毛利率 23.1%；大家电 +23.1%'), ('M4', '2026 年二季度手机出货 3,120 万台（−26.5%）、ASP 1,351 元（+25.9%）、毛利率 8.5%'), ('M4', '9 月小米汽车交付超 4 万台，澎程 30 天锁单超 7 万台；前三季度约 28.7 万台'), ('M4', '专家预计 2026 年交付 46—48.5 万辆，55 万目标难以完成'), ('M5', '2025 年交付 411,082 辆、汽车收入 1,033 亿元、ASP 25.12 万元；2026 年目标 55 万辆'), ('M5', '2026 年二季度汽车及 AI 分部：收入 249.0 亿元、交付 104,199 辆、ASP 22.93 万元、毛利率 19.2%、经营亏损 26 亿元'), ('M5', '2026 年上半年毛利率：比亚迪 18.8%、特斯拉 18.7%、小鹏 20.6%、零跑 11.7%、理想 9.5%'), ('M5', '零跑：上半年交付 35.65 万辆，二季度毛利率 12.6%、净利 6 亿元，全年净利指引降到约 30 亿元'), ('M6', 'AIoT 连接设备 11.608 亿台（+17.4%），五件以上设备用户 2,460 万（+20.2%）'), ('M6', '全球月活 2026 年 6 月 7.665 亿（+4.8%），中国大陆 1.977 亿（+7.0%）'), ('M6', '分业务毛利率 2019—2025 年：手机 7.2%→10.9%（2023 年 14.6%），IoT 11.2%→23.1%，互联网 64.7%→76.5%'), ('M6', '新一代 SU7 锁单用户中苹果手机用户近 60%（初代约 50%）'), ('M7', '2026 年二季度全球：三星 6,050 万、苹果 5,510 万、小米 3,120 万部（−26%）'), ('M7', '2026 年二季度手机出货 3,120 万台（−26.5%）、ASP 1,351 元（+25.9%）、毛利率 8.5%'), ('M7', '2025 年手机收入 1,864.4 亿元、毛利率 10.9%、出货 1.652 亿台；四季度毛利率 8.3%'), ('M8', '管理层：未来三年 AI 投入超 600 亿元，2026 年 160 亿元'), ('M8', '2025 年研发 331.3 亿元（+37.8%）；2026—2030 年累计研发预计超 2,000 亿元'), ('M8', 'MiMo-V2.5 在 OpenRouter 周调用量第一（10.5 万亿 token），AI 收入仍很小'), ('M9', '2026-06-30 现金储备 2,193 亿元，借款 393 亿元（含可换股债券 50.8 亿元）'), ('M9', '2026-06-30 对外投资 720.7 亿元：权益法 66.1、普通股 185.8、优先股 382.4、其他 86.3')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND y.title = v.k2;
 
-INSERT INTO vi_fit_score_base (company_id, dimension, score, rationale, counter, sort) VALUES
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '长坡', 3, '全球手机市场停滞，但小米在高端、IoT 出海（境外市场约为国内三倍）与汽车上有增长空间；汽车、AI 是新坡道。', '手机出货下滑、国补退坡后国内 IoT 回落；汽车坡道长但拥挤。', 1),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '厚雪', 2, '生态经营利润率只有 6%—8%，硬件利润薄（手机按收入分摊费用后微亏）；互联网高毛利但体量只占收入 8%。', '轻资产、负营运资本让资本回报高于利润率所显示的水平。', 2),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '慢变', 1, '消费电子一年一代，汽车与 AI 技术路线快速变化，存储等上游周期剧烈。', '品牌与渠道的变化相对慢。', 3),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '护城河', 2, '真实壁垒有两条：生态用户与互联网变现、米家家庭设备网络（强度均为中）；成本、渠道、品牌是局部优势；出货规模、现金是伪壁垒。', '品牌与创始人号召力在新品类上反复验证。', 4),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '再投资', 2, '汽车第二年盈利、第三年因 AI 与降价转亏；AI 三年 600 亿元回报未知；新零售出海回报尚可。', '若汽车做到 100 万辆以上并保持 8% 利润率，再投资回报会很好。', 5),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '财务质量', 4, '净现金约 1,800 亿元，经营现金流长期高于利润；审计与分部披露完整。', '利润含大额投资公允价值收益，股权激励每年约 45—50 亿元；2026 年上半年经营现金流只有 20 亿元。', 6),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '治理配置', 3, '创始人长期主义、持续回购、按季度详细披露；回购时同比例转换 A 类股。', '同股不同权，资本配置高度依赖雷军个人判断（汽车、AI、机器人同时投入）。', 7),
-((SELECT id FROM vi_company_base WHERE code = '01810.HK'), '可估值性', 2, '五块业务处在四个阶段，利润受存储周期、汽车价格战、AI 投入三重影响；AI 只能按主观判断估值（每股约 3.9 元）；情景区间 15.1—48.5 元，跨度三倍多。', '分部估值把不确定性拆开了，主要变量都可跟踪。', 8);
+INSERT INTO vi_governance_base (company_id,element,title,analysis,counter)
+SELECT (SELECT id FROM vi_company_base WHERE code = '01810.HK'),v.* FROM (VALUES
+('股权治理', '同股不同权、创始人主导，不派现金股息', '2018 年 7 月在港交所上市并采用同股不同权架构，2025 年 3 月按每股 53.25 港元配售 8 亿股；公司不派现金股息，股东回报靠回购。2026 年 6 月底在外约 257.09 亿股（A 类 44.44 亿股、B 类 213.42 亿股），9 月底在外约 257.53 亿股。', '同股不同权下资本配置高度依赖创始人个人判断，汽车、AI 与机器人同时投入；9 月 B 类股因股权激励发股增加约 3,550 万股，抵消了部分回购。账面现金、投资和回购价值无法充分兑现的下行风险在风险分析 R5 立项。'),
+('管理激励', '股权激励规模可观，经调整净利润将其加回', '以股份为基础的薪酬 2026 年上半年 23.21 亿元、二季度 9.10 亿元，2025 年汽车及 AI 分部股权激励 16 亿元；上半年摊薄性受限制股份及购股权调整 7.03 亿股，经调整净利润加回了这部分费用。', '加回激励费用后经调整净利高于国际财务报告准则口径利润；现有底稿未记录激励的考核门槛与归属条件，无法判断是否与股东回报对齐；持续发股会抵消回购对股本的缩减。'),
+('资本配置', '持续大额回购并注销，同时以配售和可换股债券融资', '2025 年 3 月配售 8 亿股募资约 425 亿港元，同年回购约 1.5 亿股；2026 年 1 月首次公告不超过 25 亿港元的自动回购计划，5 月 26 日采纳总额不超过 200 亿港元的新计划，2026 年 1 月 1 日至 8 月 13 日回购约 3.77 亿股 B 类股、约 116.66 亿港元，截至 10 月 12 日约 4.10 亿股、125 亿港元。对外投资账面价值约 920 亿元，2026 年上半年按公允价值计入损益的变动 73.1 亿元。', '现金储备口径与资产负债表明细存在 81.7 亿元未说明差额；借款里有 2027 年到期的可换股债券（初始换股价 36.74 港元）；合并产业基金中外部出资人份额形成投资者负债，2026 年 6 月末非流动部分 142.32 亿元；印度税务与外汇调查导致约 35.36 亿元资金受限，案件仍在听证阶段。'),
+('披露财务', '分部与季度披露完整，但利润含大额投资公允价值收益与补贴', '分业务毛利率、分部营业费用率与分部资本开支按季度披露；实际所得税率 2024—2025 年约 16%，研发费用加计扣除使研发支出的实际抵税率高于法定税率。', '按公允价值计入损益之金融工具公允价值变动 2024 年 10.5、2025 年 133.1、2026 年上半年 73.1 亿元，经调整净利润剔除该部分；其他收入以政府补贴为主，2026 年上半年 32.5 亿元；现金储备口径与报表明细的差额未说明；2026 年上半年经营现金流明显低于利润（数值见依据指标）。')) AS v(element,title,analysis,counter)
+ON CONFLICT (company_id,element) DO NOTHING;
+
+INSERT INTO vi_lnk_governance_qual_basis (governance_id,fact_id)
+SELECT g.id,f.id FROM (VALUES
+('披露财务', '其他收入（补贴）'),
+('披露财务', '分部营业费用率（公司披露）'),
+('披露财务', '实际税率'),
+('披露财务', '投资公允价值收益'),
+('披露财务', '现金类资产明细与口径差'),
+('披露财务', '资本开支分部'),
+('管理激励', '9 月末在外股份'),
+('管理激励', '股权激励费用与摊薄'),
+('股权治理', '6 月末在外股份'),
+('股权治理', '9 月末在外股份'),
+('股权治理', '上市与资本运作历程'),
+('资本配置', '2025 年配售与回购'),
+('资本配置', '2026 年回购进展'),
+('资本配置', '对外投资构成'),
+('资本配置', '投资公允价值收益'),
+('资本配置', '投资者负债'),
+('资本配置', '现金储备口径与可换股债券'),
+('资本配置', '现金类资产明细与口径差'),
+('资本配置', '资本开支分部'),
+('资本配置', '资金冻结与案件进展')) AS v(element,title)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND g.element=v.element
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title=v.title ON CONFLICT DO NOTHING;
+
+INSERT INTO vi_lnk_governance_quant_basis (governance_id,metric_id)
+SELECT g.id,m.id FROM (VALUES
+('披露财务', '01810.HK-D021'),
+('披露财务', '01810.HK-D024'),
+('披露财务', '01810.HK-D045'),
+('披露财务', '01810.HK-D046'),
+('披露财务', '01810.HK-D052'),
+('管理激励', '01810.HK-D021'),
+('管理激励', '01810.HK-D022'),
+('管理激励', '01810.HK-D046'),
+('股权治理', '01810.HK-D041'),
+('股权治理', '01810.HK-D047'),
+('股权治理', '01810.HK-D057'),
+('资本配置', '01810.HK-D024'),
+('资本配置', '01810.HK-D025'),
+('资本配置', '01810.HK-D026'),
+('资本配置', '01810.HK-D050'),
+('资本配置', '01810.HK-D052'),
+('资本配置', '01810.HK-D053'),
+('资本配置', '01810.HK-D055')) AS v(element,code)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND g.element=v.element
+JOIN vi_metric_base m ON m.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND m.code=v.code ON CONFLICT DO NOTHING;
+
+UPDATE vi_company_base SET layer_reason = '估计误差与跟踪难点：AI 与自研芯片仍属待验证壁垒（M8），公司不披露汽车与 AI 的成本拆分（J-EV-SPLIT），缺少可验证的正常化盈利，这部分只能计入增长层或独立资产，估值区间因此很宽；分部估值把不确定性拆开，手机、AIoT 与互联网各自的正常化盈利与增长层假设是主要跟踪变量。'
+WHERE id = (SELECT id FROM vi_company_base WHERE code = '01810.HK');
 
 INSERT INTO vi_metric_base (code,name,unit,category,source_kind,display_basis,company_id,source_name,frequency,valid_min) VALUES ('01810.HK.OP.AIOT_DEVICES','AIoT平台连接设备数（不含手机和平板）','百万台','经营','公司披露','时点',(SELECT id FROM vi_company_base WHERE code = '01810.HK'),'2026 年第二季度及中期业绩公告（2026-08-18）','季',0) ON CONFLICT (code) DO UPDATE SET category='经营',source_kind='公司披露',display_basis='时点';
 
@@ -5872,7 +5920,7 @@ FROM xm_facet x
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '01810.HK') AND f.title IN (x.old_title, x.title);
 
 
-INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM (VALUES ('E1', 'B3', '-D004', '.D004'), ('E1', 'B3', '-D005', '.D005'), ('E1', 'B3', '-D006', '.D006'), ('E1', 'B3', '-D012', '.D012'), ('E1', 'B3', '-D015', '.D015'), ('E1', 'B3', '-D023', '.D023'), ('E1', 'B4', '-D008', '.D008'), ('E1', 'B4', '-D009', '.D009'), ('E1', 'B4', '-D010', '.D010'), ('E1', 'B4', '-D011', '.D011'), ('S4', 'B3', '-D016', '.D016'), ('S4', 'B3', '-D017', '.D017'), ('S4', 'B4', '-D014', '.D014'), ('S4', 'B4', '-D018', '.D018')) v(scope,slot,canonical,legacy)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '01810.HK') AND b.code=v.scope
 JOIN vi_biz_model_base x ON x.business_id=b.id AND x.code=v.slot

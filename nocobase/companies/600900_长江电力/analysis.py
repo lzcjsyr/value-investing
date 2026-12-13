@@ -379,24 +379,6 @@ MOATS = [
 ]
 
 # ================================================================ 价值投资适配度
-FIT = [
-    # 维度, 分, 理由, 反证, 相关判断
-    ('长坡', 5, '电力需求长期稳定，清洁电力受青睐；但装机基本到顶，增长只能来自扩机、抽蓄与成本退坡（EPS 年化约 3%—4%）。',
-     '沿海省份电力供需宽松；抽蓄与新能源的回报率低。'),
-    ('厚雪', 4, '境内水电毛利率 65.8%、ROE 约 16%，没有燃料成本，利润池厚且稳定。', '回报受监管上限约束，电价不是自己定；ROE 部分来自杠杆。'),
-    ('慢变', 4, '水电站寿命以百年计，电价机制、电网结构和用电需求变化都慢，未来十年的现金流可以合理估计。',
-     '来水年际波动约 ±10%；电力市场化在加速（市场化电量已约 40%）；气候变化的长期影响未知。'),
-    ('护城河', 4, '长江干流坝址独占、零燃料成本与折旧到期的成本优势是真实壁垒（强）；联合调度、低息融资是局部优势。',
-     '壁垒保护的是成本与稳定，不是定价权；管制电价、规模标签、集团注入是伪壁垒。'),
-    ('再投资', 4, '扩机增容边际成本极低；对外投资贡献稳定收益。',
-     '大规模再投资（抽蓄、航运扩能）只有受管制的合理回报（资本金约 6.5%），新增资本难以获得存量电站的回报；历史增长靠控股股东注入。'),
-    ('财务质量', 4, '经营现金流是归母净利的 1.76 倍，披露完整；带息负债持续下降，财务费用逐年减少。',
-     '带息负债仍约 2,900 亿元；投资收益约占利润七分之一，现金只分回约一半；2025 年四季度有约 10 亿元非经常性收益。'),
-    ('治理配置', 4, '分红承诺写入章程且长期兑现，近五年派息率均在 70% 以上；控股股东增持。',
-     '资产注入、航运扩能等由集团主导的项目要看关联定价；央企承担的航运、防洪等社会功能可能让公司承担额外开支。'),
-    ('可估值性', 5, '收入＝电量×电价，两个变量都可长期跟踪；成本主要是折旧和利息，现金流可预测，适合把股息当票息算隐含回报。',
-     '回报主要来自长期稳定的股息，终值占买入价约七成，对永续增长和长期电价很敏感（永续增长 ±1 个百分点，隐含回报约 ±0.7 个百分点）；来水让年度利润波动。'),
-]
 
 # ================================================================ 待办清单与变更日志
 ISSUES = [
@@ -545,7 +527,7 @@ def statements(verification=None):
     out.append(f"DELETE FROM vi_judgment_base WHERE company_id = {CO} AND code IN ({', '.join(lit(j['code']) for j in NEW_JUDGMENTS)});")
     out.append(_ins('judgment', [dict(company_id=Raw(CO), **{k: j[k] for k in JUDGMENT_KEYS}) for j in NEW_JUDGMENTS]))
     # 清理本段写入的内容（关联表随外键级联删除）
-    for t in ['risk', 'fit_score', 'moat', 'entity', 'value_chain', 'biz_model']:
+    for t in ['risk', 'governance', 'moat', 'entity', 'value_chain', 'biz_model']:
         out.append(f'DELETE FROM vi_{t}_base WHERE company_id = {CO};')
     out.append(f"DELETE FROM vi_fact_base WHERE company_id = {CO} AND title IN ({', '.join(lit(f[0]) for f in FACTS)});")
     out.append(f"DELETE FROM vi_source_base WHERE company_id = {CO} AND title IN ({', '.join(lit(s[0]) for s in SOURCES)});")
@@ -558,13 +540,14 @@ def statements(verification=None):
                                   verify_status=f[7], source_id=_src(f[8]), notes=f[9]) for f in FACTS]))
     out.append(_link('judgment', 'facts', 'fact', [(j['code'], f) for j in NEW_JUDGMENTS for f in j['facts']], 'code', 'title'))
     # 竞争壁垒
-    # 商业模式、产业链、竞争对手、竞争壁垒、适配度
+    # 商业模式、产业链、关键企业、竞争壁垒、治理与资本配置
     out.extend(analysis_seed.statements('600900.SH', CO, lit, BIZ, CHAIN, COMPETITORS, INTERNAL_CHAIN_FACTS))
     keys = ['code', 'title', 'moat_type', 'verdict', 'strength', 'trend', 'mechanism', 'financial_link', 'evidence', 'counter', 'replication',
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     out.append(_ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope('600900.SH', CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS]))
     out.append(_link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title'))
-    out.append(_ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)]))
+    out.extend(analysis_seed.governance_statements('600900.SH', CO, lit))
+    out.extend(analysis_seed.layer_reason_statement('600900.SH', CO, lit))
     # 风险分析
     out.append(_ins('risk', [dict(company_id=Raw(CO), **{k: r[k] for k in RISK_KEYS}) for r in RISKS]))
     out.append(_link('judgment', 'risks', 'risk', [(j, r['code']) for r in RISKS for j in r['judgments']], 'code', 'code'))

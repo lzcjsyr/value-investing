@@ -130,7 +130,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metri
 
 # ================================================================ 清空本公司的研究、数据、模型与跟踪（可重复执行）
 def reset():
-    OUT.append(f"""DELETE FROM vi_fit_score_base WHERE company_id = {CO};
+    OUT.append(f"""DELETE FROM vi_governance_base WHERE company_id = {CO};
 DELETE FROM vi_moat_base WHERE company_id = {CO};
 DELETE FROM vi_entity_base WHERE company_id = {CO};
 DELETE FROM vi_value_chain_base WHERE company_id = {CO};
@@ -641,22 +641,6 @@ MOATS = [
          facts=['PPP：2023-11 后不再新增，存量权益投资 5,951 亿元', '应收账款＋合同资产 10,045 亿元，两年增长 70%']),
 ]
 
-FIT = [
-    # 维度, 分, 理由, 反证, 相关判断
-    ('长坡', 1, '建筑业总量已过峰（B5）；模型假设收入 2027 年见底、之后每年 +1%。',
-     '城市更新、工业与能源工程、海外是长期需求；份额还在提升（M1）。'),
-    ('厚雪', 1, '利润池薄：毛利率约 10%、归母净利率约 1.9%；建筑央企 ROE 只有 4.7%—7.9%（同业见事实摘录）。',
-     '收入 2 万亿元、利润绝对额约 390 亿元；地产业务利润率更高（M3）。'),
-    ('慢变', 3, '施工技术与行业格局变化慢，竞争规则清楚。', '政策（化债、地产调控、国资委考核）变化快，对现金流影响大（V11）。'),
-    ('护城河', 2, '信用、规模与资质、中海的拿地纪律是局部优势，带来份额（M1—M3）。',
-     '没有转化成高于同业的利润率，也没有高于资本成本的 ROE；新签规模、政府关系、PPP 是伪壁垒（M5—M7）。'),
-    ('再投资', 1, '留存利润回报低：ROE 从 2021 年约 16.5% 降到 2025 年约 8.3%，留存的约 70% 利润主要沉淀为应收、合同资产与 PPP。',
-     'PPP 不再新增、资本开支下降；若减值回落，ROE 可回到 9%—10%（J-REL 正方）。'),
-    ('财务质量', 1, '利润的现金含量低（B9），应收＋合同资产超过 1 万亿元，减值六年上升，少数股东与永续债多层分配。',
-     '经营现金流连续六年为正、三年改善；化债回款在推进（J-WC）。'),
-    ('治理配置', 3, '控股股东 8 次增持、无减持；每股股息不降、派息率逐年上升；国资委推动市值管理（J-PAYOUT）。', '央企目标函数兼顾稳增长与政策任务；少数股东分走约 27%。'),
-    ('可估值性', 3, '业务清楚、历史数据完整、股息稳定，可以用 DDM＋现金桥接。', '应收、PPP、地产存货的真实价值不透明（PB 0.37 倍的原因），减值是最大的估计误差（J-IMP）。'),
-]
 
 
 SOURCES.extend(BIZ_SOURCES)   # 与其他来源、事实卡一起写入（论点要先能关联到它们）
@@ -669,7 +653,8 @@ def business():
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
-    ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
+    OUT.extend(analysis_seed.governance_statements(CODE, CO, lit))
+    OUT.extend(analysis_seed.layer_reason_statement(CODE, CO, lit))
 
 
 def link(table, field, target, pairs, key, tkey):

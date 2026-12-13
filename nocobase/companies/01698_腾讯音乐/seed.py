@@ -141,7 +141,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metri
 
 # ================================================================ 清空本公司的研究、数据、模型与跟踪（可重复执行）
 def reset():
-    OUT.append(f"""DELETE FROM vi_fit_score_base WHERE company_id = {CO};
+    OUT.append(f"""DELETE FROM vi_governance_base WHERE company_id = {CO};
 DELETE FROM vi_moat_base WHERE company_id = {CO};
 DELETE FROM vi_entity_base WHERE company_id = {CO};
 DELETE FROM vi_value_chain_base WHERE company_id = {CO};
@@ -733,21 +733,6 @@ MOATS = [
          facts=[F_SOC]),
 ]
 
-FIT = [
-    # 维度, 分, 理由, 反证, 相关判断
-    ('长坡', 4, '音乐是长期稳定的高频需求；付费率约 24%，低于 Spotify 的约 39%，仍有提升空间；长音频与粉丝经济拓宽了可服务市场。',
-     '用户总量在下降（月活 −5%）；行业交流认为国内愿意为音乐付费的人约 1.5—1.7 亿，腾讯音乐已有约 1.27 亿。'),
-    ('厚雪', 4, '行业双寡头，上游分散、下游集中；毛利率 44%，经营性投入资本约等于商誉，回报率高；负营运资本。',
-     '字节以“免费＋流量”进入，利润池开始被分走；广告和社交娱乐在收缩。'),
-    ('慢变', 4, '音乐消费习惯本身变化慢。', '分发（抖音）、内容供给（AI 生成）、商业模式（免费＋广告）三项规则同时在变；公司在 2026 年停止披露季度指标，可见度下降。'),
-    ('护城河', 3, '上游议价权是真实壁垒；曲库、转换成本、腾讯生态是局部优势。', '各项局部优势都在削弱；IP 与粉丝经济尚未被证明。'),
-    ('再投资', 4, '再投资需求低（资本开支约 12 亿元/年），多余现金可以回报股东。',
-     '大额再投资是并购：喜马拉雅约 140 亿元对价、商誉约 92 亿元，回报尚未证明；增量回报未知。'),
-    ('财务质量', 5, '净现金约 273 亿元；经营现金流约等于经调整净利；轻资产、负营运资本；国际财务报告准则利润与经调整利润差异可解释（股权激励、收购摊销、一次性收益）。',
-     '2026 年起借入约 165 亿元美元债务和借款；现金在境内、回报在境外。'),
-    ('治理配置', 3, '2026 年回购与分红明显加码，并发债支持回购。', '腾讯控股、不同投票权、开曼注册加协议控制；历史股东回报率偏低；没有正式的回报政策。'),
-    ('可估值性', 4, '核心驱动（付费用户、ARPPU、利润率、回报率）可理解，现金流稳定。', '停止披露季度经营指标；增长路径区间很宽；价值对股东回报率极其敏感。'),
-]
 
 
 def business():
@@ -756,7 +741,8 @@ def business():
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m[k] for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
-    ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
+    OUT.extend(analysis_seed.governance_statements(CODE, CO, lit))
+    OUT.extend(analysis_seed.layer_reason_statement(CODE, CO, lit))
 
 
 def link(table, field, target, pairs, key, tkey):

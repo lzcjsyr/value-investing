@@ -23,7 +23,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_collector_base WHERE name = '中国建筑股�
 UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE code = '601668.SH.PRICE'), url = 'https://qt.gtimg.cn/q=sh601668', parser = 'tencent_quote', parser_param = 'sh601668',
   max_lag_days = 7, notes = '返回 GBK 编码，名称会乱码但不影响按“~”分段解析。' WHERE name = '中国建筑股价（腾讯行情）';
 
-DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
+DELETE FROM vi_governance_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
@@ -426,33 +426,32 @@ FROM (VALUES
 但政策目标不一定与股东回报一致：稳增长任务、保交楼、化债配合（J-PAYOUT 反方）。')) AS v(business,position,name,participant,trend,key_scale,analysis)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business;
 
-INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
-SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.strategy,v.vs_us,v.threat,v.trend
 FROM (VALUES
-('B1', '中国中铁', '601390.SH', '直接竞争', '铁路、公路、市政与房建', '营业收入：10906 亿元
-毛利率：9.3%
-增速：-5.8%', '2025-12-31', '铁路建设份额约 45%（与中国铁建合计约九成）；市政建设约占营收 44%，市政与房建同中国建筑正面竞争；旗下中铁资源有 5 座矿山（2025 年产铜约 30 万吨），矿产是第二利润来源。', '收入约为中国建筑的一半，毛利率、ROE、PB 都低于中国建筑；没有大地产平台，利润更“纯工程”：减值÷收入与少数股东占比都明显更低（同业见事实摘录）。', '中', '下降', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '中国铁建', '601186.SH', '直接竞争', '铁路、公路、轨道交通、房建', '营业收入：10298 亿元
-毛利率：9.7%', '2025-12-31', '与中国中铁平分铁路建设市场，川藏、新藏铁路等超级工程储备；工程承包约占营收 89%，在房建中低端项目上与中国建筑同质化竞争；布局“六张网”等新领域。', '盈利能力弱于中国建筑（ROE 5.4%、PB 0.30 倍）；地产开发规模小（2025 年权益销售排名第 11），没有中海这样的地产平台。', '中', '下降', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '中国交建', '601800.SH', '直接竞争', '港口、公路、桥梁、城市综合开发', '营业收入：7311 亿元
-毛利率：11.4%', '2025-12-31', '交通基建龙头（港口、公路份额第一），参与平陆运河等运河项目；基建约占营收 88%；两金压降较好（2026 年一季度两金约占资产 57%）。2026 年上半年新签 9,029 亿元。', '毛利率更高，但 ROE 只有 4.7%，少数股东与减值的拖累和中国建筑相近；在交通基建上比中国建筑专业。', '中', '稳定', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '中国电建', '601669.SH', '直接竞争', '水电、抽水蓄能、新能源工程', '营业收入：6456 亿元
-毛利率：12.4%', '2025-12-31', '承担国内 65% 以上大中型水电站施工，抽水蓄能勘察设计约 90%；控股并网装机 4,014 万千瓦（2025），运营电站提供稳定现金流。', '在中国建筑发力的能源工程上更专业、毛利率更高；持有运营电站，商业模式不同，PB 高于中国建筑。', '中', '上升', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '中国中冶', '601618.SH', '直接竞争', '冶金与工业厂房、房建、市政', '营业收入：4554 亿元
-毛利率：10.1%', '2025-12-31', '冶金建设龙头，转向工业厂房、城市更新与矿产资源；2026 年上半年新签 4,136 亿元（−24.5%）。', '2025 年资产与信用减值约为收入的 6%，归母只剩 13.2 亿元：减值失控的反面样本（J-IMP）；在冶金与重工业厂房上与中国建筑竞争。', '低', '下降', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '上海建工', '600170.SH', '直接竞争', '上海及华东房建、城市更新', '营业收入：2060 亿元
-毛利率：10.3%', '2025-12-31', '地方建工龙头，深度绑定上海（政府与国企类项目约 80%）；城市更新等新兴业务约占新签 26%。安徽建工等省属建工集团的打法类似：深耕本省。', '毛利率与中国建筑相近，但 ROE 只有 2.5%：规模、信用与业务分布都不如中国建筑。', '低', '稳定', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）'),
-('B1', '保利发展', '600048.SH', '直接竞争', '房地产开发（中海地产的同业）', '权益销售额：2000 亿元
-毛利率：12.8%
-增速：-21.7%', '2025-12-31', '央企地产龙头之一，2025 年全口径销售 2,530 亿元，2026 年 1—5 月继续下降。', '同为央企，2025 年计提大额存货减值后归母只剩约 10 亿元，盈利远弱于中海（M3）。', '中', '下降', '岗底斯：地产同业销售排名与 2025 年业绩（克而瑞、中指院、公司公告）'),
-('B1', '华润置地', '01109.HK', '直接竞争', '房地产开发＋购物中心运营', '权益销售额：1593 亿元
-毛利率：21.2%
-增速：-10.5%', '2025-12-31', '开发、经营性不动产（购物中心）、轻资产管理三条曲线；融资成本 2.72%。', '开发结算毛利率与中海相同，但有中海缺少的大规模持有型商业（收租毛利率约 72%），利润更稳；中海在纯开发的规模与利润率上领先。', '中', '稳定', '岗底斯：地产同业销售排名与 2025 年业绩（克而瑞、中指院、公司公告）'),
-('B1', '万喜（VINCI）', 'DG.PA', '标杆对标', '建筑＋特许经营（高速公路、机场）', NULL, '2025-12-31', '欧洲建筑与特许经营集团：施工之外持有高速公路、机场等特许经营资产，重利润率而非业务量。', '利润主要来自有定价权的特许经营资产；中国建筑的 PPP 回报由政府付费，本质是对地方政府的长期债权（伪壁垒 M7）。海外市场上是对手，但中国建筑海外订单不足 5%。', '低', '稳定', '岗底斯：建筑央企 2025 年年报利润表与同业对比（2026-10-23）')) AS v(business,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business
-LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND title=v.source_title ORDER BY id LIMIT 1) s ON true;
+('B1', '中国中铁', '601390.SH', '直接竞争', '铁路、公路、市政与房建', '营业收入（2025 年）：10906 亿元
+毛利率（2025 年）：9.3%
+增速（2025 年）：-5.8%', '铁路建设份额约 45%（与中国铁建合计约九成）；市政建设约占营收 44%，市政与房建同中国建筑正面竞争；旗下中铁资源有 5 座矿山（2025 年产铜约 30 万吨），矿产是第二利润来源。', '收入约为中国建筑的一半，毛利率、ROE、PB 都低于中国建筑；没有大地产平台，利润更“纯工程”：减值÷收入与少数股东占比都明显更低（同业见事实摘录）。', '中', '下降'),
+('B1', '中国铁建', '601186.SH', '直接竞争', '铁路、公路、轨道交通、房建', '营业收入（2025 年）：10298 亿元
+毛利率（2025 年）：9.7%', '与中国中铁平分铁路建设市场，川藏、新藏铁路等超级工程储备；工程承包约占营收 89%，在房建中低端项目上与中国建筑同质化竞争；布局“六张网”等新领域。', '盈利能力弱于中国建筑（ROE 5.4%、PB 0.30 倍）；地产开发规模小（2025 年权益销售排名第 11），没有中海这样的地产平台。', '中', '下降'),
+('B1', '中国交建', '601800.SH', '直接竞争', '港口、公路、桥梁、城市综合开发', '营业收入（2025 年）：7311 亿元
+毛利率（2025 年）：11.4%', '交通基建龙头（港口、公路份额第一），参与平陆运河等运河项目；基建约占营收 88%；两金压降较好（2026 年一季度两金约占资产 57%）。2026 年上半年新签 9,029 亿元。', '毛利率更高，但 ROE 只有 4.7%，少数股东与减值的拖累和中国建筑相近；在交通基建上比中国建筑专业。', '中', '稳定'),
+('B1', '中国电建', '601669.SH', '直接竞争', '水电、抽水蓄能、新能源工程', '营业收入（2025 年）：6456 亿元
+毛利率（2025 年）：12.4%', '承担国内 65% 以上大中型水电站施工，抽水蓄能勘察设计约 90%；控股并网装机 4,014 万千瓦（2025），运营电站提供稳定现金流。', '在中国建筑发力的能源工程上更专业、毛利率更高；持有运营电站，商业模式不同，PB 高于中国建筑。', '中', '上升'),
+('B1', '中国中冶', '601618.SH', '直接竞争', '冶金与工业厂房、房建、市政', '营业收入（2025 年）：4554 亿元
+毛利率（2025 年）：10.1%', '冶金建设龙头，转向工业厂房、城市更新与矿产资源；2026 年上半年新签 4,136 亿元（−24.5%）。', '2025 年资产与信用减值约为收入的 6%，归母只剩 13.2 亿元：减值失控的反面样本（J-IMP）；在冶金与重工业厂房上与中国建筑竞争。', '低', '下降'),
+('B1', '上海建工', '600170.SH', '直接竞争', '上海及华东房建、城市更新', '营业收入（2025 年）：2060 亿元
+毛利率（2025 年）：10.3%', '地方建工龙头，深度绑定上海（政府与国企类项目约 80%）；城市更新等新兴业务约占新签 26%。安徽建工等省属建工集团的打法类似：深耕本省。', '毛利率与中国建筑相近，但 ROE 只有 2.5%：规模、信用与业务分布都不如中国建筑。', '低', '稳定'),
+('B1', '保利发展', '600048.SH', '直接竞争', '房地产开发（中海地产的同业）', '权益销售额（2025 年）：2000 亿元
+毛利率（2025 年）：12.8%
+增速（2025 年）：-21.7%', '央企地产龙头之一，2025 年全口径销售 2,530 亿元，2026 年 1—5 月继续下降。', '同为央企，2025 年计提大额存货减值后归母只剩约 10 亿元，盈利远弱于中海（M3）。', '中', '下降'),
+('B1', '华润置地', '01109.HK', '直接竞争', '房地产开发＋购物中心运营', '权益销售额（2025 年）：1593 亿元
+毛利率（2025 年）：21.2%
+增速（2025 年）：-10.5%', '开发、经营性不动产（购物中心）、轻资产管理三条曲线；融资成本 2.72%。', '开发结算毛利率与中海相同，但有中海缺少的大规模持有型商业（收租毛利率约 72%），利润更稳；中海在纯开发的规模与利润率上领先。', '中', '稳定'),
+('B1', '万喜（VINCI）', 'DG.PA', '标杆对标', '建筑＋特许经营（高速公路、机场）', NULL, '欧洲建筑与特许经营集团：施工之外持有高速公路、机场等特许经营资产，重利润率而非业务量。', '利润主要来自有定价权的特许经营资产；中国建筑的 PPP 回报由政府付费，本质是对地方政府的长期债权（伪壁垒 M7）。海外市场上是对手，但中国建筑海外订单不足 5%。', '低', '稳定')) AS v(business,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B1', '全球最大承包商：ENR 第一、评级 A/A2/A、承建国内绝大多数 300 米以上超高层'),
 ('B1', 'B1', '客户结构：政府背景业主占四成以上，住宅占房建订单两成以内'),
@@ -498,14 +497,14 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B2', '毛利率：施工提升、地产下滑')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND b.code=v.business
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
+INSERT INTO vi_lnk_value_chain_qual_basis (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '专业分包商与劳务队伍', '中国海外发展 2025 年：毛利率 15.5%，股东应占溢利 126.9 亿元'),
 ('B1', '专业分包商与劳务队伍', '全球最大承包商：ENR 第一、评级 A/A2/A、承建国内绝大多数 300 米以上超高层'),
@@ -529,7 +528,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
+INSERT INTO vi_lnk_entity_qual_basis (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '上海建工', '建筑央企 2025 年：毛利率都在 9%—12%，减值÷收入 0.8%—1.3%'),
 ('B1', '中国中冶', '建筑央企 2025 年：毛利率都在 9%—12%，减值÷收入 0.8%—1.3%'),
@@ -557,15 +556,59 @@ INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '全球最大承包商：ENR 第一、评级 A/A2/A、承建国内绝大多数 300 米以上超高层'), ('M1', '市场份额：建筑新签约占全国 13.2%，八大央企合计约 47%'), ('M1', '带息负债 9,405 亿元，净负债 5,289 亿元'), ('M1', '建筑央企 2025 年：毛利率都在 9%—12%，减值÷收入 0.8%—1.3%'), ('M2', '全球最大承包商：ENR 第一、评级 A/A2/A、承建国内绝大多数 300 米以上超高层'), ('M2', '订单结构：工业厂房、能源、数据中心增长'), ('M2', '毛利率：施工提升、地产下滑'), ('M3', '中国海外发展 2025 年：毛利率 15.5%，股东应占溢利 126.9 亿元'), ('M3', '地产同业 2025 年：中海权益销售第一，保利归母仅 10 亿元'), ('M3', '地产贡献约三分之一利润总额'), ('M3', '地产：销售面积大降，均价上升，土储收缩'), ('M4', '毛利率：施工提升、地产下滑'), ('M4', '核心利润率稳定在 6%—7%'), ('M5', '收入转化率从 0.54 降到 0.46，2026 年约 0.41'), ('M5', '2025 年新签合同总额 45,458 亿元'), ('M6', '客户结构：政府背景业主占四成以上，住宅占房建订单两成以内'), ('M6', '化债回款：2025 年政府债权回收超 1,500 亿元'), ('M7', 'PPP：2023-11 后不再新增，存量权益投资 5,951 亿元'), ('M7', '应收账款＋合同资产 10,045 亿元，两年增长 70%')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND y.title = v.k2;
 
-INSERT INTO vi_fit_score_base (company_id, dimension, score, rationale, counter, sort) VALUES
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '长坡', 1, '建筑业总量已过峰（B5）；模型假设收入 2027 年见底、之后每年 +1%。', '城市更新、工业与能源工程、海外是长期需求；份额还在提升（M1）。', 1),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '厚雪', 1, '利润池薄：毛利率约 10%、归母净利率约 1.9%；建筑央企 ROE 只有 4.7%—7.9%（同业见事实摘录）。', '收入 2 万亿元、利润绝对额约 390 亿元；地产业务利润率更高（M3）。', 2),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '慢变', 3, '施工技术与行业格局变化慢，竞争规则清楚。', '政策（化债、地产调控、国资委考核）变化快，对现金流影响大（V11）。', 3),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '护城河', 2, '信用、规模与资质、中海的拿地纪律是局部优势，带来份额（M1—M3）。', '没有转化成高于同业的利润率，也没有高于资本成本的 ROE；新签规模、政府关系、PPP 是伪壁垒（M5—M7）。', 4),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '再投资', 1, '留存利润回报低：ROE 从 2021 年约 16.5% 降到 2025 年约 8.3%，留存的约 70% 利润主要沉淀为应收、合同资产与 PPP。', 'PPP 不再新增、资本开支下降；若减值回落，ROE 可回到 9%—10%（J-REL 正方）。', 5),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '财务质量', 1, '利润的现金含量低（B9），应收＋合同资产超过 1 万亿元，减值六年上升，少数股东与永续债多层分配。', '经营现金流连续六年为正、三年改善；化债回款在推进（J-WC）。', 6),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '治理配置', 3, '控股股东 8 次增持、无减持；每股股息不降、派息率逐年上升；国资委推动市值管理（J-PAYOUT）。', '央企目标函数兼顾稳增长与政策任务；少数股东分走约 27%。', 7),
-((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '可估值性', 3, '业务清楚、历史数据完整、股息稳定，可以用 DDM＋现金桥接。', '应收、PPP、地产存货的真实价值不透明（PB 0.37 倍的原因），减值是最大的估计误差（J-IMP）。', 8);
+INSERT INTO vi_governance_base (company_id,element,title,analysis,counter)
+SELECT (SELECT id FROM vi_company_base WHERE code = '601668.SH'),v.* FROM (VALUES
+('股权治理', '中建集团控股，上市以来第 8 次增持且无减持', '中建集团 2026-07-20 公告 12 个月内增持 5—10 亿元并获增持专项贷款支持，截至 2026-09-02 持股 57.73%，上市以来第 8 次增持、无减持。', '央企目标函数兼顾稳增长与政策任务，与中小股东的回报诉求不完全一致；子公司层面的少数股东与永续债分走大量利润：2025 年少数股东损益 144.9 亿元、占净利润 27.1%，少数股东权益 3,310 亿元，其中子公司永续债与可续期贷款约 608 亿元。利润和回款未转为持续股东回报的下行风险在风险分析 R4 立项。'),
+('管理激励', '未见与每股回报挂钩的激励安排，约束来自控股股东与市值管理', '现有底稿未记录管理层股权激励或与每股回报挂钩的考核安排；控股股东增持与国资委推动市值管理是当前可核验的外部约束，管理层对 2026 年度每股派息保持平稳的表述见分红政策事实。', '缺少可核验的激励与考核证据，无法判断管理层与中小股东利益是否对齐，这是本项的主要缺口。'),
+('资本配置', '每股股息不降、派息率升至约 29%，可分配现金取决于回款与减值', '每股现金分红 2021 年度以来缓慢上升，派息率从 2018 年约 18% 提高到 2025 年约 29%，上市以来累计分红约 1,040 亿元，管理层称 2026 年度每股派息保持平稳。2025 年 PPP 投资回款 3,848 亿元、投资 3,386 亿元，收支比 113.6%；化债台账内回收超 500 亿元，2026 年上半年清收政府逾期债权超 800 亿元。', '经营现金流只有归母净利的一到五成；投资活动净现金流出每年数百亿元，无形资产（主要是特许经营权）2020 年以来翻倍；带息负债自 2018 年翻倍、资产负债率约 77%，接近国资委考核线；减值以风险房企与地产存货为主。存量 PPP 回收周期拉长的下行风险在风险分析 R5 立项。'),
+('披露财务', '口径清楚、分层披露完整，但应收、PPP 与地产存货的真实价值不透明', '分业务毛利率、新签、减值构成与 PPP 存量按年报与公告披露，核心利润率可逐年核对；少数股东与永续债的分层构成披露清楚（含母公司永续债 90 亿元）。', '应收账款＋合同资产 2023—2025 年增长约 70%，同期营业收入在下降；应收、PPP 与地产存货的真实价值不透明，减值是最大的估计误差；少数股东与永续债多层分配使归母口径与合并口径差异大。')) AS v(element,title,analysis,counter)
+ON CONFLICT (company_id,element) DO NOTHING;
+
+INSERT INTO vi_lnk_governance_qual_basis (governance_id,fact_id)
+SELECT g.id,f.id FROM (VALUES
+('披露财务', '减值构成'),
+('披露财务', '少数股东与永续债构成'),
+('披露财务', '应收与合同资产增长'),
+('披露财务', '核心利润率'),
+('披露财务', '经营现金流低于利润'),
+('管理激励', '分红政策'),
+('管理激励', '控股股东增持'),
+('股权治理', '少数股东与永续债构成'),
+('股权治理', '控股股东增持'),
+('资本配置', '2026 年减值指引'),
+('资本配置', 'PPP 存量'),
+('资本配置', '减值构成'),
+('资本配置', '分红政策'),
+('资本配置', '化债回款'),
+('资本配置', '投资性现金流出'),
+('资本配置', '经营现金流低于利润'),
+('资本配置', '融资成本与资产负债率')) AS v(element,title)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND g.element=v.element
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title=v.title ON CONFLICT DO NOTHING;
+
+INSERT INTO vi_lnk_governance_quant_basis (governance_id,metric_id)
+SELECT g.id,m.id FROM (VALUES
+('披露财务', '601668.SH-D016'),
+('披露财务', '601668.SH-D017'),
+('披露财务', '601668.SH-D018'),
+('披露财务', '601668.SH-D019'),
+('披露财务', '601668.SH-D032'),
+('管理激励', '601668.SH-D027'),
+('股权治理', '601668.SH-D002'),
+('股权治理', '601668.SH-D032'),
+('股权治理', '601668.SH-D041'),
+('资本配置', '601668.SH-D016'),
+('资本配置', '601668.SH-D017'),
+('资本配置', '601668.SH-D020'),
+('资本配置', '601668.SH-D027'),
+('资本配置', '601668.SH-D028'),
+('资本配置', '601668.SH-D037'),
+('资本配置', '601668.SH-D042')) AS v(element,code)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND g.element=v.element
+JOIN vi_metric_base m ON m.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND m.code=v.code ON CONFLICT DO NOTHING;
+
+UPDATE vi_company_base SET layer_reason = '估计误差与跟踪难点：应收、PPP、地产存货的真实价值不透明（PB 0.37 倍的原因），减值是最大的估计误差（J-IMP）。'
+WHERE id = (SELECT id FROM vi_company_base WHERE code = '601668.SH');
 
 SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '601668.SH'), '营业收入', '单季', '亿元', '2024Q1', '2024-03-31', 5493.19, NULL, NULL, (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND title = '东方财富 F10：中国建筑 2013—2025 年及 2026 年中报三大报表' LIMIT 1));
 
@@ -11883,7 +11926,7 @@ INSERT INTO vi_lnk_risk_metrics (risk_id, metric_id, "createdAt", "updatedAt") S
 
 INSERT INTO vi_lnk_risk_metrics (risk_id, metric_id, "createdAt", "updatedAt") SELECT x.id, (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '清收政府逾期债权' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1), now(), now() FROM vi_risk_base x WHERE x.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code = 'R5' AND (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '清收政府逾期债权' AND unit IS NOT DISTINCT FROM '亿元' ORDER BY id LIMIT 1) IS NOT NULL ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_moat_basis_metrics (moat_id, metric_id, "createdAt", "updatedAt") SELECT x.id, (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '建筑新签占全国比重' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1), now(), now() FROM vi_moat_base x WHERE x.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code = 'M1' AND (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '建筑新签占全国比重' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1) IS NOT NULL ON CONFLICT DO NOTHING;
+INSERT INTO vi_lnk_moat_quant_basis (moat_id, metric_id, "createdAt", "updatedAt") SELECT x.id, (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '建筑新签占全国比重' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1), now(), now() FROM vi_moat_base x WHERE x.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code = 'M1' AND (SELECT id FROM vi_metric_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND name = '建筑新签占全国比重' AND unit IS NOT DISTINCT FROM '%' ORDER BY id LIMIT 1) IS NOT NULL ON CONFLICT DO NOTHING;
 
 UPDATE vi_risk_base SET early_warning = '新签合同总额·年初累计同比：累计同比低于 −5%（连续三个月低于 −5% 时复核 J-Q）。
 营业收入·单季同比：单季同比低于 −12%：比基准差 2 个百分点以上。2027 年仍低于 −5% 时 J-P 改判存疑。
@@ -13454,7 +13497,7 @@ FROM cs_facet x
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '601668.SH') AND f.title IN (x.old_title, x.title);
 
 
-INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM vi_biz_model_base x JOIN vi_metric_base m ON m.company_id=x.company_id
 WHERE x.company_id=(SELECT id FROM vi_company_base WHERE code = '601668.SH') AND x.code='B5' AND m.name IN ('经营活动现金流量净额','资本开支')
 ON CONFLICT DO NOTHING;

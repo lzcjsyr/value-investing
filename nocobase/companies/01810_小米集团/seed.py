@@ -141,7 +141,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_observation_base o WHERE o.metric_id = {metri
 
 # ================================================================ 清空本公司的研究、数据、模型与跟踪（可重复执行）
 def reset():
-    OUT.append(f"""DELETE FROM vi_fit_score_base WHERE company_id = {CO};
+    OUT.append(f"""DELETE FROM vi_governance_base WHERE company_id = {CO};
 DELETE FROM vi_moat_base WHERE company_id = {CO};
 DELETE FROM vi_entity_base WHERE company_id = {CO};
 DELETE FROM vi_value_chain_base WHERE company_id = {CO};
@@ -918,17 +918,6 @@ MOATS = [
          replication='—', threats='—', facts=[F_CASH, F_INV]),
 ]
 
-FIT = [
-    # 维度, 分数, 理由, 反证, 相关判断
-    ('长坡', 3, '全球手机市场停滞，但小米在高端、IoT 出海（境外市场约为国内三倍）与汽车上有增长空间；汽车、AI 是新坡道。', '手机出货下滑、国补退坡后国内 IoT 回落；汽车坡道长但拥挤。'),
-    ('厚雪', 2, '生态经营利润率只有 6%—8%，硬件利润薄（手机按收入分摊费用后微亏）；互联网高毛利但体量只占收入 8%。', '轻资产、负营运资本让资本回报高于利润率所显示的水平。'),
-    ('慢变', 1, '消费电子一年一代，汽车与 AI 技术路线快速变化，存储等上游周期剧烈。', '品牌与渠道的变化相对慢。'),
-    ('护城河', 2, '真实壁垒有两条：生态用户与互联网变现、米家家庭设备网络（强度均为中）；成本、渠道、品牌是局部优势；出货规模、现金是伪壁垒。', '品牌与创始人号召力在新品类上反复验证。'),
-    ('再投资', 2, '汽车第二年盈利、第三年因 AI 与降价转亏；AI 三年 600 亿元回报未知；新零售出海回报尚可。', '若汽车做到 100 万辆以上并保持 8% 利润率，再投资回报会很好。'),
-    ('财务质量', 4, '净现金约 1,800 亿元，经营现金流长期高于利润；审计与分部披露完整。', '利润含大额投资公允价值收益，股权激励每年约 45—50 亿元；2026 年上半年经营现金流只有 20 亿元。'),
-    ('治理配置', 3, '创始人长期主义、持续回购、按季度详细披露；回购时同比例转换 A 类股。', '同股不同权，资本配置高度依赖雷军个人判断（汽车、AI、机器人同时投入）。'),
-    ('可估值性', 2, '五块业务处在四个阶段，利润受存储周期、汽车价格战、AI 投入三重影响；AI 只能按主观判断估值（每股约 3.9 元）；情景区间 15.1—48.5 元，跨度三倍多。', '分部估值把不确定性拆开了，主要变量都可跟踪。'),
-]
 
 
 def business():
@@ -937,7 +926,8 @@ def business():
             'threats', 'check_metric', 'check_op', 'check_threshold', 'check_years']
     ins('moat', [dict(company_id=Raw(CO), business_id=Raw(analysis_seed.moat_scope(CODE, CO, m['code'])), **{k: m.get(k) for k in keys}) for m in MOATS])
     link('moat', 'facts', 'fact', [(m['code'], f) for m in MOATS for f in m['facts']], 'code', 'title')
-    ins('fit_score', [dict(company_id=Raw(CO), dimension=f[0], score=f[1], rationale=f[2], counter=f[3], sort=i + 1) for i, f in enumerate(FIT)])
+    OUT.extend(analysis_seed.governance_statements(CODE, CO, lit))
+    OUT.extend(analysis_seed.layer_reason_statement(CODE, CO, lit))
 
 
 def link(table, field, target, pairs, key, tkey):

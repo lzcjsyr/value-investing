@@ -26,7 +26,7 @@ WHERE NOT EXISTS (SELECT 1 FROM vi_collector_base WHERE name = '太阳纸业股�
 UPDATE vi_collector_base SET metric_id = (SELECT id FROM vi_metric_base WHERE code = '002078.SZ.PRICE'), url = 'https://qt.gtimg.cn/q=sz002078', parser = 'tencent_quote', parser_param = 'sz002078',
   max_lag_days = 7, notes = '返回 GBK 编码，名称会乱码但不影响按“~”分段解析。' WHERE name = '太阳纸业股价（腾讯行情）';
 
-DELETE FROM vi_fit_score_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
+DELETE FROM vi_governance_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_moat_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_entity_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 DELETE FROM vi_value_chain_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
@@ -428,31 +428,30 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base parent ON parent.business_id=b.id AND parent.company_id=b.company_id AND parent.participant=v.parent
 WHERE child.company_id=b.company_id AND child.business_id=b.id AND child.participant=v.participant;
 
-INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_id)
-SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.as_of::date,v.strategy,v.vs_us,v.threat,v.trend,s.id
+INSERT INTO vi_entity_base (company_id,business_id,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),b.id,v.name,v.ticker,v.relation,v.segment,v.key_metrics,v.strategy,v.vs_us,v.threat,v.trend
 FROM (VALUES
-('B1', '玖龙纸业', '02689.HK', '直接竞争', '箱板瓦楞纸（第一）、双胶纸', '箱板纸市场份额：27.5%
-增速：11.2%', '2025-12-31', '十大基地规模化，以废纸与再生浆为主、木浆产能快速爬坡；双胶纸产能 295 万吨，与太阳纸业份额相当。', '强项：规模与区域网络，箱板纸份额约 27.5%。弱项：成本优势来自规模与废纸路径，不是上游林地；FY2026 上半年归母 +318.8%，利润弹性大、波动也大。', '高', '上升', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '山鹰国际', '600567.SH', '直接竞争', '箱板纸（第二）', '箱板纸市场份额：14.1%
-毛利率：6.1%
-增速：-1.5%', '2025-12-31', '废纸系箱板纸，从规模扩张转向价值创造；2026 年 6 月单月扭亏。', '2025 年毛利率 6.1%、归母亏损 11.36 亿元：同样的纸价下成本远高于太阳纸业，是成本优势最直接的对照。', '中', '稳定', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '理文造纸', '02314.HK', '直接竞争', '箱板纸（第三）、高端牛卡', '箱板纸市场份额：13.9%', '2025-12-31', '高端牛卡占比提升，2026 年上半年牛卡销量 176.5 万吨（+15.9%），库存天数约 5.4 天。', '在高端牛卡与太阳纸业正面竞争；成本来自废纸路径与运营效率，废纸涨价时优势减弱。', '中', '上升', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '晨鸣纸业', '000488.SZ', '直接竞争', '文化纸（双胶、铜版）', '双胶纸市场份额：11.53%
-增速：-72.8%', '2025-12-31', '老牌文化纸企业，2025 年大面积停产后陆续复产，已被 ST。', '2025 年营收 −72.8%、归母亏损约 83 亿元；它的复产节奏是文化纸供给的关键变量。', '中', '下降', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', 'APP（金光集团，含博汇纸业）', '600966.SH', '直接竞争', '铜版纸（第一）、白卡纸、文化纸', '铜版纸市场份额：43.35%
-毛利率：9.6%
-增速：1.2%', '2025-12-31', '全球浆纸巨头，林浆纸一体化完善；铜版纸产能约 300 万吨，上市平台博汇纸业以白卡纸为主。', '规模与一体化程度高于太阳纸业，是文化纸价格的锚；博汇纸业 2025 年毛利率 9.6%、ROE 约 2.1%，盈利弱于太阳纸业。', '中', '稳定', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '仙鹤股份', '603733.SH', '直接竞争', '特种纸（全品类）', '纸产能：171 万吨
-毛利率：13.7%
-增速：20.1%', '2025-12-31', '特种纸全品类龙头，广西来宾、湖北石首各 250 万吨林浆纸一体化项目推进中。', '特种纸品类与规模领先太阳纸业；2025 年毛利率 13.7%、ROE 约 11.6%，是少数接近太阳纸业盈利水平的同业。', '中', '上升', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '五洲特纸', '605007.SH', '直接竞争', '特种纸（食品包装纸、格拉辛纸）', '纸产能：276 万吨
-毛利率：7.9%
-增速：16.1%', '2025-12-31', '湖北基地包装纸与特种纸全面投产，江西 60 万吨化学浆 2027 年上半年投产。', '特种纸规模大于太阳纸业，但浆纸一体化刚起步，2025 年毛利率 7.9%。', '低', '上升', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）'),
-('B1', '骏泰科技（岳阳林纸子公司）', '600963.SH', '直接竞争', '溶解浆、绒毛浆、商品浆', '浆产能：40 万吨', '2025-12-31', '商品浆、溶解浆、绒毛浆柔性转产，2025 年净利润 4.14 亿元；母公司岳阳林纸 2025 年亏损 2.35 亿元。', '国内溶解浆另一家稳定供应商（体量约为太阳纸业的一半）；转向绒毛浆会收紧溶解浆供给，对太阳纸业有利。', '低', '稳定', '岗底斯：造纸同业 2025 年年报利润表与同业对比（2026-10-22）')) AS v(business,name,ticker,relation,segment,key_metrics,as_of,strategy,vs_us,threat,trend,source_title)
-JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
-LEFT JOIN LATERAL (SELECT id FROM vi_source_base WHERE company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND title=v.source_title ORDER BY id LIMIT 1) s ON true;
+('B1', '玖龙纸业', '02689.HK', '直接竞争', '箱板瓦楞纸（第一）、双胶纸', '箱板纸市场份额（2025 年）：27.5%
+增速（2025 年）：11.2%', '十大基地规模化，以废纸与再生浆为主、木浆产能快速爬坡；双胶纸产能 295 万吨，与太阳纸业份额相当。', '强项：规模与区域网络，箱板纸份额约 27.5%。弱项：成本优势来自规模与废纸路径，不是上游林地；FY2026 上半年归母 +318.8%，利润弹性大、波动也大。', '高', '上升'),
+('B1', '山鹰国际', '600567.SH', '直接竞争', '箱板纸（第二）', '箱板纸市场份额（2025 年）：14.1%
+毛利率（2025 年）：6.1%
+增速（2025 年）：-1.5%', '废纸系箱板纸，从规模扩张转向价值创造；2026 年 6 月单月扭亏。', '2025 年毛利率 6.1%、归母亏损 11.36 亿元：同样的纸价下成本远高于太阳纸业，是成本优势最直接的对照。', '中', '稳定'),
+('B1', '理文造纸', '02314.HK', '直接竞争', '箱板纸（第三）、高端牛卡', '箱板纸市场份额（2025 年）：13.9%', '高端牛卡占比提升，2026 年上半年牛卡销量 176.5 万吨（+15.9%），库存天数约 5.4 天。', '在高端牛卡与太阳纸业正面竞争；成本来自废纸路径与运营效率，废纸涨价时优势减弱。', '中', '上升'),
+('B1', '晨鸣纸业', '000488.SZ', '直接竞争', '文化纸（双胶、铜版）', '双胶纸市场份额（2025 年）：11.53%
+增速（2025 年）：-72.8%', '老牌文化纸企业，2025 年大面积停产后陆续复产，已被 ST。', '2025 年营收 −72.8%、归母亏损约 83 亿元；它的复产节奏是文化纸供给的关键变量。', '中', '下降'),
+('B1', 'APP（金光集团，含博汇纸业）', '600966.SH', '直接竞争', '铜版纸（第一）、白卡纸、文化纸', '铜版纸市场份额（2025 年）：43.35%
+毛利率（2025 年）：9.6%
+增速（2025 年）：1.2%', '全球浆纸巨头，林浆纸一体化完善；铜版纸产能约 300 万吨，上市平台博汇纸业以白卡纸为主。', '规模与一体化程度高于太阳纸业，是文化纸价格的锚；博汇纸业 2025 年毛利率 9.6%、ROE 约 2.1%，盈利弱于太阳纸业。', '中', '稳定'),
+('B1', '仙鹤股份', '603733.SH', '直接竞争', '特种纸（全品类）', '纸产能（2025 年）：171 万吨
+毛利率（2025 年）：13.7%
+增速（2025 年）：20.1%', '特种纸全品类龙头，广西来宾、湖北石首各 250 万吨林浆纸一体化项目推进中。', '特种纸品类与规模领先太阳纸业；2025 年毛利率 13.7%、ROE 约 11.6%，是少数接近太阳纸业盈利水平的同业。', '中', '上升'),
+('B1', '五洲特纸', '605007.SH', '直接竞争', '特种纸（食品包装纸、格拉辛纸）', '纸产能（2025 年）：276 万吨
+毛利率（2025 年）：7.9%
+增速（2025 年）：16.1%', '湖北基地包装纸与特种纸全面投产，江西 60 万吨化学浆 2027 年上半年投产。', '特种纸规模大于太阳纸业，但浆纸一体化刚起步，2025 年毛利率 7.9%。', '低', '上升'),
+('B1', '骏泰科技（岳阳林纸子公司）', '600963.SH', '直接竞争', '溶解浆、绒毛浆、商品浆', '浆产能（2025 年）：40 万吨', '商品浆、溶解浆、绒毛浆柔性转产，2025 年净利润 4.14 亿元；母公司岳阳林纸 2025 年亏损 2.35 亿元。', '国内溶解浆另一家稳定供应商（体量约为太阳纸业的一半）；转向绒毛浆会收紧溶解浆供给，对太阳纸业有利。', '低', '稳定')) AS v(business,name,ticker,relation,segment,key_metrics,strategy,vs_us,threat,trend)
+JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B1', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
 ('B1', 'B1', '新产能吨利：高端箱板毛利 17%—18%，瓦楞约 10%'),
@@ -489,14 +488,14 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_biz_model_facts (biz_model_id,fact_id)
+INSERT INTO vi_lnk_biz_model_qual_basis (biz_model_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'B2', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏')) AS v(business,key,title)
 JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND b.code=v.business
 JOIN vi_biz_model_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.code=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_value_chain_facts (value_chain_id,fact_id)
+INSERT INTO vi_lnk_value_chain_qual_basis (value_chain_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', '出版社、印刷厂、办公用纸（文化纸）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
 ('B1', '出版社、印刷厂、办公用纸（文化纸）', '文化纸靠自制浆才赚钱，约 100 万吨已转产包装纸'),
@@ -515,7 +514,7 @@ JOIN vi_business_base b ON b.company_id=(SELECT id FROM vi_company_base WHERE co
 JOIN vi_value_chain_base x ON x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.participant=v.key AND x.business_id=b.id
 JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
 
-INSERT INTO vi_lnk_entity_facts (entity_id,fact_id)
+INSERT INTO vi_lnk_entity_qual_basis (entity_id,fact_id)
 SELECT x.id,f.id FROM (VALUES
 ('B1', 'APP（金光集团，含博汇纸业）', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏'),
 ('B1', 'APP（金光集团，含博汇纸业）', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'),
@@ -548,15 +547,54 @@ INSERT INTO vi_lnk_moat_facts (moat_id, fact_id, "createdAt", "updatedAt")
 SELECT x.id, y.id, now(), now() FROM (VALUES ('M1', '文化纸靠自制浆才赚钱，约 100 万吨已转产包装纸'), ('M1', '2026 年上半年分产品毛利率'), ('M1', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏'), ('M2', '行业：碳市场纳入与新产能审批趋严'), ('M3', '老挝林地：年底约 7 万公顷，自有木片比市价低 30—50 美元/吨'), ('M3', '老挝基地：2025 年净利 4.96 亿元，资产占净资产 37%'), ('M4', '浆纸产能约 1600 万吨（2026 年 9 月）'), ('M4', '南宁技改：50 万吨本色化学浆＋60 万吨特种纸，投资≤50 亿'), ('M4', '股权激励考核：扣非净利 2026/27/28 年不低于 35.1/38.3/41.5 亿'), ('M5', '新产能吨利：高端箱板毛利 17%—18%，瓦楞约 10%'), ('M5', '2026 年上半年分产品毛利率'), ('M6', '同业 2025 年毛利率：仙鹤 13.7%、岳阳 10.5%、博汇 9.6%、五洲 7.9%、华泰 7.0%、山鹰 6.1%，晨鸣停产巨亏'), ('M6', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'), ('M7', '税收优惠到期时间表'), ('M7', '有效税率 2023—2025 年 6.6%、13.2%、15.2%'), ('M8', '市场份额：箱板纸玖龙 27.5%、山鹰 14.1%、理文 13.9%；双胶纸太阳约 16.5%；铜版纸 APP 约 43%、太阳约 18%'), ('M8', '2026 年上半年分产品毛利率')) v(k1, k2)
 JOIN vi_moat_base x ON x.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.code = v.k1 JOIN vi_fact_base y ON y.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND y.title = v.k2;
 
-INSERT INTO vi_fit_score_base (company_id, dimension, score, rationale, counter, sort) VALUES
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '长坡', 3, '包装纸需求随消费与“以纸代塑”增长，特种纸有新品类；公司还在扩产与提高自给率。', '大宗纸总需求增速约等于经济增速或更低；文化纸需求长期下降；新增产能多。', 1),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '厚雪', 2, '行业利润池薄：2025 年同业毛利率 6%—14%，多家亏损；公司靠成本做到约 15%—16%。', '龙头集中度在提升（铜版纸 CR4 约 89%、箱板纸 CR5 约 42%），落后产能出清后利润池可能变厚。', 2),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '慢变', 3, '造纸技术与需求变化慢，竞争规则清楚。', '周期剧烈（浆价、纸价、产能投放）；文化纸被电子化替代。', 3),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '护城河', 3, '自制浆与林浆纸一体化是可度量的成本优势（真实壁垒）；能源、林地、执行力是局部优势。', '没有定价权；规模、税收优惠、溶解浆双寡头是伪壁垒；同业在追赶一体化。', 4),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '再投资', 2, 'ROE 约 11%，仍高于约 7.6% 的资本成本，扩张在创造价值。', 'ROE 逐年下降；2019—2025 年股东自由现金近似为零，增量资本回报粗算约 4%。', 5),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '财务质量', 3, '利润是真现金（经营现金流÷净利约 1.5—1.9 倍），会计口径清楚。', '净负债÷EBITDA 约 2.6 倍、短债占比高；分红实际靠借款支付。', 6),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '治理配置', 3, '民营执行力强、激励到位，分红稳定（26%—27%）。', '偏好扩张、派息率低；第一大客户为关联方（11%），关联交易要盯。', 7),
-((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '可估值性', 3, '量、价、成本结构清楚，可以建模。', '价值约七成来自终值，依赖扩张结束后派息率提高的判断；纸价周期让单年利润波动大。', 8);
+INSERT INTO vi_governance_base (company_id,element,title,analysis,counter)
+SELECT (SELECT id FROM vi_company_base WHERE code = '002078.SZ'),v.* FROM (VALUES
+('股权治理', '民营控股、项目按期投产，但第一大客户为关联方', '民营控股，项目建设与投产执行稳定：2026 年颜店 14 万吨特种纸二期、70 万吨高档包装纸、60 万吨漂白化学浆先后投产。2025 年前五大客户合计 21.87%，第一大客户 11.06% 为关联方，化学浆、化机浆主要卖给集团白卡纸业务。', '关联销售的定价与集团白卡纸业务的景气度直接相关，中小股东无法影响关联交易条款；现有底稿缺少对关联交易定价机制的独立核验。'),
+('管理激励', '2026 年限制性股票激励把管理层与扣非利润增长绑定', '2026 年限制性股票激励计划以 2025 年扣非归母 31.92 亿元为基数，2026/2027/2028 年增长不低于 10%/20%/30%；激励费用计入经常性损益，每月约 2000 多万元。', '考核门槛是"年化最低目标"，未与股东回报率或资本回报挂钩；扩张期可以靠新增产能做出扣非利润增长，而股东自由现金流仍近似为零；激励费用计入经常性损益会压低可比利润。'),
+('资本配置', '扩张期把经营现金流全部投进产能，派息率约四分之一', '2019—2025 年累计经营现金流与累计资本开支基本相等，股东自由现金流近似为零。2024—2026 年股东回报规划承诺每年现金分红不低于母公司可分配利润的 20%，实际派息率约四分之一，管理层称今明两年比例与每年两次的节奏不变。资本开支指引约 50—60 亿元/年，南宁技改总投资不超过 50 亿元。', '带息负债一半以上是短期借款和一年内到期的长期借款（2025 年末约 55%），净负债与 EBITDA 之比在 2.5 倍上下，再融资依赖银行授信，分红实际靠借款支付。扩张结束后是否提高派息率是本模型最大判断（J-PAYOUT），派息率未提高的下行风险在风险分析 R4 立项。'),
+('披露财务', '利润现金含量高、口径清楚，但税收优惠到期与销量披露口径影响可比性', '经营现金流÷净利约 1.5—1.9 倍，会计口径清楚；分产品毛利率与销量按半年报披露；有效税率随各基地税收优惠到期而上升（广西北海 2026 年起 15%、南宁 2029 年起 15%、老挝免利润税延至 2032 年）。', '多个税收优惠在 2026—2033 年陆续到期，有效税率上升会压低可比利润；半年报不披露产销量，销量口径依赖管理层交流；造纸纳入碳考核后新增履约成本。')) AS v(element,title,analysis,counter)
+ON CONFLICT (company_id,element) DO NOTHING;
+
+INSERT INTO vi_lnk_governance_qual_basis (governance_id,fact_id)
+SELECT g.id,f.id FROM (VALUES
+('披露财务', '分产品毛利率（2026 年上半年）'),
+('披露财务', '分产品销量（2026 年上半年）'),
+('披露财务', '碳市场与产能审批'),
+('披露财务', '税收优惠到期时间表'),
+('管理激励', '经营现金流全部投入扩张'),
+('管理激励', '股权激励考核'),
+('股权治理', '基地投产历程'),
+('股权治理', '第一大客户为关联方'),
+('资本配置', '分红规划'),
+('资本配置', '南宁技改项目'),
+('资本配置', '扩张结束后的现金用途'),
+('资本配置', '短期债务占比高'),
+('资本配置', '经营现金流全部投入扩张'),
+('资本配置', '资本开支指引')) AS v(element,title)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND g.element=v.element
+JOIN vi_fact_base f ON f.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title=v.title ON CONFLICT DO NOTHING;
+
+INSERT INTO vi_lnk_governance_quant_basis (governance_id,metric_id)
+SELECT g.id,m.id FROM (VALUES
+('披露财务', '002078.SZ-D002'),
+('披露财务', '002078.SZ-D007'),
+('披露财务', '002078.SZ-D008'),
+('披露财务', '002078.SZ-D014'),
+('管理激励', '002078.SZ-D002'),
+('管理激励', '002078.SZ-D015'),
+('股权治理', '002078.SZ-D001'),
+('股权治理', '002078.SZ-D009'),
+('资本配置', '002078.SZ-D014'),
+('资本配置', '002078.SZ-D015'),
+('资本配置', '002078.SZ-D017'),
+('资本配置', '002078.SZ-D018'),
+('资本配置', '002078.SZ-D021'),
+('资本配置', '002078.SZ-D022')) AS v(element,code)
+JOIN vi_governance_base g ON g.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND g.element=v.element
+JOIN vi_metric_base m ON m.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND m.code=v.code ON CONFLICT DO NOTHING;
+
+UPDATE vi_company_base SET layer_reason = '估计误差与跟踪难点：价值主要来自盈利能力层与增长层：纸价周期让单年利润波动大，正常化经营利润率（J-NORM）取哪一段周期最关键；增长层取决于新增产能的 RONIC 能否高于门槛、优势期能维持多久，扩张期资本开支（J-CAPEX）结束后能否兑现；销量（J-Q）与综合吨收入（J-P）是主要跟踪变量。'
+WHERE id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ');
 
 SELECT vi_put_disclosed((SELECT id FROM vi_company_base WHERE code = '002078.SZ'), '营业收入', '单季', '亿元', '2024Q1', '2024-03-31', 101.85, NULL, NULL, (SELECT id FROM vi_source_base WHERE company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND title = 'Wind：太阳纸业 2014—2025 年财务数据' LIMIT 1));
 
@@ -14184,7 +14222,7 @@ FROM sun_facet x
 WHERE f.company_id = (SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND f.title IN (x.old_title, x.title);
 
 
-INSERT INTO vi_lnk_biz_model_basis_metrics (biz_model_id,metric_id)
+INSERT INTO vi_lnk_biz_model_quant_basis (biz_model_id,metric_id)
 SELECT x.id,m.id FROM vi_biz_model_base x JOIN vi_metric_base m ON m.company_id=x.company_id
 WHERE x.company_id=(SELECT id FROM vi_company_base WHERE code = '002078.SZ') AND x.code='B5' AND m.name IN ('经营活动现金流量净额','资本开支')
 ON CONFLICT DO NOTHING;
