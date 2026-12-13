@@ -2,6 +2,7 @@
 
   python3 framework/tools/rebuild_check.py              # 数据步用线上导出（默认）
   python3 framework/tools/rebuild_check.py --data seed  # 数据步用宏观与各公司手写种子（已落后，见下）
+  python3 framework/tools/rebuild_check.py --data seed-live  # 数据步用 export_seed_live.py 按公司拆分的在线库种子
   python3 framework/tools/rebuild_check.py --no-export  # 复用上一次的 04_data_live.sql，不重新导出
 
 两种数据步：
@@ -10,6 +11,8 @@
   seed  01_schema.sql → 02_calc.sql → 03_ui.sql → macro 与各公司 seed.sql → 各公司 greenwald.sql。
         验证的是手写种子能否重建。种子已落后于线上库（实体缺 value_chain_id、moat/risk 仍用旧列、
         缺 7 个「本环节」节点），当前必然中断在 600900 的 seed.sql；保留该模式用于观察差距。
+  seed-live  01_schema.sql → 02_calc.sql → 03_ui.sql → macro/seed_live.sql → 各公司 seed_live.sql（顺序任意），
+        随后重置各表 id 序列并刷新两张缓存物化视图。验证的是「按公司拆分后仍与在线库逐表一致」。
 
 比较方法：每张 vi_ 输入表按“去掉 id、外键 id、时间戳之后的整行内容”求指纹（与插入顺序、id 分配无关）；
 live 模式另外比较每张表的主键集合；关联表比较条数；估值结论按公司与情景比较每股价值，自动检查比较结果。
@@ -29,6 +32,10 @@ SEEDS = ['macro', 'companies/600900_长江电力', 'companies/002078_太阳纸�
 TMP = 'vi_rebuild'
 LIVE = os.environ.get('VI_DB_NAME') or ('vi_workbench' if (ROOT / 'workbench/.env.local').is_file() else 'nocobase')
 ADMIN = os.environ.get('VI_DB_ADMIN') or 'postgres'   # 建库与删库用的管理库，必须已存在且不是 TMP
+SETVAL_SQL = ("DO $$ DECLARE r record; BEGIN FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE 'vi\\_%\\_base' LOOP "
+              "EXECUTE format('SELECT setval(pg_get_serial_sequence(%L, ''id''), GREATEST((SELECT max(id) FROM %I), 1))', r.tablename, r.tablename); "
+              "END LOOP; END $$;")
+REFRESH_SQL = 'REFRESH MATERIALIZED VIEW vi_stmt_cache; REFRESH MATERIALIZED VIEW vi_fin_history_cache;'
 
 OBJECTS_SQL = (
     "SELECT 'table', c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' "
@@ -60,6 +67,10 @@ def rebuild(mode='live', export=True):
     plan = [ROOT / 'framework/sql' / f for f in ['01_schema.sql', '02_calc.sql', '03_ui.sql']]
     after = []                                   # 框架文件跑完后、装数据前的准备动作
     tail = []                                    # 装完数据后的收尾动作
+    def clear_preset():
+        # 框架文件预置了少量数据（01_schema.sql 的全局门槛行等），整库导出或按公司拆分的种子会再写一遍，先清空
+        psql(TMP, 'TRUNCATE ' + ', '.join(t for t in tables(TMP) if psql(TMP, f'SELECT count(*) FROM {t}').strip() not in ('0', '')) + ';')
+
     if mode == 'live':
         if export or not export_live_data.DEFAULT_OUT.is_file():
             sql = export_live_data.dump(LIVE)
@@ -67,14 +78,16 @@ def rebuild(mode='live', export=True):
             out.write_text(export_live_data.HEADER.format(ts=__import__('time').strftime('%Y-%m-%d %H:%M:%S'), db=LIVE) + sql,
                            encoding='utf-8')
         data = [export_live_data.DEFAULT_OUT]
-        # 框架文件预置了少量数据（01_schema.sql 的全局门槛行等），线上导出会再写一遍，先清空
-        after.append(('清空框架预置数据', lambda: psql(TMP, 'TRUNCATE ' + ', '.join(
-            t for t in tables(TMP) if psql(TMP, f'SELECT count(*) FROM {t}').strip() not in ('0', '')) + ';')))
+        after.append(('清空框架预置数据', clear_preset))
         # 导出时禁用了触发器，缓存物化视图不会自动刷新，这里补一次。
         # 顺序不能反：vi_series 读 vi_stmt_cache，vi_fin_history_cache 又读 vi_series，
         # 先刷财务历史缓存会读到空的报表缓存，只有观察值那部分。
-        tail.append(('刷新缓存物化视图', lambda: psql(
-            TMP, 'REFRESH MATERIALIZED VIEW vi_stmt_cache; REFRESH MATERIALIZED VIEW vi_fin_history_cache;')))
+        tail.append(('刷新缓存物化视图', lambda: psql(TMP, REFRESH_SQL)))
+    elif mode == 'seed-live':
+        data = [ROOT / 'macro/seed_live.sql'] + [ROOT / s / 'seed_live.sql' for s in SEEDS[1:]]
+        after.append(('清空框架预置数据', clear_preset))
+        tail.append(('重置 id 序列', lambda: psql(TMP, SETVAL_SQL)))
+        tail.append(('刷新缓存物化视图', lambda: psql(TMP, REFRESH_SQL)))
     else:
         data = [ROOT / s / 'seed.sql' for s in SEEDS]
         data += [ROOT / s / 'greenwald.sql' for s in SEEDS[1:]]   # 三层估值：在全部种子之后（要引用论点与假设依据）
@@ -99,7 +112,13 @@ def rebuild(mode='live', export=True):
         return steps
     if not run(data, '数据文件'):
         return steps
-    run([fn for _, fn in tail], '刷新缓存物化视图')
+    for label, fn in tail:
+        try:
+            fn()
+            steps.append((pathlib.Path(f'({label})'), True, ''))
+        except RuntimeError as e:
+            steps.append((pathlib.Path(f'({label})'), False, str(e)))
+            return steps
     return steps
 
 
@@ -183,10 +202,11 @@ def report_matviews():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--data', choices=['live', 'seed'], default='live')
+    ap.add_argument('--data', choices=['live', 'seed', 'seed-live'], default='live')
     ap.add_argument('--no-export', action='store_true')
     a = ap.parse_args()
-    print(f'数据步：{"线上导出 04_data_live.sql" if a.data == "live" else "手写种子"}')
+    label = {'live': '线上导出 04_data_live.sql', 'seed': '手写种子', 'seed-live': '按公司拆分的在线库种子'}[a.data]
+    print(f'数据步：{label}')
 
     steps = rebuild(a.data, export=not a.no_export)
     for f, ok, _ in steps:
@@ -194,7 +214,8 @@ if __name__ == '__main__':
     failed = [s for s in steps if not s[1]]
     if failed:
         f, _, err = failed[0]
-        print(f'\n重建在 {f.relative_to(ROOT)} 中断，临时库 {TMP} 已保留。')
+        where = f.relative_to(ROOT) if f.is_absolute() else f
+        print(f'\n重建在 {where} 中断，临时库 {TMP} 已保留。')
         print(err)
         sys.exit(2)
 
@@ -209,7 +230,7 @@ if __name__ == '__main__':
             diff.append((t, x[0], y[0]))
         else:
             same += 1
-            if a.data == 'live' and idset(LIVE, t) != idset(TMP, t):
+            if a.data in ('live', 'seed-live') and idset(LIVE, t) != idset(TMP, t):
                 iddiff.append(t)
     val = ("SELECT c.code || ' ' || round(v.av_ps::numeric, 2) || ' ' || round(v.epv_ps::numeric, 2) || ' ' "
            "|| round(v.full_ps::numeric, 2) FROM vi_gw_value v JOIN vi_company_base c ON c.id = v.company_id ORDER BY 1")
@@ -221,5 +242,5 @@ if __name__ == '__main__':
     print(f'数据表：一致 {same} 张，不一致 {len(diff)} 张（在线 / 重建 行数）')
     for t, x, y in diff:
         print(f'  {t}: {x} / {y}')
-    if a.data == 'live':
+    if a.data in ('live', 'seed-live'):
         print(f'主键集合：{"全部一致" if not iddiff else "不一致 " + str(iddiff)}')

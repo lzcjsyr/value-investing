@@ -8,3 +8,7 @@ framework/blueprints/
 
 # 线上库数据导出（自动生成，约 10 MB，随每次写入变化）：由 framework/tools/export_live_data.py 按需重新生成
 framework/sql/04_data_live.sql
+
+# 按公司拆分的在线库种子（自动生成，随每次写入变化）：由 framework/tools/export_seed_live.py 按需重新生成
+macro/seed_live.sql
+companies/*/seed_live.sql

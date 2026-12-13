@@ -138,7 +138,7 @@
 | 初始化独立研究库 | `./workbench/scripts/init-local.sh`。按迁移说明区分已有研究库迁移和 `--seed` 空库初始化 |
 | 查询、迁移与备份 | `./psql.sh`、`./backup.sh`。本机工作台初始化后默认连接 `vi_workbench` |
 | 报表快照 | `python3 framework/tools/fin_stmt.py fetch 600900.SH` 取数，`python3 framework/tools/fin_stmt.py check 600900.SH` 复核快照，`python3 framework/tools/fin_stmt.py load 600900.SH` 入库 |
-| 正文编号审计 | `python3 framework/tools/ref_audit.py 600900.SH`。可省略公司代码审计全库，覆盖商业模式、产业链、关键企业、壁垒、治理与资本配置、风险和假设依据的正文；当前库仍有 B9、Q 系列等历史编号断链待清理 |
+| 正文编号审计 | `python3 framework/tools/ref_audit.py 600900.SH`。可省略公司代码审计全库，覆盖商业模式、产业链、关键企业、壁垒、治理与资本配置、风险和假设依据的正文；2026-12-13 五家公司均无断链 |
 | 配置页面与字段 | 工作台菜单、标签及数据范围见 [`layout.json`](../workbench/client/pages/research/layout.json)。数据接口可见的字段和关系见 [`catalog.json`](../workbench/server/research/catalog.json) |
 
 财报的 `fetch`、`check`、`load` 是独立子命令。腾讯音乐使用已维护的官方披露快照，`fetch` 保留其现有快照。抽取和复核见 [财报抽取与 MinerU](docs/财报抽取与MinerU.md)。
@@ -150,12 +150,15 @@
 | 数据步 | 链路 | 验证什么 |
 | --- | --- | --- |
 | `live`（默认） | `01_schema.sql` → `02_calc.sql` → `03_ui.sql` → `04_data_live.sql` | 框架本身：框架文件建出来的库能原样装下线上数据 |
+| `seed-live` | `01_schema.sql` → `02_calc.sql` → `03_ui.sql` → `macro/seed_live.sql` → 各公司 `seed_live.sql`（顺序任意） | 按公司拆分后仍与在线库逐表、逐主键一致 |
 | `seed` | `01_schema.sql` → `02_calc.sql` → `03_ui.sql` → `macro` 与各公司 `seed.sql` → 各公司 `greenwald.sql` | 手写种子能否重建（当前跑不通，见下） |
 
 `04_data_live.sql` 由 `python3 framework/tools/export_live_data.py` 从在线库导出（`pg_dump --data-only --disable-triggers --table='public.vi_*'`，约 10 MB），自动生成、不进 git，需要时重新导出。导出时禁用触发器，是因为 `vi_company_base.price_metric_id` 与 `vi_metric_base.company_id` 互相引用、装载顺序解不开；装载完必须按 `vi_stmt_cache` → `vi_fin_history_cache` 的顺序刷新两张缓存物化视图（`vi_series` 读报表缓存，财务历史缓存又读 `vi_series`，顺序反了会只算到观察值那部分）。
 
-2026-12-13 验收结果（live）：框架对象 296/296 逐条一致；50 张数据表的内容与主键集合全部一致；两张缓存物化视图一致（浮点列按 8 位小数比对，报表缓存有 1e-14 量级的浮点尾差）；三层估值 5 行、自动检查 75 行完全一致。
+`macro/seed_live.sql` 与 `companies/*/seed_live.sql` 由 `python3 framework/tools/export_seed_live.py` 从在线库按公司拆分生成（COPY 文本格式，保留原表 id，自动生成、不进 git）。分区规则：有 `company_id` 的表按公司；关联表按第一根外键指向的父表；观察、采集配置、原始采集记录按所属指标；计数器、设置、归档表与公司归属为空的行归 `macro`。每个文件先禁用全部触发器、提交前恢复，所以五家公司文件可按任意顺序灌入同一空库；装完重置各表 id 序列并刷新两张缓存物化视图（`--data seed-live` 自动完成）。它与 `04_data_live.sql` 是同一份数据的两种切法：整库一份 / 按公司拆分。
 
-种子路径当前不是验收依据：实体插入不带 `value_chain_id`（线上 NOT NULL）、壁垒与风险仍按旧列插入、缺迁移 `2026-12-09_self_stage_node.sql` 建的 7 个「本环节」节点；即便修好，种子与线上仍有 42/50 张表不一致（线上 26 条风险中的 19 条、242 条来源中的 108 条在种子文件里没有出处）。因此**数据的唯一真相源是在线库**，种子文件保留为手写来源，后续写入继续走 `framework/sql/migrations/`。
+2026-12-13 验收结果（live 与 seed-live）：框架对象 296/296 逐条一致；50 张数据表的内容与主键集合全部一致；两张缓存物化视图一致（浮点列按 8 位小数比对，报表缓存有 1e-14 量级的浮点尾差）；三层估值 5 行、自动检查 75 行完全一致。
+
+手写种子路径仍跑不通，也不是验收依据：实体插入不带 `value_chain_id`（线上 NOT NULL）、壁垒与风险仍按旧列插入（2026-12-13 静态检查：五家公司 `seed.sql` 的 `vi_moat_base` 插入仍带 `moat_type` 等已删除列，长江电力另有 `vi_risk_base` 旧列）、缺迁移 `2026-12-09_self_stage_node.sql` 建的 7 个「本环节」节点；即便修好，种子与线上仍有大量数据差异（此前核对为 42/50 张表不一致）。因此**数据的唯一真相源是在线库**，手写种子文件保留为历史来源，后续写入继续走 `framework/sql/migrations/`；需要按公司拆分的空库种子时用 `export_seed_live.py` 重新生成。
 
 `./backup.sh` 保存研究库。完整恢复工作台还需要运行配置、应用状态卷及其中的数据，见 [日常操作与备份](../workbench/MIGRATION.md#日常操作)。
