@@ -1292,7 +1292,7 @@ SELECT company_id AS id, company_id, company_name, h AS hurdle, as_of, shares, b
 FROM v;
 
 ---------------------------------------------------------------------------
--- 质量自检：每家公司一组。C＝数据、壁垒、适配度、风险；G＝三层估值。
+-- 质量自检：每家公司一组。C＝数据、壁垒、治理、风险；G＝三层估值。
 ---------------------------------------------------------------------------
 CREATE VIEW vi_check AS
 WITH m AS (
@@ -1301,8 +1301,10 @@ WITH m AS (
 ), c AS (
   SELECT m.*,
     (SELECT count(*) FROM vi_collector_base k JOIN vi_collector_calc kc USING (id) WHERE kc.needs_alert) AS n_alert,
+    -- C12 只统计自动采集的高频观察；报表计算等口径的有意留空占位（value 为空）不算无效数据。
     (SELECT count(*) FROM vi_observation_base o JOIN vi_observation_calc oc USING (id)
-       JOIN vi_metric_base mt ON mt.id = o.metric_id WHERE NOT oc.is_valid AND (mt.company_id = m.company_id OR mt.company_id IS NULL)) AS n_invalid,
+       JOIN vi_metric_base mt ON mt.id = o.metric_id WHERE NOT oc.is_valid AND mt.source_kind = '自动采集'
+       AND (mt.company_id = m.company_id OR mt.company_id IS NULL)) AS n_invalid,
     (SELECT count(*) FROM vi_moat_base mo WHERE mo.company_id = m.company_id) AS n_moat,
     (SELECT format('强壁垒 %s、窄壁垒 %s、伪壁垒 %s、待验证 %s',
                    count(*) FILTER (WHERE mo.verdict = '强壁垒'), count(*) FILTER (WHERE mo.verdict = '窄壁垒'),
@@ -1311,8 +1313,10 @@ WITH m AS (
     (SELECT count(*) FROM vi_moat_base mo WHERE mo.company_id = m.company_id AND mo.verdict IS DISTINCT FROM '伪壁垒'
        AND NOT EXISTS (SELECT 1 FROM vi_lnk_moat_qual_basis l WHERE l.moat_id = mo.id)
        AND NOT EXISTS (SELECT 1 FROM vi_lnk_moat_quant_basis l WHERE l.moat_id = mo.id)) AS n_moat_without_evidence,
-    (SELECT count(*) FROM vi_fit_score_base fs WHERE fs.company_id = m.company_id AND fs.score IS NOT NULL) AS n_fit,
-    (SELECT sum(fs.score) FROM vi_fit_score_base fs WHERE fs.company_id = m.company_id) AS fit_total,
+    (SELECT count(*) FROM vi_governance_base g WHERE g.company_id = m.company_id) AS n_gov,
+    (SELECT count(*) FROM vi_governance_base g WHERE g.company_id = m.company_id
+       AND NOT EXISTS (SELECT 1 FROM vi_lnk_governance_qual_basis l WHERE l.governance_id = g.id)
+       AND NOT EXISTS (SELECT 1 FROM vi_lnk_governance_quant_basis l WHERE l.governance_id = g.id)) AS n_gov_without_evidence,
     (SELECT count(*) FROM vi_risk_base r WHERE r.company_id = m.company_id) AS n_risk,
     (SELECT format('重大 %s、重要 %s、一般 %s', count(*) FILTER (WHERE rc.level = '重大'), count(*) FILTER (WHERE rc.level = '重要'),
                    count(*) FILTER (WHERE rc.level = '一般'))
@@ -1380,19 +1384,17 @@ FROM g CROSS JOIN LATERAL (VALUES
       format('%s 个启用的采集源需要处理', n_alert)),
   (12, 'C12', '无效高频数据',
       CASE WHEN n_invalid > 0 THEN '提示' ELSE '通过' END,
-      format('%s 条观察超出指标合理范围（已排除在计算之外，原值保留）', n_invalid)),
+      format('%s 条自动采集观察超出指标合理范围（已排除在计算之外，原值保留）', n_invalid)),
   (14, 'C14', '竞争壁垒检验',
       CASE WHEN n_moat = 0 OR n_moat_without_evidence > 0 THEN '提示' ELSE '通过' END,
       CASE WHEN n_moat = 0 THEN '还没有识别竞争壁垒（商业模式 / 竞争壁垒）'
            ELSE format('%s 项候选壁垒（%s）；伪壁垒以外还有 %s 项缺少依据',
                        n_moat, moat_mix, n_moat_without_evidence) END),
-  (15, 'C15', '价值投资适配度',
-      CASE WHEN n_fit < 8 OR fit_total < 22 THEN '提示' ELSE '通过' END,
-      format('已评 %s / 8 个维度，总分 %s / 40：%s', n_fit, coalesce(fit_total, 0),
-             CASE WHEN n_fit < 8 THEN '评分未完成'
-                  WHEN fit_total >= 32 THEN '适合价值投资复利框架（仍需价格安全边际）'
-                  WHEN fit_total >= 22 THEN '合适，需说明更偏复利、现金流价值还是资产价值'
-                  ELSE '通常不符合价值投资标准' END)),
+  (15, 'C15', '治理与回报',
+      CASE WHEN n_gov < 4 OR n_gov_without_evidence > 0 THEN '提示' ELSE '通过' END,
+      CASE WHEN n_gov = 0 THEN '还没有建档治理与回报（基本面分析 / 治理与回报）'
+           ELSE format('已维护 %s / 4 项（缺少 %s 项依据）', n_gov, n_gov_without_evidence)
+                || CASE WHEN n_gov < 4 THEN '；四项要素还没写齐' ELSE '' END END),
   (19, 'C19', '风险分析',
       CASE WHEN n_risk = 0 OR risk_unpriced IS NOT NULL OR risk_no_signal IS NOT NULL OR risk_incomplete IS NOT NULL THEN '提示' ELSE '通过' END,
       CASE WHEN n_risk = 0 THEN '还没有做风险分析（商业模式 / 风险分析）'

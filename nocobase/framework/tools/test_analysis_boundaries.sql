@@ -293,7 +293,7 @@ BEGIN
   RAISE NOTICE '关键企业必挂环节：本环节填关系、外部环节留空；环节跨业务、跨公司与删除均被拒绝';
 END $$;
 
--- 第一层双轨证据：12 张关联表齐全，三张新增定量依据表可写入并级联删除。
+-- 第一层双轨证据：14 张关联表齐全（含治理与资本配置），新增定量依据表可写入并级联删除。
 DO $$
 DECLARE
   missing text;
@@ -307,9 +307,9 @@ BEGIN
   SELECT string_agg(name, '、') INTO missing
   FROM unnest(ARRAY[
     'vi_lnk_biz_model_qual_basis','vi_lnk_value_chain_qual_basis','vi_lnk_entity_qual_basis',
-    'vi_lnk_moat_qual_basis','vi_lnk_risk_qual_basis','vi_lnk_judgment_qual_basis',
+    'vi_lnk_moat_qual_basis','vi_lnk_governance_qual_basis','vi_lnk_risk_qual_basis','vi_lnk_judgment_qual_basis',
     'vi_lnk_biz_model_quant_basis','vi_lnk_value_chain_quant_basis','vi_lnk_entity_quant_basis',
-    'vi_lnk_moat_quant_basis','vi_lnk_risk_quant_basis','vi_lnk_judgment_quant_basis'
+    'vi_lnk_moat_quant_basis','vi_lnk_governance_quant_basis','vi_lnk_risk_quant_basis','vi_lnk_judgment_quant_basis'
   ]) AS name
   WHERE to_regclass('public.' || name) IS NULL;
   IF missing IS NOT NULL THEN
@@ -352,7 +352,7 @@ BEGIN
     RAISE EXCEPTION '新增定量依据关联表未配置级联删除';
   END IF;
 
-  RAISE NOTICE '第一层 6 张分析表的定性依据与定量依据关联表齐全，写入与级联删除正常';
+  RAISE NOTICE '第一层 7 张分析表的定性依据与定量依据关联表齐全，写入与级联删除正常';
 END $$;
 
 -- 竞争壁垒与风险分析对称精简后的结构约束：跟踪指标关联表、4 档判定、risk 的业务归属。
@@ -433,14 +433,15 @@ BEGIN
   IF to_regclass('public.vi_lnk_judgment_moats') IS NULL THEN
     RAISE EXCEPTION 'vi_lnk_judgment_moats 不应被改动';
   END IF;
-  -- 联结表必须与 spec.py 声明的 21 张一一对应：改名残留、已废弃的旧表都会被这条拦住。
+  -- 联结表必须与 spec.py 声明的 23 张一一对应：改名残留、已废弃的旧表都会被这条拦住。
   SELECT string_agg(relname, '、' ORDER BY relname) INTO stray
   FROM pg_class
   WHERE relnamespace='public'::regnamespace AND relkind='r' AND relname LIKE 'vi\_lnk\_%'
     AND relname <> ALL (ARRAY[
       'vi_lnk_biz_model_qual_basis','vi_lnk_biz_model_quant_basis','vi_lnk_bs_item_judgments',
       'vi_lnk_company_macro_metrics','vi_lnk_entity_qual_basis','vi_lnk_entity_quant_basis',
-      'vi_lnk_epv_judgments','vi_lnk_growth_judgments','vi_lnk_judgment_metrics',
+      'vi_lnk_epv_judgments','vi_lnk_governance_qual_basis','vi_lnk_governance_quant_basis',
+      'vi_lnk_growth_judgments','vi_lnk_judgment_metrics',
       'vi_lnk_judgment_moats','vi_lnk_judgment_qual_basis','vi_lnk_judgment_quant_basis',
       'vi_lnk_judgment_risks','vi_lnk_moat_metrics','vi_lnk_moat_qual_basis',
       'vi_lnk_moat_quant_basis','vi_lnk_risk_metrics','vi_lnk_risk_qual_basis',
@@ -491,6 +492,103 @@ BEGIN
   END IF;
 
   RAISE NOTICE '假设依据已统一收口：vi_lnk_judgment_risks 存在、旧表名已消失，写入与双向级联删除正常';
+END $$;
+
+-- 治理与资本配置：固定四项、公司必填、同公司要素唯一、双轨依据可写入并级联删除，C15 随缺口与依据变化。
+DO $$
+DECLARE
+  company bigint;
+  fact_row bigint;
+  metric_row bigint;
+  gov_row bigint;
+  check_status text;
+  check_detail text;
+BEGIN
+  SELECT id INTO STRICT company FROM vi_company_base WHERE code='01698.HK';
+  SELECT id INTO fact_row FROM vi_fact_base WHERE company_id=company ORDER BY id LIMIT 1;
+  IF fact_row IS NULL THEN
+    RAISE EXCEPTION '测试公司缺少定性事实，无法验证治理依据';
+  END IF;
+  SELECT id INTO metric_row FROM vi_metric_base WHERE company_id=company ORDER BY id LIMIT 1;
+  IF metric_row IS NULL THEN
+    SELECT id INTO metric_row FROM vi_metric_base ORDER BY id LIMIT 1;
+  END IF;
+  IF metric_row IS NULL THEN
+    RAISE EXCEPTION '缺少指标定义，无法验证治理依据';
+  END IF;
+
+  -- 非法要素被拒绝
+  BEGIN
+    INSERT INTO vi_governance_base (company_id, element, title) VALUES (company, '股东结构', '非法要素');
+    RAISE EXCEPTION '非法 element 未被拒绝';
+  EXCEPTION WHEN check_violation THEN
+    RAISE NOTICE '治理要素取值受控（vi_governance_element_check）';
+  END;
+
+  -- 公司为空被拒绝
+  BEGIN
+    INSERT INTO vi_governance_base (company_id, element, title) VALUES (NULL, '股权治理', '缺公司');
+    RAISE EXCEPTION 'company_id 为空未被拒绝';
+  EXCEPTION WHEN not_null_violation THEN
+    RAISE NOTICE '治理记录必须归属公司（company_id NOT NULL）';
+  END;
+
+  -- 清空该公司现有四项（事务末尾回滚），后续唯一性、级联与 C15 都在干净状态下验证
+  DELETE FROM vi_governance_base WHERE company_id=company;
+
+  -- 同公司同要素重复被拒绝
+  INSERT INTO vi_governance_base (company_id, element, title) VALUES (company, '股权治理', '唯一性测试')
+    RETURNING id INTO gov_row;
+  BEGIN
+    INSERT INTO vi_governance_base (company_id, element, title) VALUES (company, '股权治理', '重复要素');
+    RAISE EXCEPTION '同公司重复 element 未被拒绝';
+  EXCEPTION WHEN unique_violation THEN
+    RAISE NOTICE '同公司同要素唯一（vi_governance_uniq）';
+  END;
+
+  -- 双轨依据可写入，删除治理记录后级联清理
+  INSERT INTO vi_lnk_governance_qual_basis (governance_id, fact_id) VALUES (gov_row, fact_row);
+  INSERT INTO vi_lnk_governance_quant_basis (governance_id, metric_id) VALUES (gov_row, metric_row);
+  IF (SELECT count(*) FROM vi_lnk_governance_qual_basis WHERE governance_id=gov_row) <> 1
+     OR (SELECT count(*) FROM vi_lnk_governance_quant_basis WHERE governance_id=gov_row) <> 1 THEN
+    RAISE EXCEPTION '治理双轨依据写入失败';
+  END IF;
+  DELETE FROM vi_governance_base WHERE id=gov_row;
+  IF (SELECT count(*) FROM vi_lnk_governance_qual_basis WHERE governance_id=gov_row) <> 0
+     OR (SELECT count(*) FROM vi_lnk_governance_quant_basis WHERE governance_id=gov_row) <> 0 THEN
+    RAISE EXCEPTION '治理双轨依据未随记录级联删除';
+  END IF;
+  RAISE NOTICE '治理双轨依据写入与级联删除正常';
+
+  -- C15：四项缺失提示，补齐四项但缺依据仍提示，挂接依据后通过
+  SELECT result, detail INTO STRICT check_status, check_detail FROM vi_check WHERE company_id=company AND code='C15';
+  IF check_status <> '提示' THEN
+    RAISE EXCEPTION '四项缺失时 C15 应为提示，实际为 %', check_status;
+  END IF;
+
+  INSERT INTO vi_governance_base (company_id, element, title)
+  VALUES (company, '股权治理', '测试'), (company, '管理激励', '测试'),
+         (company, '资本配置', '测试'), (company, '披露财务', '测试');
+  SELECT result, detail INTO STRICT check_status, check_detail FROM vi_check WHERE company_id=company AND code='C15';
+  IF check_status <> '提示' OR check_detail NOT LIKE '%缺少 4 项依据%' THEN
+    RAISE EXCEPTION '四项齐备但无依据时 C15 应提示缺少 4 项依据，实际为 % / %', check_status, check_detail;
+  END IF;
+
+  INSERT INTO vi_lnk_governance_qual_basis (governance_id, fact_id)
+  SELECT id, fact_row FROM vi_governance_base WHERE company_id=company;
+  SELECT result, detail INTO STRICT check_status, check_detail FROM vi_check WHERE company_id=company AND code='C15';
+  IF check_status <> '通过' OR check_detail NOT LIKE '已维护 4 / 4 项%' THEN
+    RAISE EXCEPTION '四项齐备且均有依据时 C15 应通过，实际为 % / %', check_status, check_detail;
+  END IF;
+
+  -- 删除一项要素后回到提示
+  DELETE FROM vi_governance_base WHERE company_id=company AND element='披露财务';
+  SELECT result INTO STRICT check_status FROM vi_check WHERE company_id=company AND code='C15';
+  IF check_status <> '提示' THEN
+    RAISE EXCEPTION '删除一项要素后 C15 应为提示，实际为 %', check_status;
+  END IF;
+
+  RAISE NOTICE '治理与资本配置：要素受控、公司必填、同公司要素唯一、双轨依据级联正常；C15 随缺口与依据在提示与通过之间切换';
 END $$;
 
 ROLLBACK;

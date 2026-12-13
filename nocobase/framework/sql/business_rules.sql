@@ -103,6 +103,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
   ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
   CHECK (element IS NOT NULL AND element IN ('产品价值','获客交付','盈利公式','成本结构','资本循环'));
+
+-- 治理与资本配置是公司级（不按业务拆）：必须有公司，每家公司固定四项要素各一条。
+ALTER TABLE vi_governance_base ALTER COLUMN company_id SET NOT NULL;
+ALTER TABLE vi_governance_base DROP CONSTRAINT IF EXISTS vi_governance_element_check;
+ALTER TABLE vi_governance_base ADD CONSTRAINT vi_governance_element_check
+  CHECK (element IS NOT NULL AND element IN ('股权治理','管理激励','资本配置','披露财务'));
 -- Both analysis maps belong to a business. The scoped self-FK also guards parent edits.
 -- 「本环节」是交易链的中心锚点：每块业务最多一条，衔接节点恒为空。
 ALTER TABLE vi_value_chain_base

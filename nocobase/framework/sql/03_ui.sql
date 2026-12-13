@@ -533,6 +533,46 @@ END $$;
 
 CREATE TRIGGER vi_moat_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_moat FOR EACH ROW EXECUTE FUNCTION vi_moat_dml();
 
+DROP VIEW IF EXISTS vi_governance CASCADE;
+
+CREATE VIEW vi_governance AS
+SELECT b.id,
+       b.element,
+       b.title,
+       b.analysis,
+       b.counter,
+       b.company_id,
+       b.updated_at
+FROM vi_governance_base b;
+
+COMMENT ON VIEW vi_governance IS '治理与回报（界面视图：输入列＋自动计算列）';
+
+COMMENT ON COLUMN vi_governance.element IS '要素：选择公司治理与资本配置的四项固定维度之一';
+
+COMMENT ON COLUMN vi_governance.title IS '要点：提炼成概览卡片可快速扫读的一句话结论';
+
+COMMENT ON COLUMN vi_governance.analysis IS '现状与机制：客观写明制度安排、历史行为与正反证据，说明对股东回报的影响';
+
+COMMENT ON COLUMN vi_governance.counter IS '隐患与反证：记录治理折价点、利益冲突、执行短板或待验证缺口';
+
+COMMENT ON COLUMN vi_governance.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
+
+CREATE OR REPLACE FUNCTION vi_governance_dml() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    INSERT INTO vi_governance_base (element, title, analysis, counter, company_id) VALUES (NEW.element, NEW.title, NEW.analysis, NEW.counter, NEW.company_id) RETURNING id INTO NEW.id;
+    RETURN NEW;
+  ELSIF TG_OP = 'UPDATE' THEN
+    UPDATE vi_governance_base SET element = NEW.element, title = NEW.title, analysis = NEW.analysis, counter = NEW.counter, company_id = NEW.company_id WHERE id = OLD.id;
+    RETURN NEW;
+  ELSE
+    DELETE FROM vi_governance_base WHERE id = OLD.id;
+    RETURN OLD;
+  END IF;
+END $$;
+
+CREATE TRIGGER vi_governance_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_governance FOR EACH ROW EXECUTE FUNCTION vi_governance_dml();
+
 DROP VIEW IF EXISTS vi_risk CASCADE;
 
 CREATE VIEW vi_risk AS
@@ -599,49 +639,6 @@ BEGIN
 END $$;
 
 CREATE TRIGGER vi_risk_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_risk FOR EACH ROW EXECUTE FUNCTION vi_risk_dml();
-
-DROP VIEW IF EXISTS vi_fit_score CASCADE;
-
-CREATE VIEW vi_fit_score AS
-SELECT b.id,
-       b.dimension,
-       b.score,
-       b.rationale,
-       b.counter,
-       b.sort,
-       b.company_id,
-       b.updated_at
-FROM vi_fit_score_base b;
-
-COMMENT ON VIEW vi_fit_score IS '价投适配度（界面视图：输入列＋自动计算列）';
-
-COMMENT ON COLUMN vi_fit_score.dimension IS '维度：选择本条评价对应的价值投资适配度维度';
-
-COMMENT ON COLUMN vi_fit_score.score IS '评分（0—5）：按证据给当前维度打零至五分，汇入适配度总分';
-
-COMMENT ON COLUMN vi_fit_score.rationale IS '理由与证据：说明为何给出当前分数，并列出主要支持证据';
-
-COMMENT ON COLUMN vi_fit_score.counter IS '反证：记录限制得分或可能推翻当前评分的事实';
-
-COMMENT ON COLUMN vi_fit_score.sort IS '排序：控制各适配维度在驾驶舱与列表中的次序';
-
-COMMENT ON COLUMN vi_fit_score.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
-
-CREATE OR REPLACE FUNCTION vi_fit_score_dml() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    INSERT INTO vi_fit_score_base (dimension, score, rationale, counter, sort, company_id) VALUES (NEW.dimension, NEW.score, NEW.rationale, NEW.counter, NEW.sort, NEW.company_id) RETURNING id INTO NEW.id;
-    RETURN NEW;
-  ELSIF TG_OP = 'UPDATE' THEN
-    UPDATE vi_fit_score_base SET dimension = NEW.dimension, score = NEW.score, rationale = NEW.rationale, counter = NEW.counter, sort = NEW.sort, company_id = NEW.company_id WHERE id = OLD.id;
-    RETURN NEW;
-  ELSE
-    DELETE FROM vi_fit_score_base WHERE id = OLD.id;
-    RETURN OLD;
-  END IF;
-END $$;
-
-CREATE TRIGGER vi_fit_score_dml INSTEAD OF INSERT OR UPDATE OR DELETE ON vi_fit_score FOR EACH ROW EXECUTE FUNCTION vi_fit_score_dml();
 
 DROP VIEW IF EXISTS vi_judgment CASCADE;
 

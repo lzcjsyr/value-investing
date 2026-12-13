@@ -171,7 +171,7 @@ CREATE TABLE vi_fact_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“定量依据”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
+COMMENT ON TABLE vi_fact_base IS '定性事实：数字以外、会改变判断的事实：制度监管、合作授权、并购与资本运作、人事、诉讼、管理层表态、关键企业动作，以及外部观点与估值参照；引用【数据来源】【事项】；被【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【治理与回报】【风险分析】【假设依据】引用。一条可核验的定性事实，通常是某个事项的一个侧面。按期重复的数字不放这里：它们在「指标／数据」里，上层判断用“定量依据”引用；一次性的数字（并购对价、回购额度）可以写进事实。';
 
 COMMENT ON COLUMN vi_fact_base.title IS '侧面：短名称，说明是事项的哪个侧面，如“交易对价与商誉”';
 
@@ -380,6 +380,31 @@ COMMENT ON COLUMN vi_moat_base.business_id IS '所属业务：关联同公司业
 
 CREATE TRIGGER vi_moat_base_touch BEFORE UPDATE ON vi_moat_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
+CREATE TABLE vi_governance_base (
+  id bigserial PRIMARY KEY,
+  element text NOT NULL CHECK (element IN ('股权治理', '管理激励', '资本配置', '披露财务')),
+  title text,
+  analysis text,
+  counter text,
+  company_id bigint,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE vi_governance_base IS '治理与回报：评估公司治理结构、管理激励、资本配置与披露纪律，回答生意赚的钱能否落到中小股东手里；引用【定性事实】【指标】；被【质量自检】引用。按公司维护固定四项（股权治理、管理激励、资本配置、披露财务），不按业务拆分。客观记录制度安排、历史兑现与隐患反证；已构成具体下行事件的另在风险分析立项，此处不重复展开。';
+
+COMMENT ON COLUMN vi_governance_base.element IS '要素：选择公司治理与资本配置的四项固定维度之一';
+
+COMMENT ON COLUMN vi_governance_base.title IS '要点：提炼成概览卡片可快速扫读的一句话结论';
+
+COMMENT ON COLUMN vi_governance_base.analysis IS '现状与机制：客观写明制度安排、历史行为与正反证据，说明对股东回报的影响';
+
+COMMENT ON COLUMN vi_governance_base.counter IS '隐患与反证：记录治理折价点、利益冲突、执行短板或待验证缺口';
+
+COMMENT ON COLUMN vi_governance_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
+
+CREATE TRIGGER vi_governance_base_touch BEFORE UPDATE ON vi_governance_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
+
 CREATE TABLE vi_risk_base (
   id bigserial PRIMARY KEY,
   code text,
@@ -428,34 +453,6 @@ COMMENT ON COLUMN vi_risk_base.company_id IS '公司：指定记录的归属公�
 COMMENT ON COLUMN vi_risk_base.business_id IS '所属业务：关联同公司业务，留空表示集团级共性风险';
 
 CREATE TRIGGER vi_risk_base_touch BEFORE UPDATE ON vi_risk_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
-
-CREATE TABLE vi_fit_score_base (
-  id bigserial PRIMARY KEY,
-  dimension text,
-  score integer,
-  rationale text,
-  counter text,
-  sort integer,
-  company_id bigint,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-COMMENT ON TABLE vi_fit_score_base IS '价投适配度：按八个维度打分，看公司适不适合价值投资；被【质量自检】引用。长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性，各 0—5 分。总分 32—40 适合复利框架，22—31 合适，21 以下通常不符合价值投资标准。';
-
-COMMENT ON COLUMN vi_fit_score_base.dimension IS '维度：选择本条评价对应的价值投资适配度维度';
-
-COMMENT ON COLUMN vi_fit_score_base.score IS '评分（0—5）：按证据给当前维度打零至五分，汇入适配度总分';
-
-COMMENT ON COLUMN vi_fit_score_base.rationale IS '理由与证据：说明为何给出当前分数，并列出主要支持证据';
-
-COMMENT ON COLUMN vi_fit_score_base.counter IS '反证：记录限制得分或可能推翻当前评分的事实';
-
-COMMENT ON COLUMN vi_fit_score_base.sort IS '排序：控制各适配维度在驾驶舱与列表中的次序';
-
-COMMENT ON COLUMN vi_fit_score_base.company_id IS '公司：指定记录的归属公司，供页面筛选与关系校验';
-
-CREATE TRIGGER vi_fit_score_base_touch BEFORE UPDATE ON vi_fit_score_base FOR EACH ROW EXECUTE FUNCTION vi_touch_updated_at();
 
 CREATE TABLE vi_judgment_base (
   id bigserial PRIMARY KEY,
@@ -562,7 +559,7 @@ CREATE TABLE vi_metric_base (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
+COMMENT ON TABLE vi_metric_base IS '指标：一家公司要看的每一个数（经营、财务、行情与环境），一个指标一行：从哪来、最新值、是否到期；被【公司】【商业模式拆解】【纵向产业链】【关键企业】【竞争壁垒】【治理与回报】【风险分析】【假设依据】【数据】【采集配置】【历史年度】【指标数值】【质量自检】引用。每期的数在「数据」里，口径记在每期数据上。来源方式：自动采集、公司披露／年报／手工整理（在「数据」里录）、报表计算（按报表公式从三大报表实时算，不另存）。所属公司为空的是宏观数据。';
 
 COMMENT ON COLUMN vi_metric_base.code IS '指标代码：使用稳定的唯一代码，供图表与研究证据引用';
 
@@ -972,13 +969,13 @@ ALTER TABLE vi_moat_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base
 
 CREATE INDEX ON vi_moat_base (company_id);
 
+ALTER TABLE vi_governance_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
+
+CREATE INDEX ON vi_governance_base (company_id);
+
 ALTER TABLE vi_risk_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
 CREATE INDEX ON vi_risk_base (company_id);
-
-ALTER TABLE vi_fit_score_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
-
-CREATE INDEX ON vi_fit_score_base (company_id);
 
 ALTER TABLE vi_judgment_base ADD FOREIGN KEY (company_id) REFERENCES vi_company_base(id) ON DELETE SET NULL;
 
@@ -1074,7 +1071,7 @@ ALTER TABLE vi_entity_base ADD CONSTRAINT vi_entity_uniq UNIQUE NULLS NOT DISTIN
 
 ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_uniq UNIQUE (company_id, code);
 
-ALTER TABLE vi_fit_score_base ADD CONSTRAINT vi_fit_score_uniq UNIQUE (company_id, dimension);
+ALTER TABLE vi_governance_base ADD CONSTRAINT vi_governance_uniq UNIQUE (company_id, element);
 
 ALTER TABLE vi_risk_base ADD CONSTRAINT vi_risk_uniq UNIQUE (company_id, code);
 
@@ -1177,6 +1174,26 @@ CREATE TABLE vi_lnk_moat_metrics (
 );
 
 COMMENT ON TABLE vi_lnk_moat_metrics IS '竞争壁垒 ↔ 跟踪指标（多对多）';
+
+CREATE TABLE vi_lnk_governance_qual_basis (
+  governance_id bigint NOT NULL REFERENCES vi_governance_base(id) ON DELETE CASCADE,
+  fact_id bigint NOT NULL REFERENCES vi_fact_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (governance_id, fact_id)
+);
+
+COMMENT ON TABLE vi_lnk_governance_qual_basis IS '治理与回报 ↔ 定性依据（多对多）';
+
+CREATE TABLE vi_lnk_governance_quant_basis (
+  governance_id bigint NOT NULL REFERENCES vi_governance_base(id) ON DELETE CASCADE,
+  metric_id bigint NOT NULL REFERENCES vi_metric_base(id) ON DELETE CASCADE,
+  "createdAt" timestamptz NOT NULL DEFAULT now(),
+  "updatedAt" timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (governance_id, metric_id)
+);
+
+COMMENT ON TABLE vi_lnk_governance_quant_basis IS '治理与回报 ↔ 定量依据（多对多）';
 
 CREATE TABLE vi_lnk_risk_metrics (
   risk_id bigint NOT NULL REFERENCES vi_risk_base(id) ON DELETE CASCADE,
@@ -1393,6 +1410,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS vi_biz_model_element_uidx
   ON vi_biz_model_base (company_id, business_id, element) NULLS NOT DISTINCT;
 ALTER TABLE vi_biz_model_base ADD CONSTRAINT vi_biz_model_element_check
   CHECK (element IS NOT NULL AND element IN ('产品价值','获客交付','盈利公式','成本结构','资本循环'));
+
+-- 治理与资本配置是公司级（不按业务拆）：必须有公司，每家公司固定四项要素各一条。
+ALTER TABLE vi_governance_base ALTER COLUMN company_id SET NOT NULL;
+ALTER TABLE vi_governance_base DROP CONSTRAINT IF EXISTS vi_governance_element_check;
+ALTER TABLE vi_governance_base ADD CONSTRAINT vi_governance_element_check
+  CHECK (element IS NOT NULL AND element IN ('股权治理','管理激励','资本配置','披露财务'));
 -- Both analysis maps belong to a business. The scoped self-FK also guards parent edits.
 -- 「本环节」是交易链的中心锚点：每块业务最多一条，衔接节点恒为空。
 ALTER TABLE vi_value_chain_base

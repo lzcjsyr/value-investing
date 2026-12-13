@@ -22,7 +22,7 @@ TEXT = {
     'entity': ['strategy', 'vs_us'],
     'moat': ['analysis', 'financial_link', 'counter', 'monitoring'],
     'risk': ['analysis', 'counter', 'monitoring'],
-    'fit_score': ['rationale', 'counter'],
+    'governance': ['title', 'analysis', 'counter'],
     'judgment': ['fact_layer', 'judgment', 'transmission', 'change_threshold', 'no_change_condition', 'counter_evidence'],
 }
 # J-XXX 的假设依据编号；其余是“字母＋数字”。前后不能紧挨字母数字（避免 B2B、5G、M2 芯片型号之类误报时仍可人工判断）
@@ -47,7 +47,7 @@ def main(only=None):
                 have[t].add(v)
         broken = defaultdict(set)       # 编号 → 出现在哪些行
         for t, cols in TEXT.items():
-            label = {'entity': 'name', 'fit_score': 'dimension', 'value_chain': 'participant'}.get(t, 'code')
+            label = {'entity': 'name', 'governance': 'element', 'value_chain': 'participant'}.get(t, 'code')
             for row in psql(f"SELECT {label}, {', '.join(cols)} FROM vi_{t}_base WHERE company_id = {cid}"):
                 key, text = row[0], ' '.join(value for value in row[1:] if value)
                 for ref in set(PAT.findall(text)):

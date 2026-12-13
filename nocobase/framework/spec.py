@@ -1,6 +1,6 @@
 """价值投资研究框架（vi_）：数据结构唯一定义。
 
-一家公司 = 公司 + 商业模式（商业模式画布 9 项/产业链/关键企业/竞争壁垒/风险分析/适配度）
+一家公司 = 公司 + 商业模式（商业模式画布 5 项/产业链/关键企业/竞争壁垒/治理与资本配置/风险分析）
           + 数据底稿（数：指标、数据、财务数据[季度三大报表]；话：定性事实；出处：数据来源）
           + 估值（Greenwald 三层：资产负债重估、调整后利润表、增长；假设依据）+ 研究维护（质量自检/待办/变更日志）。
 所有表都带 company_id，同一套表、公式、页面可以同时研究多家公司。
@@ -31,6 +31,8 @@ def R(name, title, kind, target, desc='', **opt):
 COMPANY = R('company', '公司', 'm2o', 'company', '指定记录的归属公司，供页面筛选与关系校验')
 # 商业模式的五项投研要素，按 B1—B5 顺序
 CANVAS = ['产品价值', '获客交付', '盈利公式', '成本结构', '资本循环']
+# 公司级治理与资本配置的四项固定要素，不按业务拆分
+GOVERNANCE = ['股权治理', '管理激励', '资本配置', '披露财务']
 # 第一层分析与判断层共用的双轨证据：定性依据指向定性事实，定量依据指向指标定义。
 QUAL_BASIS = R('qual_basis', '定性依据', 'm2m', 'fact', '关联支撑这条判断的定性事实与原始证据')
 QUANT_BASIS = R('quant_basis', '定量依据', 'm2m', 'metric', '关联支撑这条判断的定量指标，趋势与逐期数见指标详情')
@@ -80,7 +82,7 @@ TABLES = [
          ]),
 
     # ------------------------------------------------------------------ 1 商业模式分析
-    # 阅读顺序：商业模式 → 产业与竞争（纵向产业链、关键企业）→ 竞争壁垒 → 适配度 → 假设依据；数据底稿（数、话、出处、关注）是证据底座。
+    # 阅读顺序：商业模式 → 产业与竞争（纵向产业链、关键企业）→ 竞争壁垒 → 治理与资本配置 → 风险分析 → 假设依据；数据底稿（数、话、出处、关注）是证据底座。
     # 每个观点只写一处：描述性的内容放商业模式、产业链、关键企业、竞争壁垒；壁垒的持续性判断写在竞争壁垒；
     # 落到估值参数的放假设依据。其他地方按编号引用，不重复论证。
     dict(code='source', title='数据来源', group='2 数据底稿', title_field='title',
@@ -220,6 +222,20 @@ TABLES = [
              R('metrics', '跟踪指标', 'm2m', 'metric', '验证这条壁垒要持续观察哪些事实指标'),
          ]),
 
+    dict(code='governance', title='治理与回报', group='1 商业模式', title_field='element',
+         role='评估公司治理结构、管理激励、资本配置与披露纪律，回答生意赚的钱能否落到中小股东手里。',
+         desc='按公司维护固定四项（股权治理、管理激励、资本配置、披露财务），不按业务拆分。'
+              '客观记录制度安排、历史兑现与隐患反证；已构成具体下行事件的另在风险分析立项，此处不重复展开。',
+         fields=[
+             COMPANY,
+             S('element', '要素', GOVERNANCE, '选择公司治理与资本配置的四项固定维度之一', not_null=True),
+             F('title', '要点', 'text', '提炼成概览卡片可快速扫读的一句话结论'),
+             F('analysis', '现状与机制', 'long', '客观写明制度安排、历史行为与正反证据，说明对股东回报的影响'),
+             F('counter', '隐患与反证', 'long', '记录治理折价点、利益冲突、执行短板或待验证缺口'),
+             QUAL_BASIS,
+             QUANT_BASIS,
+         ]),
+
     dict(code='risk', title='风险分析', group='1 商业模式', title_field='title',
          role='可能让这笔投资亏钱的事件。',
          desc='会让这笔投资亏钱的不利事件：传导与影响写路径和量化冲击，可能性×冲击自动定级，缓冲因素、在估值里怎么处理、'
@@ -245,18 +261,6 @@ TABLES = [
          ],
          calc=[
              S('level', '风险等级', ['重大', '重要', '一般'], '用发生可能性与价值冲击的等级乘积确定风险等级'),
-         ]),
-
-    dict(code='fit_score', title='价投适配度', group='1 商业模式', title_field='dimension',
-         role='按八个维度打分，看公司适不适合价值投资。',
-         desc='长坡、厚雪、慢变、护城河、再投资、财务质量、治理配置、可估值性，各 0—5 分。总分 32—40 适合复利框架，22—31 合适，21 以下通常不符合价值投资标准。',
-         fields=[
-             COMPANY,
-             S('dimension', '维度', ['长坡', '厚雪', '慢变', '护城河', '再投资', '财务质量', '治理配置', '可估值性'], '选择本条评价对应的价值投资适配度维度'),
-             F('score', '评分（0—5）', 'int', '按证据给当前维度打零至五分，汇入适配度总分'),
-             F('rationale', '理由与证据', 'long', '说明为何给出当前分数，并列出主要支持证据'),
-             F('counter', '反证', 'long', '记录限制得分或可能推翻当前评分的事实'),
-             F('sort', '排序', 'int', '控制各适配维度在驾驶舱与列表中的次序'),
          ]),
 
     dict(code='judgment', title='假设依据', group='3 估值', title_field='title',
@@ -645,7 +649,7 @@ UNIQUE = {
     'growth': ['business_id'],
     'biz_model': ['company_id', 'business_id', 'code'],
     'entity': ['company_id', 'business_id', 'value_chain_id', 'name'], 'moat': ['company_id', 'code'],
-    'fit_score': ['company_id', 'dimension'], 'risk': ['company_id', 'code'],
+    'governance': ['company_id', 'element'], 'risk': ['company_id', 'code'],
 }
 
 PG_TYPE = {'text': 'text', 'long': 'text', 'num': 'double precision', 'pct': 'double precision', 'int': 'integer',
@@ -660,7 +664,7 @@ READS = {
     'bs_item': ['fin_stmt'], 'epv': ['fin_stmt'],
     'gw_unit': ['epv', 'growth', 'bs_item'],
     'gw_value': ['gw_unit', 'bs_item', 'setting'],
-    'check': ['moat', 'risk', 'fit_score', 'metric', 'observation', 'collector', 'gw_unit', 'gw_value', 'fin_stmt'],
+    'check': ['moat', 'risk', 'governance', 'metric', 'observation', 'collector', 'gw_unit', 'gw_value', 'fin_stmt'],
 }
 
 
