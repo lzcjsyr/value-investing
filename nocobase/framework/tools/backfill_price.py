@@ -94,11 +94,12 @@ def main():
             if not p['missing']:
                 continue
             src = SOURCE_CODE.get(p['mcode'], '')
+            doc = f"(SELECT id FROM vi_source_base WHERE code = '{src}')" if src else 'NULL'
             note = (f'按腾讯不复权 K 线接口补齐（{src}，{p["url"]}）；'
                     '缺日原因为采集器未每日运行，2026-12-13 一次性补录。')
             lines.append(f"-- {p['mcode']}：补 {len(p['missing'])} 个交易日（{p['missing'][0]} … {p['missing'][-1]}）")
-            lines.append('INSERT INTO vi_observation_base (obs_date, value, metric_id, basis, summary) VALUES')
-            rows = [f"  (DATE '{d}', {p['values'][d]:.3f}, {p['mid']}, '时点', '{note}')" for d in p['missing']]
+            lines.append('INSERT INTO vi_observation_base (obs_date, value, metric_id, doc_id, basis, summary) VALUES')
+            rows = [f"  (DATE '{d}', {p['values'][d]:.3f}, {p['mid']}, {doc}, '时点', '{note}')" for d in p['missing']]
             lines.append(',\n'.join(rows) + ';')
             lines.append('')
         pathlib.Path(a.sql_out).write_text('\n'.join(lines) + '\n', encoding='utf-8')
