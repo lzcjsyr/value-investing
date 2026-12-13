@@ -1486,6 +1486,22 @@ ALTER TABLE vi_metric_base DROP CONSTRAINT IF EXISTS vi_metric_display_basis_che
 ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_display_basis_check
   CHECK (display_basis IN ('时点', '单季', '半年累计', '前三季度累计', '全年', '年初至今累计', '滚动四季度'));
 
+-- 竞争壁垒判定的取值约束：线上库由迁移加入；spec.py 里 verdict 是可空下拉，
+-- 而 gen_sql.py 只给「非空下拉」生成 CHECK，所以 01_schema.sql 没有它（2026-12-13 补入）。
+ALTER TABLE vi_moat_base DROP CONSTRAINT IF EXISTS vi_moat_verdict_check;
+ALTER TABLE vi_moat_base ADD CONSTRAINT vi_moat_verdict_check
+  CHECK (verdict IS NULL OR verdict IN ('强壁垒', '窄壁垒', '待验证', '伪壁垒'));
+
+-- 迁移追溯归档表：2026-12-05 起的重构迁移把被替换或删除的旧行整行快照存这里。
+-- 不属于研究模型，刻意不进 spec.py（不生成 UI 集合），但它是线上库对象，空库重建必须建出来。
+CREATE TABLE IF NOT EXISTS vi_analysis_legacy_archive (
+  collection text NOT NULL,
+  record_id bigint NOT NULL,
+  snapshot jsonb NOT NULL,
+  PRIMARY KEY (collection, record_id)
+);
+COMMENT ON TABLE vi_analysis_legacy_archive IS '重构迁移的旧行快照归档：按（集合名, 记录 id）保存被替换或删除前的整行 JSON，仅供追溯，不参与任何计算与展示。';
+
 -- 类别归一：种子仍用历史标签（资本开支、分红、政策、水文、其他……），写入时统一到四类
 CREATE OR REPLACE FUNCTION vi_normalize_fact_category() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
