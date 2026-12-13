@@ -1444,4 +1444,153 @@ FROM g CROSS JOIN LATERAL (VALUES
            ELSE '主估值层：' || value_layer END)
 ) AS x(k, code, name, result, detail);
 
+
+-- ============================================================================
+-- 事实与来源永久编号、取值约束（2026-12-13 补入框架）
+-- 线上库由 2026-12-01 / 12-03 / 12-03b 迁移加入，spec.py 生成的 01_schema.sql 未覆盖：
+-- 2 张编号计数器表、1 个序列、4 个函数、3 个触发器、7 个 CHECK/UNIQUE 约束。
+-- 缺了它们，空库重建出来的库无法给事实与来源编号，取值也不受控。
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS vi_fact_number_counter (
+  prefix text PRIMARY KEY,
+  last_value bigint NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS vi_source_number_counter (
+  prefix text PRIMARY KEY,
+  last_value bigint NOT NULL
+);
+CREATE SEQUENCE IF NOT EXISTS vi_tme_source_number_seq;
+
+COMMENT ON TABLE vi_fact_number_counter IS '定性事实永久编号计数器：<公司代码或 GLOBAL>-F001，首次编号后不可改，删除不复用空号。';
+COMMENT ON TABLE vi_source_number_counter IS '信息来源永久编号计数器：<公司代码或 GLOBAL>-S001，首次编号后不可改，删除不复用空号。';
+
+-- 取值约束（与线上库逐条一致）
+ALTER TABLE vi_fact_base DROP CONSTRAINT IF EXISTS vi_fact_category_check;
+ALTER TABLE vi_fact_base ADD CONSTRAINT vi_fact_category_check
+  CHECK (category IN ('宏观', '经营', '财务', '治理与监管'));
+ALTER TABLE vi_fact_base DROP CONSTRAINT IF EXISTS vi_fact_base_fact_number_key;
+ALTER TABLE vi_fact_base ADD CONSTRAINT vi_fact_base_fact_number_key UNIQUE (code);
+ALTER TABLE vi_source_base DROP CONSTRAINT IF EXISTS vi_source_base_classification_check;
+ALTER TABLE vi_source_base ADD CONSTRAINT vi_source_base_classification_check
+  CHECK (classification IN ('财报', '行情', '公司公告', '业绩交流', '监管文件', '行业资料', '外部研究'));
+ALTER TABLE vi_source_base DROP CONSTRAINT IF EXISTS vi_source_base_source_number_key;
+ALTER TABLE vi_source_base ADD CONSTRAINT vi_source_base_source_number_key UNIQUE (code);
+ALTER TABLE vi_event_base DROP CONSTRAINT IF EXISTS vi_event_tracking_status_check;
+ALTER TABLE vi_event_base ADD CONSTRAINT vi_event_tracking_status_check
+  CHECK (status IN ('跟踪中', '已结束'));
+ALTER TABLE vi_metric_base DROP CONSTRAINT IF EXISTS vi_metric_base_category_check;
+ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_base_category_check
+  CHECK (category IN ('宏观', '经营', '财务'));
+ALTER TABLE vi_metric_base DROP CONSTRAINT IF EXISTS vi_metric_display_basis_check;
+ALTER TABLE vi_metric_base ADD CONSTRAINT vi_metric_display_basis_check
+  CHECK (display_basis IN ('时点', '单季', '半年累计', '前三季度累计', '全年', '年初至今累计', '滚动四季度'));
+
+-- 类别归一：种子仍用历史标签（资本开支、分红、政策、水文、其他……），写入时统一到四类
+CREATE OR REPLACE FUNCTION vi_normalize_fact_category() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.category := CASE NEW.category
+    WHEN '资本开支' THEN '财务'
+    WHEN '分红' THEN '财务'
+    WHEN '债务' THEN '财务'
+    WHEN '估值方法' THEN '财务'
+    WHEN '治理' THEN '治理与监管'
+    WHEN '政策' THEN CASE
+      WHEN NEW.title ~ '化债回款|政府逾期债权' THEN '财务'
+      WHEN NEW.title ~ '长协电价|各电站定价方式' THEN '经营'
+      ELSE '治理与监管' END
+    WHEN '水文' THEN '经营'
+    WHEN '其他' THEN CASE
+      WHEN NEW.title = '外盘浆价' OR NEW.title LIKE '浆价：外盘%' THEN '宏观'
+      ELSE '经营' END
+    ELSE NEW.category END;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS vi_fact_category_normalize ON vi_fact_base;
+CREATE TRIGGER vi_fact_category_normalize
+  BEFORE INSERT OR UPDATE OF category ON vi_fact_base
+  FOR EACH ROW EXECUTE FUNCTION vi_normalize_fact_category();
+
+-- 永久编号分配：code 为空时按公司前缀取号；已编号的记录不允许改号
+CREATE OR REPLACE FUNCTION vi_assign_fact_number() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  v_prefix text;
+  v_ordinal bigint;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.code IS NOT NULL THEN
+    NEW.code := OLD.code;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.code IS NULL THEN
+    SELECT coalesce(c.code, 'GLOBAL') INTO v_prefix
+    FROM (SELECT NEW.company_id AS cid) x
+    LEFT JOIN vi_company_base c ON c.id = x.cid;
+
+    INSERT INTO vi_fact_number_counter (prefix, last_value)
+    VALUES (v_prefix, 1)
+    ON CONFLICT (prefix) DO UPDATE
+    SET last_value = vi_fact_number_counter.last_value + 1
+    RETURNING last_value INTO v_ordinal;
+
+    NEW.code := v_prefix || '-F' || lpad(v_ordinal::text, greatest(3, length(v_ordinal::text)), '0');
+  END IF;
+
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS vi_fact_number_assign ON vi_fact_base;
+CREATE TRIGGER vi_fact_number_assign
+  BEFORE INSERT OR UPDATE OF company_id, code ON vi_fact_base
+  FOR EACH ROW EXECUTE FUNCTION vi_assign_fact_number();
+
+CREATE OR REPLACE FUNCTION vi_assign_source_number() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  v_prefix text;
+  v_ordinal bigint;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.code IS NOT NULL THEN
+    NEW.code := OLD.code;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.code IS NULL THEN
+    SELECT coalesce(c.code, 'GLOBAL') INTO v_prefix
+    FROM (SELECT NEW.company_id AS cid) x
+    LEFT JOIN vi_company_base c ON c.id = x.cid;
+
+    INSERT INTO vi_source_number_counter (prefix, last_value)
+    VALUES (v_prefix, 1)
+    ON CONFLICT (prefix) DO UPDATE
+    SET last_value = vi_source_number_counter.last_value + 1
+    RETURNING last_value INTO v_ordinal;
+
+    NEW.code := v_prefix || '-S' || lpad(v_ordinal::text, greatest(3, length(v_ordinal::text)), '0');
+  END IF;
+
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS vi_source_number_assign ON vi_source_base;
+CREATE TRIGGER vi_source_number_assign
+  BEFORE INSERT OR UPDATE OF company_id, code ON vi_source_base
+  FOR EACH ROW EXECUTE FUNCTION vi_assign_source_number();
+
+-- 腾讯音乐早期来源编号（01698.HK-001）：线上库仍保留该函数但已无触发器使用，保留以与线上对象清单一致
+CREATE OR REPLACE FUNCTION vi_assign_tme_source_number() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE ordinal text;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.code IS NOT NULL THEN
+    NEW.code := OLD.code;
+  ELSIF NEW.code IS NULL AND EXISTS (
+    SELECT 1 FROM vi_company_base WHERE id = NEW.company_id AND code = '01698.HK'
+  ) THEN
+    ordinal := nextval('vi_tme_source_number_seq')::text;
+    NEW.code := '01698.HK-' || lpad(ordinal, greatest(3, length(ordinal)), '0');
+  END IF;
+  RETURN NEW;
+END $$;
+
 COMMIT;
